@@ -102,6 +102,11 @@ O grupo não decidiu estes pontos. Estão implementados para o protótipo funcio
 
 ## Validação — TÉCNICO (verificado)
 
+Desde 2026-10-22 a validação roda no Windows com WSL2, usando o Godot 4.7.2 instalado pelo winget
+(`%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`),
+e não mais com o Godot do Flathub no Fedora. Em 2026-10-30, nessa instalação, `--quit`, os testes
+de regra e o teste de fumaça deram o mesmo resultado descrito abaixo.
+
 Em 2026-09-28, com Godot 4.7.2 (Flathub):
 
 - `--headless --path . --import`: código 0, sem ERROR/WARNING
