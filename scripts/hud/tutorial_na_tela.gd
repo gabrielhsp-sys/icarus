@@ -114,7 +114,8 @@ func _mostrar(licao: String) -> void:
 	linha.add_child(rotulo)
 	add_child(_painel)
 	_painel.reset_size()
-	_painel.position = Vector2((size.x - _painel.size.x) / 2.0, size.y - _painel.size.y - 150.0)
+	# No alto, embaixo da faixa do cenário: Ícaro fica no meio e embaixo da tela.
+	_painel.position = Vector2((size.x - _painel.size.x) / 2.0, 190.0)
 	_painel.pivot_offset = _painel.size / 2.0
 	_painel.scale = Vector2(0.6, 0.6)
 	_painel.modulate.a = 0.0
@@ -131,7 +132,7 @@ func _esconder() -> void:
 	if painel != null:
 		var saida := painel.create_tween().set_parallel()
 		saida.tween_property(painel, "modulate:a", 0.0, 0.25)
-		saida.tween_property(painel, "position:y", painel.position.y + 40.0, 0.25)
+		saida.tween_property(painel, "position:y", painel.position.y - 40.0, 0.25)
 		saida.chain().tween_callback(painel.queue_free)
 	if not _fila.is_empty():
 		_mostrar(_fila.pop_front())

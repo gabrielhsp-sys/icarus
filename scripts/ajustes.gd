@@ -160,9 +160,11 @@ const BLOOM_NO_CEU := 1.2
 const VINHETA := true
 const FORCA_DA_VINHETA := 0.35
 const PARTICULAS_AMBIENTE := true        ## poeira, pó e nuvenzinhas ao fundo, sem colisão
+const PAISAGEM_DE_CRETA := true          ## céu de amanhecer e paisagem em camadas no fundo de Creta (sem o PNG)
+const PARALLAX_DO_FUNDO := true          ## as camadas da paisagem descem em ritmos diferentes quando a câmera sobe
 const RAIOS_DE_LUZ := true               ## faixas de luz na direção do Sol, no fundo de luz e sombra
 const FORCA_DOS_RAIOS_DE_LUZ := 0.6      ## 0 = luz lisa
-const OPACIDADE_DA_LUZ_E_SOMBRA := 0.25  ## quanto o fundo de luz e sombra clareia (luz) ou escurece (sombra)
+const OPACIDADE_DA_LUZ_E_SOMBRA := 0.2   ## quanto o fundo de luz e sombra clareia (luz) ou escurece (sombra)
 const AVISO_DOURADO := true              ## tela dourada no aviso do olhar do Sol
 const CLARAO_DA_EXPLOSAO := true         ## clarão branco-dourado na explosão (mais fraco com REDUZIR_FLASHES)
 const BRILHO_DA_LUZ_NA_EXPLOSAO := 2.5   ## a luz do fundo passa do branco (HDR) e brilha no bloom

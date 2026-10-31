@@ -263,6 +263,17 @@ Lista viva para a apresentação; cada etapa acrescenta o que implementou.
 | névoa de distância e ajuste de cor por fase | `scripts/efeitos/ambiente_da_subida.gd` | protótipo |
 | animação por quadros-chave exportada do Blender (glTF) | `assets/models/icaro.glb` | protótipo; pivôs refeitos na etapa 0 |
 | mistura entre clipes de animação (cross-fade) | `scripts/icaro/modelo_do_icaro.gd` | etapa 0 |
+| sombra em tempo real: shadow map de luz direcional em projeção ortogonal | nó `LuzESombra/Sol` de `scenes/jogo/jogo.tscn` | etapa 1 |
+| geometria só-sombra (shadow proxy): caixas invisíveis que só projetam sombra, as mesmas do teste de sombra | `scripts/efeitos/faz_sombra.gd` | etapa 1 |
+| função de luz própria (`light()`) que ignora a normal e usa só a atenuação com sombra | `assets/shaders/luz_e_sombra.gdshader` | etapa 1 |
+| raios de luz (god rays) procedurais, faixas animadas na direção do Sol | `assets/shaders/luz_e_sombra.gdshader` | etapa 1 |
+| teste de visibilidade por raio contra caixas alinhadas (ray–AABB, método dos slabs) | `scripts/logica/sombra.gd` | etapa 1 |
+| bloom em HDR na explosão do Sol (cores acima de 1 no glow do `Environment`) | `scripts/jogo/luz_e_sombra.gd`, `scripts/efeitos/ambiente_da_subida.gd` | etapa 1 |
+| efeito de tela em shader (aviso dourado e clarão) | `assets/shaders/aviso_do_sol.gdshader` | etapa 1 |
+| paisagem procedural em camadas com parallax, ruído de valor e fBm, perspectiva atmosférica, céu que muda com a altura | `assets/shaders/paisagem_de_creta.gdshader` | etapa 1 |
+| billboard no shader de vértice (o sol sobre Ícaro) | `assets/shaders/icone_do_sol.gdshader` | etapa 1 |
+| malha gerada por código: triangulação de polígono (a pena) | `scripts/efeitos/forma_de_pena.gd` | etapa 1 |
+| interface desenhada por código (meandro grego, figuras negras) | `scripts/interface/painel_de_ceramica.gd`, `scripts/interface/tecla_de_ceramica.gd` | etapa 1 |
 
 ## Áudio
 

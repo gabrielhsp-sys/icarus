@@ -59,6 +59,7 @@ func _physics_process(_delta: float) -> void:
 	var altura := Partida.placar.altura_maxima()
 	var cenario := Cenarios.indice(altura, Ajustes.ALTURA_DO_CEU)
 	_fundo.mostrar(cenario)
+	_fundo.acompanhar(_camera.position.y - Ajustes.CAMERA_ACIMA_DE_ICARO)
 	_ambiente.atualizar(altura)
 	if cenario != _cenario:
 		_cenario = cenario
