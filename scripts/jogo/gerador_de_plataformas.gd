@@ -39,6 +39,19 @@ func atualizar(altura_da_camera: float, borda_de_baixo: float) -> void:
 			filho.queue_free()
 
 
+## A plataforma mais baixa que não quebra, acima de `altura_minima` (o fio de Ariadne volta
+## para ela quando a última plataforma segura de Ícaro já ficou para trás).
+func plataforma_segura_acima(altura_minima: float) -> Plataforma:
+	var melhor: Plataforma = null
+	for filho in get_children():
+		var plataforma := filho as Plataforma
+		if plataforma == null or plataforma is PlataformaInstavel or plataforma.global_position.y < altura_minima:
+			continue
+		if melhor == null or plataforma.global_position.y < melhor.global_position.y:
+			melhor = plataforma
+	return melhor
+
+
 func _criar(lista: String, coisa: Dictionary) -> void:
 	var fator := Dificuldade.fator(coisa["y"], Ajustes.ALTURA_DO_CEU, Ajustes.EXPOENTE_DA_DIFICULDADE)
 	var no: Node3D

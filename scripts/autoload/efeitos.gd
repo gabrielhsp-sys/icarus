@@ -130,6 +130,42 @@ func anel(posicao: Vector3, cor: Color, tamanho := 1.6) -> void:
 	animacao.chain().tween_callback(malha.queue_free)
 
 
+## Fio de Ariadne: uma linha dourada de `de` até o nó que ele puxa, que some no fim.
+func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float) -> void:
+	var cena := get_tree().current_scene
+	if cena == null:
+		return
+	var linha := MeshInstance3D.new()
+	var malha := CylinderMesh.new()
+	malha.top_radius = 0.035
+	malha.bottom_radius = 0.035
+	malha.height = 1.0
+	malha.radial_segments = 6
+	malha.rings = 1
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 0.85, 0.3)
+	malha.material = material
+	linha.mesh = malha
+	linha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(linha)
+	var esticar := func(_t: float) -> void:
+		if not is_instance_valid(puxado):
+			return
+		var ate := puxado.global_position + Vector3(0.0, 0.9, 0.0)
+		var meio := (de + ate) / 2.0
+		var comprimento := maxf(0.01, de.distance_to(ate))
+		linha.global_position = meio
+		linha.global_basis = Basis(Quaternion(Vector3.UP, (ate - de).normalized())) if comprimento > 0.05 else Basis()
+		linha.scale = Vector3(1.0, comprimento, 1.0)
+	var animacao := linha.create_tween()
+	animacao.tween_method(esticar, 0.0, 1.0, duracao)
+	animacao.tween_property(material, "albedo_color:a", 0.0, 0.3)
+	animacao.tween_callback(linha.queue_free)
+	anel(de, Color(1.0, 0.85, 0.3, 0.9), 2.0)
+
+
 ## Dash: um rastro de partículas para trás.
 func rastro_do_dash(posicao: Vector3, direcao: float) -> void:
 	var particulas := _particulas(posicao, 16, 0.35)

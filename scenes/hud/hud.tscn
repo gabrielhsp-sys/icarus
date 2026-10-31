@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/hud/hud.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/hud/penas_no_hud.gd" id="2_penas"]
+[ext_resource type="Script" path="res://scripts/hud/carretel_no_hud.gd" id="3_carretel"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -22,10 +23,19 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 64
 text = "Score: 0"
 
-[node name="Penas" type="Control" parent="Margem/Linhas"]
+[node name="Vida" type="HBoxContainer" parent="Margem/Linhas"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Penas" type="Control" parent="Margem/Linhas/Vida"]
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("2_penas")
+
+[node name="Carretel" type="Control" parent="Margem/Linhas/Vida"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_carretel")
 
 [node name="Recorde" type="Label" parent="Margem/Linhas"]
 layout_mode = 2

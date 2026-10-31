@@ -41,6 +41,10 @@ const AMPLITUDE_DA_PLATAFORMA_MOVEL := 2.5  ## quanto a plataforma móvel anda p
 const PENAS_NO_COMECO := 5               ## cada golpe arranca uma; sem nenhuma, a partida acaba
 const CHANCE_DE_PENA_SOLTA := 0.5        ## cada lugar de pena solta de um pedaço recebe uma pena com esta chance
 
+# --- Fio de Ariadne (docs/REWORK.md) -----------------------------------------------------
+const CARRETEIS_NO_COMECO := 1           ## cada queda para fora da tela que o fio salva gasta um
+const TEMPO_DO_FIO := 0.6                ## segundos do puxão de volta à última plataforma segura
+
 # --- Luz e Sombra: o Sol e o olhar do Sol (G-026, docs/REWORK.md) --------------------
 ## Segundos calmos entre um olhar e o próximo, por fase (Creta … Céu): fica mais frequente.
 const INTERVALO_DO_OLHAR_POR_FASE := [15.0, 13.0, 11.0, 9.0, 7.0]

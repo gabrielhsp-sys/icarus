@@ -157,7 +157,7 @@ func _rodar() -> void:
 	await _esperar(func() -> bool: return partida.penas.atual() > penas_antes)
 	confere(partida.penas.atual() == penas_antes + 1, "a pena solta repõe uma pena (%d → %d)" % [penas_antes, partida.penas.atual()])
 	await process_frame
-	confere(jogo.get_node("Hud/Margem/Linhas/Penas") != null, "o HUD mostra as penas")
+	confere(jogo.get_node("Hud/Margem/Linhas/Vida/Penas") != null, "o HUD mostra as penas")
 
 	var item: Node3D = load("res://scenes/itens/item_de_poder.tscn").instantiate()
 	item.tipo = Poderes.Tipo.PULO_ALTO
@@ -205,7 +205,18 @@ func _rodar() -> void:
 	var primeiro_placar: RefCounted = partida.placar
 	await create_timer(0.5).timeout
 	current_scene.reiniciar_ao_cair = true
-	current_scene.get_node("Icaro").position.y = -40.0
+	var icaro_novo: Node3D = current_scene.get_node("Icaro")
+	await create_timer(1.5).timeout  # algumas plataformas pisadas: há uma "última segura"
+	icaro_novo.position.y = current_scene.get_node("Camera").borda_de_baixo() - 5.0
+	await _esperar(func() -> bool: return not icaro_novo.no_fio and partida.fio.carreteis() == 0, Ajustes.TEMPO_DO_FIO + 1.0)
+	await create_timer(0.3).timeout
+	confere(current_scene == primeira_partida and partida.fio.carreteis() == 0, "o fio de Ariadne salva da primeira queda e gasta o carretel")
+	confere(icaro_novo.position.y > current_scene.get_node("Camera").borda_de_baixo(), "o fio puxa Ícaro de volta para a tela (y %.1f)" % icaro_novo.position.y)
+	for i in Ajustes.PENAS_NO_COMECO:
+		await _esperar(func() -> bool: return not icaro_novo.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+		icaro_novo.luz_acertou()
+	confere(icaro_novo.caido, "sem penas, Ícaro cai")
+	icaro_novo.position.y = -40.0
 	await create_timer(Ajustes.TEMPO_DA_TELA_PRETA_AO_CAIR * 2.0 + Ajustes.TEMPO_DO_TEXTO_NA_TELA_PRETA + 1.0).timeout
 	confere(current_scene != primeira_partida and current_scene.name == "Jogo", "cair leva à tela preta e a partida recomeça")
 	confere(partida.placar != primeiro_placar, "a partida nova começa com um placar novo")

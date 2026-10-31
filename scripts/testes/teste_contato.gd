@@ -59,3 +59,13 @@ func teste_o_golpe_de_luz_nao_e_absorvido_pelo_escudo_mas_respeita_a_invulnerabi
 	igual(contato.golpe_sem_escudo(), Contato.Resultado.DANO, "luz com escudo")
 	igual(poderes.ativo(), Poderes.Tipo.ESCUDO, "o escudo continua")
 	igual(contato.golpe_sem_escudo(), Contato.Resultado.IGNORADO_INVULNERAVEL, "piscando")
+
+
+func teste_o_golpe_de_luz_nao_empurra_nem_tira_o_quique() -> void:
+	# Só o inimigo empurra Ícaro para baixo das plataformas (G-018); a luz só arranca a pena.
+	var contato := Contato.new(1.5, 0.3)
+	contato.golpe_sem_escudo()
+	verdadeiro(contato.pode_quicar(), "depois da luz, continua quicando")
+	contato.avancar(2.0)
+	contato.inimigo_encostou(Poderes.new(DURACOES))
+	verdadeiro(not contato.pode_quicar(), "depois do inimigo, atravessa")

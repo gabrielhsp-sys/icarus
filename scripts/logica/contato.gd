@@ -42,13 +42,16 @@ func inimigo_encostou(poderes: Poderes) -> Resultado:
 		return Resultado.IGNORADO_INVULNERAVEL
 	if poderes.usar_escudo():
 		return Resultado.ABSORVIDO_PELO_ESCUDO
-	return golpe_sem_escudo()
+	var resultado := golpe_sem_escudo()
+	if resultado == Resultado.DANO:
+		_restante_sem_quique = _tempo_sem_quique
+	return resultado
 
 
-## Um golpe que o poder escudo não segura (a luz do Sol): só a invulnerabilidade protege.
+## Um golpe que o poder escudo não segura (a luz do Sol): só a invulnerabilidade protege. Não
+## empurra: Ícaro continua quicando nas plataformas.
 func golpe_sem_escudo() -> Resultado:
 	if invulneravel():
 		return Resultado.IGNORADO_INVULNERAVEL
 	_restante = _tempo_invulneravel
-	_restante_sem_quique = _tempo_sem_quique
 	return Resultado.DANO

@@ -17,6 +17,8 @@ var planando := false
 var _dash_restante := 0.0
 var _direcao_do_dash := 1.0
 var _virado := 1.0           ## último lado em que andou (o dash parado vai para lá)
+var _ultima_segura: Plataforma   ## a última plataforma pisada que não quebra (o fio volta para ela)
+var no_fio := false         ## sendo puxado pelo fio de Ariadne (a queda não conta)
 var _espera_do_tiro := 0.0
 var _andando := false
 var _tempo := 0.0
@@ -36,6 +38,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tempo += delta
+	if no_fio:
+		return
 	contato.avancar(delta)
 	_espera_do_tiro = maxf(0.0, _espera_do_tiro - delta)
 
@@ -117,6 +121,31 @@ func _cair() -> void:
 	Sons.tocar("queda")
 
 
+## A última plataforma segura, se ainda existir e estiver acima de `altura_minima`.
+func ultima_plataforma_segura(altura_minima: float) -> Plataforma:
+	if is_instance_valid(_ultima_segura) and _ultima_segura.global_position.y >= altura_minima:
+		return _ultima_segura
+	return null
+
+
+## O fio de Ariadne puxa Ícaro até em cima da plataforma (chamado pela cena do jogo).
+func puxar_pelo_fio(plataforma: Plataforma) -> void:
+	no_fio = true
+	_dash_restante = 0.0
+	planando = false
+	Sons.parar_loop("planar")
+	Sons.tocar("fio")
+	var destino := plataforma.global_position + Vector3(0.0, 0.6, 0.0)
+	Efeitos.fio_de_ariadne(destino, self, Ajustes.TEMPO_DO_FIO)
+	var puxao := create_tween()
+	puxao.tween_property(self, "global_position", destino, Ajustes.TEMPO_DO_FIO) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await puxao.finished
+	velocity = Vector3.ZERO
+	cargas.pousou()
+	no_fio = false
+
+
 ## O ponto que o teste de sombra usa: o meio do corpo.
 func centro() -> Vector3:
 	return global_position + Vector3(0.0, 0.8, 0.0)
@@ -169,6 +198,8 @@ func _saltar() -> void:
 		var plataforma := get_slide_collision(i).get_collider() as Plataforma
 		if plataforma != null:
 			plataforma.ao_ser_pisada(global_position)
+			if not plataforma is PlataformaInstavel:
+				_ultima_segura = plataforma
 			multiplicador = maxf(multiplicador, plataforma.multiplicador_do_salto())
 	var impulso := multiplicador
 	if Partida.poderes.ativo() == Poderes.Tipo.PULO_ALTO:

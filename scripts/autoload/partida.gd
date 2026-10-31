@@ -9,6 +9,7 @@ signal pena_reposta
 var placar := Placar.new(Ajustes.PONTOS_POR_METRO)
 var poderes := Poderes.new(Ajustes.DURACAO_DOS_PODERES)
 var penas := Penas.new(Ajustes.PENAS_NO_COMECO)
+var fio := FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 var em_andamento := false
 ## Recorde salvo no computador (Ajustes.RECORDE). Onde fica: ArquivoDeRecorde.
 var recorde := Recorde.new()
@@ -31,6 +32,7 @@ func nova_partida() -> void:
 	placar = Placar.new(Ajustes.PONTOS_POR_METRO)
 	poderes = Poderes.new(Ajustes.DURACAO_DOS_PODERES)
 	penas = Penas.new(Ajustes.PENAS_NO_COMECO)
+	fio = FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 	em_andamento = true
 
 
