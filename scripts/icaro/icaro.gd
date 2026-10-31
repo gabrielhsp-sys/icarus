@@ -13,6 +13,8 @@ const CAMADA_DAS_PLATAFORMAS := 2
 
 signal acao_de_asa(nome: String)   ## "dash", "asas" ou "planar" (o tutorial escuta)
 signal pulou
+signal andou   ## começou a andar (o tutorial escuta)
+signal atirou
 
 ## Sem penas, Ícaro cai: não quica mais nem obedece às teclas, e a partida acaba quando ele
 ## sai da tela (o fio de Ariadne não salva essa queda).
@@ -346,6 +348,7 @@ func _atirar() -> void:
 		get_parent().add_child(flecha)
 		flecha.lancar(saida, rumo)
 	Sons.tocar("flecha")
+	atirou.emit()
 
 
 ## Direção da saída da flecha até o ponto do cursor no plano do jogo (z = 0).
@@ -363,6 +366,7 @@ func _direcao_do_cursor(camera: Camera3D, saida: Vector3) -> Vector3:
 func _tocar_asas(andando: bool) -> void:
 	if andando and not _andando:
 		Sons.tocar("asas")
+		andou.emit()
 	_andando = andando
 
 

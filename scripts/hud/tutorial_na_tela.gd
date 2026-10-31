@@ -3,7 +3,10 @@ extends Control
 ## O tutorial dentro do jogo (docs/REWORK.md): na primeira vez que cada mecânica é necessária,
 ## um painel de cerâmica mostra a tecla e uma frase curta; ele some quando Ícaro usa a mecânica.
 ## O que já foi ensinado fica guardado (Partida.tutorial) e não volta nas próximas partidas.
-## Uma lição por vez; as outras esperam a vez.
+## Uma lição por vez; as outras esperam a vez. Logo no começo (G-027): andar, pular, atirar e
+## pausar, nesta ordem; depois as que aparecem quando a mecânica é necessária.
+
+const LICOES_DO_COMECO := ["andar", "pular", "atirar", "pausar"]
 
 var licao_atual := ""
 var _fila: Array[String] = []
@@ -21,6 +24,8 @@ func _ready() -> void:
 	Partida.engenhoca_usada.connect(func(espaco: int) -> void: _aprendeu_prefixo("engenhoca_%d_" % espaco))
 	Partida.fio_usado.connect(func() -> void: _pedir("fio"))
 	Partida.bencao_escolhida.connect(func(_deus: Bencaos.Deus) -> void: _aprendeu("altar"))
+	Partida.pausou.connect(func() -> void: _aprendeu("pausar"))
+	Partida.tutorial_refeito.connect(_recomecar)
 
 
 func _process(delta: float) -> void:
@@ -30,11 +35,15 @@ func _process(delta: float) -> void:
 		_icaro = get_tree().get_first_node_in_group("icaro") as Icaro
 		if _icaro != null:
 			_icaro.pulou.connect(_ao_pular)
+			_icaro.andou.connect(_aprendeu.bind("andar"))
+			_icaro.atirou.connect(_aprendeu.bind("atirar"))
 			_icaro.acao_de_asa.connect(_aprendeu)
 			var luz := LuzESombra.da_cena(self)
 			if luz != null:
 				luz.olhar_comecou.connect(func() -> void: _pedir("sombra"))
 				luz.olhar_terminou.connect(_ao_terminar_o_olhar)
+			for licao in LICOES_DO_COMECO:
+				_pedir(licao)
 	_tempo += delta
 	if licao_atual == "fio" and _tempo > Ajustes.TEMPO_DA_LICAO_DO_FIO:
 		_aprendeu("fio")
@@ -43,6 +52,7 @@ func _process(delta: float) -> void:
 
 
 func _ao_pular() -> void:
+	_aprendeu("pular")
 	_pulos += 1
 	# As três lições de asa entram na fila juntas; uma por vez na tela, cada uma some ao ser usada.
 	if _pulos >= Ajustes.PULOS_ANTES_DAS_LICOES_DE_ASA:
@@ -145,6 +155,18 @@ func _esconder() -> void:
 		saida.chain().tween_callback(painel.queue_free)
 	if not _fila.is_empty():
 		_mostrar(_fila.pop_front())
+
+
+## O menu de pausa mandou refazer: esquece a fila e começa de novo pelas lições do começo.
+func _recomecar() -> void:
+	_fila.clear()
+	_pulos = 0
+	if _painel != null:
+		_painel.queue_free()
+		_painel = null
+	licao_atual = ""
+	for licao in LICOES_DO_COMECO:
+		_pedir(licao)
 
 
 ## Mostrando alguma lição agora (o teste de fumaça e a sonda olham isto).

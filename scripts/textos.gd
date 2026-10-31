@@ -72,12 +72,16 @@ const RARIDADES := {
 	Bencaos.Raridade.RARA: "rara",
 	Bencaos.Raridade.EPICA: "épica",
 }
-## Tutorial: a tecla (no desenho da tecla) e a frase curta de cada lição. "sol", "fio" e "altar"
-## não são teclas: viram um desenho (TeclaDeCeramica).
+## Tutorial: a tecla (no desenho da tecla) e a frase curta de cada lição. "sol", "fio", "altar" e
+## "clique" não são teclas: viram um desenho (TeclaDeCeramica).
 const LICOES := {
-	"dash": ["Shift", "Dash para o lado, no ar"],
-	"asas": ["Espaço", "Toque no ar: bata as asas"],
-	"planar": ["Espaço", "Segure: plane devagar"],
+	"andar": ["A  D", "Ande para os lados"],
+	"pular": ["Espaço", "Pule; segure para ir mais alto"],
+	"atirar": ["clique", "Atire na direção do mouse"],
+	"pausar": ["Esc", "Pausa"],
+	"dash": ["Shift", "Dash para o lado"],
+	"asas": ["Espaço", "No ar, toque de novo: bata as asas"],
+	"planar": ["Espaço", "Caindo, segure: plane devagar"],
 	"sombra": ["sol", "O Sol vai olhar! Fique na sombra"],
 	"fio": ["fio", "O fio de Ariadne te puxou de volta"],
 	"altar": ["altar", "Toque no altar: escolha uma bênção"],

@@ -1,13 +1,15 @@
 class_name TeclaDeCeramica
 extends Control
 ## A tecla do tutorial em figura negra: uma tecla preta com a letra em terracota. Os nomes
-## "sol", "fio" e "altar" viram um desenho em vez de uma tecla.
+## "sol", "fio", "altar" e "clique" (o mouse) viram um desenho em vez de uma tecla.
+
+const DESENHOS := ["sol", "fio", "altar", "clique"]
 
 var tecla := ""
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(maxf(84.0, 40.0 + tecla.length() * 24.0), 84.0) if not tecla in ["sol", "fio", "altar"] else Vector2(84, 84)
+	custom_minimum_size = Vector2(maxf(84.0, 40.0 + tecla.length() * 24.0), 84.0) if not tecla in DESENHOS else Vector2(84, 84)
 
 
 func _draw() -> void:
@@ -30,6 +32,13 @@ func _draw() -> void:
 			draw_rect(Rect2(c + Vector2(-26, 4), Vector2(52, 30)), preto)
 			draw_rect(Rect2(c + Vector2(-32, -4), Vector2(64, 10)), preto)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -6), c + Vector2(0, -38), c + Vector2(12, -6)]), preto)
+		"clique":
+			# O mouse, com o botão esquerdo pintado.
+			var corpo := Rect2(c + Vector2(-22, -34), Vector2(44, 68))
+			draw_rect(corpo, preto)
+			draw_rect(Rect2(corpo.position + Vector2(4, 4), Vector2(16, 24)), terracota)
+			draw_line(c + Vector2(0, -34), c + Vector2(0, -6), terracota, 3.0)
+			draw_line(c + Vector2(-22, -6), c + Vector2(22, -6), terracota, 3.0)
 		_:
 			var caixa := Rect2(Vector2(4, 8), size - Vector2(8, 12))
 			draw_rect(caixa, preto)

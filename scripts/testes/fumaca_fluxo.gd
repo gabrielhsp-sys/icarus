@@ -56,11 +56,29 @@ func _rodar() -> void:
 	# Parado, Ícaro é alvo fácil dos guardas sorteados: o teste os tira antes das etapas de movimento.
 	await create_timer(1.0).timeout
 	_tirar_inimigos_sorteados(jogo)
+	var tutorial: Node = jogo.get_node("Hud/Tutorial")
+	confere(tutorial.licao_atual == "andar" and tutorial.mostrando(), "o tutorial começa ensinando a andar (A e D)")
 	confere(icaro.is_on_floor() and partida.placar.altura_maxima() < 0.5, "sem o Espaço, Ícaro fica parado na plataforma")
+	Input.action_press("mover_direita")
+	await physics_frame
+	await physics_frame
+	Input.action_release("mover_direita")
+	await create_timer(0.4).timeout
+	confere(tutorial.licao_atual == "pular", "andar ensina a próxima: pular (Espaço)")
+	icaro.velocity = Vector3.ZERO
+	icaro.position = Vector3(0.0, 0.3, 0.0)
+	await create_timer(0.3).timeout
 	var alto := await _medir_pulo(icaro, 0.6)
 	var baixo := await _medir_pulo(icaro, 0.05)
 	confere(alto > 2.5, "o Espaço segurado pula alto (%.1f m)" % alto)
 	confere(baixo > 0.3 and baixo < alto * 0.6, "soltar o Espaço cedo pula mais baixo (%.1f m contra %.1f m)" % [baixo, alto])
+	confere(tutorial.licao_atual == "atirar", "pular ensina a próxima: atirar (clique)")
+	icaro._atirar()
+	await process_frame
+	confere(tutorial.licao_atual == "pausar", "atirar ensina a próxima: pausar (Esc)")
+	await _tecla(KEY_ESCAPE)
+	await _tecla(KEY_ESCAPE)
+	confere(not partida.tutorial.precisa_ensinar("pausar") and not paused, "pausar e continuar ensina o Esc")
 	confere(jogo.get_node("Plataformas").get_child_count() > 8, "plataformas criadas acima")
 
 	# A antecipação da câmera só desloca a imagem: a altura da câmera (que decide a queda)
@@ -87,7 +105,6 @@ func _rodar() -> void:
 	icaro.position = Vector3(0.0, 0.3, 0.0)
 
 	# Tutorial: a lição do dash aparece depois de alguns pulos e some ao usar o dash.
-	var tutorial: Node = jogo.get_node("Hud/Tutorial")
 	_tirar_inimigos_sorteados(jogo)
 	for i in Ajustes.PULOS_ANTES_DAS_LICOES_DE_ASA:
 		if tutorial.licao_atual == "dash":
@@ -385,12 +402,17 @@ func _rodar() -> void:
 
 	confere(current_scene.get_node_or_null("MarcaDeAltura") != null, "a partida nova mostra a marca do recorde")
 	await create_timer(0.5).timeout
+	confere(Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("dash") == false, "o que o tutorial ensinou ficou no arquivo")
+	current_scene.get_node("MenuDePausa").abrir()
+	current_scene.get_node("MenuDePausa").refazer_tutorial()
+	await process_frame
+	confere(not paused and current_scene.get_node("Hud/Tutorial").licao_atual == "andar" and Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("dash"),
+		"refazer o tutorial (pausa) começa de novo pela lição de andar")
 	current_scene.get_node("MenuDePausa").abrir()
 	current_scene.get_node("MenuDePausa").voltar_ao_menu_inicial()
 	confere(await _esperar_cena("TelaInicial") and not paused, "o menu de pausa volta ao menu inicial")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
-	confere(Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("dash") == false, "o que o tutorial ensinou ficou no arquivo")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DO_TUTORIAL))
 	print("\n%s" % ("fumaça ok" if _falhas == 0 else "%d etapa(s) falharam" % _falhas))
 	quit(0 if _falhas == 0 else 1)
