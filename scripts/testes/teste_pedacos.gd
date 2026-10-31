@@ -73,3 +73,11 @@ func teste_depois_de_uma_instavel_a_proxima_nao_e_movel() -> void:
 			for i in range(1, lista.size()):
 				verdadeiro(not (lista[i - 1]["tipo"] == "instavel" and lista[i]["tipo"] == "movel"),
 					"fase %d, %s: %s → %s" % [fase, pedaco["nome"], lista[i - 1], lista[i]])
+
+
+func teste_a_largura_da_regra_e_a_das_plataformas() -> void:
+	for cena in ["fixa", "movel", "instavel", "pula_pula"]:
+		var plataforma: Node = load("res://scenes/plataformas/plataforma_%s.tscn" % cena).instantiate()
+		var forma := (plataforma.get_node("Colisao") as CollisionShape3D).shape as BoxShape3D
+		quase_igual(forma.size.x, 2.0 * Alcance.MEIA_LARGURA, "largura da plataforma %s" % cena)
+		plataforma.free()

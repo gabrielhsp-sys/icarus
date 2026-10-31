@@ -65,7 +65,7 @@ vertical).
 ### Pedaços e fases
 
 As fases são montadas com pedaços desenhados à mão (`scripts/logica/pedacos.gd`; termos no
-glossário de [`REWORK.md`](REWORK.md#glossário)). Cada pedaço tem 30 m de altura, começa numa
+glossário de [`REWORK.md`](REWORK.md#glossário)). Todo pedaço tem a mesma altura (`Pedacos.ALTURA`), começa numa
 plataforma fixa em (0, 0) e termina numa plataforma que alcança a entrada do próximo. A cada
 partida, `Fases.montar` sorteia `PEDACOS_POR_FASE` pedaços de cada fase, sem repetir o mesmo em
 seguida, e espelha alguns (x → −x). Cada lugar de inimigo recebe um inimigo com a chance da fase
@@ -219,7 +219,9 @@ de verdade: ombro e quadril na média dos 10% de vértices mais altos do membro 
 em que o modelo foi feito. O lado esquerdo vem espelhado no modelo (escala negativa); a rotação dos
 clipes é composta com esse espelhamento. Ao reexportar o `.glb`: trilhas NLA, sem a otimização que
 apaga canais parados, e os mesmos nomes. Os testes `teste_modelo_do_icaro.gd` (troca de clipe sem
-pulo de pose) e `teste_olhos_do_icaro.gd` (os dois olhos com as faces para fora) conferem o modelo.
+pulo de pose) e `teste_olhos_do_icaro.gd` (os dois olhos com as faces para fora) conferem o modelo
+e dependem de mais três nomes: o nó `Modelo/AnimationPlayer` da cena do modelo, a peça `Braço_Dir`
+e a malha `Olhos`. Um modelo novo sem esses nomes quebra só esses testes, não o jogo.
 
 ### A cor provisória do fundo por um PNG
 

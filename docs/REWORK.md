@@ -209,7 +209,7 @@ Lista viva para a apresentação; cada etapa acrescenta o que implementou.
 
 Música e efeitos sonoros para tudo: cada ação, inimigo, menu, fase e chefe. Vale material pronto de
 licença livre (CC0 de preferência; CC-BY com crédito) ou gerado do zero. Fonte e licença de tudo em
-`docs/CREDITOS.md`.
+[`CREDITOS.md`](CREDITOS.md).
 
 ## Modelos
 
@@ -258,8 +258,8 @@ inimigos e cronometra as plataformas móveis.
 
 **Por que o robô morria antes:** o pula-pula lançava Ícaro a 8,7 m; a câmera subia junto e nunca
 desce; a próxima plataforma, 2 m acima da base, ficava abaixo da borda da tela. A regra de alcance
-nova conta isso: depois do topo do salto, Ícaro só pode cair até a borda de baixo da tela, menos
-0,5 m de folga (4,8 m com a câmera atual).
+nova conta isso: a plataforma de destino tem de ficar à vista com Ícaro no topo do salto, acima da
+borda de baixo da tela com 0,5 m de folga (até 3,8 m abaixo do topo, com a câmera atual).
 
 **A conta dos 12 minutos.** Num pedaço, o tempo de jogo perfeito é a soma do tempo de voo de cada
 salto (do quique até pousar na próxima, já descendo: `(v + √(v² − 2·g·Δy)) / g`) mais 0,75 s por

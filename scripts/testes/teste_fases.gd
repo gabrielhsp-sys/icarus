@@ -76,3 +76,11 @@ func teste_inimigos_e_itens_ficam_na_altura_da_sua_fase() -> void:
 	for lista in ["inimigos", "itens"]:
 		for coisa in fases[lista]:
 			verdadeiro(coisa["y"] >= coisa["fase"] * 270.0 and coisa["y"] <= (coisa["fase"] + 1) * 270.0, "%s %s" % [lista, coisa])
+
+
+func teste_cada_lista_sai_de_baixo_para_cima() -> void:
+	# O gerador cria na ordem das listas e para no primeiro item acima da tela.
+	var fases := _montar(13)
+	for lista in ["plataformas", "inimigos", "itens"]:
+		for i in range(1, fases[lista].size()):
+			verdadeiro(fases[lista][i]["y"] >= fases[lista][i - 1]["y"], "%s em ordem no item %d" % [lista, i])

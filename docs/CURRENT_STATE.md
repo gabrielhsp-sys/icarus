@@ -4,34 +4,20 @@ Atualizado em: 2026-10-31
 
 ## Escopo e engine
 
-- escopo: **DECIDIDO (grupo)** em 2026-09-25, sujeito a alteração — [`GROUP_SCOPE.md`](GROUP_SCOPE.md)
-  e o complemento [`GROUP_SCOPE_COMPLEMENT.md`](GROUP_SCOPE_COMPLEMENT.md), que vale onde os dois
-  diferem ([`DECISIONS.md`](DECISIONS.md) G-004 a G-011)
-- o jogo: subida vertical contínua, **sem fases** e sem checkpoint; o cenário de fundo muda ao
-  longo da subida (Terra/Creta, Cidade, Subida para o céu, Nuvens, Céu). Salto automático; A e D
-  movem Ícaro; clique do mouse dispara flechas; câmera em perspectiva (G-014); sem limite de tempo
-  (G-016). Três poderes temporários: velocidade, pulo alto e escudo (G-017). Inimigo que encosta
-  tira pontos, empurra Ícaro para baixo e o deixa invulnerável por um instante; sem barra de vida
-  (G-018). Cair leva a uma tela preta e ao reinício, sem tela de derrota (G-020). **Não existe
-  vitória**: ao chegar ao céu, cutscene final de Ícaro caindo de costas com as asas queimando,
-  depois créditos e score (G-019)
-- 3D: Ícaro, plataformas e inimigos são objetos 3D; os cenários de fundo são 2D (G-004)
-- estilo visual: low poly cartoon, referência Mario 64, só de estilo (G-021)
-- assets: modelos em `.glb`, nome minúsculo sem espaço, 1 unidade = 1 metro (G-015); um fundo PNG
-  1920×1080 por cenário, troca com fade (G-022); sons autorais de Gabriel, no FL Studio (G-024).
-  Pastas e resumo de uso: [README → Guia rápido](../README.md#guia-rápido)
-- engine e linguagem: **Godot 4 + GDScript**, DECIDIDO (grupo) por delegação — [`DECISIONS.md`](DECISIONS.md) G-002;
-  o complemento do grupo também a registra
-- versão do projeto: **Godot 4.7.2**, a mesma para todos
-- trabalho em branch por integrante (G-011); Gabriel e Guilherme Falcucci revisam e aprovam os
-  Pull Requests (G-012)
-- equipes (G-013, G-023): Modelos 3D (Danilo e Luiz, com as animações de Ícaro e da plataforma
-  quebrando), Visual 2D (Diogo e Gabriela), Programação (Gabriel e Guilherme Falcucci), Sons
-  (Gabriel)
-- 1 pendência do grupo: inimigos (tipo, quantidade e movimento), que a equipe de Modelos 3D decide
-  — [`GROUP-DECISIONS.md`](GROUP-DECISIONS.md#pendente)
-- guia para integrantes novos (Windows, Git, Godot 4.7.2, branch e Pull Request):
-  [`COMO-COMECAR.md`](COMO-COMECAR.md)
+- **desde 2026-10-31, Gabriel desenvolve sozinho e o design é o de [`REWORK.md`](REWORK.md)**
+  (G-025): roguelite de subida em 5 fases (Terra/Creta, Cidade, Subida, Nuvens, Céu) montadas com
+  pedaços sorteados, chefe Sol, dois finais, bênçãos, relíquias, Oficina, Conquistas e tutorial em
+  Creta. O que o rework substituiu das decisões do grupo está em G-025 de
+  [`DECISIONS.md`](DECISIONS.md); o histórico do grupo fica em [`GROUP-DECISIONS.md`](GROUP-DECISIONS.md)
+- etapa atual: **0, fundação**, feita na branch local `rework/fundacao` (sem push, como manda o
+  rework). Próxima: etapa 1, a fatia vertical em Creta
+- **PENDENTE (Gabriel):** a mecânica central (penas nas asas como vida, corações, ou penas mais
+  sequência sem dano) e se a relíquia achada fica guardada entre partidas. Até a mecânica central,
+  vale o contato do protótipo (G-018)
+- continuam valendo: Godot 4.7.2 + GDScript (G-002), Ícaro, plataformas e inimigos em 3D com fundos
+  2D (G-004), modelos `.glb` com 1 unidade = 1 metro (G-015), câmera em perspectiva (G-014), low
+  poly cartoon (G-021), janela 1920×1080
+- guia para quem vai mexer no projeto (Windows, Git, Godot 4.7.2): [`COMO-COMECAR.md`](COMO-COMECAR.md)
 
 ## Projeto — TÉCNICO
 
@@ -56,10 +42,15 @@ Atualizado em: 2026-10-31
   cutscene final e na tela inicial, pela mesma cena (`scenes/icaro/modelo_do_icaro.tscn`), que
   guarda a escala, para ele ter a altura da colisão com os pés na origem. Duas animações em loop:
   `Subindo` enquanto a velocidade vertical é positiva e `Caindo` no resto (regra em
-  `scripts/logica/animacao_do_icaro.gd`, com teste); a cutscene toca `Caindo` e as chamas pintam
-  `Asa_Dir` e `Asa_Esq`; a tela inicial toca `Subindo`. **As animações são rascunho de Gabriel**,
-  ainda sem revisão da equipe de Modelos 3D, dona das animações de Ícaro (G-023). Como trocar e de
-  quais nomes o código depende: [`ARQUITETURA.md`](ARQUITETURA.md#o-modelo-de-ícaro)
+  `scripts/logica/animacao_do_icaro.gd`, com teste), misturadas por `TRANSICAO_ENTRE_CLIPES` na
+  troca; a cutscene toca `Caindo` e as chamas pintam `Asa_Dir` e `Asa_Esq`; a tela inicial toca
+  `Subindo`. Na etapa 0 os pontos de giro foram refeitos pelos vértices, os dois clipes refeitos e
+  um olho com as faces para dentro foi virado. Como trocar e de quais nomes o código depende:
+  [`ARQUITETURA.md`](ARQUITETURA.md#o-modelo-de-ícaro)
+- subida: 25 pedaços desenhados à mão (5 por fase, `scripts/logica/pedacos.gd`), sorteados a cada
+  partida por `Fases.montar`; 9 pedaços de 30 m por fase, 1350 m até o céu. A regra de alcance
+  (`scripts/logica/alcance.gd`) confere os pedaços sem abrir o jogo. Números do ritmo e a conta dos
+  12 minutos: [`REWORK.md`](REWORK.md#ritmo-medido)
 - **apresentação provisória** (branch `feat/vibe-indie`): toon shading e contorno, paleta por
   cenário, luz e bloom na subida, game feel (squash, poeira, boing, tremor, hit stop, partículas),
   recorde salvo, marcas de altura, faixa de cenário, fonte Lilita One (OFL), frases do mito e
@@ -69,8 +60,10 @@ Atualizado em: 2026-10-31
 - recorde em `user://recorde.cfg` (onde fica em cada sistema:
   [`ARQUITETURA.md`](ARQUITETURA.md#onde-fica-o-recorde))
 - sons: 10 nomes prontos para arquivos em `assets/audio/`; nenhum som ainda (silêncio)
-- música tema (`assets/audio/musica_tema.ogg`, 4 min 9 s, do FL Studio, G-024) tocando da tela
-  inicial aos créditos, sem recomeçar na troca de cena. Loop decidido por Gabriel em 2026-09-28:
+- música tema (`assets/audio/musica_tema.ogg`, 4 min 9 s, de Gabriel, no FL Studio) tocando da tela
+  inicial aos créditos, sem recomeçar na troca de cena. Normalizada na etapa 0 para −16,0 LUFS
+  integrado e pico real de −1,6 dBTP (antes −31,3 LUFS e −15,4 dBTP), a partir do `.ogg`; o mp3
+  original não está no projeto. Loop decidido por Gabriel em 2026-09-28:
   repete o arquivo inteiro, e o silêncio de 1,2 s do fim foi cortado no próprio `.ogg`, então o
   fade-out emenda direto no fade-in
 - fundos: 5 nomes prontos para PNG em `assets/textures/`; nenhum PNG ainda (degradê provisório)
@@ -80,19 +73,20 @@ Atualizado em: 2026-10-31
 - Git LFS para `*.blend`, `*.glb`, `*.png`, `*.jpg`, `*.jpeg`, `*.wav`, `*.ogg`, `*.mp3`, `*.ttf`,
   `*.otf` e `*.fbx`, verificado com `git check-attr`
 
-### Padrões provisórios da Programação
+### Padrões provisórios
 
-O grupo não decidiu estes pontos. Estão implementados para o protótipo funcionar e podem mudar:
+Implementados para o protótipo funcionar; desde G-025 são decisões de Gabriel e mudam nas próximas
+etapas do rework:
 
-- inimigo genérico: um tipo só, andando de um lado para o outro (tipo, quantidade e movimento são
-  a pendência da equipe de Modelos 3D)
+- inimigo genérico: um tipo só, andando de um lado para o outro (os inimigos de cada fase entram
+  nas etapas 1 e 2)
 - atirar com o botão esquerdo e com o direito do mouse; segurar o botão atira de novo a cada
   intervalo; a flecha vai na direção do cursor
 - plataformas atravessáveis por baixo; Ícaro não passa das bordas laterais
 - um poder por vez: pegar outro item substitui o poder ativo
 - cada inimigo causa um contato por encontro (ao começar a encostar), não um por quadro
 - o score nunca fica abaixo de zero
-- os 5 cenários dividem a subida em trechos iguais
+- as 5 fases têm a mesma altura (9 pedaços de 30 m)
 - o som `asas` toca quando Ícaro começa a andar para o lado e no início da cutscene final
 - os créditos listam a divisão de tarefas (G-013); "Voltar ao início" volta à tela inicial
 - ESC fecha o jogo em qualquer tela
@@ -102,13 +96,12 @@ O grupo não decidiu estes pontos. Estão implementados para o protótipo funcio
   para o empurrão de G-018 ter efeito
 - toda a apresentação e a meta da branch `feat/vibe-indie` (tabela em `ARQUITETURA.md`)
 
-### Para o grupo aprovar
+### Para Gabriel aprovar
 
 - o texto curto sobre a tela preta ao cair (altura e recorde); G-020 fala só de tela preta e
   reinício. Desliga com `TEXTO_NA_TELA_PRETA = false`
 - as frases do mito em `scripts/textos.gd` (desliga com `FRASES = false`)
-- as animações `Subindo` e `Caindo` do `icaro.glb` e quando cada uma toca (equipe de Modelos 3D,
-  G-023)
+- as animações `Subindo` e `Caindo` refeitas na etapa 0, e o ritmo novo, jogando
 - a fonte Lilita One (OFL) e o estilo toon com contorno
 
 ## Validação — TÉCNICO (verificado)
@@ -117,6 +110,24 @@ Desde 2026-10-22 a validação roda no Windows com WSL2, usando o Godot 4.7.2 in
 (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`),
 e não mais com o Godot do Flathub no Fedora. Em 2026-10-30, nessa instalação, `--quit`, os testes
 de regra e o teste de fumaça deram o mesmo resultado descrito abaixo.
+
+Em 2026-10-31, etapa 0 do rework (branch `rework/fundacao`):
+
+- `--headless --path . --quit`: código 0, só com o aviso de áudio ao fechar já aceito
+- `rodar_testes.gd`: 55 testes de regra (20 novos), 0 falhas, código 0
+- `fumaca_fluxo.gd`: 31 etapas, "fumaça ok", código 0, sem mudar nenhuma etapa
+- `icaro.glb` refeito: validado (`validate_glb.py`), mesmos 16 nós, 21 materiais e 2 clipes; nas
+  poses extremas de `Subindo` e `Caindo` todo membro cruza o corpo, com a junta a no máximo 0,011
+  unidade dele (antes os braços nunca encostavam e ficavam a até 0,52); renders de perto de ombros e
+  quadris, de frente e de lado, fora do repositório
+- sondas temporárias no jogo: giro máximo de um membro num quadro no topo do salto, de 89° para 15°;
+  altura do pulo medida 3,30 m; com o `icaro.glb` antigo um olho aparecia coberto pela cor do
+  contorno, com o novo os dois aparecem; robô jogando a subida nova a 2,0 m/s (antes 2,8 m/s, mas
+  morrendo antes de 225 m em 6 de 6 corridas)
+- música medida com `ffmpeg` (`ebur128`): −16,0 LUFS, −1,6 dBTP
+- quadros gravados com janela (`--write-movie`, numa pasta temporária já apagada): Ícaro de perto
+  passando por `Subindo` e `Caindo`, com os ombros presos e os dois olhos; a subida de longe, com as
+  plataformas espaçadas, itens e pula-pula
 
 Em 2026-10-31, depois de juntar o modelo de Ícaro numa cena só (`modelo_do_icaro.tscn`):
 
@@ -166,8 +177,7 @@ ajudam ou cansam, a leitura do HUD e das faixas, e o desempenho em computadores 
 
 ## Próximos passos
 
-- equipe de Modelos 3D: decidir os inimigos (a única [pendência](GROUP-DECISIONS.md#pendente)),
-  revisar as animações de Ícaro e trocar as outras formas provisórias pelos `.glb`
-- equipe de Visual 2D: os 5 fundos, as telas e os itens de poder
-- Sons: os 10 arquivos de som
-- Programação: ajustar os números jogando
+- Gabriel: decidir a mecânica central e a relíquia entre partidas (**PENDENTE (Gabriel)** em
+  [`REWORK.md`](REWORK.md)); jogar a etapa 0 e ajustar os números de `scripts/ajustes.gd`
+- etapa 1 do rework: a fatia vertical em Creta (mecânica central, dash, asas, planar, tutorial, 4 a
+  6 bênçãos, guardas, visual, sons)

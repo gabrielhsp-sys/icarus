@@ -1,5 +1,47 @@
 # Changelog
 
+## 2026-10-31 — rework, etapa 0: fundação
+
+- **Gabriel assumiu o desenvolvimento** (G-025). O design que vale é o de
+  [`REWORK.md`](REWORK.md), com glossário (partida, fase, pedaço, bênção, relíquia, carga de asa),
+  a mecânica central ainda **PENDENTE (Gabriel)** e as 6 etapas. G-025 compara o rework com cada
+  decisão do grupo e marca as substituídas; `CLAUDE.md` e `GROUP-DECISIONS.md` passam a apontar
+  para o `REWORK.md`
+- **Ícaro, braços soltos:** as animações giravam cada peça em volta do centro da caixa que a
+  envolve, longe do ombro. No `icaro.glb`, os pontos de giro foram refeitos pelos vértices (ombro e
+  quadril: média dos 10% mais altos do membro pendendo; pescoço: 10% mais baixos da cabeça; asa:
+  10% mais perto do centro do corpo), medidos na pose em que o modelo foi feito. `Subindo` (12
+  quadros) e `Caindo` (16 quadros) refeitos com a mesma intenção; o lado esquerdo compõe a rotação
+  nova com o espelhamento do modelo. Nas poses extremas, todo membro encosta no corpo (antes os
+  braços ficavam a até 0,52 unidade do tronco). Nenhum ângulo precisou ser reduzido. Nomes de nós
+  e clipes iguais
+- **pulo truncado:** a troca seca de `Subindo` para `Caindo` no topo do salto girava um membro 89°
+  num quadro. Agora os clipes se misturam por `TRANSICAO_ENTRE_CLIPES` (16° por quadro no topo)
+- **olho escuro:** um dos olhos da malha `Olhos` vinha com as faces para dentro; com a escala
+  espelhada do nó, ele sumia pela frente e mostrava a casca do contorno da cabeça por dentro. Não
+  era o contorno do PR #6 (sem ele o olho continuava escuro). O olho foi virado no `icaro.glb`
+- **música tema** normalizada: de −31,3 LUFS e pico de −15,4 dBTP para −16,0 LUFS e −1,6 dBTP, com
+  o mesmo número de amostras, o loop do arquivo inteiro e o corte do silêncio final. Ainda não há
+  efeitos sonoros no projeto (os 10 ganchos tocam silêncio), então `VOLUME_DA_MUSICA` ficou em 0
+- **ritmo:** Ícaro mais lento e flutuante (salto 9 m/s, gravidade 12 m/s², 1,5 s no ar), com
+  aceleração e frenagem no ar e câmera mais suave. A geração aleatória deu lugar a 25 pedaços
+  desenhados à mão (5 por fase, `scripts/logica/pedacos.gd`), sorteados a cada partida
+  (`Fases.montar`): 9 pedaços de 30 m por fase, 1350 m até o céu, cerca de 11,4 min de jogo
+  perfeito. Menos inimigos nas fases baixas. Tabelas antes/depois e a conta em
+  [`REWORK.md`](REWORK.md#ritmo-medido)
+- **regra de alcance** (`scripts/logica/alcance.gd`): de uma plataforma, Ícaro chega à próxima com o
+  salto automático, o controle no ar e a câmera que não desce? Roda sobre os dados dos pedaços, sem
+  abrir o jogo
+- testes novos (20): regra de alcance, pedaços (alcance, espaçamento, bordas, instável antes de
+  móvel, largura igual à das cenas), sorteio das fases (incluindo a ordem das listas), troca de
+  clipe sem pulo de pose e os dois olhos com as faces para fora. O teste de fumaça não precisou
+  mudar
+- itens de poder: deixaram de nascer por sorteio a cada plataforma; cada pedaço tem os seus lugares
+- `docs/CREDITOS.md` com os assets que já existem
+- `ajustes.gd`: saíram os números da geração aleatória (distâncias, pesos e chances por plataforma);
+  entraram `ACELERACAO_LATERAL`, `FRENAGEM_LATERAL`, `TRANSICAO_ENTRE_CLIPES`, `PEDACOS_POR_FASE`,
+  `CHANCE_DE_INIMIGO_POR_FASE` e `CHANCE_DE_ESPELHAR_O_PEDACO`; `ALTURA_DO_CEU` passou a sair dos pedaços
+
 ## 2026-10-31 — o modelo de Ícaro numa cena só
 
 - `scenes/icaro/modelo_do_icaro.tscn` (classe `ModeloDoIcaro`): o `icaro.glb` com a escala 0,298 e

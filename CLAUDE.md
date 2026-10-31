@@ -13,7 +13,7 @@ Leia só o que a tarefa pedir.
   `docs/DECISIONS.md`
 - pastas e padrões de assets (`.glb`, fundos PNG 1920×1080, sons), estilo visual e quem faz o
   quê: `README.md`, "Guia rápido"
-- registro de decisões: `docs/DECISIONS.md` (decisões novas entram no fim)
+- registro de decisões: `docs/DECISIONS.md` (decisões novas entram no fim); créditos: `docs/CREDITOS.md`
 - estado atual e mudanças: `docs/CURRENT_STATE.md`, `docs/CHANGELOG.md`
 - cenas, scripts, números de ajuste (`scripts/ajustes.gd`), efeitos e como desligar, e testes:
   `docs/ARQUITETURA.md`; referências de game feel: `docs/GAME-FEEL.md`

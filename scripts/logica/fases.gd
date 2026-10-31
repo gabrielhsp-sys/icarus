@@ -27,7 +27,7 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 			anterior = escolhido
 			var pedaco: Dictionary = Pedacos.FASES[fase][escolhido]
 			nomes.append(pedaco["nome"])
-			var lado := -1.0 if sorteio.randf() < 0.5 else 1.0
+			var lado := -1.0 if sorteio.randf() < Ajustes.CHANCE_DE_ESPELHAR_O_PEDACO else 1.0
 			for p in pedaco["plataformas"]:
 				plataformas.append({"tipo": p[0], "x": p[1] * lado, "y": base + p[2], "fase": fase})
 			for lugar in pedaco["inimigos"]:

@@ -50,6 +50,7 @@ const PEDACOS_POR_FASE := 9
 const ALTURA_DO_CEU := 5 * PEDACOS_POR_FASE * Pedacos.ALTURA  ## 5 fases; chegar aqui leva à cutscene final
 ## Chance de cada lugar de inimigo de um pedaço receber um inimigo, por fase (Creta … Céu).
 const CHANCE_DE_INIMIGO_POR_FASE := [0.15, 0.35, 0.55, 0.75, 0.9]
+const CHANCE_DE_ESPELHAR_O_PEDACO := 0.5     ## o pedaço sai com x → -x (o alcance não muda)
 const EXPOENTE_DA_DIFICULDADE := 1.0     ## 1 = cresce em linha reta; 2 = mais fácil no começo
 ## Velocidades no chão e no céu; no meio, conforme a altura.
 const VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_COMECO := 1.2

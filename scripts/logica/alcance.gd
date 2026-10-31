@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Folga de altura para pousar: a física roda em passos e Ícaro precisa passar do topo.
 const FOLGA_DE_ALTURA := 0.4
-const MEIA_LARGURA := 1.5        ## das plataformas (todas têm 3 m)
+const MEIA_LARGURA := 1.5        ## das plataformas (todas têm 3 m; teste_pedacos confere nas cenas)
 const POUSO_PARA_DENTRO := 0.5   ## Ícaro tem de pousar pelo menos isto para dentro da borda
 const FOLGA_LATERAL := 0.9       ## usa só 90% do que Ícaro anda no ar
 const FOLGA_DA_QUEDA := 0.5      ## metros antes da borda de baixo da tela
@@ -29,11 +29,11 @@ func _init(salto_: float, gravidade_: float, lateral_: float, aceleracao_: float
 	queda_permitida = queda_permitida_
 
 
-## A regra com a física do jogo (Ajustes). A câmera nunca desce: Ícaro pode cair abaixo do topo
-## do salto até a borda de baixo da tela, menos uma folga.
+## A regra com a física do jogo (Ajustes). A câmera nunca desce: a plataforma de destino tem de
+## ficar à vista, acima da borda de baixo da tela com Ícaro no topo do salto, com uma folga.
 static func do_jogo() -> Alcance:
 	var meia_altura_da_tela := Ajustes.DISTANCIA_DA_CAMERA * tan(deg_to_rad(Ajustes.CAMPO_DE_VISAO_DA_CAMERA / 2.0))
-	var queda := meia_altura_da_tela - Ajustes.CAMERA_ACIMA_DE_ICARO + Ajustes.MARGEM_DA_QUEDA - FOLGA_DA_QUEDA
+	var queda := meia_altura_da_tela - Ajustes.CAMERA_ACIMA_DE_ICARO - FOLGA_DA_QUEDA
 	return Alcance.new(Ajustes.VELOCIDADE_DO_SALTO, Ajustes.GRAVIDADE, Ajustes.VELOCIDADE_LATERAL,
 		Ajustes.ACELERACAO_LATERAL, queda, Ajustes.MULTIPLICADOR_DO_PULA_PULA)
 
