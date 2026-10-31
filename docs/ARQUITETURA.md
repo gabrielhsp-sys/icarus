@@ -55,7 +55,9 @@ As regras ficam em `scripts/logica/`, separadas das cenas, e têm testes: `placa
 `poderes.gd` (os três poderes), `contato.gd` (inimigo que encosta, escudo, invulnerabilidade),
 `dificuldade.gd` (curva de dificuldade), `cenarios.gd` (qual cenário em cada altura),
 `recorde.gd` e `arquivo_de_recorde.gd` (recorde e o arquivo onde ele fica), `marcas.gd` (marcas a
-superar, cada uma avisa uma vez) e `contador_animado.gd` (score subindo aos poucos no HUD).
+superar, cada uma avisa uma vez), `contador_animado.gd` (score subindo aos poucos no HUD) e
+`animacao_do_icaro.gd` (qual animação do modelo de Ícaro toca: Subindo ou Caindo, pela velocidade
+vertical).
 
 ## Onde mudar os números
 
@@ -162,13 +164,29 @@ A origem do modelo tem de ficar onde a forma provisória estava: **nos pés** de
 das plataformas. A colisão (nó `Colisao`) continua a mesma; se o modelo novo tiver outro tamanho,
 ajuste também a forma dela.
 
-Todas as formas provisórias já são `.glb` low poly feitos por script no Blender, em
-`assets/models/_provisorio/`: Ícaro (`icaro_provisorio.glb`), as quatro plataformas
-(`plataforma_fixa.glb`, `plataforma_movel.glb`, `plataforma_instavel.glb`,
-`plataforma_pula_pula.glb`), o inimigo genérico (`inimigo_provisorio.glb`) e a flecha
-(`flecha_provisoria.glb`). A cutscene final usa o modelo de Ícaro e pinta de cor de fogo as malhas
-cujo nome começa com `asa_`. No modelo novo de Ícaro, comece o nome das asas com `asa_`; com outros
-nomes, a cutscene roda, mas as asas não ficam cor de fogo.
+As formas provisórias são `.glb` low poly feitos por script no Blender, em
+`assets/models/_provisorio/`: as quatro plataformas (`plataforma_fixa.glb`, `plataforma_movel.glb`,
+`plataforma_instavel.glb`, `plataforma_pula_pula.glb`), o inimigo genérico
+(`inimigo_provisorio.glb`) e a flecha (`flecha_provisoria.glb`). O Ícaro provisório
+(`icaro_provisorio.glb`) continua na pasta, mas nenhuma cena o usa mais.
+
+### O modelo de Ícaro
+
+Ícaro já usa o modelo da equipe de Modelos 3D, `assets/models/icaro.glb`, no jogo, na cutscene final
+e na tela inicial. Ele foge do passo a passo acima num ponto: o script de Ícaro mexe na escala e na
+rotação de `Visual` (amassa/estica e inclinação), então `Visual` é um `Node3D` vazio e o `.glb`
+entra como filho dele, com o nome `Modelo`. A escala e o deslocamento ficam no `Transform` de
+`Modelo`, para o modelo ter a altura da colisão (1,6) com os pés na origem. Se a equipe reexportar
+com outro tamanho ou outra origem, ajuste esse `Transform` nas três cenas
+(`scenes/icaro/icaro.tscn`, `scenes/cutscene/cutscene_final.tscn`, `scenes/telas/tela_inicial.tscn`).
+
+O código depende destes nomes do modelo:
+
+- as animações `Subindo` e `Caindo`, no `AnimationPlayer` que o Godot cria ao importar. Elas tocam
+  em loop (ligado por código em `animacao_do_icaro.gd`); no jogo, `Subindo` enquanto Ícaro sobe e
+  `Caindo` no resto, na cutscene `Caindo` e na tela inicial `Subindo`;
+- as asas, cujo nome começa com `Asa_` (`Asa_Dir` e `Asa_Esq`): a cutscene final pinta essas malhas
+  de cor de fogo. Com outros nomes, a cutscene roda, mas as asas não ficam cor de fogo.
 
 ### A cor provisória do fundo por um PNG
 

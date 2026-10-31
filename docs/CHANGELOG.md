@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-10-30 — Ícaro com o modelo da equipe 3D, animado
+
+- `assets/models/icaro.glb` (equipe de Modelos 3D) no lugar do Ícaro provisório, no jogo, na
+  cutscene final e na tela inicial. `Visual` virou um `Node3D` que continua recebendo
+  amassa/estica, inclinação e piscada; o modelo entra como filho `Modelo`, com escala 0,298 na
+  instância (altura 5,37 pelos vértices para 1,6, a da colisão) e os pés na origem. Colisão,
+  física e `scripts/ajustes.gd` não mudaram
+- animações `Subindo` e `Caindo` em loop (ligado por código): `AnimacaoDoIcaro.clipe(velocidade
+  vertical)` escolhe o clipe, com 2 testes de regra novos, e o jogo só troca quando o nome muda.
+  Rascunho de Gabriel, aguardando a equipe de Modelos 3D (G-023)
+- cutscene final: toca `Caindo` e as chamas pintam `Asa_Dir` e `Asa_Esq` (antes procurava `asa_*`,
+  nome do provisório). Tela inicial: toca `Subindo`, e para junto com `TELA_INICIAL_ANIMADA`
+
 ## 2026-09-28 — música tema
 
 - música tema `assets/audio/musica_tema.ogg` (Vorbis q5, feita de um único `.mp3`) no gancho

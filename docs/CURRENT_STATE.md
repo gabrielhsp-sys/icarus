@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em: 2026-09-28
+Atualizado em: 2026-10-30
 
 ## Escopo e engine
 
@@ -44,13 +44,22 @@ Atualizado em: 2026-09-28
   `mover_esquerda` (A), `mover_direita` (D) e `atirar` (botão esquerdo **e** direito do mouse);
   nomes das camadas de física
 - mundo 3D travado no plano do jogo (z = 0), câmera em perspectiva que só sobe (G-014)
-- uma cena por elemento; cada elemento 3D tem um nó `Visual` com a forma provisória
+- uma cena por elemento; cada elemento 3D tem um nó `Visual` com a forma provisória, menos Ícaro,
+  que já usa o modelo da equipe 3D (abaixo)
 - todos os números de ajuste da jogabilidade em `scripts/ajustes.gd` — valores iniciais, para
   testar e mudar; as animações provisórias têm os números no próprio script
 - regras sem cena em `scripts/logica/`, com testes em `scripts/testes/`
 - formas provisórias low poly feitas por script no Blender, em `assets/models/_provisorio/` (Git
-  LFS): Ícaro (1,61 m, origem nos pés), as quatro plataformas chanfradas (topo em y = 0), o
-  inimigo genérico com olhos e a flecha
+  LFS): as quatro plataformas chanfradas (topo em y = 0), o inimigo genérico com olhos e a flecha.
+  O Ícaro provisório ficou na pasta, sem uso
+- Ícaro: modelo da equipe de Modelos 3D, `assets/models/icaro.glb` (Git LFS, 16 nós), no jogo, na
+  cutscene final e na tela inicial. A escala fica na instância (`Visual/Modelo`), para ele ter a
+  altura da colisão com os pés na origem. Duas animações em loop: `Subindo` enquanto a velocidade
+  vertical é positiva e `Caindo` no resto (regra em `scripts/logica/animacao_do_icaro.gd`, com
+  teste); a cutscene toca `Caindo` e as chamas pintam `Asa_Dir` e `Asa_Esq`; a tela inicial toca
+  `Subindo`. **As animações são rascunho de Gabriel**, ainda sem revisão da equipe de Modelos 3D,
+  dona das animações de Ícaro (G-023). Como trocar e de quais nomes o código depende:
+  [`ARQUITETURA.md`](ARQUITETURA.md#o-modelo-de-ícaro)
 - **apresentação provisória** (branch `feat/vibe-indie`): toon shading e contorno, paleta por
   cenário, luz e bloom na subida, game feel (squash, poeira, boing, tremor, hit stop, partículas),
   recorde salvo, marcas de altura, faixa de cenário, fonte Lilita One (OFL), frases do mito e
@@ -98,6 +107,8 @@ O grupo não decidiu estes pontos. Estão implementados para o protótipo funcio
 - o texto curto sobre a tela preta ao cair (altura e recorde); G-020 fala só de tela preta e
   reinício. Desliga com `TEXTO_NA_TELA_PRETA = false`
 - as frases do mito em `scripts/textos.gd` (desliga com `FRASES = false`)
+- as animações `Subindo` e `Caindo` do `icaro.glb` e quando cada uma toca (equipe de Modelos 3D,
+  G-023)
 - a fonte Lilita One (OFL) e o estilo toon com contorno
 
 ## Validação — TÉCNICO (verificado)
@@ -106,6 +117,21 @@ Desde 2026-10-22 a validação roda no Windows com WSL2, usando o Godot 4.7.2 in
 (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`),
 e não mais com o Godot do Flathub no Fedora. Em 2026-10-30, nessa instalação, `--quit`, os testes
 de regra e o teste de fumaça deram o mesmo resultado descrito abaixo.
+
+Em 2026-10-30, depois da troca do Ícaro pelo `icaro.glb` (branch `feat/icaro-animado`):
+
+- `--headless --path . --quit`: código 0, só com o aviso de áudio ao fechar já aceito
+- `rodar_testes.gd`: 35 testes de regra (2 novos, da animação de Ícaro), 0 falhas, código 0
+- `fumaca_fluxo.gd`: 31 etapas, "fumaça ok", código 0
+- sonda temporária no jogo: modelo com 1,600 de altura pelos vértices (a cápsula tem 1,6), pés e
+  centro na origem; em 480 quadros de pulos, o clipe tocando sempre bateu com a regra, 14 trocas e
+  nenhum reinício no meio de um clipe; os dois clipes repetem; na cutscene, `Asa_Dir` e `Asa_Esq`
+  ficam cor de fogo
+- quadros gravados com janela (`--write-movie`): tela inicial, subida e queda com as duas poses,
+  inclinação ao andar, amassa no pouso, piscada depois do dano, aura e rastro do poder, troca para
+  Cidade e Céu, cutscene com fogo, frase final e créditos. Com `--write-movie` o teste de fumaça
+  acusa falha na passagem da cutscene para os créditos: os limites de espera dele são em tempo real
+  e a gravação deixa o tempo do jogo mais lento; nos quadros a cutscene chega aos créditos
 
 Em 2026-09-28, com Godot 4.7.2 (Flathub):
 
@@ -131,8 +157,8 @@ ajudam ou cansam, a leitura do HUD e das faixas, e o desempenho em computadores 
 
 ## Próximos passos
 
-- equipe de Modelos 3D: decidir os inimigos (a única [pendência](GROUP-DECISIONS.md#pendente)) e
-  trocar as formas provisórias pelos `.glb`
+- equipe de Modelos 3D: decidir os inimigos (a única [pendência](GROUP-DECISIONS.md#pendente)),
+  revisar as animações de Ícaro e trocar as outras formas provisórias pelos `.glb`
 - equipe de Visual 2D: os 5 fundos, as telas e os itens de poder
 - Sons: os 10 arquivos de som
 - Programação: ajustar os números jogando
