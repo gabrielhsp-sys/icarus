@@ -172,11 +172,11 @@ As formas provisórias são `.glb` low poly feitos por script no Blender, em
 
 ### O modelo de Ícaro
 
-Ícaro já usa o modelo da equipe de Modelos 3D, `assets/models/icaro.glb`, no jogo, na cutscene final
+Ícaro já usa o modelo feito por Guilherme Falcucci, `assets/models/icaro.glb`, no jogo, na cutscene final
 e na tela inicial. Ele foge do passo a passo acima num ponto: o script de Ícaro mexe na escala e na
 rotação de `Visual` (amassa/estica e inclinação), então `Visual` é um `Node3D` vazio e o `.glb`
 entra como filho dele, com o nome `Modelo`. A escala e o deslocamento ficam no `Transform` de
-`Modelo`, para o modelo ter a altura da colisão (1,6) com os pés na origem. Se a equipe reexportar
+`Modelo`, para o modelo ter a altura da colisão (1,6) com os pés na origem. Se o modelo for reexportado
 com outro tamanho ou outra origem, ajuste esse `Transform` nas três cenas
 (`scenes/icaro/icaro.tscn`, `scenes/cutscene/cutscene_final.tscn`, `scenes/telas/tela_inicial.tscn`).
 

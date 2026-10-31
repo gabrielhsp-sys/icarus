@@ -45,14 +45,14 @@ Atualizado em: 2026-10-30
   nomes das camadas de física
 - mundo 3D travado no plano do jogo (z = 0), câmera em perspectiva que só sobe (G-014)
 - uma cena por elemento; cada elemento 3D tem um nó `Visual` com a forma provisória, menos Ícaro,
-  que já usa o modelo da equipe 3D (abaixo)
+  que já usa o modelo de Guilherme Falcucci (abaixo)
 - todos os números de ajuste da jogabilidade em `scripts/ajustes.gd` — valores iniciais, para
   testar e mudar; as animações provisórias têm os números no próprio script
 - regras sem cena em `scripts/logica/`, com testes em `scripts/testes/`
 - formas provisórias low poly feitas por script no Blender, em `assets/models/_provisorio/` (Git
   LFS): as quatro plataformas chanfradas (topo em y = 0), o inimigo genérico com olhos e a flecha.
   O Ícaro provisório ficou na pasta, sem uso
-- Ícaro: modelo da equipe de Modelos 3D, `assets/models/icaro.glb` (Git LFS, 16 nós), no jogo, na
+- Ícaro: modelo de Guilherme Falcucci, `assets/models/icaro.glb` (Git LFS, 16 nós), no jogo, na
   cutscene final e na tela inicial. A escala fica na instância (`Visual/Modelo`), para ele ter a
   altura da colisão com os pés na origem. Duas animações em loop: `Subindo` enquanto a velocidade
   vertical é positiva e `Caindo` no resto (regra em `scripts/logica/animacao_do_icaro.gd`, com

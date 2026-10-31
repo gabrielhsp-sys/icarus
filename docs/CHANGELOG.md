@@ -1,8 +1,8 @@
 # Changelog
 
-## 2026-10-30 — Ícaro com o modelo da equipe 3D, animado
+## 2026-10-30 — Ícaro com o modelo de Guilherme Falcucci, animado
 
-- `assets/models/icaro.glb` (equipe de Modelos 3D) no lugar do Ícaro provisório, no jogo, na
+- `assets/models/icaro.glb` (modelo de Guilherme Falcucci) no lugar do Ícaro provisório, no jogo, na
   cutscene final e na tela inicial. `Visual` virou um `Node3D` que continua recebendo
   amassa/estica, inclinação e piscada; o modelo entra como filho `Modelo`, com escala 0,298 na
   instância (altura 5,37 pelos vértices para 1,6, a da colisão) e os pés na origem. Colisão,
