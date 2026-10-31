@@ -7,6 +7,7 @@ extends CharacterBody3D
 
 const CENA_DA_FLECHA := preload("res://scenes/flecha/flecha.tscn")
 const CENA_DO_ESCUDO_DE_BRONZE := preload("res://scenes/engenhocas/escudo_de_bronze.tscn")
+const CENA_DA_NUVEM := preload("res://scenes/cenario/nuvem_de_sombra.tscn")
 const CAMADA_DAS_PLATAFORMAS := 2
 
 ## Sem penas, Ícaro cai: não quica mais nem obedece às teclas, e a partida acaba quando ele
@@ -109,12 +110,23 @@ func luz_acertou() -> void:
 
 
 func _perder_pena() -> void:
+	if Partida.bencaos.tem(Bencaos.Deus.POSEIDON):
+		_chamar_nuvem()
 	Sons.tocar("dano")
 	Efeitos.tremer(Ajustes.TRAUMA_NO_DANO)
 	Efeitos.flash_de_dano()
 	Efeitos.pena_arrancada(global_position + Vector3(0.0, 1.2, 0.3))
 	if Partida.arrancar_pena():
 		_cair()
+
+
+## Poseidon: uma nuvem de sombra acima de Ícaro, do lado do Sol (fica parada no ar).
+func _chamar_nuvem() -> void:
+	var luz := LuzESombra.da_cena(self)
+	var rumo := luz.rumo_ao_sol() if luz != null else Vector3.UP
+	var nuvem: Node3D = CENA_DA_NUVEM.instantiate()
+	get_parent().add_child(nuvem)
+	nuvem.global_position = centro() + rumo / rumo.y * 2.2
 
 
 ## Sem penas: um último impulso e a queda, sem quicar.
@@ -250,7 +262,8 @@ func _puxar_pelo_gancho(plataforma: Plataforma) -> void:
 
 
 func _velocidade_do_dash() -> float:
-	return Ajustes.DISTANCIA_DO_DASH / Ajustes.TEMPO_DO_DASH
+	var hermes := Ajustes.DASH_DE_HERMES if Partida.bencaos.tem(Bencaos.Deus.HERMES) else 1.0
+	return Ajustes.DISTANCIA_DO_DASH * hermes / Ajustes.TEMPO_DO_DASH
 
 
 func _velocidade_lateral() -> float:
@@ -285,9 +298,15 @@ func _atirar() -> void:
 	_espera_do_tiro = Ajustes.INTERVALO_ENTRE_FLECHAS
 	var saida := _saida_da_flecha.global_position
 	var direcao := _direcao_do_cursor(camera, saida)
-	var flecha: Flecha = CENA_DA_FLECHA.instantiate()
-	get_parent().add_child(flecha)
-	flecha.lancar(saida, direcao)
+	var direcoes := [direcao]
+	if Partida.bencaos.tem(Bencaos.Deus.ARTEMIS):
+		# Ártemis: uma flecha a mais, as duas abertas para os lados da mira.
+		var meia := deg_to_rad(Ajustes.ABERTURA_DAS_FLECHAS_DE_ARTEMIS / 2.0)
+		direcoes = [direcao.rotated(Vector3.BACK, meia), direcao.rotated(Vector3.BACK, -meia)]
+	for rumo: Vector3 in direcoes:
+		var flecha: Flecha = CENA_DA_FLECHA.instantiate()
+		get_parent().add_child(flecha)
+		flecha.lancar(saida, rumo)
 	Sons.tocar("flecha")
 
 

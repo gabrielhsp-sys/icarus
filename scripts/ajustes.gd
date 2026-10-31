@@ -57,6 +57,16 @@ const TEMPO_DO_GANCHO := 0.35            ## segundos do puxão
 const DURACAO_DO_ESCUDO_DE_BRONZE := 4.0 ## segundos de sombra portátil sobre Ícaro
 const LARGURA_DO_ESCUDO_DE_BRONZE := 1.8
 
+# --- Bênçãos do Olimpo (docs/REWORK.md): um altar no meio de Creta, 1 entre 3 ------------
+const BENCAOS_NO_ALTAR := 3
+const DASH_DE_HERMES := 1.7              ## Hermes: o dash vai esta vez mais longe
+const SALTOS_DO_RAIO_DE_ZEUS := 3        ## Zeus: quantos inimigos a mais o raio alcança, um depois do outro
+const ALCANCE_DO_RAIO_DE_ZEUS := 7.0     ## metros entre um inimigo e o próximo
+const ABERTURA_DAS_FLECHAS_DE_ARTEMIS := 8.0  ## Ártemis: graus entre as duas flechas
+const OLHARES_BLOQUEADOS_POR_ATENA := 1
+const DURACAO_DA_NUVEM_DE_POSEIDON := 5.0     ## Poseidon: segundos da nuvem de sombra depois de um golpe
+const LARGURA_DA_NUVEM_DE_POSEIDON := 3.0
+
 # --- Luz e Sombra: o Sol e o olhar do Sol (G-026, docs/REWORK.md) --------------------
 ## Segundos calmos entre um olhar e o próximo, por fase (Creta … Céu): fica mais frequente.
 const INTERVALO_DO_OLHAR_POR_FASE := [15.0, 13.0, 11.0, 9.0, 7.0]

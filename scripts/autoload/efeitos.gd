@@ -166,6 +166,36 @@ func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float, cor := Color(1.
 	anel(de, Color(cor, 0.9), 2.0)
 
 
+## Raio de Zeus: uma linha em zigue-zague de `de` até `ate`, que pisca e some.
+func raio(de: Vector3, ate: Vector3) -> void:
+	var cena := get_tree().current_scene
+	if cena == null:
+		return
+	var malha := ImmediateMesh.new()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = Color(0.75, 0.9, 1.0)
+	material.emission_enabled = true
+	material.emission = Color(0.6, 0.85, 1.0) * 3.0
+	malha.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, material)
+	var passos := 8
+	for i in passos + 1:
+		var t := float(i) / passos
+		var ponto := de.lerp(ate, t)
+		if i > 0 and i < passos:
+			ponto += Vector3(randf_range(-0.35, 0.35), randf_range(-0.35, 0.35), 0.0)
+		malha.surface_add_vertex(ponto)
+	malha.surface_end()
+	var linha := MeshInstance3D.new()
+	linha.mesh = malha
+	linha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cena.add_child(linha)
+	var some := linha.create_tween()
+	some.tween_property(material, "albedo_color:a", 0.0, 0.25).set_delay(0.08)
+	some.tween_callback(linha.queue_free)
+	estouro(ate, Color(0.7, 0.9, 1.0), 12, 4.0)
+
+
 ## Dash: um rastro de partículas para trás.
 func rastro_do_dash(posicao: Vector3, direcao: float) -> void:
 	var particulas := _particulas(posicao, 16, 0.35)

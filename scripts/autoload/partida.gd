@@ -7,12 +7,14 @@ signal pena_perdida   ## o HUD escuta e solta a pena
 signal pena_reposta
 signal engenhoca_recebida(tipo: Engenhocas.Tipo, espaco: int)   ## o tutorial ensina a engenhoca
 signal engenhoca_usada(espaco: int)
+signal bencao_escolhida(deus: Bencaos.Deus)
 
 var placar := Placar.new(Ajustes.PONTOS_POR_METRO)
 var poderes := Poderes.new(Ajustes.DURACAO_DOS_PODERES)
 var penas := Penas.new(Ajustes.PENAS_NO_COMECO)
 var fio := FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 var engenhocas := Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
+var bencaos := Bencaos.new()
 var em_andamento := false
 ## Recorde salvo no computador (Ajustes.RECORDE). Onde fica: ArquivoDeRecorde.
 var recorde := Recorde.new()
@@ -37,6 +39,7 @@ func nova_partida() -> void:
 	penas = Penas.new(Ajustes.PENAS_NO_COMECO)
 	fio = FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 	engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
+	bencaos = Bencaos.new()
 	em_andamento = true
 
 

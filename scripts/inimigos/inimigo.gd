@@ -5,6 +5,7 @@ extends Area3D
 ## Modelos 3D (pendência do grupo). Para trocar o movimento, mude só _mover().
 
 const COR_DO_ESTOURO := Color(0.95, 0.2, 0.35)
+const GRUPO := "inimigos"   ## tudo o que a flecha de Ícaro atinge (tem atingido())
 
 var velocidade := Ajustes.VELOCIDADE_DO_INIMIGO_NO_COMECO
 var _sentido := 1.0
@@ -15,6 +16,7 @@ var _tempo := 0.0
 
 
 func _ready() -> void:
+	add_to_group(GRUPO)
 	_sentido = 1.0 if randf() < 0.5 else -1.0
 	_tempo = randf() * TAU
 	EstiloToon.aplicar(_visual)

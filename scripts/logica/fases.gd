@@ -18,6 +18,7 @@ extends RefCounted
 ##                  gerador põe a coluna na ponta do lado do Sol)
 ##   "baus": [{"x", "y", "fase"}, ...]: Ajustes.BAUS_EM_CRETA baús, em pedaços diferentes de
 ##                  Creta, sorteados entre os lugares de baú dos pedaços
+##   "altares": [{"x", "y", "fase"}]: um altar de bênçãos na entrada do pedaço do meio de Creta
 ##   "altura": altura do céu
 static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
 	var sequencia := []
@@ -61,7 +62,8 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 		baus.append(lugares_de_bau.pop_at(sorteio.randi_range(0, lugares_de_bau.size() - 1)))
 	baus.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
 	return {"sequencia": sequencia, "plataformas": plataformas, "inimigos": inimigos, "itens": itens,
-		"penas": penas, "colunas": colunas, "baus": baus, "altura": base}
+		"penas": penas, "colunas": colunas, "baus": baus,
+		"altares": [{"x": 0.0, "y": floorf(pedacos_por_fase / 2.0) * Pedacos.ALTURA, "fase": 0}], "altura": base}
 
 
 ## Um índice de 0 a quantos - 1, diferente de `anterior`.

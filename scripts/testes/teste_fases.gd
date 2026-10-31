@@ -123,3 +123,10 @@ func teste_creta_tem_dois_baus_em_pedacos_diferentes_em_cima_de_plataformas() ->
 		igual(pedacos.size(), baus.size(), "semente %d: um baú por pedaço" % semente)
 		for i in range(1, baus.size()):
 			verdadeiro(baus[i]["y"] >= baus[i - 1]["y"], "baús de baixo para cima")
+
+
+func teste_um_altar_no_meio_de_creta_na_entrada_de_um_pedaco() -> void:
+	# 9 pedaços: o do meio é o 5º (índice 4), que começa em 4 × 30 = 120 m, na entrada (0; 120).
+	var altares: Array = _montar(21)["altares"]
+	igual(altares.size(), 1, "um altar")
+	igual(altares[0], {"x": 0.0, "y": 120.0, "fase": 0}, "na entrada do 5º pedaço de Creta")

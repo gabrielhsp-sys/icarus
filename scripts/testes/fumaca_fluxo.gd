@@ -191,6 +191,42 @@ func _rodar() -> void:
 		"E lança o gancho na plataforma acima (Ícaro em %.1f, plataforma em %.1f)" % [icaro.global_position.y, acima.global_position.y])
 	acima.queue_free()
 
+	# Altar: 3 bênçãos diferentes, o jogo pausa, a tecla 1 escolhe a primeira.
+	var altar: Node3D = load("res://scenes/itens/altar.tscn").instantiate()
+	jogo.add_child(altar)
+	altar.global_position = icaro.global_position
+	var escolha: Node = jogo.get_node("EscolhaDeBencao")
+	await _esperar(func() -> bool: return escolha.esta_aberta())
+	confere(escolha.esta_aberta() and paused, "o altar abre a escolha de bênção e pausa o jogo")
+	confere(escolha._oferta.size() == 3, "o altar oferece 3 bênçãos")
+	var primeira: int = escolha._oferta[0]
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = KEY_1
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
+	await process_frame
+	await process_frame
+	confere(not paused and partida.bencaos.tem(primeira), "a tecla 1 escolhe a primeira bênção e o jogo continua")
+	altar.queue_free()
+	for deus in Bencaos.Deus.values():
+		jogo.aplicar_bencao(deus)
+	confere(jogo.get_node("LuzESombra").olhar.bloqueios_de_atena >= 1, "Atena guarda um bloqueio do olhar do Sol")
+	var flechas_antes := _contar(jogo, "res://scripts/flecha/flecha.gd")
+	icaro._atirar()
+	confere(_contar(jogo, "res://scripts/flecha/flecha.gd") == flechas_antes + 2, "Ártemis: duas flechas por tiro")
+	_tirar_inimigos_sorteados(jogo)
+	var alvo := _novo_inimigo(jogo, icaro.global_position + Vector3(4.0, 0.8, 0.0))
+	var vizinho := _novo_inimigo(jogo, icaro.global_position + Vector3(8.0, 3.0, 0.0))
+	var de_zeus: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
+	jogo.add_child(de_zeus)
+	de_zeus.lancar(icaro.global_position + Vector3(1.0, 0.8, 0.0), Vector3.RIGHT)
+	await create_timer(0.5).timeout
+	confere(not is_instance_valid(alvo) and not is_instance_valid(vizinho), "Zeus: o raio pula para o inimigo vizinho")
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	icaro.luz_acertou()
+	confere(_contar(jogo, "res://scripts/cenario/nuvem_de_sombra.gd") > 0, "Poseidon: o golpe chama uma nuvem de sombra")
+	partida.repor_pena()
+
 	var item: Node3D = load("res://scenes/itens/item_de_poder.tscn").instantiate()
 	item.tipo = Poderes.Tipo.PULO_ALTO
 	jogo.add_child(item)
@@ -278,6 +314,15 @@ func _novo_inimigo(jogo: Node, posicao: Vector3) -> Node3D:
 	jogo.add_child(inimigo)
 	inimigo.global_position = posicao
 	return inimigo
+
+
+func _contar(jogo: Node, caminho_do_script: String) -> int:
+	var quantos := 0
+	for no in jogo.get_children():
+		var script: Script = no.get_script()
+		if script != null and script.resource_path == caminho_do_script:
+			quantos += 1
+	return quantos
 
 
 ## Aperta e solta uma ação, com um quadro de física no meio (para o just_pressed valer).

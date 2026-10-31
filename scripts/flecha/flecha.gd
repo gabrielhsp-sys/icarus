@@ -26,6 +26,34 @@ func _physics_process(delta: float) -> void:
 
 
 func _ao_tocar(area: Area3D) -> void:
-	if area is Inimigo:
+	if area.is_in_group(Inimigo.GRUPO):
+		if Partida.bencaos.tem(Bencaos.Deus.ZEUS):
+			_raio_de_zeus(area)
 		area.atingido()
 		queue_free()
+
+
+## Zeus: o raio pula do inimigo atingido para o mais próximo, e daí para o próximo, até
+## SALTOS_DO_RAIO_DE_ZEUS inimigos a mais, cada salto até ALCANCE_DO_RAIO_DE_ZEUS metros.
+func _raio_de_zeus(primeiro: Node3D) -> void:
+	var atingidos := [primeiro]
+	var de := primeiro.global_position
+	for i in Ajustes.SALTOS_DO_RAIO_DE_ZEUS:
+		var proximo: Node3D = null
+		var melhor := Ajustes.ALCANCE_DO_RAIO_DE_ZEUS
+		for inimigo in get_tree().get_nodes_in_group(Inimigo.GRUPO):
+			if inimigo in atingidos:
+				continue
+			var distancia := de.distance_to(inimigo.global_position)
+			if distancia < melhor:
+				melhor = distancia
+				proximo = inimigo
+		if proximo == null:
+			break
+		Efeitos.raio(de, proximo.global_position)
+		atingidos.append(proximo)
+		de = proximo.global_position
+	if atingidos.size() > 1:
+		Sons.tocar("raio")
+	for inimigo in atingidos.slice(1):
+		inimigo.atingido()

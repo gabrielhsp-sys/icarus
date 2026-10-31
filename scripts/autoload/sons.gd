@@ -9,7 +9,7 @@ const PASTA := "res://assets/audio/"
 const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano",
 	"pula_pula", "acerto", "recorde", "clique", "pena_reposta", "queda", "aviso_do_sol",
 	"explosao_do_sol", "luz_bloqueada", "dash", "bater_asas", "planar", "fio", "bau", "gancho",
-	"escudo_de_bronze", "engenhoca_sem_alvo"]
+	"escudo_de_bronze", "engenhoca_sem_alvo", "altar", "bencao", "raio"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 

@@ -25,11 +25,13 @@ var _perto_do_sol_avisado := false
 @onready var _ambiente: WorldEnvironment = $Ambiente
 @onready var _hud: CanvasLayer = $Hud
 @onready var _luz_e_sombra: LuzESombra = $LuzESombra
+@onready var _escolha_de_bencao: EscolhaDeBencao = $EscolhaDeBencao
 
 
 func _ready() -> void:
 	Partida.nova_partida()
 	Sons.tocar_musica()
+	_escolha_de_bencao.escolhida.connect(aplicar_bencao)
 	var recorde := Partida.recorde
 	_recorde_de_score = Marcas.new({"score": float(recorde.melhor_score)})
 	var alturas := {}
@@ -76,6 +78,18 @@ func _physics_process(_delta: float) -> void:
 		Partida.encerrar()
 		var texto := Textos.tela_preta(altura, Partida.recorde.melhor_altura, Partida.ultima_altura_foi_recorde)
 		Telas.reiniciar_partida(texto)
+
+
+## Ícaro ganha a bênção (no altar ou pelo menu de teste). A maioria vale pela consulta a
+## Partida.bencaos; Atena guarda um bloqueio no olhar do Sol.
+func aplicar_bencao(deus: Bencaos.Deus) -> void:
+	if Partida.bencaos.tem(deus):
+		return
+	Partida.bencaos.escolher(deus)
+	if deus == Bencaos.Deus.ATENA:
+		_luz_e_sombra.olhar.bloqueios_de_atena += Ajustes.OLHARES_BLOQUEADOS_POR_ATENA
+	Partida.bencao_escolhida.emit(deus)
+	_hud.avisar(Textos.DEUSES[deus])
 
 
 ## Queda para fora da tela: com carretel, o fio de Ariadne puxa Ícaro de volta para a última

@@ -52,6 +52,30 @@ const NOMES_DAS_ENGENHOCAS := {
 	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze",
 }
 
+## Bênçãos do Olimpo (docs/REWORK.md): nome, efeito curto e raridade, nas cartas do altar.
+const DEUSES := {
+	Bencaos.Deus.HERMES: "Hermes",
+	Bencaos.Deus.ZEUS: "Zeus",
+	Bencaos.Deus.ARTEMIS: "Ártemis",
+	Bencaos.Deus.ATENA: "Atena",
+	Bencaos.Deus.POSEIDON: "Poseidon",
+}
+const EFEITOS_DAS_BENCAOS := {
+	Bencaos.Deus.HERMES: "Dash bem maior.",
+	Bencaos.Deus.ZEUS: "A flecha solta um raio que pula entre os inimigos.",
+	Bencaos.Deus.ARTEMIS: "Uma flecha a mais em cada tiro.",
+	Bencaos.Deus.ATENA: "Bloqueia um olhar do Sol.",
+	Bencaos.Deus.POSEIDON: "Ao levar um golpe, uma nuvem de sombra te cobre.",
+}
+const RARIDADES := {
+	Bencaos.Raridade.COMUM: "comum",
+	Bencaos.Raridade.RARA: "rara",
+	Bencaos.Raridade.EPICA: "épica",
+}
+const BENCAOS_NO_HUD := "Bênçãos: %s"
+const TITULO_DO_ALTAR := "Os deuses oferecem uma bênção"
+const DICA_DO_ALTAR := "Clique numa carta ou aperte 1, 2 ou 3"
+
 
 ## PROVISÓRIO, para o grupo aprovar (G-020 fala só de tela preta e reinício). Liga/desliga:
 ## Ajustes.TEXTO_NA_TELA_PRETA (não depende de FRASES). Sem recorde (Ajustes.RECORDE = false),

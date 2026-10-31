@@ -14,6 +14,7 @@ var _score_mostrado := -1
 @onready var _nome_do_cenario: Label = $Faixa/Linhas/Nome
 @onready var _frase_do_cenario: Label = $Faixa/Linhas/Frase
 @onready var _aviso: Label = $Aviso
+@onready var _bencaos: Label = $Margem/Linhas/Bencaos
 
 
 func _ready() -> void:
@@ -34,6 +35,10 @@ func _process(delta: float) -> void:
 		_score_mostrado = score
 		_score.text = Textos.SCORE_NO_HUD % score
 	_score.scale = _score.scale.lerp(Vector2.ONE, 1.0 - exp(-12.0 * delta))
+	var nomes := PackedStringArray()
+	for deus in Partida.bencaos.escolhidas():
+		nomes.append(Textos.DEUSES[deus])
+	_bencaos.text = Textos.BENCAOS_NO_HUD % " · ".join(nomes) if not nomes.is_empty() else ""
 	var ativo := Partida.poderes.ativo()
 	if ativo == Poderes.Tipo.NENHUM:
 		_poder.text = ""
