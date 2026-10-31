@@ -11,6 +11,7 @@ const VELOCIDADE_LATERAL := 7.0          ## A e D (G-009)
 const GRAVIDADE := 20.0
 const VELOCIDADE_DO_SALTO := 11.0        ## salto automático; altura ≈ v² / (2 × gravidade) ≈ 3 m
 const LIMITE_LATERAL := 11.0             ## Ícaro não passa de -11 m a +11 m (bordas da tela)
+const TRANSICAO_ENTRE_CLIPES := 0.12     ## segundos de mistura entre Subindo e Caindo; 0 = troca seca
 
 # --- Poderes (G-017) --------------------------------------------------------------------
 const DURACAO_DOS_PODERES := {
