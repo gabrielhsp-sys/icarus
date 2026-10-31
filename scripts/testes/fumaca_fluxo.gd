@@ -49,8 +49,15 @@ func _rodar() -> void:
 	var jogo := current_scene
 	jogo.reiniciar_ao_cair = false
 	var icaro: Node3D = jogo.get_node("Icaro")
-	await create_timer(2.0).timeout
-	confere(partida.placar.altura_maxima() > 1.0, "Ícaro salta sozinho (altura %.1f m)" % partida.placar.altura_maxima())
+	# Pulo manual (G-027): sem o Espaço, Ícaro fica na plataforma; segurar pula mais alto que tocar.
+	# Parado, Ícaro é alvo fácil dos guardas sorteados: o teste os tira antes das etapas de movimento.
+	await create_timer(1.0).timeout
+	_tirar_inimigos_sorteados(jogo)
+	confere(icaro.is_on_floor() and partida.placar.altura_maxima() < 0.5, "sem o Espaço, Ícaro fica parado na plataforma")
+	var alto := await _medir_pulo(icaro, 0.6)
+	var baixo := await _medir_pulo(icaro, 0.05)
+	confere(alto > 2.5, "o Espaço segurado pula alto (%.1f m)" % alto)
+	confere(baixo > 0.3 and baixo < alto * 0.6, "soltar o Espaço cedo pula mais baixo (%.1f m contra %.1f m)" % [baixo, alto])
 	confere(jogo.get_node("Plataformas").get_child_count() > 8, "plataformas criadas acima")
 
 	# A antecipação da câmera só desloca a imagem: a altura da câmera (que decide a queda)
@@ -72,14 +79,23 @@ func _rodar() -> void:
 	await physics_frame
 	await physics_frame
 	confere(icaro.position.x <= Ajustes.LIMITE_LATERAL, "Ícaro não passa da borda lateral")
-	icaro.position.x = 0.0
+	# Sem o salto automático, andar para fora da plataforma é cair: volta para a entrada.
+	icaro.velocity = Vector3.ZERO
+	icaro.position = Vector3(0.0, 0.3, 0.0)
 
 	# Tutorial: a lição do dash aparece depois de alguns pulos e some ao usar o dash.
 	var tutorial: Node = jogo.get_node("Hud/Tutorial")
-	await _esperar(func() -> bool: return tutorial.licao_atual == "dash", 8.0)
+	_tirar_inimigos_sorteados(jogo)
+	for i in Ajustes.PULOS_ANTES_DAS_LICOES_DE_ASA:
+		if tutorial.licao_atual == "dash":
+			break
+		await _medir_pulo(icaro, 0.2)
+	await _esperar(func() -> bool: return tutorial.licao_atual == "dash", 2.0)
 	confere(tutorial.licao_atual == "dash" and tutorial.mostrando(), "o tutorial mostra a lição do dash na primeira vez")
 
 	# Dash, bater asas e planar: 1 dash e 1 bater de asas por pulo.
+	await _esperar(func() -> bool: return icaro.is_on_floor(), 2.0)
+	Input.action_press("asas")
 	await _esperar(func() -> bool: return icaro.velocity.y > 2.0, 2.0)
 	x_antes = icaro.position.x
 	await _apertar("dash")
@@ -87,9 +103,12 @@ func _rodar() -> void:
 	confere(icaro.position.x > x_antes + Ajustes.DISTANCIA_DO_DASH * 0.8, "Shift dá um dash para o lado (%.1f m)" % (icaro.position.x - x_antes))
 	confere(not icaro.cargas.tem_dash(), "o dash gasta a carga do pulo")
 	confere(tutorial.licao_atual != "dash" and not partida.tutorial.precisa_ensinar("dash"), "a lição do dash some ao usar e fica guardada")
+	Input.action_release("asas")
+	await physics_frame   # o controle precisa ver o Espaço solto antes do novo toque
+	await physics_frame
 	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
 	await _apertar("asas")
-	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, "um toque no Espaço bate as asas para cima")
+	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, "um novo toque no Espaço, no ar, bate as asas para cima")
 	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
 	icaro.cargas.pousou()
 	Input.action_press("asas")
@@ -387,6 +406,28 @@ func _contar(jogo: Node, caminho_do_script: String) -> int:
 		if script != null and script.resource_path == caminho_do_script:
 			quantos += 1
 	return quantos
+
+
+## Pula do chão segurando o Espaço por `segurar` segundos e devolve quanto Ícaro subiu.
+func _medir_pulo(icaro: Node3D, segurar: float) -> float:
+	await _esperar(func() -> bool: return icaro.is_on_floor(), 3.0)
+	await physics_frame
+	var base: float = icaro.position.y
+	var topo := base
+	Input.action_press("asas")
+	var soltar := Time.get_ticks_msec() + int(segurar * 1000.0)
+	var fim := Time.get_ticks_msec() + 3000
+	var saiu := false
+	while Time.get_ticks_msec() < fim:
+		await physics_frame
+		if Time.get_ticks_msec() >= soltar:
+			Input.action_release("asas")
+		topo = maxf(topo, icaro.position.y)
+		saiu = saiu or not icaro.is_on_floor()
+		if saiu and icaro.is_on_floor() and Time.get_ticks_msec() >= soltar:
+			break
+	Input.action_release("asas")
+	return topo - base
 
 
 ## Aperta e solta uma ação, com um quadro de física no meio (para o just_pressed valer).

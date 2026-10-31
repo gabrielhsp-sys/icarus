@@ -1,8 +1,9 @@
 class_name Icaro
 extends CharacterBody3D
-## Ícaro: anda para os lados com A e D, salta sozinho ao pisar numa plataforma (G-009)
-## e atira flechas na direção do cursor com o clique do mouse (G-008). No ar: dash (Shift),
-## bater as asas (toque no Espaço) e planar (segurar o Espaço), docs/REWORK.md.
+## Ícaro: anda para os lados com A e D, pula com o Espaço (segurar = mais alto, G-027) e atira
+## flechas na direção do cursor com o clique do mouse (G-008). Dash no Shift; no ar, um novo
+## toque no Espaço bate as asas e segurar plana (regras em ControleDoPulo). O pula-pula lança
+## sozinho.
 ## A origem da cena fica nos pés de Ícaro.
 
 const CENA_DA_FLECHA := preload("res://scenes/flecha/flecha.tscn")
@@ -18,11 +19,12 @@ signal pulou
 var caido := false
 var contato := Contato.new(Ajustes.TEMPO_INVULNERAVEL, Ajustes.TEMPO_SEM_QUIQUE_DEPOIS_DO_DANO)
 var cargas := CargasDeAsa.new()
+var controle := ControleDoPulo.new(cargas, Ajustes.TOLERANCIA_DA_BORDA, Ajustes.TOLERANCIA_DO_POUSO, Ajustes.LIMIAR_DO_TOQUE)
 var planando := false
 var _dash_restante := 0.0
 var _direcao_do_dash := 1.0
 var _virado := 1.0           ## último lado em que andou (o dash parado vai para lá)
-var _espaco_segurado := -1.0 ## segundos com o Espaço apertado (-1 = solto)
+var _no_chao := false
 var _ultima_segura: Plataforma   ## a última plataforma pisada que não quebra (o fio volta para ela)
 var sendo_puxado := false   ## puxado pelo fio de Ariadne ou pelo gancho (a queda não conta)
 var _espera_do_tiro := 0.0
@@ -53,7 +55,7 @@ func _physics_process(delta: float) -> void:
 	if direcao != 0.0:
 		_virado = signf(direcao)
 	if not caido:
-		_usar_asas(direcao)
+		_usar_dash(direcao)
 		if Input.is_action_just_pressed("engenhoca_q"):
 			_usar_engenhoca(Engenhocas.Q)
 		if Input.is_action_just_pressed("engenhoca_e"):
@@ -70,6 +72,7 @@ func _physics_process(delta: float) -> void:
 		var acelerando := direcao != 0.0 and velocity.x * direcao >= 0.0
 		var taxa := Ajustes.ACELERACAO_LATERAL if acelerando else Ajustes.FRENAGEM_LATERAL
 		velocity.x = move_toward(velocity.x, direcao * _velocidade_lateral(), taxa * delta)
+		_pular_e_bater_asas(delta)
 		velocity.y -= Ajustes.GRAVIDADE * delta
 		if planando:
 			velocity.y = maxf(velocity.y, -Ajustes.VELOCIDADE_DE_PLANAR)
@@ -78,8 +81,10 @@ func _physics_process(delta: float) -> void:
 	set_collision_mask_value(CAMADA_DAS_PLATAFORMAS, contato.pode_quicar() and not caido)
 	move_and_slide()
 
-	if is_on_floor() and contato.pode_quicar():
-		_saltar()
+	var no_chao := is_on_floor() and contato.pode_quicar()
+	if no_chao and not _no_chao:
+		_pousar()
+	_no_chao = no_chao
 	_animar()
 	position.x = clampf(position.x, -Ajustes.LIMITE_LATERAL, Ajustes.LIMITE_LATERAL)
 	position.z = 0.0
@@ -139,6 +144,7 @@ func _cair() -> void:
 	planando = false
 	Sons.parar_loop("planar")
 	velocity = Vector3(0.0, Ajustes.VELOCIDADE_DO_SALTO * 0.5, 0.0)
+	controle.lancado()
 	Sons.tocar("queda")
 
 
@@ -168,6 +174,7 @@ func _puxar_ate(plataforma: Plataforma, tempo: float, cor: Color, curva: Tween.E
 	puxao.tween_property(self, "global_position", destino, tempo).set_trans(Tween.TRANS_QUAD).set_ease(curva)
 	await puxao.finished
 	velocity = Vector3.ZERO
+	controle.lancado()
 	sendo_puxado = false
 
 
@@ -187,30 +194,33 @@ func pegar_poder(tipo: Poderes.Tipo) -> void:
 	Sons.tocar("poder")
 
 
-## Dash, bater asas e planar. A carga de cada um (CargasDeAsa) volta ao pousar.
-func _usar_asas(direcao: float) -> void:
+## Dash (Shift), no chão ou no ar. A carga (CargasDeAsa) volta no próximo pouso.
+func _usar_dash(direcao: float) -> void:
 	if Input.is_action_just_pressed("dash") and cargas.usar_dash():
 		_direcao_do_dash = direcao if direcao != 0.0 else _virado
 		_dash_restante = Ajustes.TEMPO_DO_DASH
+		planando = false
 		Sons.tocar("dash")
 		acao_de_asa.emit("dash")
 		Efeitos.rastro_do_dash(centro(), _direcao_do_dash)
 		_esticar_de_lado()
-	# Toque (soltar antes de LIMIAR_DO_TOQUE) bate as asas; segurar além disso plana, sem gastar
-	# a carga de asa.
-	if Input.is_action_just_pressed("asas"):
-		_espaco_segurado = 0.0
-	elif Input.is_action_pressed("asas") and _espaco_segurado >= 0.0:
-		_espaco_segurado += get_physics_process_delta_time()
-	if Input.is_action_just_released("asas"):
-		if _espaco_segurado >= 0.0 and _espaco_segurado < Ajustes.LIMIAR_DO_TOQUE and not is_on_floor() and cargas.usar_asas():
+
+
+## O Espaço: pular, cortar a subida, bater as asas e planar (regras em ControleDoPulo).
+func _pular_e_bater_asas(delta: float) -> void:
+	var espaco := not caido and Input.is_action_pressed("asas")
+	match controle.passo(delta, _no_chao, espaco, velocity.y):
+		ControleDoPulo.Acao.PULAR:
+			_saltar()
+		ControleDoPulo.Acao.CORTAR:
+			velocity.y *= Ajustes.CORTE_DO_PULO
+		ControleDoPulo.Acao.BATER_ASAS:
 			velocity.y = maxf(velocity.y, Ajustes.VELOCIDADE_DAS_ASAS)
 			Sons.tocar("bater_asas")
 			acao_de_asa.emit("asas")
 			Efeitos.bater_de_asas(global_position + Vector3(0.0, 0.6, 0.0))
-		_espaco_segurado = -1.0
 	var planava := planando
-	planando = _espaco_segurado >= Ajustes.LIMIAR_DO_TOQUE and velocity.y < 0.0 and _dash_restante <= 0.0
+	planando = controle.planando and not caido
 	if planando and not planava:
 		Sons.tocar_em_loop("planar")
 		acao_de_asa.emit("planar")
@@ -282,24 +292,41 @@ func _velocidade_lateral() -> float:
 	return Ajustes.VELOCIDADE_LATERAL
 
 
+## Pulo com o Espaço (G-027): sai do chão com o salto cheio; soltar cedo corta a subida.
 func _saltar() -> void:
-	var multiplicador := 1.0
+	velocity.y = Ajustes.VELOCIDADE_DO_SALTO * _multiplicador_do_poder()
+	_no_chao = false
+	_dash_restante = 0.0
+	Sons.tocar("pulo")
+	pulou.emit()
+	_amassar_e_esticar(1.0)
+
+
+## Pousou numa plataforma: ela responde (poeira, afunda, a instável começa a quebrar) e o
+## pula-pula lança sozinho, mais alto.
+func _pousar() -> void:
+	var pula_pula := 1.0
 	for i in get_slide_collision_count():
 		var plataforma := get_slide_collision(i).get_collider() as Plataforma
 		if plataforma != null:
 			plataforma.ao_ser_pisada(global_position)
 			if not plataforma is PlataformaInstavel:
 				_ultima_segura = plataforma
-			multiplicador = maxf(multiplicador, plataforma.multiplicador_do_salto())
-	var impulso := multiplicador
-	if Partida.poderes.ativo() == Poderes.Tipo.PULO_ALTO:
-		multiplicador *= Ajustes.MULTIPLICADOR_DO_PULO_ALTO
-	velocity.y = Ajustes.VELOCIDADE_DO_SALTO * multiplicador
-	cargas.pousou()
-	_dash_restante = 0.0
-	Sons.tocar("pulo")
-	pulou.emit()
-	_amassar_e_esticar(impulso)
+			pula_pula = maxf(pula_pula, plataforma.multiplicador_do_salto())
+	if pula_pula > 1.0:
+		velocity.y = Ajustes.VELOCIDADE_DO_SALTO * pula_pula * _multiplicador_do_poder()
+		controle.lancado()
+		cargas.pousou()
+		Sons.tocar("pulo")
+		pulou.emit()
+		_amassar_e_esticar(pula_pula)
+		return
+	Sons.tocar("pouso")
+	_amassar(0.5)
+
+
+func _multiplicador_do_poder() -> float:
+	return Ajustes.MULTIPLICADOR_DO_PULO_ALTO if Partida.poderes.ativo() == Poderes.Tipo.PULO_ALTO else 1.0
 
 
 func _atirar() -> void:
@@ -346,6 +373,17 @@ func _animar() -> void:
 
 func _piscar() -> void:
 	_visual.visible = not contato.invulneravel() or fmod(_tempo * 10.0, 2.0) < 1.0
+
+
+## Pouso sem pulo: só amassa um pouco e volta.
+func _amassar(forca: float) -> void:
+	if not Ajustes.SQUASH_E_STRETCH:
+		return
+	if _mola != null:
+		_mola.kill()
+	_mola = create_tween()
+	_mola.tween_property(_visual, "scale", _escala_com_volume(lerpf(1.0, Ajustes.AMASSAR_NO_POUSO, forca)), 0.05)
+	_mola.tween_property(_visual, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Squash & stretch: amassa no pouso e estica no salto (mais no pula-pula).

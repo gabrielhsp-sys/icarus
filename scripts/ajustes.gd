@@ -11,7 +11,10 @@ const VELOCIDADE_LATERAL := 5.0          ## A e D (G-009): velocidade máxima pa
 const ACELERACAO_LATERAL := 25.0         ## m/s² ao apertar A ou D: chega ao máximo em 0,2 s
 const FRENAGEM_LATERAL := 30.0           ## m/s² ao soltar ou virar: para em menos de 0,2 s
 const GRAVIDADE := 12.0
-const VELOCIDADE_DO_SALTO := 9.0         ## salto automático; altura ≈ v² / (2 × gravidade) ≈ 3,4 m, 1,5 s no ar
+const VELOCIDADE_DO_SALTO := 9.0         ## Espaço segurado (G-027); altura ≈ v² / (2 × gravidade) ≈ 3,4 m, 1,5 s no ar
+const CORTE_DO_PULO := 0.45              ## soltar o Espaço subindo multiplica a velocidade para cima por isto (pulo variável)
+const TOLERANCIA_DA_BORDA := 0.1         ## segundos depois de sair da borda em que o Espaço ainda pula (coyote time, Celeste)
+const TOLERANCIA_DO_POUSO := 0.12        ## o Espaço apertado até isto antes de pousar pula ao pousar (jump buffer, Celeste)
 const LIMITE_LATERAL := 11.0             ## Ícaro não passa de -11 m a +11 m (bordas da tela)
 const TRANSICAO_ENTRE_CLIPES := 0.12     ## segundos de mistura entre Subindo e Caindo; 0 = troca seca
 
@@ -20,9 +23,9 @@ const TRANSICAO_ENTRE_CLIPES := 0.12     ## segundos de mistura entre Subindo e 
 ## exige os dois: a regra de alcance (scripts/logica/alcance.gd) não conta com eles.
 const DISTANCIA_DO_DASH := 3.0           ## Shift: metros para o lado, quase na horizontal
 const TEMPO_DO_DASH := 0.18
-const VELOCIDADE_DAS_ASAS := 6.0         ## toque no Espaço no ar: pulo extra, cerca de 1,5 m a mais
-const VELOCIDADE_DE_PLANAR := 1.8        ## segurando o Espaço: cai no máximo a esta velocidade
-const LIMIAR_DO_TOQUE := 0.18            ## Espaço solto antes disto é um toque (bate as asas); segurado além, plana
+const VELOCIDADE_DAS_ASAS := 6.0         ## novo toque no Espaço no ar: pulo extra, cerca de 1,5 m a mais
+const VELOCIDADE_DE_PLANAR := 1.8        ## segurando um aperto feito no ar, já caindo: cai no máximo a esta velocidade
+const LIMIAR_DO_TOQUE := 0.18            ## no ar, Espaço solto antes disto é um toque (bate as asas); segurado além, plana
 
 # --- Poderes (G-017) --------------------------------------------------------------------
 const DURACAO_DOS_PODERES := {

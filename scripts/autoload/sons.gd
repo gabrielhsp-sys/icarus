@@ -10,7 +10,7 @@ const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano
 	"pula_pula", "acerto", "recorde", "clique", "pena_reposta", "queda", "aviso_do_sol",
 	"explosao_do_sol", "luz_bloqueada", "dash", "bater_asas", "planar", "fio", "bau", "gancho",
 	"escudo_de_bronze", "engenhoca_sem_alvo", "altar", "bencao", "raio", "guarda_mira",
-	"flecha_inimiga", "guarda", "tutorial"]
+	"flecha_inimiga", "guarda", "tutorial", "pouso"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 
