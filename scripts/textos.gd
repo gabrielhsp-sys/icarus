@@ -86,6 +86,13 @@ const LICAO_DA_ENGENHOCA := {
 	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma na mira",
 	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze: sombra portátil",
 }
+const PAUSA := "Pausa"
+const PAUSA_CONTINUAR := "Continuar"
+const PAUSA_MUSICA := "Música"
+const PAUSA_EFEITOS := "Efeitos"
+const PAUSA_REFAZER_TUTORIAL := "Refazer o tutorial"
+const PAUSA_MENU_INICIAL := "Voltar ao menu inicial"
+const PAUSA_DICA := "Esc também continua"
 const MENU_DE_TESTE := "Menu de teste (F1)"
 const MENU_DE_TESTE_BENCAO := "Bênção: %s"
 const MENU_DE_TESTE_ENGENHOCA := "Engenhoca: %s"

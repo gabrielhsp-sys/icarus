@@ -13,16 +13,27 @@ const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano
 	"flecha_inimiga", "guarda", "tutorial", "pouso"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
+const BARRAMENTO_DA_MUSICA := "Musica"
+const BARRAMENTO_DOS_EFEITOS := "Efeitos"
 
 var _sons := {}
 var _musica := AudioStreamPlayer.new()
 var _em_loop := {}   ## nome → tocador que repete até parar_loop
+## Volumes de quem joga (menu de pausa), guardados entre partidas.
+var opcoes := Opcoes.new()
+var _caminho_das_opcoes := Opcoes.CAMINHO_PADRAO
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for barramento in [BARRAMENTO_DA_MUSICA, BARRAMENTO_DOS_EFEITOS]:
+		if AudioServer.get_bus_index(barramento) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, barramento)
 	_musica.name = "Musica"
+	_musica.bus = BARRAMENTO_DA_MUSICA
 	add_child(_musica)
+	usar_arquivo_de_opcoes(Opcoes.CAMINHO_PADRAO)
 	for nome in NOMES + [MUSICA]:
 		for extensao in EXTENSOES:
 			var caminho: String = PASTA + nome + "." + extensao
@@ -40,6 +51,7 @@ func tocar(nome: String) -> void:
 		return
 	var tocador := AudioStreamPlayer.new()
 	tocador.stream = som
+	tocador.bus = BARRAMENTO_DOS_EFEITOS
 	add_child(tocador)
 	tocador.finished.connect(tocador.queue_free)
 	tocador.play()
@@ -51,6 +63,7 @@ func tocar_em_loop(nome: String) -> void:
 		return
 	var tocador := AudioStreamPlayer.new()
 	tocador.stream = _sons[nome]
+	tocador.bus = BARRAMENTO_DOS_EFEITOS
 	add_child(tocador)
 	tocador.finished.connect(tocador.play)
 	tocador.play()
@@ -79,3 +92,25 @@ func tocar_musica() -> void:
 	_musica.stream = musica
 	_musica.volume_db = Ajustes.VOLUME_DA_MUSICA
 	_musica.play()
+
+
+## Troca o arquivo das opções (o teste de fumaça usa um arquivo próprio) e aplica os volumes.
+func usar_arquivo_de_opcoes(caminho: String) -> void:
+	_caminho_das_opcoes = caminho
+	opcoes = Opcoes.ler(caminho)
+	_aplicar_volumes()
+
+
+## Volume de 0 a 1 da música ou dos efeitos; guarda no arquivo das opções.
+func definir_volume(barramento: String, volume: float) -> void:
+	if barramento == BARRAMENTO_DA_MUSICA:
+		opcoes.musica = clampf(volume, 0.0, 1.0)
+	else:
+		opcoes.efeitos = clampf(volume, 0.0, 1.0)
+	_aplicar_volumes()
+	opcoes.salvar(_caminho_das_opcoes)
+
+
+func _aplicar_volumes() -> void:
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BARRAMENTO_DA_MUSICA), Opcoes.em_decibeis(opcoes.musica))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BARRAMENTO_DOS_EFEITOS), Opcoes.em_decibeis(opcoes.efeitos))

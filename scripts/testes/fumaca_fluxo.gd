@@ -16,6 +16,7 @@ var telas: Node
 const LIMITE_DE_TEMPO := 120.0
 const ARQUIVO_DE_RECORDE := "user://recorde_fumaca.cfg"
 const ARQUIVO_DO_TUTORIAL := "user://tutorial_fumaca.cfg"
+const ARQUIVO_DAS_OPCOES := "user://opcoes_fumaca.cfg"
 
 
 func _initialize() -> void:
@@ -32,6 +33,8 @@ func _rodar() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
 	partida.usar_arquivo_de_recorde(ARQUIVO_DE_RECORDE)
 	partida.usar_arquivo_de_tutorial(ARQUIVO_DO_TUTORIAL)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
+	root.get_node("Sons").usar_arquivo_de_opcoes(ARQUIVO_DAS_OPCOES)
 	change_scene_to_file(telas.TELA_INICIAL)
 	confere(await _esperar_cena("TelaInicial"), "o jogo abre na tela inicial")
 	var musica: AudioStreamPlayer = root.get_node("Sons/Musica")
@@ -308,6 +311,16 @@ func _rodar() -> void:
 	await create_timer(Ajustes.TEMPO_DO_AVISO_DO_OLHAR + Ajustes.TEMPO_DA_EXPLOSAO_DO_OLHAR + 0.2).timeout
 	partida.repor_pena()
 
+	# Pausa (G-027): ESC pausa e abre o menu; o volume muda e fica guardado; ESC de novo continua.
+	var pausa: Node = jogo.get_node("MenuDePausa")
+	await _tecla(KEY_ESCAPE)
+	confere(pausa.aberto() and paused, "ESC pausa o jogo e abre o menu de pausa")
+	pausa._efeitos.value = 0.4
+	confere(absf(Opcoes.ler(ARQUIVO_DAS_OPCOES).efeitos - 0.4) < 0.01 and AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efeitos")) < -7.0,
+		"o volume dos efeitos muda e fica guardado")
+	await _tecla(KEY_ESCAPE)
+	confere(not pausa.aberto() and not paused, "ESC de novo continua")
+
 	var item: Node3D = load("res://scenes/itens/item_de_poder.tscn").instantiate()
 	item.tipo = Poderes.Tipo.PULO_ALTO
 	jogo.add_child(item)
@@ -371,6 +384,11 @@ func _rodar() -> void:
 	confere(partida.placar != primeiro_placar, "a partida nova começa com um placar novo")
 
 	confere(current_scene.get_node_or_null("MarcaDeAltura") != null, "a partida nova mostra a marca do recorde")
+	await create_timer(0.5).timeout
+	current_scene.get_node("MenuDePausa").abrir()
+	current_scene.get_node("MenuDePausa").voltar_ao_menu_inicial()
+	confere(await _esperar_cena("TelaInicial") and not paused, "o menu de pausa volta ao menu inicial")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
 	confere(Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("dash") == false, "o que o tutorial ensinou ficou no arquivo")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DO_TUTORIAL))
@@ -406,6 +424,20 @@ func _contar(jogo: Node, caminho_do_script: String) -> int:
 		if script != null and script.resource_path == caminho_do_script:
 			quantos += 1
 	return quantos
+
+
+## Aperta e solta uma tecla de verdade (evento), com quadros no meio.
+func _tecla(codigo: Key) -> void:
+	var tecla := InputEventKey.new()
+	tecla.physical_keycode = codigo
+	tecla.pressed = true
+	Input.parse_input_event(tecla)
+	await process_frame
+	await process_frame
+	tecla = tecla.duplicate()
+	tecla.pressed = false
+	Input.parse_input_event(tecla)
+	await process_frame
 
 
 ## Pula do chão segurando o Espaço por `segurar` segundos e devolve quanto Ícaro subiu.

@@ -9,6 +9,8 @@ signal engenhoca_recebida(tipo: Engenhocas.Tipo, espaco: int)   ## o tutorial en
 signal engenhoca_usada(espaco: int)
 signal bencao_escolhida(deus: Bencaos.Deus)
 signal fio_usado
+signal pausou                ## o menu de pausa abriu (o tutorial ensina o ESC)
+signal tutorial_refeito       ## o menu de pausa mandou refazer o tutorial
 
 ## O que o tutorial já ensinou, guardado entre partidas (Tutorial, user://tutorial.cfg).
 var tutorial := Tutorial.new()
@@ -45,6 +47,13 @@ func aprender(licao: String) -> void:
 		return
 	tutorial.aprendeu(licao)
 	tutorial.salvar(_caminho_do_tutorial)
+
+
+## Esquece o que o tutorial ensinou e ensina tudo de novo (menu de pausa).
+func refazer_tutorial() -> void:
+	tutorial = Tutorial.new()
+	tutorial.salvar(_caminho_do_tutorial)
+	tutorial_refeito.emit()
 
 
 ## Troca o arquivo do recorde (o teste de fumaça usa um arquivo próprio).

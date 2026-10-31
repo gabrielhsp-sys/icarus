@@ -1,5 +1,6 @@
 extends CanvasLayer
-## Autoload "Telas": troca de tela com uma tela preta no meio (G-020) e ESC para fechar.
+## Autoload "Telas": troca de tela com uma tela preta no meio (G-020). Desde G-027 o ESC não
+## fecha mais o jogo: na partida, ele pausa (scripts/hud/menu_de_pausa.gd).
 
 const TELA_INICIAL := "res://scenes/telas/tela_inicial.tscn"
 const JOGO := "res://scenes/jogo/jogo.tscn"
@@ -69,8 +70,3 @@ func reiniciar_partida(texto := "") -> void:
 
 func trocando() -> bool:
 	return _trocando
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		get_tree().quit()

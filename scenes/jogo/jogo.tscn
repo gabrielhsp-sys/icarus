@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://scripts/hud/escolha_de_bencao.gd" id="12_escolha"]
 [ext_resource type="Script" path="res://scripts/hud/menu_de_teste.gd" id="13_menu"]
 
+[ext_resource type="Script" path="res://scripts/hud/menu_de_pausa.gd" id="20_pausa"]
+
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 3
 background_canvas_max_layer = -1
@@ -140,3 +142,6 @@ script = ExtResource("12_escolha")
 script = ExtResource("13_menu")
 jogo = NodePath("..")
 luz_e_sombra = NodePath("../LuzESombra")
+
+[node name="MenuDePausa" type="CanvasLayer" parent="."]
+script = ExtResource("20_pausa")
