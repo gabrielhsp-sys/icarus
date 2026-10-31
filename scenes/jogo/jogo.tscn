@@ -12,6 +12,7 @@
 [ext_resource type="Shader" path="res://assets/shaders/luz_e_sombra.gdshader" id="10_fundo"]
 [ext_resource type="Shader" path="res://assets/shaders/aviso_do_sol.gdshader" id="11_aviso"]
 [ext_resource type="Script" path="res://scripts/hud/escolha_de_bencao.gd" id="12_escolha"]
+[ext_resource type="Script" path="res://scripts/hud/menu_de_teste.gd" id="13_menu"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 3
@@ -134,3 +135,8 @@ scale_amount_max = 1.6
 
 [node name="EscolhaDeBencao" type="CanvasLayer" parent="."]
 script = ExtResource("12_escolha")
+
+[node name="MenuDeTeste" type="CanvasLayer" parent="." node_paths=PackedStringArray("jogo", "luz_e_sombra")]
+script = ExtResource("13_menu")
+jogo = NodePath("..")
+luz_e_sombra = NodePath("../LuzESombra")

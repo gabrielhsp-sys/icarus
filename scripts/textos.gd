@@ -86,6 +86,12 @@ const LICAO_DA_ENGENHOCA := {
 	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma na mira",
 	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze: sombra portátil",
 }
+const MENU_DE_TESTE := "Menu de teste (F1)"
+const MENU_DE_TESTE_BENCAO := "Bênção: %s"
+const MENU_DE_TESTE_ENGENHOCA := "Engenhoca: %s"
+const MENU_DE_TESTE_PENAS := "Repor as penas"
+const MENU_DE_TESTE_OLHAR := "Forçar um olhar do Sol"
+const MENU_DE_TESTE_SOMBRA := ["Mostrar o teste de sombra", "Esconder o teste de sombra"]
 const BENCAOS_NO_HUD := "Bênçãos: %s"
 const TITULO_DO_ALTAR := "Os deuses oferecem uma bênção"
 const DICA_DO_ALTAR := "Clique numa carta ou aperte 1, 2 ou 3"

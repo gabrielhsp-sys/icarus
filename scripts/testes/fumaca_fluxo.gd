@@ -264,6 +264,28 @@ func _rodar() -> void:
 	confere(_contar(jogo, "res://scripts/cenario/nuvem_de_sombra.gd") > 0, "Poseidon: o golpe chama uma nuvem de sombra")
 	partida.repor_pena()
 
+	# Menu de teste (F1, só em build de debug): abre pausando, dá engenhoca, repõe penas, força o olhar.
+	var menu: Node = jogo.get_node_or_null("MenuDeTeste")
+	confere(menu != null and OS.is_debug_build(), "o menu de teste existe na build de debug")
+	var f1 := InputEventKey.new()
+	f1.physical_keycode = KEY_F1
+	f1.pressed = true
+	Input.parse_input_event(f1)
+	await process_frame
+	await process_frame
+	confere(menu.aberto() and paused, "F1 abre o menu de teste e pausa")
+	partida.engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
+	menu.dar_engenhoca(Engenhocas.Tipo.GANCHO)
+	partida.penas.arrancar()
+	menu.repor_penas()
+	confere(partida.engenhocas.no_espaco(0) == Engenhocas.Tipo.GANCHO and partida.penas.atual() == Ajustes.PENAS_NO_COMECO,
+		"o menu dá engenhoca e repõe as penas")
+	menu.forcar_olhar()
+	confere(not menu.aberto() and not paused and jogo.get_node("LuzESombra").olhar.estado() == OlharDoSol.Estado.AVISO,
+		"forçar o olhar fecha o menu e começa o aviso")
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DO_OLHAR + Ajustes.TEMPO_DA_EXPLOSAO_DO_OLHAR + 0.2).timeout
+	partida.repor_pena()
+
 	var item: Node3D = load("res://scenes/itens/item_de_poder.tscn").instantiate()
 	item.tipo = Poderes.Tipo.PULO_ALTO
 	jogo.add_child(item)
