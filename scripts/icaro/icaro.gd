@@ -14,16 +14,19 @@ var _espera_do_tiro := 0.0
 var _andando := false
 var _tempo := 0.0
 var _mola: Tween
+var _clipe := ""
 
 @onready var _visual: Node3D = $Visual
 @onready var _saida_da_flecha: Marker3D = $SaidaDaFlecha
 @onready var _rastro: CPUParticles3D = $Rastro
 @onready var _aura: MeshInstance3D = $Aura
+@onready var _animacoes: AnimationPlayer = $Visual/Modelo/AnimationPlayer
 
 
 func _ready() -> void:
 	EstiloToon.aplicar(_visual)
 	_aura.material_override = _aura.material_override.duplicate()
+	AnimacaoDoIcaro.repetir_os_clipes(_animacoes)
 
 
 func _physics_process(delta: float) -> void:
@@ -41,6 +44,7 @@ func _physics_process(delta: float) -> void:
 
 	if is_on_floor() and contato.pode_quicar():
 		_saltar()
+	_animar()
 	position.x = clampf(position.x, -Ajustes.LIMITE_LATERAL, Ajustes.LIMITE_LATERAL)
 	position.z = 0.0
 
@@ -124,6 +128,15 @@ func _tocar_asas(andando: bool) -> void:
 	if andando and not _andando:
 		Sons.tocar("asas")
 	_andando = andando
+
+
+## Subindo ou Caindo conforme a velocidade vertical; só troca quando o clipe muda, para não
+## reiniciar a animação a cada quadro.
+func _animar() -> void:
+	var clipe := AnimacaoDoIcaro.clipe(velocity.y)
+	if clipe != _clipe:
+		_clipe = clipe
+		_animacoes.play(clipe)
 
 
 func _piscar() -> void:
