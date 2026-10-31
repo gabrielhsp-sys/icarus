@@ -16,6 +16,7 @@ const CORTE_DO_PULO := 0.45              ## soltar o Espaço subindo multiplica 
 const TOLERANCIA_DA_BORDA := 0.1         ## segundos depois de sair da borda em que o Espaço ainda pula (coyote time, Celeste)
 const TOLERANCIA_DO_POUSO := 0.12        ## o Espaço apertado até isto antes de pousar pula ao pousar (jump buffer, Celeste)
 const LIMITE_LATERAL := 11.0             ## Ícaro não passa de -11 m a +11 m (bordas da tela)
+const INTERVALO_DOS_PASSOS := 0.3      ## segundos entre um som de passo e o próximo, andando
 const TRANSICAO_ENTRE_CLIPES := 0.12     ## segundos de mistura entre Subindo e Caindo; 0 = troca seca
 
 # --- Dash, bater asas e planar (docs/REWORK.md, Movimento) ------------------------------

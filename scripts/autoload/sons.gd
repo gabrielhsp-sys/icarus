@@ -1,11 +1,15 @@
 extends Node
-## Autoload "Sons": toca um som pelo nome. Cada nome procura um arquivo em assets/audio/
-## (ex.: assets/audio/pulo.ogg). Enquanto o arquivo não existir, o som fica em silêncio,
-## sem erro. Para acrescentar um som novo, ponha o nome em NOMES.
+## Autoload "Sons": toca um som pelo nome (a ação). Desde G-027 cada ação tem candidatos em
+## assets/audio/sons/<ação>/ e toca o que Gabriel escolheu na galeria de sons (F1), guardado em
+## assets/audio/escolha_dos_sons.cfg; até haver escolha, o primeiro em ordem de nome
+## (CatalogoDeSons). Sem candidato, silêncio, sem erro. Ação nova: ponha o nome em NOMES e crie
+## a pasta. Som próprio de Gabriel: docs/ARQUITETURA.md, "O silêncio por um som".
 ## A música tema (assets/audio/musica_tema.ogg) toca em loop da tela inicial ao fim, sem
 ## recomeçar na troca de cena, porque o tocador vive neste autoload; sem o arquivo, silêncio.
 
 const PASTA := "res://assets/audio/"
+const PASTA_DOS_CANDIDATOS := "res://assets/audio/sons/"
+const ARQUIVO_DAS_ESCOLHAS := "res://assets/audio/escolha_dos_sons.cfg"
 const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano",
 	"pula_pula", "acerto", "recorde", "clique", "pena_reposta", "queda", "aviso_do_sol",
 	"explosao_do_sol", "luz_bloqueada", "dash", "bater_asas", "planar", "fio", "bau", "gancho",
@@ -16,7 +20,10 @@ const EXTENSOES := ["ogg", "wav", "mp3"]
 const BARRAMENTO_DA_MUSICA := "Musica"
 const BARRAMENTO_DOS_EFEITOS := "Efeitos"
 
-var _sons := {}
+var _sons := {}            ## ação (ou a música) → som carregado que toca
+var catalogo := CatalogoDeSons.new({})
+var _caminho_das_escolhas := ARQUIVO_DAS_ESCOLHAS
+var _galeria := AudioStreamPlayer.new()   ## o candidato que Gabriel está ouvindo na galeria
 var _musica := AudioStreamPlayer.new()
 var _em_loop := {}   ## nome → tocador que repete até parar_loop
 ## Volumes de quem joga (menu de pausa), guardados entre partidas.
@@ -34,12 +41,52 @@ func _ready() -> void:
 	_musica.bus = BARRAMENTO_DA_MUSICA
 	add_child(_musica)
 	usar_arquivo_de_opcoes(Opcoes.CAMINHO_PADRAO)
-	for nome in NOMES + [MUSICA]:
-		for extensao in EXTENSOES:
-			var caminho: String = PASTA + nome + "." + extensao
-			if ResourceLoader.exists(caminho):
-				_sons[nome] = load(caminho)
-				break
+	_galeria.bus = BARRAMENTO_DOS_EFEITOS
+	add_child(_galeria)
+	for extensao in EXTENSOES:
+		if ResourceLoader.exists(PASTA + MUSICA + "." + extensao):
+			_sons[MUSICA] = load(PASTA + MUSICA + "." + extensao)
+			break
+	carregar_candidatos(_caminho_das_escolhas)
+
+
+## Lê os candidatos de cada ação e as escolhas, e carrega o som que toca em cada ação.
+func carregar_candidatos(caminho_das_escolhas: String) -> void:
+	_caminho_das_escolhas = caminho_das_escolhas
+	var candidatos := {}
+	for nome in NOMES:
+		var lista := []
+		for arquivo in ResourceLoader.list_directory(PASTA_DOS_CANDIDATOS + nome):
+			if arquivo.get_extension() in EXTENSOES:
+				lista.append(arquivo)
+		candidatos[nome] = lista
+	catalogo = CatalogoDeSons.new(candidatos)
+	catalogo.ler_escolhas(caminho_das_escolhas)
+	for nome in NOMES:
+		_carregar(nome)
+
+
+func _carregar(nome: String) -> void:
+	var arquivo := catalogo.arquivo_de(nome)
+	_sons[nome] = load(caminho_do_candidato(nome, arquivo)) if arquivo != "" else null
+
+
+func caminho_do_candidato(nome: String, arquivo: String) -> String:
+	return PASTA_DOS_CANDIDATOS + nome + "/" + arquivo
+
+
+## Galeria: toca um candidato, parando o anterior.
+func ouvir(nome: String, arquivo: String) -> void:
+	_galeria.stop()
+	_galeria.stream = load(caminho_do_candidato(nome, arquivo))
+	_galeria.play()
+
+
+## Galeria: Gabriel escolheu este candidato. Guarda no arquivo do projeto e passa a tocá-lo.
+func escolher(nome: String, arquivo: String) -> Error:
+	catalogo.escolher(nome, arquivo)
+	_carregar(nome)
+	return catalogo.salvar_escolhas(_caminho_das_escolhas)
 
 
 func tocar(nome: String) -> void:

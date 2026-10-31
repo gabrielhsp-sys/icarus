@@ -97,12 +97,62 @@ const PAUSA_EFEITOS := "Efeitos"
 const PAUSA_REFAZER_TUTORIAL := "Refazer o tutorial"
 const PAUSA_MENU_INICIAL := "Voltar ao menu inicial"
 const PAUSA_DICA := "Esc também continua"
+const GALERIA := "Galeria de sons"
+const GALERIA_DICA := "Ouça os candidatos e escolha um por ação. A escolha fica salva em assets/audio/escolha_dos_sons.cfg."
+const GALERIA_OUVIR := "Ouvir %d"
+const GALERIA_ESCOLHER := "Escolher"
+const GALERIA_ESCOLHIDO := "Escolhido"
+const GALERIA_PADRAO := "Toca o 1º até você escolher"
+const GALERIA_SEM_CANDIDATOS := "Sem candidatos"
+const GALERIA_FECHAR := "Fechar (Esc)"
+## Quando toca cada som (a galeria mostra ao lado do nome da ação).
+const QUANDO_TOCA := {
+	"pulo": "Ícaro pula (Espaço) ou o pula-pula lança",
+	"pouso": "Ícaro pousa numa plataforma",
+	"passo": "cada passo andando na plataforma",
+	"plataforma_quebrando": "a plataforma instável quebra",
+	"flecha": "Ícaro atira",
+	"flecha_inimiga": "o guarda atira",
+	"acerto": "a flecha acerta um inimigo",
+	"escudo_bloqueou": "o escudo do guarda bloqueia a flecha",
+	"guarda_mira": "o guarda começa a mirar",
+	"guarda": "o guarda cai",
+	"asas": "começo da cutscene final",
+	"bater_asas": "bater as asas no ar",
+	"planar": "planar (repete enquanto plana)",
+	"dash": "dash (Shift)",
+	"dano": "golpe: Ícaro perde uma pena",
+	"queda": "sem penas, Ícaro cai",
+	"poder": "item de poder; o escudo absorve um inimigo",
+	"pena_reposta": "uma pena solta repõe uma pena",
+	"recorde": "Ícaro passa uma marca de altura",
+	"bencao": "bênção escolhida no altar",
+	"tutorial": "aparece uma lição do tutorial",
+	"clique": "botões dos menus",
+	"altar": "o altar abre a escolha de bênção",
+	"bau": "o baú de Dédalo abre",
+	"gancho": "o gancho é lançado (engenhoca)",
+	"fio": "o fio de Ariadne puxa Ícaro de volta",
+	"escudo_de_bronze": "o escudo de bronze é erguido (engenhoca)",
+	"luz_bloqueada": "Atena bloqueia um olhar do Sol",
+	"engenhoca_sem_alvo": "o gancho não tem plataforma ao alcance",
+	"raio": "o raio de Zeus pula entre os inimigos",
+	"aviso_do_sol": "aviso do olhar do Sol (crescente)",
+	"explosao_do_sol": "explosão do olhar do Sol",
+	"pula_pula": "quique na plataforma pula-pula",
+}
 const MENU_DE_TESTE := "Menu de teste (F1)"
 const MENU_DE_TESTE_BENCAO := "Bênção: %s"
 const MENU_DE_TESTE_ENGENHOCA := "Engenhoca: %s"
 const MENU_DE_TESTE_PENAS := "Repor as penas"
 const MENU_DE_TESTE_OLHAR := "Forçar um olhar do Sol"
 const MENU_DE_TESTE_SOMBRA := ["Mostrar o teste de sombra", "Esconder o teste de sombra"]
+const MENU_DE_TESTE_FASES := "Ir para a fase:"
+const MENU_DE_TESTE_FIM_DA_FASE := "Pular para o fim da fase"
+const MENU_DE_TESTE_INVENCIVEL := ["Ficar invencível", "Deixar de ser invencível"]
+const MENU_DE_TESTE_MOSTRAR_MEDIDAS := ["Mostrar altura e FPS", "Esconder altura e FPS"]
+const MENU_DE_TESTE_MEDIDAS := "%.0f m · %d FPS"
+const MENU_DE_TESTE_GALERIA := "Galeria de sons"
 const BENCAOS_NO_HUD := "Bênçãos: %s"
 const TITULO_DO_ALTAR := "Os deuses oferecem uma bênção"
 const DICA_DO_ALTAR := "Clique numa carta ou aperte 1, 2 ou 3"

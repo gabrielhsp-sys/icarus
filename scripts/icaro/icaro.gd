@@ -31,6 +31,7 @@ var _ultima_segura: Plataforma   ## a última plataforma pisada que não quebra 
 var sendo_puxado := false   ## puxado pelo fio de Ariadne ou pelo gancho (a queda não conta)
 var _espera_do_tiro := 0.0
 var _andando := false
+var _desde_o_passo := 0.0
 var _tempo := 0.0
 var _mola: Tween
 
@@ -92,7 +93,7 @@ func _physics_process(delta: float) -> void:
 	position.z = 0.0
 
 	Partida.registrar_altura(position.y)
-	_tocar_asas(direcao != 0.0)
+	_tocar_passos(direcao != 0.0, delta)
 	_piscar()
 	_inclinar(direcao, delta)
 	_mostrar_poder()
@@ -369,11 +370,18 @@ func _direcao_do_cursor(camera: Camera3D, saida: Vector3) -> Vector3:
 	return direcao.normalized() if direcao.length() > 0.01 else Vector3.UP
 
 
-func _tocar_asas(andando: bool) -> void:
+## Passos descalços na pedra enquanto anda na plataforma (o tutorial ouve o começo de andar).
+func _tocar_passos(andando: bool, delta: float) -> void:
 	if andando and not _andando:
-		Sons.tocar("asas")
 		andou.emit()
+		_desde_o_passo = Ajustes.INTERVALO_DOS_PASSOS
 	_andando = andando
+	if not (_no_chao and absf(velocity.x) > AnimacaoDoIcaro.LIMIAR_DE_ANDAR):
+		return
+	_desde_o_passo += delta
+	if _desde_o_passo >= Ajustes.INTERVALO_DOS_PASSOS:
+		_desde_o_passo = 0.0
+		Sons.tocar("passo")
 
 
 ## O clipe pela regra de AnimacaoDoIcaro (o modelo só troca quando o clipe muda).
