@@ -44,14 +44,49 @@ Um dos 3 itens do caminho (velocidade, pulo alto, escudo) que vale por alguns se
 _Evitar_: bênção, power-up.
 
 **Relíquia**
-Um dos 3 objetos de Dédalo escondidos em caminhos laterais ou atrás de desafios. Com as 3, Ícaro
-aguenta a supernova do Sol e entra o final secreto.
+Um dos 3 objetos de Dédalo escondidos em caminhos laterais ou atrás de desafios. Fica guardada
+entre partidas depois de achada. Com as 3, Ícaro aguenta a supernova do Sol e entra o final
+secreto.
 _Evitar_: item, artefato, colecionável.
 
+**Pena**
+Uma das penas das asas de Ícaro, que são a vida dele na partida. Cada golpe arranca uma; sem
+nenhuma, Ícaro cai e a partida acaba.
+_Evitar_: vida, coração, HP. Não confundir com a pena dourada.
+
+**Golpe**
+O que arranca uma pena: a luz direta no olhar do Sol, um inimigo que encosta, uma flecha inimiga.
+_Evitar_: dano (fica para o efeito na tela), hit.
+
+**Olhar do Sol**
+O evento que se repete na partida: o Sol avisa (tela dourada e som crescente) e solta uma explosão
+de luz que dá um golpe em Ícaro se ele estiver na luz direta.
+_Evitar_: ataque do Sol (reservado aos ataques do chefe), flash, onda.
+
+**Sombra**
+A região que uma coisa (plataforma, coluna, nuvem, escudo) tira da luz direta do Sol, que vem de
+cima. Na sombra, o olhar do Sol não acerta e os guardas não enxergam Ícaro.
+_Evitar_: cobertura, abrigo, esconderijo.
+
 **Carga de asa**
-O recurso que o dash, o bater de asas e o planar gastam. Quanto existe, quanto cada ação gasta e
-como recarrega dependem da mecânica central, ainda **PENDENTE (Gabriel)**.
+Um uso do dash ou do bater de asas: cada um tem 1 por pulo e recarrega quando Ícaro pousa. Planar
+não gasta carga. Não tem relação com as penas.
 _Evitar_: estamina, energia, mana.
+
+**Fio de Ariadne**
+O fio que, numa queda para fora da tela, puxa Ícaro de volta para a última plataforma segura. Cada
+uso gasta um carretel.
+_Evitar_: checkpoint, vida extra.
+
+**Carretel**
+Uma carga do fio de Ariadne. A partida começa com 1; a Oficina pode dar mais.
+_Evitar_: rolo, novelo, vida.
+
+**Engenhoca**
+Uma invenção de Dédalo achada num baú e usada com Q ou E, com tempo de recarga (gancho, mola
+portátil, escudo de bronze, boneco de cera). Dura até o fim da partida.
+_Evitar_: habilidade, gadget, ferramenta, item. Não confundir com relíquia nem com poder
+temporário.
 
 **Dracma**
 A moeda da partida, gasta na loja de Hermes; some quando a partida acaba.
@@ -59,16 +94,13 @@ _Evitar_: moeda, ouro.
 
 **Pena dourada**
 A moeda permanente, ganha nas partidas e nas conquistas e gasta na Oficina de Dédalo.
-_Evitar_: pena (sozinha, que pode ser a pena das asas da mecânica central), ponto.
+_Evitar_: pena (sozinha, que é a pena das asas, a vida), ponto.
 
-### Em aberto no glossário
+### Resolvidos em 2026-10-31
 
-- **Relíquia entre partidas:** a relíquia achada fica guardada para as próximas partidas, ou só
-  vale na partida em que foi achada? O design diz "com as 3 relíquias" na supernova, sem dizer em
-  qual partida foram achadas. **PENDENTE (Gabriel)**, decide antes da etapa 2.
-- **Carga de asa × pena:** se a mecânica central for "penas nas asas como vida", a carga de asa e
-  as penas podem ser a mesma coisa (gastar asa custa vida) ou coisas separadas. Fica junto da
-  mecânica central.
+- **Relíquia entre partidas:** fica guardada entre partidas. **DECIDIDO (Gabriel)**.
+- **Carga de asa × pena:** coisas separadas; as ações de asa não gastam penas. **DECIDIDO
+  (Gabriel)**.
 
 ## Conceito
 
@@ -84,26 +116,47 @@ Mais fácil e mais lento que o protótipo: plataformas espaçadas e bem posicion
 ar, câmera suave e menos inimigos nas fases baixas. As medições antes e depois da etapa 0 estão em
 [Ritmo medido](#ritmo-medido).
 
-## Mecânica central — PENDENTE (Gabriel)
+## Mecânica central: Luz e Sombra com penas — DECIDIDO (Gabriel)
 
-Gabriel recusou a barra de calor. Em análise:
+Decidida em 2026-10-31 (a barra de calor, os corações e "penas mais sequência sem dano" ficaram de
+fora).
 
-1. penas nas asas como vida;
-2. corações clássicos;
-3. penas mais uma sequência sem dano.
+- o Sol fica no topo do mundo e ilumina de cima; plataformas, colunas e nuvens fazem sombra;
+- de tempos em tempos vem o olhar do Sol: aviso (tela dourada e som crescente), depois uma
+  explosão de luz;
+- na luz direta, Ícaro leva um golpe e perde uma pena; na sombra de qualquer coisa, nada acontece;
+- as penas são a vida: sem nenhuma, Ícaro cai e a partida acaba;
+- o olhar fica mais frequente a cada fase, e há menos sombra lá no alto;
+- os inimigos reagem à luz: guardas não veem Ícaro na sombra; harpias só atacam na luz; espíritos
+  de fogo ficam mais fortes na luz;
+- no chefe, os ataques são de luz e a supernova é luz total; as 3 relíquias protegem as penas.
 
-Não implementar antes da decisão. Até lá vale o contato do protótipo (G-018: perde pontos, é
-empurrado e fica invulnerável por um instante).
+O contato do protótipo (G-018) fica assim: o inimigo que encosta dá um golpe (tira uma pena em vez
+de pontos), empurra Ícaro e deixa ele invulnerável por um instante.
+
+## Fio de Ariadne — DECIDIDO (Gabriel)
+
+Um carretel que, numa queda para fora da tela, puxa Ícaro de volta para a última plataforma segura
+e é gasto. A partida começa com 1; a Oficina pode dar mais.
+
+## Engenhocas de Dédalo — DECIDIDO (Gabriel)
+
+Duas habilidades ativas, em Q e E, com tempo de recarga, achadas em baús. Exemplos: gancho, mola
+portátil, escudo de bronze (sombra portátil), boneco de cera (isca).
 
 ## Movimento
 
 - salto automático, mantido;
-- dash no ar, bater as asas (pulo extra) e planar;
-- o custo e a recarga de cada um dependem da mecânica central (gastam carga de asa).
+- dash no ar (Shift), bater as asas (um toque no Espaço: pulo extra) e planar (segurar o Espaço:
+  cai devagar);
+- dash e bater asas gastam carga de asa: 1 de cada por pulo, recarregadas ao pousar; planar não
+  gasta. Nenhum pedaço exige dash ou asas: elas ajudam, não são obrigatórias.
 
 ## Plataformas
 
 - já existem: fixa, móvel, instável e pula-pula;
+- uma instável nunca é seguida de uma móvel (da instável não dá para esperar). **DECIDIDO
+  (Gabriel)**;
 - novas: nuvem que some, coluna grega que desmorona, corrente de vento e espinhos de bronze.
 
 ## Coletáveis
@@ -125,6 +178,8 @@ Escolher 1 entre 3 em altares. Raridades comum, rara e épica; algumas combinam.
 | Poseidon | proteção |
 
 Os 3 poderes temporários atuais (velocidade, pulo alto, escudo) continuam como itens no caminho.
+Cada pedaço tem 2 ou 3 lugares possíveis para eles, e a partida sorteia um (às vezes nenhum), em
+vez de um lugar fixo. **DECIDIDO (Gabriel)**.
 
 ## Eventos sorteados
 
@@ -147,7 +202,8 @@ Quantidade e movimento de cada inimigo: decididos por Gabriel na etapa de cada f
 
 ## Relíquias de Dédalo
 
-3, escondidas em caminhos laterais ou atrás de desafios. Decidem o final (abaixo).
+3, escondidas em caminhos laterais ou atrás de desafios. Decidem o final (abaixo). A relíquia
+achada fica guardada entre partidas. **DECIDIDO (Gabriel)**.
 
 ## Chefe Sol
 
@@ -191,6 +247,9 @@ O visual é matéria de Computação Gráfica; a lista das técnicas usadas entr
 - pós-processamento: bloom, vinheta, aberração cromática no dano;
 - clipes novos do Ícaro: dash, planar, bater asas, dano, derrota.
 
+**Pendência registrada (2026-10-31):** a pose dos braços no clipe `Subindo` ficou exagerada e
+ainda com defeito. O conserto fica para uma etapa futura; a etapa 1 não mexe nisso.
+
 ### Técnicas de CG usadas
 
 Lista viva para a apresentação; cada etapa acrescenta o que implementou.
@@ -230,7 +289,7 @@ Sem push até o rework estar pronto e aprovado por Gabriel.
 | Etapa | Conteúdo |
 |---|---|
 | 0 | fundação: este documento, conserto do Ícaro, música audível e ritmo |
-| 1 | fatia vertical em Creta: mecânica central, dash, asas, planar, tutorial, 4 a 6 bênçãos, guardas, visual, sons |
+| 1 | fatia vertical em Creta: penas, Luz e Sombra, dash, asas, planar, fio de Ariadne, 2 engenhocas, altar com 5 bênçãos, guardas, tutorial, visual, sons, menu de teste |
 | 2 | subida completa, relíquias e eventos |
 | 3 | chefe Sol e os dois finais |
 | 4 | Oficina e Conquistas |

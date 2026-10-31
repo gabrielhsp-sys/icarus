@@ -141,3 +141,20 @@ Cada decisão do grupo comparada com o rework:
 
 As transcrições `GROUP_SCOPE.md` e `GROUP_SCOPE_COMPLEMENT.md` ficam intactas, como registro do
 que o grupo escreveu.
+
+## G-026 — Mecânica central: Luz e Sombra com penas
+
+Decidida por Gabriel em 2026-10-31, depois de recusar a barra de calor e comparar com corações e
+com "penas mais sequência sem dano". O Sol ilumina de cima; o que está acima de Ícaro faz sombra.
+De tempos em tempos vem o olhar do Sol (aviso, depois explosão de luz): na luz direta, Ícaro perde
+uma pena; na sombra, nada. As penas são a vida; sem nenhuma, Ícaro cai e a partida acaba. Os
+inimigos reagem à luz. Detalhe e glossário em [`REWORK.md`](REWORK.md#mecânica-central-luz-e-sombra-com-penas--decidido-gabriel).
+
+No mesmo dia, Gabriel decidiu também: o fio de Ariadne (carretel que salva de uma queda), as
+engenhocas de Dédalo (Q e E, com recarga, achadas em baús), que a relíquia fica guardada entre
+partidas e que cada pedaço tem 2 ou 3 lugares possíveis para o poder temporário, sorteados.
+
+| Decisão | Situação | O que muda |
+|---|---|---|
+| G-018 contato tira pontos, empurra, sem barra de vida | **SUBSTITUÍDA (G-026) em parte** | o contato tira uma pena em vez de pontos; ficam o empurrão e a invulnerabilidade |
+| G-010 sem checkpoint | vale | o fio de Ariadne não é checkpoint: volta só para a última plataforma segura, e o carretel é gasto |
