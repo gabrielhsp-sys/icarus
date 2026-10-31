@@ -43,6 +43,15 @@ func atualizar(altura_da_camera: float, borda_de_baixo: float) -> void:
 			filho.queue_free()
 
 
+## A última plataforma da fase (menu de teste: pular para o fim da fase), como {"x", "y"}.
+func fim_da_fase(fase: int) -> Dictionary:
+	var ultima := {}
+	for p in _fases["plataformas"]:
+		if p["fase"] == fase and p["y"] < (fase + 1) * Ajustes.PEDACOS_POR_FASE * Pedacos.ALTURA - 0.01:
+			ultima = p
+	return ultima
+
+
 ## A plataforma mais baixa que não quebra, acima de `altura_minima` (o fio de Ariadne volta
 ## para ela quando a última plataforma segura de Ícaro já ficou para trás).
 func plataforma_segura_acima(altura_minima: float) -> Plataforma:

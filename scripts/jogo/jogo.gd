@@ -31,6 +31,12 @@ var _perto_do_sol_avisado := false
 func _ready() -> void:
 	Partida.nova_partida()
 	Sons.tocar_musica()
+	if Partida.fase_inicial > 0:
+		# Menu de teste: começa na entrada da fase pedida.
+		var base := Partida.fase_inicial * Ajustes.PEDACOS_POR_FASE * Pedacos.ALTURA
+		Partida.fase_inicial = 0
+		_icaro.position = Vector3(0.0, base + 0.3, 0.0)
+		_camera.position.y = base + Ajustes.CAMERA_ACIMA_DE_ICARO
 	_escolha_de_bencao.escolhida.connect(aplicar_bencao)
 	var recorde := Partida.recorde
 	_recorde_de_score = Marcas.new({"score": float(recorde.melhor_score)})
@@ -75,6 +81,11 @@ func _physics_process(_delta: float) -> void:
 	elif reiniciar_ao_cair and not _icaro.sendo_puxado and _icaro.position.y < borda_de_baixo - Ajustes.MARGEM_DA_QUEDA:
 		if not _icaro.caido and _salvar_pelo_fio(borda_de_baixo):
 			return
+		if Partida.invencivel and not _icaro.caido:
+			var destino: Plataforma = _plataformas.plataforma_segura_acima(borda_de_baixo + 0.5)
+			if destino != null:
+				_icaro.puxar_pelo_fio(destino)   # menu de teste: invencível não morre na queda
+				return
 		_acabou = true
 		Partida.encerrar()
 		var texto := Textos.tela_preta(altura, Partida.recorde.melhor_altura, Partida.ultima_altura_foi_recorde)
@@ -100,7 +111,7 @@ func _salvar_pelo_fio(borda_de_baixo: float) -> bool:
 	var destino := _icaro.ultima_plataforma_segura(a_vista)
 	if destino == null:
 		destino = _plataformas.plataforma_segura_acima(a_vista)
-	if destino == null or not Partida.fio.salvar_da_queda():
+	if destino == null or Partida.invencivel or not Partida.fio.salvar_da_queda():
 		return false
 	_icaro.puxar_pelo_fio(destino)
 	Partida.fio_usado.emit()

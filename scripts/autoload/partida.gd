@@ -23,6 +23,10 @@ var fio := FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 var engenhocas := Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
 var bencaos := Bencaos.new()
 var em_andamento := false
+## Menu de teste (F1, só debug): sem perder penas e sem morrer na queda.
+var invencivel := false
+## Menu de teste: a próxima partida começa nesta fase (0 = Creta). Volta a 0 ao ser usada.
+var fase_inicial := 0
 ## Recorde salvo no computador (Ajustes.RECORDE). Onde fica: ArquivoDeRecorde.
 var recorde := Recorde.new()
 var ultima_foi_recorde := false            ## recorde de score
@@ -91,7 +95,7 @@ func registrar_altura(altura: float) -> void:
 
 ## Um golpe arranca uma pena. Devolve true se Ícaro ficou sem nenhuma.
 func arrancar_pena() -> bool:
-	if not em_andamento:
+	if not em_andamento or invencivel:
 		return false
 	penas.arrancar()
 	pena_perdida.emit()

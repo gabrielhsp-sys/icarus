@@ -86,7 +86,6 @@ func _montar() -> void:
 	_botao(linhas, Textos.PAUSA_MENU_INICIAL, voltar_ao_menu_inicial)
 	var dica := _rotulo(Textos.PAUSA_DICA, 28)
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dica.modulate.a = 0.75
 	linhas.add_child(dica)
 
 
@@ -124,6 +123,17 @@ func _volume(onde: Container, texto: String, barramento: String) -> HSlider:
 	barra.step = 0.05
 	barra.custom_minimum_size = Vector2(380, 48)
 	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# Trilho preto e parte cheia creme: a barra fina do tema sumia na terracota.
+	var trilho := StyleBoxFlat.new()
+	trilho.bg_color = PainelDeCeramica.PRETO
+	trilho.content_margin_top = 7
+	trilho.content_margin_bottom = 7
+	trilho.set_corner_radius_all(4)
+	var cheio := trilho.duplicate()
+	cheio.bg_color = PainelDeCeramica.CREME
+	barra.add_theme_stylebox_override("slider", trilho)
+	barra.add_theme_stylebox_override("grabber_area", cheio)
+	barra.add_theme_stylebox_override("grabber_area_highlight", cheio)
 	barra.value_changed.connect(func(valor: float) -> void: Sons.definir_volume(barramento, valor))
 	linha.add_child(barra)
 	return barra

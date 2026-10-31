@@ -17,6 +17,7 @@ const LIMITE_DE_TEMPO := 120.0
 const ARQUIVO_DE_RECORDE := "user://recorde_fumaca.cfg"
 const ARQUIVO_DO_TUTORIAL := "user://tutorial_fumaca.cfg"
 const ARQUIVO_DAS_OPCOES := "user://opcoes_fumaca.cfg"
+const ARQUIVO_DAS_ESCOLHAS := "user://escolhas_fumaca.cfg"
 
 
 func _initialize() -> void:
@@ -35,6 +36,8 @@ func _rodar() -> void:
 	partida.usar_arquivo_de_tutorial(ARQUIVO_DO_TUTORIAL)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
 	root.get_node("Sons").usar_arquivo_de_opcoes(ARQUIVO_DAS_OPCOES)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_ESCOLHAS))
+	root.get_node("Sons").carregar_candidatos(ARQUIVO_DAS_ESCOLHAS)
 	change_scene_to_file(telas.TELA_INICIAL)
 	confere(await _esperar_cena("TelaInicial"), "o jogo abre na tela inicial")
 	var musica: AudioStreamPlayer = root.get_node("Sons/Musica")
@@ -342,6 +345,46 @@ func _rodar() -> void:
 	menu.repor_penas()
 	confere(partida.engenhocas.no_espaco(0) == Engenhocas.Tipo.GANCHO and partida.penas.atual() == Ajustes.PENAS_NO_COMECO,
 		"o menu dá engenhoca e repõe as penas")
+	# F1 ampliado (G-027): invencível, altura e FPS, fim da fase e galeria de sons.
+	menu.alternar_invencivel()
+	var penas_antes_do_golpe: int = partida.penas.atual()
+	icaro.luz_acertou()
+	confere(partida.penas.atual() == penas_antes_do_golpe, "invencível, o golpe não tira pena")
+	menu.alternar_invencivel()
+	menu.alternar_medidas()
+	await process_frame
+	confere(menu._medidas.visible and menu._medidas.text.contains(" m · ") and menu._medidas.text.ends_with("FPS"), "o F1 mostra a altura e o FPS (%s)" % menu._medidas.text)
+	menu.alternar_medidas()
+	menu.abrir_galeria()
+	await process_frame
+	var galeria: Node = menu._galeria
+	var sons: Node = root.get_node("Sons")
+	var com_candidatos := 0
+	for acao in sons.NOMES:
+		if sons.catalogo.candidatos(acao).size() >= 2:
+			com_candidatos += 1
+	confere(galeria != null and galeria._linhas.get_child_count() == sons.NOMES.size(), "o F1 abre a galeria de sons, com uma linha por ação")
+	confere(com_candidatos * 2 > sons.NOMES.size(), "a maioria das ações tem pelo menos 2 candidatos (%d de %d)" % [com_candidatos, sons.NOMES.size()])
+	var segundo: String = sons.catalogo.candidatos("pulo")[1]
+	sons.escolher("pulo", segundo)
+	confere(sons.catalogo.arquivo_de("pulo") == segundo and CatalogoDeSons.new({"pulo": sons.catalogo.candidatos("pulo")}).arquivo_de("pulo") != segundo,
+		"escolher na galeria troca o som que toca")
+	var lido := CatalogoDeSons.new({"pulo": sons.catalogo.candidatos("pulo")})
+	lido.ler_escolhas(ARQUIVO_DAS_ESCOLHAS)
+	confere(lido.arquivo_de("pulo") == segundo, "a escolha fica salva no arquivo")
+	galeria.fechar()
+	await process_frame
+	confere(menu.aberto() and menu._galeria == null, "fechar a galeria volta ao menu de teste")
+	var altura_antes: float = icaro.global_position.y
+	menu.ir_para_o_fim_da_fase()
+	await physics_frame
+	confere(not menu.aberto() and icaro.global_position.y > altura_antes + 10.0, "o F1 pula para o fim da fase (%.0f m → %.0f m)" % [altura_antes, icaro.global_position.y])
+	f1 = InputEventKey.new()
+	f1.physical_keycode = KEY_F1
+	f1.pressed = true
+	Input.parse_input_event(f1)
+	await process_frame
+	await process_frame
 	menu.forcar_olhar()
 	confere(not menu.aberto() and not paused and jogo.get_node("LuzESombra").olhar.estado() == OlharDoSol.Estado.AVISO,
 		"forçar o olhar fecha o menu e começa o aviso")
@@ -431,6 +474,15 @@ func _rodar() -> void:
 	current_scene.get_node("MenuDePausa").abrir()
 	current_scene.get_node("MenuDePausa").voltar_ao_menu_inicial()
 	confere(await _esperar_cena("TelaInicial") and not paused, "o menu de pausa volta ao menu inicial")
+	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
+	await _esperar_cena("Jogo")
+	current_scene.get_node("MenuDeTeste").alternar()
+	current_scene.get_node("MenuDeTeste").ir_para_a_fase(2)
+	await create_timer(0.2).timeout
+	confere(await _esperar_cena("Jogo") and current_scene.get_node("Icaro").global_position.y > 2.0 * Ajustes.PEDACOS_POR_FASE * Pedacos.ALTURA - 1.0,
+		"o F1 vai direto para a 3ª fase (y %.0f m)" % current_scene.get_node("Icaro").global_position.y)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_ESCOLHAS))
+	root.get_node("Sons").carregar_candidatos("res://assets/audio/escolha_dos_sons.cfg")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DO_TUTORIAL))
