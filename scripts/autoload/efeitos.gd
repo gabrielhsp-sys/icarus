@@ -130,6 +130,37 @@ func anel(posicao: Vector3, cor: Color, tamanho := 1.6) -> void:
 	animacao.chain().tween_callback(malha.queue_free)
 
 
+## Dash: um rastro de partículas para trás.
+func rastro_do_dash(posicao: Vector3, direcao: float) -> void:
+	var particulas := _particulas(posicao, 16, 0.35)
+	particulas.mesh = _malha_do_estouro
+	particulas.color_ramp = _desbotar(Color(1.0, 1.0, 1.0, 0.8))
+	particulas.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	particulas.emission_box_extents = Vector3(0.2, 0.6, 0.1)
+	particulas.direction = Vector3(-direcao, 0.0, 0.0)
+	particulas.spread = 15.0
+	particulas.initial_velocity_min = 4.0
+	particulas.initial_velocity_max = 8.0
+	particulas.gravity = Vector3.ZERO
+	_disparar(particulas)
+
+
+## Bater as asas: penugem que cai e um anel embaixo.
+func bater_de_asas(posicao: Vector3) -> void:
+	var particulas := _particulas(posicao, 10, 0.7)
+	particulas.mesh = _malha_do_estouro
+	particulas.color_ramp = _desbotar(Color(1.0, 0.97, 0.9, 0.9))
+	particulas.direction = Vector3(0.0, -1.0, 0.0)
+	particulas.spread = 60.0
+	particulas.initial_velocity_min = 1.5
+	particulas.initial_velocity_max = 3.5
+	particulas.gravity = Vector3(0.0, -3.0, 0.0)
+	particulas.scale_amount_min = 0.4
+	particulas.scale_amount_max = 0.9
+	_disparar(particulas)
+	anel(posicao, Color(1.0, 1.0, 1.0, 0.7), 1.8)
+
+
 ## A pena arrancada por um golpe sai voando, girando, e some.
 func pena_arrancada(posicao: Vector3) -> void:
 	var cena := get_tree().current_scene

@@ -3,6 +3,8 @@ extends RefCounted
 ## Regra de alcance dos pedaços: de uma plataforma, Ícaro chega à próxima com o salto
 ## automático e o controle no ar? Roda sobre os dados (tipo, x, y do topo), sem abrir o jogo.
 ## Plataformas em dicionários {"tipo", "x", "y"}; a móvel conta pelo centro do vaivém.
+## A regra dos pedaços (do_jogo) não conta o dash nem o bater de asas: eles ajudam, mas nenhum
+## pedaço pode exigir (docs/REWORK.md, Movimento). com_ajudas() mostra quanto eles somam.
 
 ## Folga de altura para pousar: a física roda em passos e Ícaro precisa passar do topo.
 const FOLGA_DE_ALTURA := 0.4
@@ -17,6 +19,8 @@ var lateral: float
 var aceleracao: float
 var multiplicador_do_pula_pula: float
 var queda_permitida: float  ## quanto abaixo do topo do salto a câmera (que não desce) ainda mostra Ícaro
+var dash_extra := 0.0       ## metros a mais para o lado com um dash (0 = sem ajuda)
+var asas_extra := 0.0       ## velocidade para cima do bater de asas no topo do salto (0 = sem ajuda)
 
 
 func _init(salto_: float, gravidade_: float, lateral_: float, aceleracao_: float,
@@ -38,14 +42,27 @@ static func do_jogo() -> Alcance:
 		Ajustes.ACELERACAO_LATERAL, queda, Ajustes.MULTIPLICADOR_DO_PULA_PULA)
 
 
+## A mesma física com as ajudas: um dash (metros a mais para o lado) e um bater de asas
+## (velocidade para cima no topo do salto). Quem não usa as ajudas cai na regra sem elas, então
+## as ajudas só somam alcance.
+func com_ajudas(dash_metros: float, velocidade_das_asas: float) -> Alcance:
+	var outro := Alcance.new(salto, gravidade, lateral, aceleracao, queda_permitida, multiplicador_do_pula_pula)
+	outro.dash_extra = dash_metros
+	outro.asas_extra = velocidade_das_asas
+	return outro
+
+
 func alcanca(origem: Dictionary, destino: Dictionary) -> bool:
 	var subida: float = destino["y"] - origem["y"]
 	var topo := altura_do_salto(origem)
-	if subida > topo - FOLGA_DE_ALTURA or subida < topo - queda_permitida:
+	var topo_com_asas := topo + asas_extra * asas_extra / (2.0 * gravidade)
+	# Para baixo, a câmera conta o topo sem asas: quem bate as asas sobe mais e perde de vista o
+	# que ficou embaixo, então a ajuda só vale para cima.
+	if subida > topo_com_asas - FOLGA_DE_ALTURA or subida < topo - queda_permitida:
 		return false
 	var voo := tempo_de_voo(origem, destino)
 	var preciso := absf(destino["x"] - origem["x"]) - MEIA_LARGURA + POUSO_PARA_DENTRO
-	return preciso <= _distancia_no_ar(voo) * FOLGA_LATERAL
+	return preciso <= _distancia_no_ar(voo) * FOLGA_LATERAL + dash_extra
 
 
 ## Altura máxima do salto que sai desta plataforma.
@@ -54,7 +71,8 @@ func altura_do_salto(origem: Dictionary) -> float:
 	return v * v / (2.0 * gravidade)
 
 
-## Tempo do salto até pousar no topo do destino, já descendo.
+## Tempo do salto até pousar no topo do destino, já descendo. Acima do topo do salto (só com
+## as asas), conta o tempo até o topo, que é menor que o voo de verdade.
 func tempo_de_voo(origem: Dictionary, destino: Dictionary) -> float:
 	var subida: float = destino["y"] - origem["y"]
 	var v := _salto_de(origem)

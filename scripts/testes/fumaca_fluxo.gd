@@ -72,6 +72,28 @@ func _rodar() -> void:
 	confere(icaro.position.x <= Ajustes.LIMITE_LATERAL, "Ícaro não passa da borda lateral")
 	icaro.position.x = 0.0
 
+	# Dash, bater asas e planar: 1 dash e 1 bater de asas por pulo.
+	await _esperar(func() -> bool: return icaro.velocity.y > 2.0, 2.0)
+	x_antes = icaro.position.x
+	await _apertar("dash")
+	await create_timer(Ajustes.TEMPO_DO_DASH + 0.05).timeout
+	confere(icaro.position.x > x_antes + Ajustes.DISTANCIA_DO_DASH * 0.8, "Shift dá um dash para o lado (%.1f m)" % (icaro.position.x - x_antes))
+	confere(not icaro.cargas.tem_dash(), "o dash gasta a carga do pulo")
+	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
+	await _apertar("asas")
+	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, "um toque no Espaço bate as asas para cima")
+	Input.action_press("asas")
+	await _esperar(func() -> bool: return icaro.velocity.y < -Ajustes.VELOCIDADE_DE_PLANAR - 0.5 or icaro.is_on_floor(), 1.5)
+	confere(icaro.planando and icaro.velocity.y >= -Ajustes.VELOCIDADE_DE_PLANAR - 0.01, "segurar o Espaço plana (%.1f m/s)" % icaro.velocity.y)
+	Input.action_release("asas")
+	var piso: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(piso)
+	piso.global_position = Vector3(icaro.position.x, icaro.position.y - 1.0, 0.0)
+	await _esperar(func() -> bool: return icaro.cargas.tem_dash(), 3.0)
+	confere(icaro.cargas.tem_dash() and icaro.cargas.tem_asas(), "pousar recarrega o dash e as asas")
+	piso.queue_free()
+	icaro.position.x = 0.0
+
 	var inimigo := _novo_inimigo(jogo, icaro.global_position + Vector3(4.0, 0.0, 0.0))
 	var flecha: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
 	jogo.add_child(flecha)
@@ -213,6 +235,14 @@ func _novo_inimigo(jogo: Node, posicao: Vector3) -> Node3D:
 	jogo.add_child(inimigo)
 	inimigo.global_position = posicao
 	return inimigo
+
+
+## Aperta e solta uma ação, com um quadro de física no meio (para o just_pressed valer).
+func _apertar(acao: String) -> void:
+	Input.action_press(acao)
+	await physics_frame
+	await physics_frame
+	Input.action_release(acao)
 
 
 ## Espera a condição ficar verdadeira, por no máximo `limite` segundos.

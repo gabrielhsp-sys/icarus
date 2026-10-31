@@ -41,3 +41,35 @@ func teste_a_camera_nao_deixa_cair_muito_abaixo_do_topo_do_salto() -> void:
 	# salto normal: topo a 3,375 m; até 1,425 m abaixo da origem
 	verdadeiro(alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 3, -1)), "1 m abaixo")
 	verdadeiro(not alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 3, -2)), "2 m abaixo")
+
+
+# --- Ajudas (etapa 1): dash e bater asas ajudam, mas nenhum pedaço pode exigir. ---------------
+# Com ajudas fixas: um dash leva 3 m a mais para o lado; o bater de asas dá 6 m/s para cima no
+# topo do salto, 6² / (2 × 12) = 1,5 m a mais de altura.
+
+func teste_o_dash_alcanca_mais_longe_para_o_lado() -> void:
+	var com_ajudas := alcance.com_ajudas(3.0, 6.0)
+	# 2,5 m acima: sem ajuda até 5,64 m para o lado (conta acima); com o dash, até 8,64 m.
+	verdadeiro(not alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 8.0, 2.5)), "8 m sem dash")
+	verdadeiro(com_ajudas.alcanca(_p("fixa", 0, 0), _p("fixa", 8.0, 2.5)), "8 m com dash")
+
+
+func teste_o_bater_de_asas_alcanca_mais_alto() -> void:
+	var com_ajudas := alcance.com_ajudas(3.0, 6.0)
+	# sem ajuda, até 2,975 m acima; com as asas, topo em 4,875 m, até 4,475 m.
+	verdadeiro(not alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 0, 4.0)), "4 m sem asas")
+	verdadeiro(com_ajudas.alcanca(_p("fixa", 0, 0), _p("fixa", 0, 4.0)), "4 m com asas")
+
+
+func teste_as_ajudas_nunca_tiram_alcance() -> void:
+	var com_ajudas := alcance.com_ajudas(3.0, 6.0)
+	for destino in [_p("fixa", 5.4, 2.5), _p("fixa", 3, -1), _p("fixa", 0, 2.9), _p("fixa", 1, 5.5)]:
+		for origem in [_p("fixa", 0, 0), _p("pula_pula", 0, 0)]:
+			if alcance.alcanca(origem, destino):
+				verdadeiro(com_ajudas.alcanca(origem, destino), "%s → %s" % [origem, destino])
+
+
+func teste_a_regra_dos_pedacos_nao_conta_as_ajudas() -> void:
+	# Com a física de Ajustes (a mesma destes testes), 8 m para o lado só com dash: a regra que
+	# confere os pedaços (Alcance.do_jogo, usada em teste_pedacos) diz que não alcança.
+	verdadeiro(not Alcance.do_jogo().alcanca(_p("fixa", 0, 0), _p("fixa", 8.0, 2.5)), "do_jogo sem ajudas")

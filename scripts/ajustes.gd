@@ -15,6 +15,14 @@ const VELOCIDADE_DO_SALTO := 9.0         ## salto automático; altura ≈ v² / 
 const LIMITE_LATERAL := 11.0             ## Ícaro não passa de -11 m a +11 m (bordas da tela)
 const TRANSICAO_ENTRE_CLIPES := 0.12     ## segundos de mistura entre Subindo e Caindo; 0 = troca seca
 
+# --- Dash, bater asas e planar (docs/REWORK.md, Movimento) ------------------------------
+## Dash e bater asas: 1 de cada por pulo, recarregam ao pousar (carga de asa). Nenhum pedaço
+## exige os dois: a regra de alcance (scripts/logica/alcance.gd) não conta com eles.
+const DISTANCIA_DO_DASH := 3.0           ## Shift: metros para o lado, quase na horizontal
+const TEMPO_DO_DASH := 0.18
+const VELOCIDADE_DAS_ASAS := 6.0         ## toque no Espaço no ar: pulo extra, cerca de 1,5 m a mais
+const VELOCIDADE_DE_PLANAR := 1.8        ## segurando o Espaço: cai no máximo a esta velocidade
+
 # --- Poderes (G-017) --------------------------------------------------------------------
 const DURACAO_DOS_PODERES := {
 	Poderes.Tipo.VELOCIDADE: 8.0,

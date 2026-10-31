@@ -8,12 +8,13 @@ extends Node
 const PASTA := "res://assets/audio/"
 const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano",
 	"pula_pula", "acerto", "recorde", "clique", "pena_reposta", "queda", "aviso_do_sol",
-	"explosao_do_sol", "luz_bloqueada"]
+	"explosao_do_sol", "luz_bloqueada", "dash", "bater_asas", "planar"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 
 var _sons := {}
 var _musica := AudioStreamPlayer.new()
+var _em_loop := {}   ## nome → tocador que repete até parar_loop
 
 
 func _ready() -> void:
@@ -40,6 +41,24 @@ func tocar(nome: String) -> void:
 	add_child(tocador)
 	tocador.finished.connect(tocador.queue_free)
 	tocador.play()
+
+
+## Toca o som repetindo até parar_loop(nome) (o vento de planar). Chamar de novo não reinicia.
+func tocar_em_loop(nome: String) -> void:
+	if _em_loop.has(nome) or not nome in NOMES or _sons.get(nome) == null:
+		return
+	var tocador := AudioStreamPlayer.new()
+	tocador.stream = _sons[nome]
+	add_child(tocador)
+	tocador.finished.connect(tocador.play)
+	tocador.play()
+	_em_loop[nome] = tocador
+
+
+func parar_loop(nome: String) -> void:
+	if _em_loop.has(nome):
+		_em_loop[nome].queue_free()
+		_em_loop.erase(nome)
 
 
 ## Começa a música tema em loop (se o arquivo existir). Chamar de novo não reinicia.

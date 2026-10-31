@@ -1,7 +1,8 @@
 class_name Icaro
 extends CharacterBody3D
 ## Ícaro: anda para os lados com A e D, salta sozinho ao pisar numa plataforma (G-009)
-## e atira flechas na direção do cursor com o clique do mouse (G-008).
+## e atira flechas na direção do cursor com o clique do mouse (G-008). No ar: dash (Shift),
+## bater as asas (toque no Espaço) e planar (segurar o Espaço), docs/REWORK.md.
 ## A origem da cena fica nos pés de Ícaro.
 
 const CENA_DA_FLECHA := preload("res://scenes/flecha/flecha.tscn")
@@ -11,6 +12,11 @@ const CAMADA_DAS_PLATAFORMAS := 2
 ## sai da tela (o fio de Ariadne não salva essa queda).
 var caido := false
 var contato := Contato.new(Ajustes.TEMPO_INVULNERAVEL, Ajustes.TEMPO_SEM_QUIQUE_DEPOIS_DO_DANO)
+var cargas := CargasDeAsa.new()
+var planando := false
+var _dash_restante := 0.0
+var _direcao_do_dash := 1.0
+var _virado := 1.0           ## último lado em que andou (o dash parado vai para lá)
 var _espera_do_tiro := 0.0
 var _andando := false
 var _tempo := 0.0
@@ -34,11 +40,25 @@ func _physics_process(delta: float) -> void:
 	_espera_do_tiro = maxf(0.0, _espera_do_tiro - delta)
 
 	var direcao := 0.0 if caido else Input.get_axis("mover_esquerda", "mover_direita")
-	# Acelera ao apertar e freia ao soltar ou virar: mais controle no ar que a troca seca.
-	var acelerando := direcao != 0.0 and velocity.x * direcao >= 0.0
-	var taxa := Ajustes.ACELERACAO_LATERAL if acelerando else Ajustes.FRENAGEM_LATERAL
-	velocity.x = move_toward(velocity.x, direcao * _velocidade_lateral(), taxa * delta)
-	velocity.y -= Ajustes.GRAVIDADE * delta
+	if direcao != 0.0:
+		_virado = signf(direcao)
+	if not caido:
+		_usar_asas(direcao)
+	if _dash_restante > 0.0:
+		# Dash: reto para o lado, sem cair, e sai na velocidade normal.
+		_dash_restante -= delta
+		velocity.x = _direcao_do_dash * _velocidade_do_dash()
+		velocity.y = 0.0
+		if _dash_restante <= 0.0:
+			velocity.x = _direcao_do_dash * _velocidade_lateral()
+	else:
+		# Acelera ao apertar e freia ao soltar ou virar: mais controle no ar que a troca seca.
+		var acelerando := direcao != 0.0 and velocity.x * direcao >= 0.0
+		var taxa := Ajustes.ACELERACAO_LATERAL if acelerando else Ajustes.FRENAGEM_LATERAL
+		velocity.x = move_toward(velocity.x, direcao * _velocidade_lateral(), taxa * delta)
+		velocity.y -= Ajustes.GRAVIDADE * delta
+		if planando:
+			velocity.y = maxf(velocity.y, -Ajustes.VELOCIDADE_DE_PLANAR)
 	velocity.z = 0.0
 	# Logo depois do dano, as plataformas não seguram Ícaro: o empurrão leva ele para baixo.
 	set_collision_mask_value(CAMADA_DAS_PLATAFORMAS, contato.pode_quicar() and not caido)
@@ -91,6 +111,8 @@ func _perder_pena() -> void:
 ## Sem penas: um último impulso e a queda, sem quicar.
 func _cair() -> void:
 	caido = true
+	planando = false
+	Sons.parar_loop("planar")
 	velocity = Vector3(0.0, Ajustes.VELOCIDADE_DO_SALTO * 0.5, 0.0)
 	Sons.tocar("queda")
 
@@ -111,6 +133,30 @@ func pegar_poder(tipo: Poderes.Tipo) -> void:
 	Sons.tocar("poder")
 
 
+## Dash, bater asas e planar. A carga de cada um (CargasDeAsa) volta ao pousar.
+func _usar_asas(direcao: float) -> void:
+	if Input.is_action_just_pressed("dash") and cargas.usar_dash():
+		_direcao_do_dash = direcao if direcao != 0.0 else _virado
+		_dash_restante = Ajustes.TEMPO_DO_DASH
+		Sons.tocar("dash")
+		Efeitos.rastro_do_dash(centro(), _direcao_do_dash)
+		_esticar_de_lado()
+	if Input.is_action_just_pressed("asas") and not is_on_floor() and cargas.usar_asas():
+		velocity.y = maxf(velocity.y, Ajustes.VELOCIDADE_DAS_ASAS)
+		Sons.tocar("bater_asas")
+		Efeitos.bater_de_asas(global_position + Vector3(0.0, 0.6, 0.0))
+	var planava := planando
+	planando = Input.is_action_pressed("asas") and velocity.y < 0.0 and _dash_restante <= 0.0
+	if planando and not planava:
+		Sons.tocar_em_loop("planar")
+	elif planava and not planando:
+		Sons.parar_loop("planar")
+
+
+func _velocidade_do_dash() -> float:
+	return Ajustes.DISTANCIA_DO_DASH / Ajustes.TEMPO_DO_DASH
+
+
 func _velocidade_lateral() -> float:
 	if Partida.poderes.ativo() == Poderes.Tipo.VELOCIDADE:
 		return Ajustes.VELOCIDADE_LATERAL * Ajustes.MULTIPLICADOR_DE_VELOCIDADE
@@ -128,6 +174,8 @@ func _saltar() -> void:
 	if Partida.poderes.ativo() == Poderes.Tipo.PULO_ALTO:
 		multiplicador *= Ajustes.MULTIPLICADOR_DO_PULO_ALTO
 	velocity.y = Ajustes.VELOCIDADE_DO_SALTO * multiplicador
+	cargas.pousou()
+	_dash_restante = 0.0
 	Sons.tocar("pulo")
 	_amassar_e_esticar(impulso)
 
@@ -184,6 +232,17 @@ func _amassar_e_esticar(impulso: float) -> void:
 	_mola.tween_property(_visual, "scale", _escala_com_volume(amassado), 0.05)
 	_mola.tween_property(_visual, "scale", _escala_com_volume(esticado), 0.1)
 	_mola.tween_property(_visual, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Dash: estica de lado por um instante.
+func _esticar_de_lado() -> void:
+	if not Ajustes.SQUASH_E_STRETCH:
+		return
+	if _mola != null:
+		_mola.kill()
+	_mola = create_tween()
+	_mola.tween_property(_visual, "scale", Vector3(1.35, 0.8, 1.0), 0.05)
+	_mola.tween_property(_visual, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Estica ou amassa na vertical e compensa nos lados, para o volume parecer o mesmo.
