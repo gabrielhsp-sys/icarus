@@ -1,7 +1,9 @@
 class_name Alcance
 extends RefCounted
-## Regra de alcance dos pedaços: de uma plataforma, Ícaro chega à próxima com o salto
-## automático e o controle no ar? Roda sobre os dados (tipo, x, y do topo), sem abrir o jogo.
+## Regra de alcance dos pedaços (G-027): de uma plataforma, Ícaro chega à próxima com o pulo
+## máximo (Espaço segurado), sem asas e sem dash? Roda sobre os dados (tipo, x, y do topo), sem
+## abrir o jogo. Da fixa e da móvel, Ícaro corre e decola da borda; da instável (quebra logo
+## depois de pisada) e do pula-pula (lança sozinho), conta saindo parado do centro.
 ## Plataformas em dicionários {"tipo", "x", "y"}; a móvel conta pelo centro do vaivém.
 ## A regra dos pedaços (do_jogo) não conta o dash nem o bater de asas: eles ajudam, mas nenhum
 ## pedaço pode exigir (docs/REWORK.md, Movimento). com_ajudas() mostra quanto eles somam.
@@ -12,6 +14,8 @@ const MEIA_LARGURA := 1.5        ## das plataformas (todas têm 3 m; teste_pedac
 const POUSO_PARA_DENTRO := 0.5   ## Ícaro tem de pousar pelo menos isto para dentro da borda
 const FOLGA_LATERAL := 0.9       ## usa só 90% do que Ícaro anda no ar
 const FOLGA_DA_QUEDA := 0.5      ## metros antes da borda de baixo da tela
+const DECOLAGEM_NA_BORDA := 0.3  ## correndo, Ícaro decola com o centro a isto da borda da plataforma
+const SEM_CORRIDA := ["instavel", "pula_pula"]  ## daqui, conta saindo parado do centro
 
 var salto: float
 var gravidade: float
@@ -62,7 +66,11 @@ func alcanca(origem: Dictionary, destino: Dictionary) -> bool:
 		return false
 	var voo := tempo_de_voo(origem, destino)
 	var preciso := absf(destino["x"] - origem["x"]) - MEIA_LARGURA + POUSO_PARA_DENTRO
-	return preciso <= _distancia_no_ar(voo) * FOLGA_LATERAL + dash_extra
+	var no_ar := _distancia_no_ar(voo)
+	if not origem["tipo"] in SEM_CORRIDA:
+		preciso -= MEIA_LARGURA - DECOLAGEM_NA_BORDA
+		no_ar = lateral * voo
+	return preciso <= no_ar * FOLGA_LATERAL + dash_extra
 
 
 ## Altura máxima do salto que sai desta plataforma.

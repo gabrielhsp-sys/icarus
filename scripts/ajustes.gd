@@ -108,8 +108,9 @@ const PONTOS_POR_METRO := 10.0
 
 # --- Subida, fases e pedaços (docs/REWORK.md) ------------------------------------------
 ## Cada fase sorteia esta quantidade de pedaços (scripts/logica/pedacos.gd, 30 m cada).
-## 9 pedaços: uns 2,3 min por fase e 11,4 min de subida com jogo perfeito (conta em REWORK.md).
-const PEDACOS_POR_FASE := 9
+## 5 pedaços (G-027): uns 90 s por fase e 7,5 min até o céu, bem jogado com o pulo manual
+## (conta em REWORK.md, Ritmo medido). Antes, com o salto automático, 9 pedaços e 11,4 min.
+const PEDACOS_POR_FASE := 5
 const ALTURA_DO_CEU := 5 * PEDACOS_POR_FASE * Pedacos.ALTURA  ## 5 fases; chegar aqui leva à cutscene final
 ## Chance de cada lugar de inimigo de um pedaço receber um inimigo, por fase (Creta … Céu).
 const CHANCE_DE_INIMIGO_POR_FASE := [0.15, 0.35, 0.55, 0.75, 0.9]

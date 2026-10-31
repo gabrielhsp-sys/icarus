@@ -1,8 +1,10 @@
 extends CasoDeTeste
-## Regra de alcance: de uma plataforma, Ícaro chega à próxima com o salto automático e o
-## controle no ar? Física fixa nestes testes (conta feita à mão): salto 9 m/s, gravidade
-## 12 m/s² (altura máxima 3,375 m), 5 m/s para o lado com aceleração 25 m/s², a câmera deixa
-## cair até 4,8 m abaixo do topo do salto, pula-pula multiplica o salto por 1,7.
+## Regra de alcance (G-027): de uma plataforma, Ícaro chega à próxima com o pulo máximo (Espaço
+## segurado), sem asas e sem dash? Física fixa nestes testes (conta feita à mão): salto 9 m/s,
+## gravidade 12 m/s² (altura máxima 3,375 m), 5 m/s para o lado com aceleração 25 m/s², a câmera
+## deixa cair até 4,8 m abaixo do topo do salto, pula-pula multiplica o salto por 1,7.
+## Da fixa e da móvel, Ícaro corre e decola com o centro a 0,3 m da borda; da instável (quebra
+## logo) e do pula-pula (lança sozinho), conta saindo parado do centro, como no salto automático.
 
 var alcance := Alcance.new(9.0, 12.0, 5.0, 25.0, 4.8, 1.7)
 
@@ -21,11 +23,18 @@ func teste_nao_sobe_alem_da_altura_do_salto_com_folga_para_pousar() -> void:
 	verdadeiro(not alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 0, 3.2)), "3,2 m acima")
 
 
-func teste_alcance_lateral_depende_do_tempo_de_voo() -> void:
-	# 2,5 m acima: voo de 1,132 s; parado no começo, anda 5,16 m (90% = 4,64 m); o pouso vale a
-	# 1,0 m do centro da plataforma de destino (meia largura 1,5 m, 0,5 m para dentro): |dx| ≤ 5,64 m
-	verdadeiro(alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 5.4, 2.5)), "5,4 m para o lado")
-	verdadeiro(not alcance.alcanca(_p("fixa", 0, 0), _p("fixa", -6.0, 2.5)), "6 m para o lado")
+func teste_da_fixa_o_pulo_maximo_e_correndo_da_borda() -> void:
+	# 2,5 m acima: voo de (9 + √(81 − 60)) / 12 = 1,132 s; correndo a 5 m/s anda 5,66 m (90% = 5,09 m);
+	# decola a 0,3 m da borda (1,2 m do centro) e pousa a 1,0 m do centro do destino: |dx| ≤ 7,29 m
+	verdadeiro(alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 7.2, 2.5)), "7,2 m para o lado")
+	verdadeiro(not alcance.alcanca(_p("fixa", 0, 0), _p("fixa", -7.5, 2.5)), "7,5 m para o lado")
+
+
+func teste_da_instavel_conta_saindo_parado_do_centro() -> void:
+	# 2,5 m acima, parado no começo: anda 5,16 m (90% = 4,64 m); pousa a 1,0 m do centro: |dx| ≤ 5,64 m
+	verdadeiro(alcance.alcanca(_p("instavel", 0, 0), _p("fixa", 5.4, 2.5)), "5,4 m da instável")
+	verdadeiro(not alcance.alcanca(_p("instavel", 0, 0), _p("fixa", 6.0, 2.5)), "6 m da instável")
+	verdadeiro(alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 6.0, 2.5)), "6 m da fixa")
 
 
 func teste_pula_pula_alcanca_mais_alto() -> void:
@@ -49,7 +58,7 @@ func teste_a_camera_nao_deixa_cair_muito_abaixo_do_topo_do_salto() -> void:
 
 func teste_o_dash_alcanca_mais_longe_para_o_lado() -> void:
 	var com_ajudas := alcance.com_ajudas(3.0, 6.0)
-	# 2,5 m acima: sem ajuda até 5,64 m para o lado (conta acima); com o dash, até 8,64 m.
+	# 2,5 m acima: sem ajuda até 7,29 m para o lado (conta acima); com o dash, até 10,29 m.
 	verdadeiro(not alcance.alcanca(_p("fixa", 0, 0), _p("fixa", 8.0, 2.5)), "8 m sem dash")
 	verdadeiro(com_ajudas.alcanca(_p("fixa", 0, 0), _p("fixa", 8.0, 2.5)), "8 m com dash")
 

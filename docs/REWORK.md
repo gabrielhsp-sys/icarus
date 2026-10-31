@@ -149,7 +149,8 @@ portátil, escudo de bronze (sombra portátil), boneco de cera (isca).
 - **pulo manual** (sai o salto automático do escopo original): o Espaço pula, e segurar mais tempo
   pula mais alto; soltar cedo corta a subida. Ícaro fica parado e anda em cima das plataformas;
 - tolerâncias no estilo de Celeste, em `scripts/ajustes.gd`: dá para pular até um instante depois
-  de sair da borda, e o Espaço apertado um instante antes de pousar ainda vale;
+  de sair da borda (`TOLERANCIA_DA_BORDA`), e o Espaço apertado um instante antes de pousar ainda
+  vale (`TOLERANCIA_DO_POUSO`); soltar cedo multiplica a subida por `CORTE_DO_PULO`;
 - no ar: um novo toque no Espaço bate as asas (pulo extra) e segurar plana (cai devagar). Planar só
   começa quando Ícaro já está caindo; segurar o Espaço desde o chão para pular alto não vira planar
   nem gasta a carga;
@@ -385,6 +386,45 @@ fase: 9 × 15,2 s = 137 s ≈ 2,3 min por fase, e 5 × 137 s = 684 s ≈ **11,4 
 que hesita nas móveis, subiu a 2,0 m/s: 1350 m / 2,0 m/s = 675 s ≈ 11,3 min. Com 10 pedaços por fase
 seriam 12,7 min. O pedido falava em "cerca de 12 minutos, uns 2 minutos por fase", mas 5 × 2 = 10;
 ficou o total de cerca de 12 min, com cerca de 2,3 min por fase. O chefe vem depois.
+
+### Ritmo com o pulo manual (G-027)
+
+Medido em 2026-10-31. Meta: cerca de 8 minutos bem jogados até o céu, uns 95 s por fase.
+
+**A altura de verdade é 1350 m (antes desta etapa).** Gabriel via "uns 5000 m": a tela não mostra
+metros, mostra o score, 10 pontos por metro e sem unidade (`hud.gd`, `PONTOS_POR_METRO`); a faixa
+"Subida para o céu", o 3º cenário, entra a 541 m, com "Score: 5409". Conferido com uma sonda no
+jogo: a cutscene entra ao passar de 1350 m. O menu de teste (F1) passa a mostrar a altura em metros.
+
+**Regra de alcance nova.** O alcance é o pulo máximo, sem asas e sem dash: Espaço segurado, e da
+fixa e da móvel Ícaro corre e decola a 0,3 m da borda (antes contava saindo parado do centro, como
+no salto automático). Da instável, que quebra logo, e do pula-pula, que lança sozinho, a conta
+continua saindo parado do centro. Os 25 pedaços cumprem a regra sem mudança: ela só ficou mais
+permissiva para o lado (`teste_pedacos.gd`; casos à mão em `teste_alcance.gd`).
+
+**A conta.** O tempo de um pedaço é a soma, em cada pulo, do voo até pousar na próxima
+(`(v + √(v² − 2·g·Δy)) / g`), mais o tempo no chão antes de pular de novo (o pula-pula lança na
+hora), mais 0,75 s por plataforma móvel. Com o salto automático o tempo no chão era 0. Com o pulo
+manual, contei 0,25 s por pulo para quem joga bem (pousar e pular de novo; a tolerância do pouso
+deixa apertar antes). Média dos 25 pedaços: 18,1 s (Creta 17,9 · Cidade 19,0 · Subida 17,0 ·
+Nuvens 18,4 · Céu 18,3). Para 95 s por fase: 95 / 18,1 = 5,2 → 5 pedaços, 5 × 18,1 = 90 s por
+fase e 5 × 90 = 452 s ≈ **7,5 min** até o céu. Com 0 s no chão seriam 6,3 min; com 0,5 s, 8,75 min.
+
+| Item | Antes (etapa 1, salto automático) | Depois (G-027, pulo manual) |
+|---|---|---|
+| pedaços por fase | 9 | 5 |
+| altura por fase | 270 m | 150 m |
+| altura total até o céu | 1350 m | 750 m |
+| tempo no chão por pulo (conta) | 0 s (quicava na hora) | 0,25 s |
+| tempo por pedaço (média) | 15,2 s | 18,1 s |
+| tempo por fase | 137 s ≈ 2,3 min | 90 s |
+| tempo até o céu | 11,4 min | 7,5 min (6,3 a 8,75 min) |
+| alcance para o lado, 2,5 m acima (da fixa) | 5,6 m de centro a centro | 7,3 m de centro a centro |
+| altura máxima do pulo | 3,38 m (salto automático) | 3,38 m (Espaço segurado); soltar cedo corta |
+| altar | entrada do 5º pedaço de Creta (120 m) | entrada do 3º pedaço de Creta (60 m) |
+
+Números *inicial, ajustar jogando*: o tempo no chão é estimativa, não medida de jogador; o próximo
+passo é Gabriel jogar e cronometrar.
 
 **O que garante o ritmo:** `teste_pedacos.gd` (alcance de toda plataforma a partir da anterior,
 sem plataformas coladas, dentro das bordas, nada de móvel logo depois de instável) e
