@@ -111,11 +111,12 @@ func _mostrar(licao: String) -> void:
 	rotulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	rotulo.add_theme_font_size_override("font_size", 40)
 	rotulo.add_theme_color_override("font_color", PainelDeCeramica.PRETO)
+	rotulo.add_theme_constant_override("outline_size", 0)   # o contorno do tema borra o preto
 	linha.add_child(rotulo)
 	add_child(_painel)
 	_painel.reset_size()
-	# No alto, embaixo da faixa do cenário: Ícaro fica no meio e embaixo da tela.
-	_painel.position = Vector2((size.x - _painel.size.x) / 2.0, 190.0)
+	# No alto, abaixo da faixa do nome do cenário: Ícaro fica no meio e embaixo da tela.
+	_painel.position = Vector2((size.x - _painel.size.x) / 2.0, 290.0)
 	_painel.pivot_offset = _painel.size / 2.0
 	_painel.scale = Vector2(0.6, 0.6)
 	_painel.modulate.a = 0.0

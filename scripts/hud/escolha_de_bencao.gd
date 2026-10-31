@@ -126,7 +126,8 @@ func _rotulo(texto: String, tamanho: int, cor: Color, contorno: int) -> Label:
 	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rotulo.add_theme_font_size_override("font_size", tamanho)
 	rotulo.add_theme_color_override("font_color", cor)
+	# Sem contorno, o do tema (escuro, 12 px) engrossa e borra o texto preto sobre a terracota.
+	rotulo.add_theme_constant_override("outline_size", contorno)
 	if contorno > 0:
-		rotulo.add_theme_constant_override("outline_size", contorno)
 		rotulo.add_theme_color_override("font_outline_color", PainelDeCeramica.PRETO)
 	return rotulo
