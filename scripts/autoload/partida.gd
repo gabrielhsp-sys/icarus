@@ -8,6 +8,11 @@ signal pena_reposta
 signal engenhoca_recebida(tipo: Engenhocas.Tipo, espaco: int)   ## o tutorial ensina a engenhoca
 signal engenhoca_usada(espaco: int)
 signal bencao_escolhida(deus: Bencaos.Deus)
+signal fio_usado
+
+## O que o tutorial já ensinou, guardado entre partidas (Tutorial, user://tutorial.cfg).
+var tutorial := Tutorial.new()
+var _caminho_do_tutorial := Tutorial.CAMINHO_PADRAO
 
 var placar := Placar.new(Ajustes.PONTOS_POR_METRO)
 var poderes := Poderes.new(Ajustes.DURACAO_DOS_PODERES)
@@ -25,6 +30,21 @@ var _caminho_do_recorde := ArquivoDeRecorde.CAMINHO_PADRAO
 
 func _ready() -> void:
 	_carregar_recorde()
+	tutorial = Tutorial.ler(_caminho_do_tutorial, Ajustes.REFAZER_TUTORIAL)
+
+
+## Troca o arquivo do tutorial (o teste de fumaça usa um arquivo próprio, sempre do zero).
+func usar_arquivo_de_tutorial(caminho: String) -> void:
+	_caminho_do_tutorial = caminho
+	tutorial = Tutorial.ler(caminho, true)
+
+
+## Uma lição foi aprendida: guarda no arquivo.
+func aprender(licao: String) -> void:
+	if not tutorial.precisa_ensinar(licao):
+		return
+	tutorial.aprendeu(licao)
+	tutorial.salvar(_caminho_do_tutorial)
 
 
 ## Troca o arquivo do recorde (o teste de fumaça usa um arquivo próprio).

@@ -247,6 +247,12 @@ const TEMPO_DO_TEXTO_NA_TELA_PRETA := 0.55
 const TEMPO_DO_FADE_DO_TEXTO := 0.1
 const TEMPO_DA_TELA_PRETA_AO_CAIR := 0.2 ## escurecer e clarear no reinício (a troca de tela usa TEMPO_DA_TELA_PRETA)
 
+# --- Tutorial (docs/REWORK.md): cada mecânica, na primeira vez que é necessária -------------
+const TUTORIAL := true                   ## false = sem avisos de tutorial
+const REFAZER_TUTORIAL := false          ## true = esquece o que já foi ensinado e ensina tudo de novo
+const PULOS_ANTES_DO_DASH := 4           ## a lição do dash aparece depois destes pulos na primeira partida
+const TEMPO_DA_LICAO_DO_FIO := 3.5       ## a lição do fio some sozinha depois deste tempo
+
 # --- Interface e texto ------------------------------------------------------------------
 const FRASES := true                     ## frases curtas do mito (texto em scripts/textos.gd)
 const CONTAGEM_DO_SCORE := true

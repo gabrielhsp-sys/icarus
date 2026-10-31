@@ -72,6 +72,20 @@ const RARIDADES := {
 	Bencaos.Raridade.RARA: "rara",
 	Bencaos.Raridade.EPICA: "épica",
 }
+## Tutorial: a tecla (no desenho da tecla) e a frase curta de cada lição. "sol", "fio" e "altar"
+## não são teclas: viram um desenho (TeclaDeCeramica).
+const LICOES := {
+	"dash": ["Shift", "Dash para o lado, no ar"],
+	"asas": ["Espaço", "Toque no ar: bata as asas"],
+	"planar": ["Espaço", "Segure: plane devagar"],
+	"sombra": ["sol", "O Sol vai olhar! Fique na sombra"],
+	"fio": ["fio", "O fio de Ariadne te puxou de volta"],
+	"altar": ["altar", "Toque no altar: escolha uma bênção"],
+}
+const LICAO_DA_ENGENHOCA := {
+	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma na mira",
+	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze: sombra portátil",
+}
 const BENCAOS_NO_HUD := "Bênçãos: %s"
 const TITULO_DO_ALTAR := "Os deuses oferecem uma bênção"
 const DICA_DO_ALTAR := "Clique numa carta ou aperte 1, 2 ou 3"

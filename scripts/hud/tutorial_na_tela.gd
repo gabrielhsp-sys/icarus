@@ -1,0 +1,142 @@
+class_name TutorialNaTela
+extends Control
+## O tutorial dentro do jogo (docs/REWORK.md): na primeira vez que cada mecânica é necessária,
+## um painel de cerâmica mostra a tecla e uma frase curta; ele some quando Ícaro usa a mecânica.
+## O que já foi ensinado fica guardado (Partida.tutorial) e não volta nas próximas partidas.
+## Uma lição por vez; as outras esperam a vez.
+
+var licao_atual := ""
+var _fila: Array[String] = []
+var _painel: PainelDeCeramica
+var _tempo := 0.0
+var _pulos := 0
+var _icaro: Icaro
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not Ajustes.TUTORIAL:
+		return
+	Partida.engenhoca_recebida.connect(func(tipo: Engenhocas.Tipo, espaco: int) -> void: _pedir("engenhoca_%d_%d" % [espaco, tipo]))
+	Partida.engenhoca_usada.connect(func(espaco: int) -> void: _aprendeu_prefixo("engenhoca_%d_" % espaco))
+	Partida.fio_usado.connect(func() -> void: _pedir("fio"))
+	Partida.bencao_escolhida.connect(func(_deus: Bencaos.Deus) -> void: _aprendeu("altar"))
+
+
+func _process(delta: float) -> void:
+	if not Ajustes.TUTORIAL:
+		return
+	if _icaro == null:
+		_icaro = get_tree().get_first_node_in_group("icaro") as Icaro
+		if _icaro != null:
+			_icaro.pulou.connect(_ao_pular)
+			_icaro.acao_de_asa.connect(_aprendeu)
+			var luz := LuzESombra.da_cena(self)
+			if luz != null:
+				luz.olhar_comecou.connect(func() -> void: _pedir("sombra"))
+				luz.olhar_terminou.connect(func() -> void: _aprendeu("sombra"))
+	_tempo += delta
+	if licao_atual == "fio" and _tempo > Ajustes.TEMPO_DA_LICAO_DO_FIO:
+		_aprendeu("fio")
+	if licao_atual == "" and Partida.tutorial.precisa_ensinar("altar") and _altar_a_vista():
+		_pedir("altar")
+
+
+func _ao_pular() -> void:
+	_pulos += 1
+	if _pulos >= Ajustes.PULOS_ANTES_DO_DASH:
+		_pedir("dash")
+	if not Partida.tutorial.precisa_ensinar("dash"):
+		_pedir("asas")
+	if not Partida.tutorial.precisa_ensinar("asas"):
+		_pedir("planar")
+
+
+func _altar_a_vista() -> bool:
+	var camera := get_viewport().get_camera_3d()
+	for altar in get_tree().get_nodes_in_group("altares"):
+		if camera != null and absf(altar.global_position.y - camera.global_position.y) < 6.0:
+			return true
+	return false
+
+
+## A lição é necessária agora: mostra (ou entra na fila), se ainda não foi ensinada.
+func _pedir(licao: String) -> void:
+	if not Partida.tutorial.precisa_ensinar(licao) or licao == licao_atual or licao in _fila:
+		return
+	if licao_atual != "":
+		_fila.append(licao)
+		return
+	_mostrar(licao)
+
+
+func _aprendeu(licao: String) -> void:
+	Partida.aprender(licao)
+	_fila.erase(licao)
+	if licao == licao_atual:
+		_esconder()
+
+
+func _aprendeu_prefixo(prefixo: String) -> void:
+	if licao_atual.begins_with(prefixo):
+		_aprendeu(licao_atual)
+	for licao in _fila.duplicate():
+		if licao.begins_with(prefixo):
+			_aprendeu(licao)
+
+
+func _mostrar(licao: String) -> void:
+	licao_atual = licao
+	_tempo = 0.0
+	var tecla: String
+	var frase: String
+	if licao.begins_with("engenhoca_"):
+		var partes := licao.split("_")
+		tecla = "Q" if int(partes[1]) == Engenhocas.Q else "E"
+		frase = Textos.LICAO_DA_ENGENHOCA[int(partes[2])]
+	else:
+		tecla = Textos.LICOES[licao][0]
+		frase = Textos.LICOES[licao][1]
+	_painel = PainelDeCeramica.new()
+	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 22)
+	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_painel.add_child(linha)
+	var desenho := TeclaDeCeramica.new()
+	desenho.tecla = tecla
+	linha.add_child(desenho)
+	var rotulo := Label.new()
+	rotulo.text = frase
+	rotulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rotulo.add_theme_font_size_override("font_size", 40)
+	rotulo.add_theme_color_override("font_color", PainelDeCeramica.PRETO)
+	linha.add_child(rotulo)
+	add_child(_painel)
+	_painel.reset_size()
+	_painel.position = Vector2((size.x - _painel.size.x) / 2.0, size.y - _painel.size.y - 150.0)
+	_painel.pivot_offset = _painel.size / 2.0
+	_painel.scale = Vector2(0.6, 0.6)
+	_painel.modulate.a = 0.0
+	var entrada := _painel.create_tween().set_parallel()
+	entrada.tween_property(_painel, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	entrada.tween_property(_painel, "modulate:a", 1.0, 0.2)
+	Sons.tocar("tutorial")
+
+
+func _esconder() -> void:
+	var painel := _painel
+	_painel = null
+	licao_atual = ""
+	if painel != null:
+		var saida := painel.create_tween().set_parallel()
+		saida.tween_property(painel, "modulate:a", 0.0, 0.25)
+		saida.tween_property(painel, "position:y", painel.position.y + 40.0, 0.25)
+		saida.chain().tween_callback(painel.queue_free)
+	if not _fila.is_empty():
+		_mostrar(_fila.pop_front())
+
+
+## Mostrando alguma lição agora (o teste de fumaça e a sonda olham isto).
+func mostrando() -> bool:
+	return _painel != null

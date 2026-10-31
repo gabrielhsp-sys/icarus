@@ -9,6 +9,7 @@ var _usado := false
 
 
 func _ready() -> void:
+	add_to_group("altares")
 	EstiloToon.aplicar($Visual)
 	body_entered.connect(_ao_encostar)
 

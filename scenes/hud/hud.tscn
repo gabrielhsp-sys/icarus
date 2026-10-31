@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/hud/penas_no_hud.gd" id="2_penas"]
 [ext_resource type="Script" path="res://scripts/hud/carretel_no_hud.gd" id="3_carretel"]
 [ext_resource type="Script" path="res://scripts/hud/engenhocas_no_hud.gd" id="4_engenhocas"]
+[ext_resource type="Script" path="res://scripts/hud/tutorial_na_tela.gd" id="5_tutorial"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -74,6 +75,15 @@ offset_bottom = -40.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("4_engenhocas")
+
+[node name="Tutorial" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_tutorial")
 
 [node name="Faixa" type="MarginContainer" parent="."]
 anchors_preset = 10

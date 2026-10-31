@@ -10,6 +10,9 @@ const CENA_DO_ESCUDO_DE_BRONZE := preload("res://scenes/engenhocas/escudo_de_bro
 const CENA_DA_NUVEM := preload("res://scenes/cenario/nuvem_de_sombra.tscn")
 const CAMADA_DAS_PLATAFORMAS := 2
 
+signal acao_de_asa(nome: String)   ## "dash", "asas" ou "planar" (o tutorial escuta)
+signal pulou
+
 ## Sem penas, Ícaro cai: não quica mais nem obedece às teclas, e a partida acaba quando ele
 ## sai da tela (o fio de Ariadne não salva essa queda).
 var caido := false
@@ -185,16 +188,19 @@ func _usar_asas(direcao: float) -> void:
 		_direcao_do_dash = direcao if direcao != 0.0 else _virado
 		_dash_restante = Ajustes.TEMPO_DO_DASH
 		Sons.tocar("dash")
+		acao_de_asa.emit("dash")
 		Efeitos.rastro_do_dash(centro(), _direcao_do_dash)
 		_esticar_de_lado()
 	if Input.is_action_just_pressed("asas") and not is_on_floor() and cargas.usar_asas():
 		velocity.y = maxf(velocity.y, Ajustes.VELOCIDADE_DAS_ASAS)
 		Sons.tocar("bater_asas")
+		acao_de_asa.emit("asas")
 		Efeitos.bater_de_asas(global_position + Vector3(0.0, 0.6, 0.0))
 	var planava := planando
 	planando = Input.is_action_pressed("asas") and velocity.y < 0.0 and _dash_restante <= 0.0
 	if planando and not planava:
 		Sons.tocar_em_loop("planar")
+		acao_de_asa.emit("planar")
 	elif planava and not planando:
 		Sons.parar_loop("planar")
 
@@ -288,6 +294,7 @@ func _saltar() -> void:
 	cargas.pousou()
 	_dash_restante = 0.0
 	Sons.tocar("pulo")
+	pulou.emit()
 	_amassar_e_esticar(impulso)
 
 

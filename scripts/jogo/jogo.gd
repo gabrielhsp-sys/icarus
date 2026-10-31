@@ -102,6 +102,7 @@ func _salvar_pelo_fio(borda_de_baixo: float) -> bool:
 	if destino == null or not Partida.fio.salvar_da_queda():
 		return false
 	_icaro.puxar_pelo_fio(destino)
+	Partida.fio_usado.emit()
 	return true
 
 

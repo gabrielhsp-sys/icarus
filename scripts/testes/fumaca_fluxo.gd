@@ -15,6 +15,7 @@ var telas: Node
 
 const LIMITE_DE_TEMPO := 120.0
 const ARQUIVO_DE_RECORDE := "user://recorde_fumaca.cfg"
+const ARQUIVO_DO_TUTORIAL := "user://tutorial_fumaca.cfg"
 
 
 func _initialize() -> void:
@@ -30,6 +31,7 @@ func _rodar() -> void:
 	# Arquivo de recorde só do teste, para não mexer no recorde de quem joga.
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
 	partida.usar_arquivo_de_recorde(ARQUIVO_DE_RECORDE)
+	partida.usar_arquivo_de_tutorial(ARQUIVO_DO_TUTORIAL)
 	change_scene_to_file(telas.TELA_INICIAL)
 	confere(await _esperar_cena("TelaInicial"), "o jogo abre na tela inicial")
 	var musica: AudioStreamPlayer = root.get_node("Sons/Musica")
@@ -72,6 +74,11 @@ func _rodar() -> void:
 	confere(icaro.position.x <= Ajustes.LIMITE_LATERAL, "Ícaro não passa da borda lateral")
 	icaro.position.x = 0.0
 
+	# Tutorial: a lição do dash aparece depois de alguns pulos e some ao usar o dash.
+	var tutorial: Node = jogo.get_node("Hud/Tutorial")
+	await _esperar(func() -> bool: return tutorial.licao_atual == "dash", 8.0)
+	confere(tutorial.licao_atual == "dash" and tutorial.mostrando(), "o tutorial mostra a lição do dash na primeira vez")
+
 	# Dash, bater asas e planar: 1 dash e 1 bater de asas por pulo.
 	await _esperar(func() -> bool: return icaro.velocity.y > 2.0, 2.0)
 	x_antes = icaro.position.x
@@ -79,6 +86,7 @@ func _rodar() -> void:
 	await create_timer(Ajustes.TEMPO_DO_DASH + 0.05).timeout
 	confere(icaro.position.x > x_antes + Ajustes.DISTANCIA_DO_DASH * 0.8, "Shift dá um dash para o lado (%.1f m)" % (icaro.position.x - x_antes))
 	confere(not icaro.cargas.tem_dash(), "o dash gasta a carga do pulo")
+	confere(tutorial.licao_atual != "dash" and not partida.tutorial.precisa_ensinar("dash"), "a lição do dash some ao usar e fica guardada")
 	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
 	await _apertar("asas")
 	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, "um toque no Espaço bate as asas para cima")
@@ -320,6 +328,8 @@ func _rodar() -> void:
 
 	confere(current_scene.get_node_or_null("MarcaDeAltura") != null, "a partida nova mostra a marca do recorde")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
+	confere(Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("dash") == false, "o que o tutorial ensinou ficou no arquivo")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DO_TUTORIAL))
 	print("\n%s" % ("fumaça ok" if _falhas == 0 else "%d etapa(s) falharam" % _falhas))
 	quit(0 if _falhas == 0 else 1)
 
