@@ -4,7 +4,8 @@ Registro do grupo, recomeçado em 2026-09-25. O histórico anterior está no Git
 anteriores.
 
 Rótulos: **DECIDIDO (grupo)** · **PENDENTE (grupo)** · **TÉCNICO (verificado)** — ver
-[`GROUP-DECISIONS.md`](GROUP-DECISIONS.md).
+[`GROUP-DECISIONS.md`](GROUP-DECISIONS.md). Desde G-025: **DECIDIDO (Gabriel)** · **PENDENTE (Gabriel)** ·
+**SUBSTITUÍDA (G-025)**.
 
 Decisões novas entram no fim. Uma decisão não é reescrita: outra entrada a substitui e diz qual.
 
@@ -34,6 +35,7 @@ Decisões novas entram no fim. Uma decisão não é reescrita: outra entrada a s
 | G-022 | 2026-09-26 | Fundos 2D: 1920×1080, em PNG, uma imagem por cenário (5 no total); a troca entre cenários é com fade. A janela do jogo é 1920×1080 (16:9), decisão da Programação; ela é configurada no projeto quando a Programação começar | **DECIDIDO (grupo)**, confirmado por Gabriel em 2026-09-26 | [abaixo](#g-013-a-g-024--decisões-finais-do-grupo) |
 | G-023 | 2026-09-26 | Animações de Ícaro (asas, queda de costas) e da plataforma quebrando: equipe de Modelos 3D (Danilo e Luiz) | **DECIDIDO (grupo)**, confirmado por Gabriel em 2026-09-26 | [abaixo](#g-013-a-g-024--decisões-finais-do-grupo) |
 | G-024 | 2026-09-26 | Sons: produzidos por Gabriel no FL Studio. São autorais, sem licença de terceiros | **DECIDIDO (grupo)**, confirmado por Gabriel em 2026-09-26 | [abaixo](#g-013-a-g-024--decisões-finais-do-grupo) |
+| G-025 | 2026-10-31 | Gabriel assumiu o desenvolvimento em 2026-10-31; o design passa a ser o de [`REWORK.md`](REWORK.md). **Substitui** G-005, G-006, G-011 a G-013, G-019, G-020, G-023 e G-024, e em parte G-001, G-009 e G-022; G-018 vale até a mecânica central ser decidida. Responde a pendência dos inimigos | **DECIDIDO (Gabriel)** | [abaixo](#g-025--gabriel-assume-o-desenvolvimento) |
 
 ## G-002 — Godot 4 + GDScript
 
@@ -99,3 +101,43 @@ Os trechos anteriores que elas substituem ou completam:
 
 Valores de tempo e de pontos (duração dos poderes, pontos perdidos, tempo de invulnerabilidade)
 são ajuste da Programação em teste e não entram neste registro.
+
+## G-025 — Gabriel assume o desenvolvimento
+
+O professor avaliou o protótipo e disse que falta muito para a nota máxima: mais mecânicas, visual
+muito melhor e um tutorial dentro do jogo. Em 2026-10-31 Gabriel assumiu sozinho o desenvolvimento
+e aprovou um rework completo, descrito em [`REWORK.md`](REWORK.md). Desde então as decisões
+criativas são de Gabriel; as de G-001 a G-024 que o rework não substitui continuam valendo.
+
+Cada decisão do grupo comparada com o rework:
+
+| Decisão | Situação | O que muda |
+|---|---|---|
+| G-001 escopo | **SUBSTITUÍDA (G-025) em parte** | ficam a subida vertical, o salto automático, as plataformas fixa, móvel e instável, os 3 poderes temporários e os 5 cenários de Creta ao Céu. Mudam: há fases (G-005), há vitória no final secreto (G-006), a derrota leva à tela de fim de partida (G-020) e os sons podem ser de terceiros (G-024) |
+| G-002 Godot 4.7.2 + GDScript | vale | — |
+| G-003 Git LFS | vale | — |
+| G-004 Ícaro, plataformas e inimigos em 3D; fundos em 2D | vale | os fundos 2D passam a ter camadas com parallax |
+| G-005 sem fases | **SUBSTITUÍDA (G-025)** | 5 fases montadas com pedaços sorteados |
+| G-006 não existe vitória | **SUBSTITUÍDA (G-025)** | chefe Sol depois do Céu; sem as 3 relíquias, final verdadeiro (a queda); com elas, final secreto, com vitória |
+| G-007 pula-pula | vale | — |
+| G-008 flechas e inimigos | vale | inimigos por fase; o Sol também leva dano das flechas |
+| G-009 controles | **SUBSTITUÍDA (G-025) em parte** | A, D, salto automático e clique ficam; entram dash, bater as asas e planar (teclas na etapa 1) |
+| G-010 sem checkpoint | vale | — |
+| G-011 uma branch por integrante | **SUBSTITUÍDA (G-025)** | um desenvolvedor; o trabalho continua em branch, nunca direto na `main` |
+| G-012 Gabriel e Guilherme Falcucci aprovam os Pull Requests | **SUBSTITUÍDA (G-025)** | Gabriel aprova; nada de push até o rework estar pronto e aprovado por ele |
+| G-013 divisão de tarefas | **SUBSTITUÍDA (G-025)** | Gabriel faz tudo; o modelo de Ícaro é de Guilherme Falcucci e fica nos créditos |
+| G-014 câmera em perspectiva | vale | câmera mais suave |
+| G-015 `.glb`, minúsculo, 1 unidade = 1 metro | vale | vale também para modelos prontos da internet |
+| G-016 sem limite de tempo | vale | a partida dura até morrer ou até um dos finais; cerca de 12 minutos é meta de ritmo, não limite |
+| G-017 três poderes temporários | vale | continuam como itens no caminho; as bênçãos são outra coisa |
+| G-018 contato tira pontos, empurra, sem barra de vida | vale até a mecânica central ser decidida | as três opções em análise trocam o "sem barra de vida" |
+| G-019 final: cutscene da queda, créditos e score | **SUBSTITUÍDA (G-025)** | essa cutscene vira o final verdadeiro; entra o final secreto |
+| G-020 cair: tela preta e reinício | **SUBSTITUÍDA (G-025)** | tela de fim de partida com o que ganhou; jogar de novo ou ir para a Oficina |
+| G-021 low poly cartoon | vale | — |
+| G-022 um fundo PNG 1920×1080 por cenário, troca com fade; janela 1920×1080 | **SUBSTITUÍDA (G-025) em parte** | fundos em camadas com parallax e céu que muda com a altura; a janela fica |
+| G-023 animações com a equipe de Modelos 3D | **SUBSTITUÍDA (G-025)** | Gabriel faz as animações |
+| G-024 sons autorais do FL Studio, sem licença de terceiros | **SUBSTITUÍDA (G-025)** | vale material pronto de licença livre (CC0, ou CC-BY com crédito) ou gerado do zero, com fonte e licença em `CREDITOS.md`; a música tema de Gabriel continua |
+| pendência: inimigos | respondida | guardas de Minos, harpias, grifos e rajadas, espíritos de fogo e fênix, por fase |
+
+As transcrições `GROUP_SCOPE.md` e `GROUP_SCOPE_COMPLEMENT.md` ficam intactas, como registro do
+que o grupo escreveu.
