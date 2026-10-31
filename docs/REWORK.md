@@ -238,4 +238,40 @@ Sem push até o rework estar pronto e aprovado por Gabriel.
 
 ## Ritmo medido
 
-Preenchido na etapa 0, depois das medições.
+Medido na etapa 0 (2026-10-31). Todos os números do "depois" são *inicial, ajustar jogando*; ficam
+em `scripts/ajustes.gd`. "Conta" é a física contínua; "medido" vem de uma sonda no jogo real (60
+quadros por segundo); "robô" é um jogador automático que mira a próxima plataforma acima, tira os
+inimigos e cronometra as plataformas móveis.
+
+| Item | Antes (protótipo) | Depois (etapa 0) |
+|---|---|---|
+| salto | 11 m/s, gravidade 20 m/s² | 9 m/s, gravidade 12 m/s² |
+| altura por pulo | 3,03 m (conta), 2,93 m (medido) | 3,38 m (conta), 3,30 m (medido) |
+| tempo no ar (até a mesma altura) | 1,10 s | 1,50 s |
+| velocidade lateral | 7 m/s na hora, sem aceleração | até 5 m/s; acelera 25 m/s² (0,2 s), freia 30 m/s² |
+| alcance horizontal máximo (mesma altura, saindo parado) | 7,7 m no ar; até 9,2 m de centro a centro | 7,0 m no ar; até 8,5 m de centro a centro |
+| distância entre plataformas seguidas | sorteio: 2,0 a 2,7 m na vertical (média medida 2,09 m), até 5 m para o lado (média 2,3 m); vão livre de 1,7 m na vertical para um Ícaro de 1,6 m | desenhada: 2,50 m na vertical em média (0,3 a 8,0 m), 3,47 m para o lado (até 7,0 m); plataformas a menos de 2,2 m na altura ficam a pelo menos 1,5 m de vão para o lado |
+| altura total até o céu | 400 m (cerca de 170 plataformas) | 1350 m: 5 fases × 9 pedaços × 30 m (cerca de 540 plataformas) |
+| tempo estimado da subida | conta: 0,81 s por pulo × 170 = 2,3 min sem errar; robô: 2,8 m/s (2,4 min), mas morreu antes de 225 m em 6 de 6 corridas | conta: 11,4 min (2,3 min por fase); robô: 2,0 m/s, 11,3 min para 1350 m |
+| câmera | suavidade 4, antecipação 6 | suavidade 2,5, antecipação 3 |
+| inimigos (por 100 m, Creta → Céu) | 1,9 · 3,2 · 4,5 · 5,7 · 7,0 | 0,2 · 1,2 · 2,6 · 4,0 · 7,2 |
+
+**Por que o robô morria antes:** o pula-pula lançava Ícaro a 8,7 m; a câmera subia junto e nunca
+desce; a próxima plataforma, 2 m acima da base, ficava abaixo da borda da tela. A regra de alcance
+nova conta isso: depois do topo do salto, Ícaro só pode cair até a borda de baixo da tela, menos
+0,5 m de folga (4,8 m com a câmera atual).
+
+**A conta dos 12 minutos.** Num pedaço, o tempo de jogo perfeito é a soma do tempo de voo de cada
+salto (do quique até pousar na próxima, já descendo: `(v + √(v² − 2·g·Δy)) / g`) mais 0,75 s por
+plataforma móvel (meio quique esperando ela chegar). Nos 25 pedaços desenhados, a média é 15,2 s
+por pedaço (Creta 14,8 · Cidade 15,9 · Subida 14,3 · Nuvens 15,5 · Céu 15,5). Com 9 pedaços por
+fase: 9 × 15,2 s = 137 s ≈ 2,3 min por fase, e 5 × 137 s = 684 s ≈ **11,4 min** até o céu. O robô,
+que hesita nas móveis, subiu a 2,0 m/s: 1350 m / 2,0 m/s = 675 s ≈ 11,3 min. Com 10 pedaços por fase
+seriam 12,7 min. O pedido falava em "cerca de 12 minutos, uns 2 minutos por fase", mas 5 × 2 = 10;
+ficou o total de cerca de 12 min, com cerca de 2,3 min por fase. O chefe vem depois.
+
+**O que garante o ritmo:** `teste_pedacos.gd` (alcance de toda plataforma a partir da anterior,
+sem plataformas coladas, dentro das bordas, nada de móvel logo depois de instável) e
+`teste_fases.gd` (sorteio por semente, cada fase só com os seus pedaços, menos inimigos nas fases
+baixas). A regra de alcance está em `scripts/logica/alcance.gd`, com casos calculados à mão em
+`teste_alcance.gd`.

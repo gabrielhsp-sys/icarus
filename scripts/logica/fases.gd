@@ -1,0 +1,49 @@
+class_name Fases
+extends RefCounted
+## Monta as 5 fases de uma partida (docs/REWORK.md): cada fase sorteia uma sequência dos seus
+## pedaços (Pedacos.FASES), sem repetir o mesmo pedaço duas vezes seguidas, e cada pedaço pode
+## sair espelhado (x → -x). Quem chama passa o gerador de números, para o teste poder fixar a
+## semente.
+
+
+## Devolve:
+##   "sequencia": [[nomes dos pedaços da fase 0], ...]
+##   "plataformas": [{"tipo", "x", "y", "fase"}, ...], de baixo para cima; a última é a entrada
+##                  do pedaço seguinte ao último, no céu
+##   "inimigos", "itens": [{"x", "y", "fase"}, ...]; cada lugar de inimigo do pedaço recebe um
+##                  inimigo com a chance da fase (Ajustes.CHANCE_DE_INIMIGO_POR_FASE)
+##   "altura": altura do céu
+static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
+	var sequencia := []
+	var plataformas: Array[Dictionary] = []
+	var inimigos: Array[Dictionary] = []
+	var itens: Array[Dictionary] = []
+	var base := 0.0
+	for fase in Pedacos.FASES.size():
+		var nomes := []
+		var anterior := -1
+		for i in pedacos_por_fase:
+			var escolhido := _sortear_sem_repetir(sorteio, Pedacos.FASES[fase].size(), anterior)
+			anterior = escolhido
+			var pedaco: Dictionary = Pedacos.FASES[fase][escolhido]
+			nomes.append(pedaco["nome"])
+			var lado := -1.0 if sorteio.randf() < 0.5 else 1.0
+			for p in pedaco["plataformas"]:
+				plataformas.append({"tipo": p[0], "x": p[1] * lado, "y": base + p[2], "fase": fase})
+			for lugar in pedaco["inimigos"]:
+				if sorteio.randf() < Ajustes.CHANCE_DE_INIMIGO_POR_FASE[fase]:
+					inimigos.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
+			for lugar in pedaco["itens"]:
+				itens.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
+			base += Pedacos.ALTURA
+		sequencia.append(nomes)
+	plataformas.append({"tipo": "fixa", "x": 0.0, "y": base, "fase": Pedacos.FASES.size() - 1})
+	return {"sequencia": sequencia, "plataformas": plataformas, "inimigos": inimigos, "itens": itens, "altura": base}
+
+
+## Um índice de 0 a quantos - 1, diferente de `anterior`.
+static func _sortear_sem_repetir(sorteio: RandomNumberGenerator, quantos: int, anterior: int) -> int:
+	if anterior < 0:
+		return sorteio.randi_range(0, quantos - 1)
+	var indice := sorteio.randi_range(0, quantos - 2)
+	return indice + 1 if indice >= anterior else indice

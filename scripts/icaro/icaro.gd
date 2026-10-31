@@ -32,7 +32,10 @@ func _physics_process(delta: float) -> void:
 	_espera_do_tiro = maxf(0.0, _espera_do_tiro - delta)
 
 	var direcao := Input.get_axis("mover_esquerda", "mover_direita")
-	velocity.x = direcao * _velocidade_lateral()
+	# Acelera ao apertar e freia ao soltar ou virar: mais controle no ar que a troca seca.
+	var acelerando := direcao != 0.0 and velocity.x * direcao >= 0.0
+	var taxa := Ajustes.ACELERACAO_LATERAL if acelerando else Ajustes.FRENAGEM_LATERAL
+	velocity.x = move_toward(velocity.x, direcao * _velocidade_lateral(), taxa * delta)
 	velocity.y -= Ajustes.GRAVIDADE * delta
 	velocity.z = 0.0
 	# Logo depois do dano, as plataformas não seguram Ícaro: o empurrão leva ele para baixo.

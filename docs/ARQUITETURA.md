@@ -36,7 +36,7 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/efeitos/vinheta.tscn` | vinheta nas bordas e flash vermelho de dano | `scripts/efeitos/vinheta.gd` |
 
 A câmera (`scripts/jogo/camera_da_subida.gd`), o gerador de plataformas
-(`scripts/jogo/gerador_de_plataformas.gd`) e o clima da subida
+(`scripts/jogo/gerador_de_plataformas.gd`, que põe as fases sorteadas por `Fases.montar`) e o clima da subida
 (`scripts/efeitos/ambiente_da_subida.gd`, no nó `Ambiente`) são nós da cena do jogo.
 
 ### O que roda sempre (autoloads)
@@ -55,17 +55,35 @@ A `Partida` também guarda o recorde (veja [Onde fica o recorde](#onde-fica-o-re
 As regras ficam em `scripts/logica/`, separadas das cenas, e têm testes: `placar.gd` (score),
 `poderes.gd` (os três poderes), `contato.gd` (inimigo que encosta, escudo, invulnerabilidade),
 `dificuldade.gd` (curva de dificuldade), `cenarios.gd` (qual cenário em cada altura),
+`pedacos.gd` (os pedaços desenhados à mão, por fase), `alcance.gd` (a regra de alcance: de uma
+plataforma, Ícaro chega à próxima?), `fases.gd` (sorteia os pedaços de cada fase a cada partida),
 `recorde.gd` e `arquivo_de_recorde.gd` (recorde e o arquivo onde ele fica), `marcas.gd` (marcas a
 superar, cada uma avisa uma vez), `contador_animado.gd` (score subindo aos poucos no HUD) e
 `animacao_do_icaro.gd` (qual animação do modelo de Ícaro toca: Subindo ou Caindo, pela velocidade
 vertical).
 
+### Pedaços e fases
+
+As fases são montadas com pedaços desenhados à mão (`scripts/logica/pedacos.gd`; termos no
+glossário de [`REWORK.md`](REWORK.md#glossário)). Cada pedaço tem 30 m de altura, começa numa
+plataforma fixa em (0, 0) e termina numa plataforma que alcança a entrada do próximo. A cada
+partida, `Fases.montar` sorteia `PEDACOS_POR_FASE` pedaços de cada fase, sem repetir o mesmo em
+seguida, e espelha alguns (x → −x). Cada lugar de inimigo recebe um inimigo com a chance da fase
+(`CHANCE_DE_INIMIGO_POR_FASE`).
+
+Ao desenhar ou mudar um pedaço, rode os testes de regra: `teste_pedacos.gd` confere, só sobre os
+dados, que toda plataforma é alcançável a partir da anterior com o salto automático e o controle
+no ar (`Alcance.do_jogo()`, com os números de `ajustes.gd`, incluindo a câmera que não desce), que
+as plataformas não ficam coladas, que ficam dentro das bordas, e que depois de uma instável não
+vem uma móvel (da instável não dá para esperar).
+
 ## Onde mudar os números
 
 Todos os números de ajuste da jogabilidade estão num arquivo só: **`scripts/ajustes.gd`**. Cada
 linha tem um comentário dizendo o que ela muda. Ali estão as velocidades, a altura do salto, a
-força da pula-pula, os pontos perdidos, o tempo dos poderes e da invulnerabilidade, a distância
-entre plataformas, a altura total até o céu, a curva de dificuldade, a câmera e os tempos de tela
+força da pula-pula, a aceleração no ar, os pontos perdidos, o tempo dos poderes e da
+invulnerabilidade, quantos pedaços cada fase sorteia (e daí a altura até o céu), a chance de
+inimigo por fase, a curva de dificuldade, a mistura entre os clipes de Ícaro, a câmera e os tempos de tela
 preta, de fade e da cutscene. Mude, salve e rode o jogo (F5).
 
 As animações provisórias (a plataforma instável caindo, a pula-pula afundando, Ícaro piscando, a
@@ -190,9 +208,18 @@ O código depende destes nomes do modelo:
 
 - as animações `Subindo` e `Caindo`, no `AnimationPlayer` que o Godot cria ao importar. Elas tocam
   em loop (ligado por código em `modelo_do_icaro.gd`); no jogo, `Subindo` enquanto Ícaro sobe e
-  `Caindo` no resto, na cutscene `Caindo` e na tela inicial `Subindo`;
+  `Caindo` no resto, na cutscene `Caindo` e na tela inicial `Subindo`. A troca mistura os dois
+  clipes por `TRANSICAO_ENTRE_CLIPES` segundos;
 - as asas, cujo nome começa com `Asa_` (`Asa_Dir` e `Asa_Esq`): a cutscene final pinta essas malhas
   de cor de fogo. Com outros nomes, a cutscene roda, mas as asas não ficam cor de fogo.
+
+Desde a etapa 0 do rework, cada peça animada (braços, pernas, cabeça, asas) gira em volta da junta
+de verdade: ombro e quadril na média dos 10% de vértices mais altos do membro pendendo, pescoço nos
+10% mais baixos da cabeça, base da asa nos 10% mais perto do centro do corpo, tudo medido na pose
+em que o modelo foi feito. O lado esquerdo vem espelhado no modelo (escala negativa); a rotação dos
+clipes é composta com esse espelhamento. Ao reexportar o `.glb`: trilhas NLA, sem a otimização que
+apaga canais parados, e os mesmos nomes. Os testes `teste_modelo_do_icaro.gd` (troca de clipe sem
+pulo de pose) e `teste_olhos_do_icaro.gd` (os dois olhos com as faces para fora) conferem o modelo.
 
 ### A cor provisória do fundo por um PNG
 
@@ -241,7 +268,7 @@ O item de poder é 2D (G-017): um quadrado de frente para a câmera, com cor e l
 Dois testes, os dois sem janela. Cada um deve terminar com código 0.
 
 ```bash
-# regras do jogo (score, poderes, contato, dificuldade, cenários)
+# regras do jogo (score, poderes, contato, dificuldade, cenários, pedaços e alcance, modelo de Ícaro)
 flatpak run org.godotengine.Godot --headless --path . --script res://scripts/testes/rodar_testes.gd
 
 # fumaça: joga pelas cenas de verdade (tela inicial → jogo → céu → créditos → queda e reinício)

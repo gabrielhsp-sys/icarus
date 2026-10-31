@@ -1,0 +1,78 @@
+extends CasoDeTeste
+## Montagem das fases de uma partida: cada fase sorteia uma sequência dos seus pedaços.
+
+
+func _montar(semente: int) -> Dictionary:
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = semente
+	return Fases.montar(sorteio, 9)
+
+
+func teste_mesma_semente_monta_as_mesmas_fases_e_outra_muda_a_ordem() -> void:
+	igual(_montar(7)["sequencia"], _montar(7)["sequencia"], "semente 7 duas vezes")
+	verdadeiro(_montar(7)["sequencia"] != _montar(8)["sequencia"], "sementes 7 e 8")
+
+
+func teste_cada_fase_usa_so_os_seus_pedacos_sem_repetir_em_seguida() -> void:
+	for semente in 20:
+		var sequencia: Array = _montar(semente)["sequencia"]
+		igual(sequencia.size(), 5, "5 fases")
+		for fase in 5:
+			var da_fase := []
+			for pedaco in Pedacos.FASES[fase]:
+				da_fase.append(pedaco["nome"])
+			igual(sequencia[fase].size(), 9, "9 pedaços na fase %d" % fase)
+			for i in sequencia[fase].size():
+				verdadeiro(sequencia[fase][i] in da_fase, "fase %d: %s" % [fase, sequencia[fase][i]])
+				if i > 0:
+					verdadeiro(sequencia[fase][i] != sequencia[fase][i - 1], "semente %d, fase %d: %s repetido" % [semente, fase, sequencia[fase][i]])
+
+
+func teste_plataformas_de_cada_fase_na_sua_altura_e_a_ultima_no_ceu() -> void:
+	# 9 pedaços de 30 m por fase: 270 m por fase, 1350 m até o céu
+	var fases := _montar(3)
+	var plataformas: Array = fases["plataformas"]
+	quase_igual(fases["altura"], 1350.0, "altura do céu")
+	for p in plataformas:
+		verdadeiro(p["y"] >= p["fase"] * 270.0 and p["y"] <= (p["fase"] + 1) * 270.0, "plataforma %s na altura da fase" % p)
+	var ultima: Dictionary = plataformas[-1]
+	quase_igual(ultima["y"], 1350.0, "a última plataforma fica no céu")
+	quase_igual(ultima["x"], 0.0, "no centro")
+	igual(plataformas[0]["y"], 0.0, "a primeira é a entrada do primeiro pedaço")
+
+
+func teste_pedaco_espelhado_ou_nao_mantem_as_plataformas() -> void:
+	# A primeira plataforma depois da entrada, em cada pedaço, aparece com x ou -x do desenho.
+	var fases := _montar(5)
+	var por_altura := {}
+	for p in fases["plataformas"]:
+		por_altura[snappedf(p["y"], 0.01)] = p
+	var base := 0.0
+	for fase in 5:
+		for nome in fases["sequencia"][fase]:
+			var desenho: Dictionary
+			for pedaco in Pedacos.FASES[fase]:
+				if pedaco["nome"] == nome:
+					desenho = pedaco
+			var segunda: Array = desenho["plataformas"][1]
+			var achada: Dictionary = por_altura.get(snappedf(base + segunda[2], 0.01), {})
+			verdadeiro(not achada.is_empty() and absf(absf(achada["x"]) - absf(segunda[1])) < 0.001,
+				"%s: %s em %.2f" % [nome, segunda, base + segunda[2]])
+			base += Pedacos.ALTURA
+
+
+func teste_menos_inimigos_nas_fases_baixas() -> void:
+	var por_fase := [0.0, 0.0, 0.0, 0.0, 0.0]
+	for semente in 40:
+		for inimigo in _montar(semente)["inimigos"]:
+			por_fase[inimigo["fase"]] += 1.0 / 40.0
+	for fase in range(1, 5):
+		verdadeiro(por_fase[fase - 1] < por_fase[fase], "fase %d (%.1f) com menos que a fase %d (%.1f)" % [fase - 1, por_fase[fase - 1], fase, por_fase[fase]])
+
+
+func teste_inimigos_e_itens_ficam_na_altura_da_sua_fase() -> void:
+	var fases := _montar(11)
+	verdadeiro(not fases["itens"].is_empty(), "há itens")
+	for lista in ["inimigos", "itens"]:
+		for coisa in fases[lista]:
+			verdadeiro(coisa["y"] >= coisa["fase"] * 270.0 and coisa["y"] <= (coisa["fase"] + 1) * 270.0, "%s %s" % [lista, coisa])

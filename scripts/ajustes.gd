@@ -7,9 +7,11 @@ extends RefCounted
 ## os números no próprio script, porque vão ser trocadas pela arte.
 
 # --- Ícaro -----------------------------------------------------------------------------
-const VELOCIDADE_LATERAL := 7.0          ## A e D (G-009)
-const GRAVIDADE := 20.0
-const VELOCIDADE_DO_SALTO := 11.0        ## salto automático; altura ≈ v² / (2 × gravidade) ≈ 3 m
+const VELOCIDADE_LATERAL := 5.0          ## A e D (G-009): velocidade máxima para o lado
+const ACELERACAO_LATERAL := 25.0         ## m/s² ao apertar A ou D: chega ao máximo em 0,2 s
+const FRENAGEM_LATERAL := 30.0           ## m/s² ao soltar ou virar: para em menos de 0,2 s
+const GRAVIDADE := 12.0
+const VELOCIDADE_DO_SALTO := 9.0         ## salto automático; altura ≈ v² / (2 × gravidade) ≈ 3,4 m, 1,5 s no ar
 const LIMITE_LATERAL := 11.0             ## Ícaro não passa de -11 m a +11 m (bordas da tela)
 const TRANSICAO_ENTRE_CLIPES := 0.12     ## segundos de mistura entre Subindo e Caindo; 0 = troca seca
 
@@ -41,28 +43,20 @@ const INTERVALO_ENTRE_FLECHAS := 0.25
 # --- Score (G-001) ----------------------------------------------------------------------
 const PONTOS_POR_METRO := 10.0
 
-# --- Subida e dificuldade (G-005) -------------------------------------------------------
-const ALTURA_DO_CEU := 400.0             ## altura total da subida; chegar aqui leva à cutscene final
+# --- Subida, fases e pedaços (docs/REWORK.md) ------------------------------------------
+## Cada fase sorteia esta quantidade de pedaços (scripts/logica/pedacos.gd, 30 m cada).
+## 9 pedaços: uns 2,3 min por fase e 11,4 min de subida com jogo perfeito (conta em REWORK.md).
+const PEDACOS_POR_FASE := 9
+const ALTURA_DO_CEU := 5 * PEDACOS_POR_FASE * Pedacos.ALTURA  ## 5 fases; chegar aqui leva à cutscene final
+## Chance de cada lugar de inimigo de um pedaço receber um inimigo, por fase (Creta … Céu).
+const CHANCE_DE_INIMIGO_POR_FASE := [0.15, 0.35, 0.55, 0.75, 0.9]
 const EXPOENTE_DA_DIFICULDADE := 1.0     ## 1 = cresce em linha reta; 2 = mais fácil no começo
-## Distância vertical entre uma plataforma e a próxima (no começo e no fim da subida).
-## Precisa ser menor que a altura do salto (≈ 3 m), senão a próxima fica inalcançável.
-const DISTANCIA_VERTICAL_NO_COMECO := 2.0
-const DISTANCIA_VERTICAL_NO_FIM := 2.7
-const DISTANCIA_LATERAL_MAXIMA := 5.0    ## quanto a próxima plataforma pode estar para o lado
-## Chance de cada tipo de plataforma (pesos relativos), no começo e no fim da subida.
-const PESOS_DAS_PLATAFORMAS_NO_COMECO := {"fixa": 70.0, "movel": 15.0, "instavel": 10.0, "pula_pula": 5.0}
-const PESOS_DAS_PLATAFORMAS_NO_FIM := {"fixa": 20.0, "movel": 30.0, "instavel": 40.0, "pula_pula": 10.0}
-const VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_COMECO := 1.5
-const VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_FIM := 3.5
-## Chance (0 a 1), a cada plataforma nova, de aparecer um inimigo ou um item de poder.
-const CHANCE_DE_INIMIGO_NO_COMECO := 0.03
-const CHANCE_DE_INIMIGO_NO_FIM := 0.18
-const VELOCIDADE_DO_INIMIGO_NO_COMECO := 2.0
-const VELOCIDADE_DO_INIMIGO_NO_FIM := 4.5
-const CHANCE_DE_ITEM_DE_PODER := 0.06
-const ALTURA_DO_INIMIGO_ACIMA_DA_PLATAFORMA := 1.4
-const ALTURA_DO_ITEM_ACIMA_DA_PLATAFORMA := 1.0
-const MARGEM_DAS_PLATAFORMAS_NA_BORDA := 1.5  ## plataformas não nascem coladas na borda lateral
+## Velocidades no chão e no céu; no meio, conforme a altura.
+const VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_COMECO := 1.2
+const VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_FIM := 2.5
+const VELOCIDADE_DO_INIMIGO_NO_COMECO := 1.5
+const VELOCIDADE_DO_INIMIGO_NO_FIM := 3.0
+const MARGEM_DAS_PLATAFORMAS_NA_BORDA := 1.5  ## plataformas (com o vaivém da móvel) não ficam coladas na borda
 const ALCANCE_DA_GERACAO_ACIMA := 14.0       ## cria plataformas até esta distância acima da câmera
 const DISTANCIA_PARA_APAGAR_ABAIXO := 12.0   ## apaga o que ficou esta distância abaixo da tela
 const MARGEM_DA_QUEDA := 1.0                 ## Ícaro abaixo da borda de baixo da tela + isto = caiu
@@ -71,7 +65,7 @@ const MARGEM_DA_QUEDA := 1.0                 ## Ícaro abaixo da borda de baixo 
 const CAMPO_DE_VISAO_DA_CAMERA := 55.0   ## graus, perspectiva
 const DISTANCIA_DA_CAMERA := 14.0
 const CAMERA_ACIMA_DE_ICARO := 3.0       ## a câmera mira um pouco acima de Ícaro
-const SUAVIDADE_DA_CAMERA := 4.0
+const SUAVIDADE_DA_CAMERA := 2.5
 
 # --- Telas, fundos e cutscene -----------------------------------------------------------
 const TEMPO_DA_TELA_PRETA := 0.4         ## escurecer e clarear ao trocar de tela (a queda usa TEMPO_DA_TELA_PRETA_AO_CAIR)
@@ -150,7 +144,7 @@ const QUEDA_DO_TRAUMA := 1.6             ## quanto trauma some por segundo
 const TREMOR_MAXIMO := 0.5               ## metros de deslocamento com trauma 1
 const ANTECIPACAO_DA_CAMERA := true
 const ANTECIPACAO := 0.18                ## segundos de subida que a câmera olha à frente
-const SUAVIDADE_DA_ANTECIPACAO := 6.0    ## a antecipação só desloca a imagem; não muda a altura usada para decidir a queda
+const SUAVIDADE_DA_ANTECIPACAO := 3.0    ## a antecipação só desloca a imagem; não muda a altura usada para decidir a queda
 const FREQUENCIA_DO_TREMOR := 2.5
 const SUAVIDADE_DO_FOV := 8.0
 const FOV_NO_IMPULSO := true
