@@ -366,9 +366,9 @@ func _tocar_asas(andando: bool) -> void:
 	_andando = andando
 
 
-## Subindo ou Caindo conforme a velocidade vertical (o modelo só troca quando o clipe muda).
+## O clipe pela regra de AnimacaoDoIcaro (o modelo só troca quando o clipe muda).
 func _animar() -> void:
-	_visual.tocar(AnimacaoDoIcaro.clipe(velocity.y))
+	_visual.tocar(AnimacaoDoIcaro.clipe(_no_chao, velocity.x, velocity.y, planando))
 
 
 func _piscar() -> void:

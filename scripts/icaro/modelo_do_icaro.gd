@@ -9,11 +9,11 @@ var _clipe := ""
 @onready var _animacoes: AnimationPlayer = $Modelo/AnimationPlayer
 
 
-## Os clipes vêm do .glb sem repetição; os dois foram feitos para tocar em loop. Ligado aqui,
+## Os clipes vêm do .glb sem repetição; os cinco foram feitos para tocar em loop. Ligado aqui,
 ## e não nas configurações de importação, porque o Godot grava milhares de linhas de padrões
 ## no .import ao mudar uma opção de animação.
 func _ready() -> void:
-	for nome in [AnimacaoDoIcaro.SUBINDO, AnimacaoDoIcaro.CAINDO]:
+	for nome in AnimacaoDoIcaro.TODOS:
 		_animacoes.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
 
 
