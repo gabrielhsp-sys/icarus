@@ -1,46 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/inimigos/guarda.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/creta/guarda.glb" id="2_modelo"]
 
 [sub_resource type="CapsuleShape3D" id="forma"]
 radius = 0.4
 height = 1.7
 
-[sub_resource type="StandardMaterial3D" id="tunica"]
-albedo_color = Color(0.72, 0.16, 0.12, 1)
-
-[sub_resource type="StandardMaterial3D" id="pele"]
-albedo_color = Color(0.86, 0.62, 0.45, 1)
-
-[sub_resource type="StandardMaterial3D" id="bronze"]
-albedo_color = Color(0.85, 0.6, 0.25, 1)
-
 [sub_resource type="StandardMaterial3D" id="madeira"]
 albedo_color = Color(0.45, 0.28, 0.14, 1)
-
-[sub_resource type="CapsuleMesh" id="corpo"]
-material = SubResource("tunica")
-radius = 0.3
-height = 1.1
-
-[sub_resource type="SphereMesh" id="cabeca"]
-material = SubResource("pele")
-radius = 0.22
-height = 0.44
-radial_segments = 10
-rings = 5
-
-[sub_resource type="SphereMesh" id="elmo"]
-material = SubResource("bronze")
-radius = 0.25
-height = 0.3
-radial_segments = 10
-rings = 4
-is_hemisphere = true
-
-[sub_resource type="BoxMesh" id="crista"]
-material = SubResource("tunica")
-size = Vector3(0.06, 0.18, 0.42)
 
 [sub_resource type="TorusMesh" id="arco"]
 material = SubResource("madeira")
@@ -74,28 +42,10 @@ shape = SubResource("forma")
 [node name="Visual" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
 
-[node name="Corpo" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-cast_shadow = 0
-mesh = SubResource("corpo")
-
-[node name="Cabeca" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0)
-cast_shadow = 0
-mesh = SubResource("cabeca")
-
-[node name="Elmo" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
-cast_shadow = 0
-mesh = SubResource("elmo")
-
-[node name="Crista" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
-cast_shadow = 0
-mesh = SubResource("crista")
+[node name="Modelo" parent="Visual" instance=ExtResource("2_modelo")]
 
 [node name="Arco" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.95, 0.35)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.55, 0.95, 0.45)
 cast_shadow = 0
 mesh = SubResource("arco")
 

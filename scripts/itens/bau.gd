@@ -7,7 +7,7 @@ extends Area3D
 var _aberto := false
 
 @onready var _visual: Node3D = $Visual
-@onready var _tampa: Node3D = $Visual/Tampa
+@onready var _animacao: AnimationPlayer = $Visual/AnimationPlayer
 
 
 func _ready() -> void:
@@ -21,8 +21,7 @@ func _ao_encostar(corpo: Node3D) -> void:
 	_aberto = true
 	set_deferred("monitoring", false)
 	Sons.tocar("bau")
-	var abrir := create_tween()
-	abrir.tween_property(_tampa, "rotation:x", -1.9, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_animacao.play("open")
 	Efeitos.estouro(global_position + Vector3(0.0, 0.7, 0.0), Color(1.0, 0.8, 0.3), 24, 4.0)
 	var faltando := Partida.engenhocas.faltando()
 	if faltando.is_empty():

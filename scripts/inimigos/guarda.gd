@@ -18,6 +18,7 @@ var _icaro: Icaro
 var _luz: LuzESombra
 
 @onready var _visual: Node3D = $Visual
+@onready var _animacao: AnimationPlayer = $Visual/Modelo/AnimationPlayer
 @onready var _mira: MeshInstance3D = $Mira
 @onready var _material_da_mira: StandardMaterial3D = _mira.material_override
 
@@ -28,6 +29,8 @@ func _ready() -> void:
 	_material_da_mira = _material_da_mira.duplicate()
 	_mira.material_override = _material_da_mira
 	_mira.visible = false
+	_animacao.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+	_animacao.play("idle")
 
 
 func _physics_process(delta: float) -> void:
@@ -43,11 +46,13 @@ func _physics_process(delta: float) -> void:
 		Estado.VIGIANDO:
 			if ve:
 				estado = Estado.MIRANDO
+				_animacao.play("holding-right", 0.15)
 				_tempo = Ajustes.TEMPO_DE_MIRA
 				Sons.tocar("guarda_mira")
 		Estado.MIRANDO:
 			if not ve:
 				estado = Estado.VIGIANDO
+				_animacao.play("idle", 0.2)
 			elif _tempo <= 0.0:
 				_atirar()
 				estado = Estado.RECARREGANDO
@@ -55,6 +60,7 @@ func _physics_process(delta: float) -> void:
 		Estado.RECARREGANDO:
 			if _tempo <= 0.0:
 				estado = Estado.VIGIANDO
+				_animacao.play("idle", 0.2)
 	_mostrar_mira()
 
 
@@ -87,6 +93,7 @@ func _atirar() -> void:
 	get_parent().add_child(flecha)
 	flecha.lancar(saida, (_icaro.centro() - saida).normalized())
 	Sons.tocar("flecha_inimiga")
+	_animacao.play("holding-right-shoot", 0.05)
 
 
 ## A linha vermelha da mira, do arco até Ícaro, cada vez mais forte até o disparo.

@@ -9,6 +9,10 @@ novo só entra com uma linha aqui.
 | formas provisórias (plataformas, inimigo, flecha) | `assets/models/_provisorio/` | geradas por script no Blender | do projeto |
 | música tema | `assets/audio/musica_tema.ogg` | Gabriel (FL Studio) | autoral |
 | fonte Lilita One | `assets/fonts/LilitaOne-Regular.ttf` | Juan Montoreano | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`) |
+| guarda de Minos | `assets/models/creta/guarda.glb` (+ `guarda_colormap.png`, extraída pelo Godot) | Kenney, [Mini Dungeon](https://kenney.nl/assets/mini-dungeon), `character-human.glb` | CC0 1.0, conferida no `License.txt` do pacote; escala no nó raiz para 1,75 m de altura, origem no centro da base, nó raiz `guarda`, as 32 animações mantidas |
+| baú | `assets/models/creta/bau.glb` (+ `bau_colormap.png`) | Kenney, [Mini Dungeon](https://kenney.nl/assets/mini-dungeon), `chest.glb` | CC0 1.0; 0,8 m de altura, origem na base, nó raiz `bau`, animações `open`, `close`, `open-close` |
+| coluna grega (dórica) | `assets/models/creta/coluna.glb` | gerada por script no Blender (provisória) | do projeto. A coluna pronta do Mini Dungeon (0,5 × 1,1 m) teria 1,8 m de largura com 4 m de altura |
+| altar grego | `assets/models/creta/altar.glb` | gerado por script no Blender (provisório) | do projeto. O `altar-stone` do Graveyard Kit parecia um túmulo |
 | efeitos sonoros (30 arquivos, tabela abaixo) | `assets/audio/*.ogg` (menos `musica_tema.ogg`) | Kenney (www.kenney.nl) | CC0 1.0 (domínio público), conferida no `License.txt` de cada pacote; crédito opcional, dado aqui |
 
 ## Efeitos sonoros
