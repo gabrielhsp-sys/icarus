@@ -94,3 +94,14 @@ func teste_creta_tem_penas_soltas_na_altura_da_fase() -> void:
 			if pena["fase"] == 0:
 				em_creta += 1
 	verdadeiro(em_creta > 10, "%d penas soltas em Creta em 10 partidas" % em_creta)
+
+
+func teste_colunas_de_creta_ficam_em_cima_de_plataformas_de_creta() -> void:
+	var fases := _montar(17)
+	var topos := {}
+	for p in fases["plataformas"]:
+		topos[Vector2(snappedf(p["x"], 0.01), snappedf(p["y"], 0.01))] = p
+	verdadeiro(not fases["colunas"].is_empty(), "há colunas")
+	for coluna in fases["colunas"]:
+		igual(coluna["fase"], 0, "coluna em Creta")
+		verdadeiro(topos.has(Vector2(snappedf(coluna["x"], 0.01), snappedf(coluna["y"], 0.01))), "coluna %s em cima de uma plataforma" % coluna)

@@ -7,13 +7,17 @@ extends WorldEnvironment
 @export var sol: DirectionalLight3D
 @export var particulas: CPUParticles3D
 
+## Brilho (glow) somado por fora: a explosão do olhar do Sol (LuzESombra).
+var brilho_extra := 0.0
+var _brilho_da_subida := 0.0
+
 
 func _ready() -> void:
 	environment = environment.duplicate()
 	environment.fog_enabled = Ajustes.PALETA_POR_CENARIO
 	environment.fog_density = Ajustes.DENSIDADE_DA_NEVOA
 	environment.adjustment_enabled = Ajustes.PALETA_POR_CENARIO
-	environment.glow_enabled = Ajustes.BLOOM_PERTO_DO_CEU
+	environment.glow_enabled = Ajustes.BLOOM_PERTO_DO_CEU or Ajustes.BLOOM_NA_EXPLOSAO
 	if particulas != null:
 		particulas.amount = Ajustes.QUANTIDADE_DE_PARTICULAS_AMBIENTE
 		particulas.emitting = Ajustes.PARTICULAS_AMBIENTE
@@ -33,7 +37,8 @@ func atualizar(altura: float) -> void:
 		sol.light_energy = lerpf(Ajustes.ENERGIA_DA_LUZ_NO_CHAO, Ajustes.ENERGIA_DA_LUZ_NO_CEU, fator) \
 			if Ajustes.LUZ_ESQUENTA_NA_SUBIDA else Ajustes.ENERGIA_DA_LUZ_NO_CHAO
 	if Ajustes.BLOOM_PERTO_DO_CEU:
-		environment.glow_intensity = Ajustes.BLOOM_NO_CEU * smoothstep(Ajustes.BLOOM_COMECA_EM, 1.0, fator)
+		_brilho_da_subida = Ajustes.BLOOM_NO_CEU * smoothstep(Ajustes.BLOOM_COMECA_EM, 1.0, fator)
+	environment.glow_intensity = _brilho_da_subida + brilho_extra
 	if particulas != null and Ajustes.PARTICULAS_AMBIENTE:
 		particulas.color = misturar(Ajustes.COR_DAS_PARTICULAS, trecho)
 

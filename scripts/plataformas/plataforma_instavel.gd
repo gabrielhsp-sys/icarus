@@ -27,6 +27,7 @@ func _quebrar() -> void:
 	_tremendo = false
 	Sons.tocar("plataforma_quebrando")
 	$Colisao.set_deferred("disabled", true)
+	$FazSombra.desligar()
 	if Ajustes.INSTAVEL_TREME_E_QUEBRA:
 		Efeitos.estilhacos(global_position + Vector3(0.0, -0.2, 0.0), COR_DOS_PEDACOS)
 		Efeitos.tremer(Ajustes.TRAUMA_NA_QUEBRA)

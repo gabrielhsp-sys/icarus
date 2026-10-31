@@ -33,6 +33,18 @@ const AMPLITUDE_DA_PLATAFORMA_MOVEL := 2.5  ## quanto a plataforma móvel anda p
 const PENAS_NO_COMECO := 5               ## cada golpe arranca uma; sem nenhuma, a partida acaba
 const CHANCE_DE_PENA_SOLTA := 0.5        ## cada lugar de pena solta de um pedaço recebe uma pena com esta chance
 
+# --- Luz e Sombra: o Sol e o olhar do Sol (G-026, docs/REWORK.md) --------------------
+## Segundos calmos entre um olhar e o próximo, por fase (Creta … Céu): fica mais frequente.
+const INTERVALO_DO_OLHAR_POR_FASE := [15.0, 13.0, 11.0, 9.0, 7.0]
+const TEMPO_DO_AVISO_DO_OLHAR := 1.5      ## tela dourada e som crescente antes da explosão
+const TEMPO_DA_EXPLOSAO_DO_OLHAR := 1.0   ## durante a explosão, Ícaro na luz direta perde uma pena (uma vez por olhar)
+const ANGULO_DO_SOL := 25.0               ## graus da vertical: 0 = luz bem de cima; as sombras caem inclinadas
+const LADO_DO_SOL := -1.0                 ## -1 = o Sol fica à esquerda (a sombra cai para a direita); 1 = à direita
+const PROFUNDIDADE_DO_FUNDO_DE_SOMBRA := -2.0  ## z do fundo que mostra luz e sombra, atrás do plano do jogo
+const ALTURA_DA_COLUNA := 4.0             ## coluna grega de Creta, em cima de uma plataforma
+const LARGURA_DA_COLUNA := 0.7
+const DESLOCAMENTO_DA_COLUNA := 1.0       ## do centro da plataforma para o lado do Sol
+
 # --- Golpe: inimigo que encosta, flecha inimiga, luz do Sol (G-018, G-026) -------------
 const TEMPO_INVULNERAVEL := 1.5          ## Ícaro fica piscando
 const EMPURRAO_PARA_BAIXO := 9.0         ## velocidade para baixo logo depois do dano
@@ -106,6 +118,15 @@ const BLOOM_NO_CEU := 1.2
 const VINHETA := true
 const FORCA_DA_VINHETA := 0.35
 const PARTICULAS_AMBIENTE := true        ## poeira, pó e nuvenzinhas ao fundo, sem colisão
+const RAIOS_DE_LUZ := true               ## faixas de luz na direção do Sol, no fundo de luz e sombra
+const FORCA_DOS_RAIOS_DE_LUZ := 0.6      ## 0 = luz lisa
+const OPACIDADE_DA_LUZ_E_SOMBRA := 0.25  ## quanto o fundo de luz e sombra clareia (luz) ou escurece (sombra)
+const AVISO_DOURADO := true              ## tela dourada no aviso do olhar do Sol
+const CLARAO_DA_EXPLOSAO := true         ## clarão branco-dourado na explosão (mais fraco com REDUZIR_FLASHES)
+const BRILHO_DA_LUZ_NA_EXPLOSAO := 2.5   ## a luz do fundo passa do branco (HDR) e brilha no bloom
+const BLOOM_NA_EXPLOSAO := true
+const BLOOM_DA_EXPLOSAO := 1.4           ## brilho (glow) somado no auge da explosão
+const TRAUMA_NA_EXPLOSAO := 0.3
 const QUANTIDADE_DE_PARTICULAS_AMBIENTE := 40
 
 ## Paleta de cada cenário, na ordem: Terra (Creta), Cidade, Subida para o céu, Nuvens, Céu.
@@ -130,6 +151,7 @@ const INCLINACAO_MAXIMA := 0.35          ## radianos para o lado em que anda
 const VIRADA_MAXIMA := 0.6               ## radianos: vira o corpo para o lado em que anda
 const RASTRO_NA_VELOCIDADE := true
 const AURA_DO_PODER := true
+const ICONE_DE_EXPOSTO := true           ## sol pequeno sobre Ícaro quando ele está na luz durante o olhar do Sol
 const ANIMACAO_DO_INIMIGO := true        ## o inimigo genérico balança e inclina (sem mudar a colisão)
 
 # --- Game feel: plataformas -------------------------------------------------------------

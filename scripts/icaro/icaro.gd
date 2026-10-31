@@ -20,6 +20,7 @@ var _mola: Tween
 @onready var _saida_da_flecha: Marker3D = $SaidaDaFlecha
 @onready var _rastro: CPUParticles3D = $Rastro
 @onready var _aura: MeshInstance3D = $Aura
+@onready var _exposto: MeshInstance3D = $Exposto
 
 
 func _ready() -> void:
@@ -92,6 +93,16 @@ func _cair() -> void:
 	caido = true
 	velocity = Vector3(0.0, Ajustes.VELOCIDADE_DO_SALTO * 0.5, 0.0)
 	Sons.tocar("queda")
+
+
+## O ponto que o teste de sombra usa: o meio do corpo.
+func centro() -> Vector3:
+	return global_position + Vector3(0.0, 0.8, 0.0)
+
+
+## Durante o olhar do Sol, o sol pequeno sobre a cabeça diz que Ícaro está na luz.
+func mostrar_exposicao(exposto: bool) -> void:
+	_exposto.visible = exposto and Ajustes.ICONE_DE_EXPOSTO
 
 
 ## Ícaro pegou um item de poder (chamado pelo item).

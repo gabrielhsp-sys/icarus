@@ -24,6 +24,7 @@ var _perto_do_sol_avisado := false
 @onready var _fundo: CanvasLayer = $Fundo
 @onready var _ambiente: WorldEnvironment = $Ambiente
 @onready var _hud: CanvasLayer = $Hud
+@onready var _luz_e_sombra: LuzESombra = $LuzESombra
 
 
 func _ready() -> void:
@@ -59,6 +60,7 @@ func _physics_process(_delta: float) -> void:
 	_ambiente.atualizar(altura)
 	if cenario != _cenario:
 		_cenario = cenario
+		_luz_e_sombra.definir_fase(cenario)
 		_hud.mostrar_cenario(Cenarios.NOMES[cenario], Textos.sortear([Textos.CENARIOS[cenario]]))
 	if _acabou:
 		return

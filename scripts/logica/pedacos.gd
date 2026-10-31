@@ -5,6 +5,8 @@ extends RefCounted
 ## base do pedaço: x de lado (0 = centro da tela), y = topo da plataforma. Toda plataforma é
 ## alcançável a partir da anterior (teste_pedacos.gd). A entrada de todo pedaço é uma fixa em
 ## (0, 0); a última plataforma alcança a entrada do próximo, em (0, ALTURA).
+## Listas opcionais: "penas" (lugares de pena solta, [x, y]) e "colunas" (índices das plataformas
+## com uma coluna grega, que faz sombra).
 
 const ALTURA := 30.0  ## todo pedaço tem esta altura
 
@@ -20,6 +22,7 @@ const FASES := [
 			],
 			"inimigos": [],
 			"itens": [[-2.0, 13.5]],
+			"colunas": [3, 7, 10],
 			"penas": [[0.5, 9.0], [-0.5, 21.5]]},
 		{"nome": "muro_de_creta",
 			"plataformas": [
@@ -30,6 +33,7 @@ const FASES := [
 			],
 			"inimigos": [[0.0, 20.0]],
 			"itens": [],
+			"colunas": [2, 8, 12],
 			"penas": [[6.0, 6.6], [-8.0, 12.0]]},
 		{"nome": "oliveiras",
 			"plataformas": [
@@ -40,6 +44,7 @@ const FASES := [
 			],
 			"inimigos": [],
 			"itens": [[5.0, 13.4]],
+			"colunas": [1, 6, 10],
 			"penas": [[2.0, 3.8], [-8.0, 19.2]]},
 		{"nome": "primeiro_pula_pula",
 			"plataformas": [
@@ -49,6 +54,7 @@ const FASES := [
 			],
 			"inimigos": [],
 			"itens": [[1.0, 13.5]],
+			"colunas": [2, 6],
 			"penas": [[-2.0, 11.0], [0.5, 23.6]]},
 		{"nome": "porto",
 			"plataformas": [
@@ -59,6 +65,7 @@ const FASES := [
 			],
 			"inimigos": [[3.0, 12.0]],
 			"itens": [],
+			"colunas": [2, 6, 11],
 			"penas": [[-8.0, 9.1], [9.0, 17.0]]},
 	],
 	# cidade

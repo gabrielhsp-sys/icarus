@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://scenes/hud/hud.tscn" id="6_hud"]
 [ext_resource type="Script" path="res://scripts/efeitos/ambiente_da_subida.gd" id="7_ambiente"]
 [ext_resource type="PackedScene" path="res://scenes/efeitos/vinheta.tscn" id="8_vinheta"]
+[ext_resource type="Script" path="res://scripts/jogo/luz_e_sombra.gd" id="9_luz"]
+[ext_resource type="Shader" path="res://assets/shaders/luz_e_sombra.gdshader" id="10_fundo"]
+[ext_resource type="Shader" path="res://assets/shaders/aviso_do_sol.gdshader" id="11_aviso"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 3
@@ -38,18 +41,62 @@ particles_anim_v_frames = 1
 material = SubResource("cor_das_particulas")
 size = Vector2(0.18, 0.18)
 
+[sub_resource type="ShaderMaterial" id="material_do_fundo_de_sombra"]
+render_priority = -10
+shader = ExtResource("10_fundo")
+
+[sub_resource type="QuadMesh" id="malha_do_fundo_de_sombra"]
+size = Vector2(48, 30)
+
+[sub_resource type="ShaderMaterial" id="material_do_aviso"]
+shader = ExtResource("11_aviso")
+
 [node name="Jogo" type="Node3D"]
 script = ExtResource("1_jogo")
 
 [node name="Ambiente" type="WorldEnvironment" parent="." node_paths=PackedStringArray("sol", "particulas")]
 environment = SubResource("ambiente")
 script = ExtResource("7_ambiente")
-sol = NodePath("../Sol")
+sol = NodePath("../Luz")
 particulas = NodePath("../Camera/ParticulasAmbiente")
 
-[node name="Sol" type="DirectionalLight3D" parent="."]
+[node name="Luz" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 10, 0)
 light_energy = 1.0
+light_cull_mask = 4294966271
+
+[node name="LuzESombra" type="Node3D" parent="." node_paths=PackedStringArray("icaro", "camera", "ambiente")]
+script = ExtResource("9_luz")
+icaro = NodePath("../Icaro")
+camera = NodePath("../Camera")
+ambiente = NodePath("../Ambiente")
+
+[node name="Sol" type="DirectionalLight3D" parent="LuzESombra"]
+light_specular = 0.0
+light_cull_mask = 1024
+shadow_enabled = true
+shadow_bias = 0.02
+shadow_normal_bias = 0.0
+shadow_blur = 0.3
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="FundoDeSombra" type="MeshInstance3D" parent="LuzESombra"]
+layers = 1024
+material_override = SubResource("material_do_fundo_de_sombra")
+cast_shadow = 0
+mesh = SubResource("malha_do_fundo_de_sombra")
+
+[node name="Aviso" type="CanvasLayer" parent="LuzESombra"]
+
+[node name="Tela" type="ColorRect" parent="LuzESombra/Aviso"]
+material = SubResource("material_do_aviso")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Fundo" parent="." instance=ExtResource("4_fundo")]
 

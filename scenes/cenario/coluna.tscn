@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario/coluna.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="marmore"]
+albedo_color = Color(0.93, 0.88, 0.78, 1)
+
+[sub_resource type="CylinderMesh" id="fuste"]
+material = SubResource("marmore")
+top_radius = 0.3
+bottom_radius = 0.33
+height = 3.4
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="capitel"]
+material = SubResource("marmore")
+size = Vector3(0.75, 0.3, 0.75)
+
+[node name="Coluna" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Base" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+cast_shadow = 0
+mesh = SubResource("capitel")
+
+[node name="Fuste" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+cast_shadow = 0
+mesh = SubResource("fuste")
+
+[node name="Capitel" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 0)
+cast_shadow = 0
+mesh = SubResource("capitel")
