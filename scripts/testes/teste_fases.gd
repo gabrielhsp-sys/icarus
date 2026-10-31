@@ -130,3 +130,19 @@ func teste_um_altar_no_meio_de_creta_na_entrada_de_um_pedaco() -> void:
 	var altares: Array = _montar(21)["altares"]
 	igual(altares.size(), 1, "um altar")
 	igual(altares[0], {"x": 0.0, "y": 120.0, "fase": 0}, "na entrada do 5º pedaço de Creta")
+
+
+func teste_creta_tem_guardas_em_cima_de_plataformas_e_nao_tem_o_inimigo_generico() -> void:
+	var guardas := 0
+	for semente in 20:
+		var fases := _montar(semente)
+		var topos := {}
+		for p in fases["plataformas"]:
+			topos[Vector2(snappedf(p["x"], 0.01), snappedf(p["y"], 0.01))] = true
+		for guarda in fases["guardas"]:
+			igual(guarda["fase"], 0, "guarda em Creta")
+			verdadeiro(topos.has(Vector2(snappedf(guarda["x"], 0.01), snappedf(guarda["y"], 0.01))), "guarda %s numa plataforma" % guarda)
+			guardas += 1
+		for inimigo in fases["inimigos"]:
+			verdadeiro(inimigo["fase"] > 0, "inimigo genérico fora de Creta: %s" % inimigo)
+	verdadeiro(guardas >= 20, "%d guardas em 20 partidas" % guardas)

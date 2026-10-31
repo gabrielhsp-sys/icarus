@@ -191,6 +191,35 @@ func _rodar() -> void:
 		"E lança o gancho na plataforma acima (Ícaro em %.1f, plataforma em %.1f)" % [icaro.global_position.y, acima.global_position.y])
 	acima.queue_free()
 
+	# Guarda de Minos: na luz mira (anunciado) e atira; na sombra não vê; a flecha de Ícaro o mata.
+	_tirar_inimigos_sorteados(jogo)
+	var guarda: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
+	jogo.add_child(guarda)
+	var abrigo: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(abrigo)
+	icaro.set_physics_process(false)
+	icaro.velocity = Vector3.ZERO
+	var luz_do_jogo: Node = jogo.get_node("LuzESombra")
+	guarda.global_position = icaro.global_position + Vector3(6.0, 0.0, 0.0)
+	abrigo.global_position = icaro.centro() + luz_do_jogo.rumo_ao_sol() * 2.0
+	await physics_frame
+	await physics_frame
+	confere(luz_do_jogo.icaro_na_sombra() and not guarda.enxerga(), "na sombra, o guarda não enxerga Ícaro")
+	abrigo.queue_free()
+	await physics_frame
+	await _esperar(func() -> bool: return guarda.estado == guarda.Estado.MIRANDO, 1.0)
+	confere(guarda.estado == guarda.Estado.MIRANDO and guarda.get_node("Mira").visible, "na luz, o guarda mira e a mira aparece antes do disparo")
+	await _esperar(func() -> bool: return _contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, Ajustes.TEMPO_DE_MIRA + 0.5)
+	confere(_contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, "depois da mira, o guarda atira")
+	icaro.set_physics_process(true)
+	var no_guarda: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
+	jogo.add_child(no_guarda)
+	no_guarda.lancar(guarda.global_position + Vector3(-2.0, 0.9, 0.0), Vector3.RIGHT)
+	await create_timer(0.4).timeout
+	confere(not is_instance_valid(guarda), "a flecha de Ícaro mata o guarda")
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	partida.repor_pena()
+
 	# Altar: 3 bênçãos diferentes, o jogo pausa, a tecla 1 escolhe a primeira.
 	var altar: Node3D = load("res://scenes/itens/altar.tscn").instantiate()
 	jogo.add_child(altar)
@@ -304,7 +333,7 @@ func confere(condicao: bool, descricao: String) -> void:
 func _tirar_inimigos_sorteados(jogo: Node) -> void:
 	for no in jogo.get_node("Plataformas").get_children():
 		var script: Script = no.get_script()
-		if script != null and script.resource_path == "res://scripts/inimigos/inimigo.gd":
+		if script != null and script.resource_path in ["res://scripts/inimigos/inimigo.gd", "res://scripts/inimigos/guarda.gd"]:
 			no.free()
 
 

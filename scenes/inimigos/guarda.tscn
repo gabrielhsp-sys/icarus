@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/guarda.gd" id="1_script"]
+
+[sub_resource type="CapsuleShape3D" id="forma"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="tunica"]
+albedo_color = Color(0.72, 0.16, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="pele"]
+albedo_color = Color(0.86, 0.62, 0.45, 1)
+
+[sub_resource type="StandardMaterial3D" id="bronze"]
+albedo_color = Color(0.85, 0.6, 0.25, 1)
+
+[sub_resource type="StandardMaterial3D" id="madeira"]
+albedo_color = Color(0.45, 0.28, 0.14, 1)
+
+[sub_resource type="CapsuleMesh" id="corpo"]
+material = SubResource("tunica")
+radius = 0.3
+height = 1.1
+
+[sub_resource type="SphereMesh" id="cabeca"]
+material = SubResource("pele")
+radius = 0.22
+height = 0.44
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="elmo"]
+material = SubResource("bronze")
+radius = 0.25
+height = 0.3
+radial_segments = 10
+rings = 4
+is_hemisphere = true
+
+[sub_resource type="BoxMesh" id="crista"]
+material = SubResource("tunica")
+size = Vector3(0.06, 0.18, 0.42)
+
+[sub_resource type="TorusMesh" id="arco"]
+material = SubResource("madeira")
+inner_radius = 0.42
+outer_radius = 0.48
+rings = 12
+ring_segments = 4
+
+[sub_resource type="StandardMaterial3D" id="cor_da_mira"]
+shading_mode = 0
+transparency = 1
+albedo_color = Color(1, 0.15, 0.1, 0.6)
+
+[sub_resource type="CylinderMesh" id="malha_da_mira"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[node name="Guarda" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_script")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("forma")
+
+[node name="Visual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+
+[node name="Corpo" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+mesh = SubResource("corpo")
+
+[node name="Cabeca" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0)
+cast_shadow = 0
+mesh = SubResource("cabeca")
+
+[node name="Elmo" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+cast_shadow = 0
+mesh = SubResource("elmo")
+
+[node name="Crista" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+cast_shadow = 0
+mesh = SubResource("crista")
+
+[node name="Arco" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.95, 0.35)
+cast_shadow = 0
+mesh = SubResource("arco")
+
+[node name="Mira" type="MeshInstance3D" parent="."]
+top_level = true
+visible = false
+material_override = SubResource("cor_da_mira")
+cast_shadow = 0
+mesh = SubResource("malha_da_mira")

@@ -19,6 +19,8 @@ extends RefCounted
 ##   "baus": [{"x", "y", "fase"}, ...]: Ajustes.BAUS_EM_CRETA baús, em pedaços diferentes de
 ##                  Creta, sorteados entre os lugares de baú dos pedaços
 ##   "altares": [{"x", "y", "fase"}]: um altar de bênçãos na entrada do pedaço do meio de Creta
+##   "guardas": [{"x", "y", "fase"}, ...]: guardas de Minos no topo de plataformas; cada lugar
+##                  recebe um guarda com Ajustes.CHANCE_DE_GUARDA
 ##   "altura": altura do céu
 static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
 	var sequencia := []
@@ -28,6 +30,7 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 	var penas: Array[Dictionary] = []
 	var colunas: Array[Dictionary] = []
 	var lugares_de_bau: Array[Dictionary] = []
+	var guardas: Array[Dictionary] = []
 	var base := 0.0
 	for fase in Pedacos.FASES.size():
 		var nomes := []
@@ -48,6 +51,10 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 			if fase == 0 and pedaco.has("bau"):
 				var do_bau: Array = pedaco["plataformas"][pedaco["bau"]]
 				lugares_de_bau.append({"x": do_bau[1] * lado, "y": base + do_bau[2], "fase": fase})
+			for indice in pedaco.get("guardas", []):
+				if sorteio.randf() < Ajustes.CHANCE_DE_GUARDA:
+					var do_guarda: Array = pedaco["plataformas"][indice]
+					guardas.append({"x": do_guarda[1] * lado, "y": base + do_guarda[2], "fase": fase})
 			for indice in pedaco.get("colunas", []):
 				var embaixo: Array = pedaco["plataformas"][indice]
 				colunas.append({"x": embaixo[1] * lado, "y": base + embaixo[2], "fase": fase})
@@ -62,7 +69,7 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 		baus.append(lugares_de_bau.pop_at(sorteio.randi_range(0, lugares_de_bau.size() - 1)))
 	baus.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
 	return {"sequencia": sequencia, "plataformas": plataformas, "inimigos": inimigos, "itens": itens,
-		"penas": penas, "colunas": colunas, "baus": baus,
+		"penas": penas, "colunas": colunas, "baus": baus, "guardas": guardas,
 		"altares": [{"x": 0.0, "y": floorf(pedacos_por_fase / 2.0) * Pedacos.ALTURA, "fase": 0}], "altura": base}
 
 

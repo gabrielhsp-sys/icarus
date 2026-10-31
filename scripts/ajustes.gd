@@ -57,6 +57,14 @@ const TEMPO_DO_GANCHO := 0.35            ## segundos do puxão
 const DURACAO_DO_ESCUDO_DE_BRONZE := 4.0 ## segundos de sombra portátil sobre Ícaro
 const LARGURA_DO_ESCUDO_DE_BRONZE := 1.8
 
+# --- Guardas de Minos (Creta): arqueiros parados que só veem Ícaro na luz ------------------
+const CHANCE_DE_GUARDA := 0.6            ## cada lugar de guarda de um pedaço de Creta recebe um guarda
+const ALCANCE_DO_GUARDA := 14.0          ## metros: mais longe que isto, o guarda não enxerga
+const TEMPO_DE_MIRA := 0.9               ## a flecha é anunciada (linha vermelha) por este tempo antes do disparo
+const RECARGA_DO_GUARDA := 2.2           ## segundos entre um disparo e a próxima mira
+const VELOCIDADE_DA_FLECHA_INIMIGA := 13.0
+const DURACAO_DA_FLECHA_INIMIGA := 2.0
+
 # --- Bênçãos do Olimpo (docs/REWORK.md): um altar no meio de Creta, 1 entre 3 ------------
 const BENCAOS_NO_ALTAR := 3
 const DASH_DE_HERMES := 1.7              ## Hermes: o dash vai esta vez mais longe
@@ -187,6 +195,7 @@ const RASTRO_NA_VELOCIDADE := true
 const AURA_DO_PODER := true
 const ICONE_DE_EXPOSTO := true           ## sol pequeno sobre Ícaro quando ele está na luz durante o olhar do Sol
 const ANIMACAO_DO_INIMIGO := true        ## o inimigo genérico balança e inclina (sem mudar a colisão)
+const MIRA_ANUNCIADA := true             ## linha vermelha do guarda até Ícaro antes do disparo
 
 # --- Game feel: plataformas -------------------------------------------------------------
 const POEIRA_NO_POUSO := true
