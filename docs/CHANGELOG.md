@@ -1,5 +1,50 @@
 # Changelog
 
+## 2026-10-31 — rework, ajustes de Gabriel em Creta (G-027)
+
+Branch local `rework/creta-ajustes` (a partir de `rework/fatia-creta`), sem push.
+
+- **decisões de Gabriel registradas** (G-027 em `DECISIONS.md`, `REWORK.md`): pulo manual, ritmo
+  de 8 minutos, inimigos que endurecem com a altura (tabela), galeria de sons, ESC pausa
+- **pulo manual:** sai o salto automático. Espaço pula; soltar cedo corta a subida
+  (`CORTE_DO_PULO`); tolerâncias de Celeste: pular até 0,1 s depois de sair da borda e o Espaço
+  apertado até 0,12 s antes de pousar. No ar, novo toque bate as asas (1 por pulo) e segurar
+  plana, só caindo; segurar desde o chão não plana nem gasta carga. A carga volta no pouso.
+  O pula-pula lança sozinho. Regras em `scripts/logica/controle_do_pulo.gd`, com 15 testes
+- **clipes do Ícaro:** `Parado`, `Andar`, `Subindo` (braços em V de 72° a 86°, pernas
+  encolhidas, batida de asa), `Caindo` e `Planar`, refeitos por script no Blender mantendo os
+  pivôs da etapa 0; regra de troca com 5 clipes (`AnimacaoDoIcaro.clipe`) e teste de que toda
+  troca mistura sem pulo de pose. Passos descalços ao andar (`passo`)
+- **ritmo:** a causa dos "5000 m": a tela mostra o score (10 por metro), e a faixa "Subida para o
+  céu" entra a 541 m com "Score: 5409"; a altura de verdade era 1350 m. Regra de alcance do pulo
+  manual (correndo da borda, da fixa e da móvel). 5 pedaços por fase: 750 m, uns 90 s por fase e
+  7,5 min até o céu (conta e tabela em `REWORK.md`)
+- **tutorial desde o começo:** andar (A/D), pular (Espaço; segurar = mais alto), atirar (clique,
+  desenho do mouse) e pausar (Esc), um de cada vez, conforme o jogador usa; depois as outras.
+  Avisos de asas e planar no controle novo
+- **pausa no ESC:** continuar, volume da música e dos efeitos (barramentos `Musica` e `Efeitos`,
+  guardados em `user://opcoes.cfg`), refazer o tutorial, voltar ao menu inicial. O ESC não fecha
+  mais o jogo
+- **guardas que acertam:** a causa (sonda nos pedaços de Creta): a mira recomeçava a cada quadro
+  sem visão (45 miras, 7 disparos), a visão era um raio fino até 0,8 m e a flecha batia na quina
+  da plataforma de Ícaro, e a flecha ia onde ele estava; 1 acerto em 144 s. Agora a mira tolera um
+  piscar de 0,4 s (`MiraDoGuarda`), mira no peito e a visão conta a espessura da flecha: parado na
+  luz, à vista, a primeira flechada vem em 1,9 a 2 s; mexendo, escapa na maioria das posições
+- **guarda com escudo** na segunda metade de Creta: 2 flechas, bloqueia a de frente (até 45°
+  acima da horizontal); todo inimigo pisca a cada flechada e quem aguenta mais de uma mostra a
+  barrinha de vida (`VidaDoInimigo`)
+- **galeria de sons** (F1): os 30 sons da Kenney saíram; cada ação tem candidatos naturais em
+  `assets/audio/sons/<ação>/`, a escolha fica em `assets/audio/escolha_dos_sons.cfg`
+  (`CatalogoDeSons`); como pôr um som próprio em `ARQUITETURA.md`
+- **menu de teste (F1):** ir direto para qualquer fase, pular para o fim da fase, invencível,
+  altura e FPS na tela, galeria de sons
+- **candidatos ao modelo do guarda** (sem trocar): renders lado a lado para Gabriel escolher
+- **da revisão do diff:** o toque curto no ar só vira bater de asas depois da tolerância do pouso
+  (antes, com carga de asa, engolia o pulo guardado; teste de regressão); o guarda com escudo gira
+  devagar e bloqueia pelo lado para onde o modelo está virado (antes girava na hora e quase toda
+  flecha contava como de frente); `LIMIAR_DE_ANDAR` e o texto da galeria foram para `ajustes.gd` e
+  `textos.gd`
+
 ## 2026-10-31 — rework, etapa 1: fatia vertical em Creta
 
 Branch local `rework/fatia-creta` (a partir de `rework/fundacao`), sem push.

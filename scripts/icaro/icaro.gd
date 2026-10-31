@@ -376,7 +376,7 @@ func _tocar_passos(andando: bool, delta: float) -> void:
 		andou.emit()
 		_desde_o_passo = Ajustes.INTERVALO_DOS_PASSOS
 	_andando = andando
-	if not (_no_chao and absf(velocity.x) > AnimacaoDoIcaro.LIMIAR_DE_ANDAR):
+	if not (_no_chao and absf(velocity.x) > Ajustes.LIMIAR_DE_ANDAR):
 		return
 	_desde_o_passo += delta
 	if _desde_o_passo >= Ajustes.INTERVALO_DOS_PASSOS:

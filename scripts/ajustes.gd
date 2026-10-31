@@ -16,6 +16,7 @@ const CORTE_DO_PULO := 0.45              ## soltar o Espaço subindo multiplica 
 const TOLERANCIA_DA_BORDA := 0.1         ## segundos depois de sair da borda em que o Espaço ainda pula (coyote time, Celeste)
 const TOLERANCIA_DO_POUSO := 0.12        ## o Espaço apertado até isto antes de pousar pula ao pousar (jump buffer, Celeste)
 const LIMITE_LATERAL := 11.0             ## Ícaro não passa de -11 m a +11 m (bordas da tela)
+const LIMIAR_DE_ANDAR := 0.3            ## m/s para o lado: abaixo disto, Ícaro no chão conta como parado (clipe Parado, sem passos)
 const INTERVALO_DOS_PASSOS := 0.3      ## segundos entre um som de passo e o próximo, andando
 const TRANSICAO_ENTRE_CLIPES := 0.12     ## segundos de mistura entre Subindo e Caindo; 0 = troca seca
 
@@ -75,6 +76,7 @@ const ALTURA_DA_MIRA_DO_GUARDA := 1.15   ## metros acima dos pés de Ícaro (o p
 const FOLGA_DA_FLECHA_INIMIGA := 0.12    ## a visão do guarda conta esta espessura da flecha (não raspa em quina)
 const FLECHAS_DO_GUARDA := 1             ## flechas de Ícaro para derrubar
 const FLECHAS_DO_GUARDA_COM_ESCUDO := 2  ## e o escudo bloqueia a que vem de frente
+const GIRO_DO_GUARDA_COM_ESCUDO := 3.0  ## rad/s: vira devagar (meia volta em 1 s); passar por ele e atirar logo acerta as costas
 const ANGULO_DO_ESCUDO := 45.0           ## graus acima da horizontal até onde o escudo bloqueia; de mais alto, passa
 const TEMPO_DO_PISCAR_DO_INIMIGO := 0.3  ## o inimigo pisca a cada flechada
 const VELOCIDADE_DA_FLECHA_INIMIGA := 13.0

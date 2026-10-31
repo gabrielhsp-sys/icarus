@@ -105,6 +105,8 @@ const GALERIA_ESCOLHIDO := "Escolhido"
 const GALERIA_PADRAO := "Toca o 1º até você escolher"
 const GALERIA_SEM_CANDIDATOS := "Sem candidatos"
 const GALERIA_FECHAR := "Fechar (Esc)"
+const GALERIA_FONTE := "%s · %s"   ## autor · licença do candidato
+const GALERIA_SEM_FONTE := "?"
 ## Quando toca cada som (a galeria mostra ao lado do nome da ação).
 const QUANDO_TOCA := {
 	"pulo": "Ícaro pula (Espaço) ou o pula-pula lança",

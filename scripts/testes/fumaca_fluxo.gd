@@ -131,6 +131,8 @@ func _rodar() -> void:
 	await physics_frame
 	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
 	await _apertar("asas")
+	# A batida vem quando passa a tolerância do pouso (o toque pode ser um pulo guardado).
+	await _esperar(func() -> bool: return icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, Ajustes.TOLERANCIA_DO_POUSO + 0.3)
 	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, "um novo toque no Espaço, no ar, bate as asas para cima")
 	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
 	icaro.cargas.pousou()
@@ -280,6 +282,7 @@ func _rodar() -> void:
 	await physics_frame
 	await physics_frame
 	confere(blindado.get_node("Barra").visible and blindado.get_node("Visual/Escudo").visible, "o guarda com escudo mostra o escudo e a barrinha de vida")
+	await create_timer(1.0).timeout   # o guarda com escudo gira devagar até ficar de frente para Ícaro
 	blindado.atingido(Vector3.RIGHT)   # Ícaro à esquerda, o guarda virado para ele: de frente
 	confere(blindado.vida.restante() == 2, "o escudo bloqueia a flecha que vem de frente")
 	blindado.atingido(Vector3.LEFT)    # por trás

@@ -16,6 +16,7 @@ var _no_chao_antes := false
 var _fora_do_chao := INF   ## segundos desde que saiu do chão sem pular (INF = pulou ou nunca pisou)
 var _desde_o_toque := INF  ## segundos desde o último aperto no ar ainda não usado (INF = nenhum)
 var _segurado_no_ar := -1.0  ## segundos com o Espaço apertado desde um aperto no ar (-1 = não é aperto no ar)
+var _toque_pendente := false  ## toque curto solto no ar, esperando a tolerância do pouso para virar bater de asas
 var _cortavel := false   ## subindo de um pulo manual: soltar o Espaço corta a subida
 
 
@@ -41,6 +42,7 @@ func lancado() -> void:
 	_desde_o_toque = INF
 	_cortavel = false
 	_segurado_no_ar = -1.0
+	_toque_pendente = false
 
 
 func _decidir(delta: float, no_chao: bool, espaco: bool, apertou: bool, vy: float) -> Acao:
@@ -55,6 +57,7 @@ func _decidir(delta: float, no_chao: bool, espaco: bool, apertou: bool, vy: floa
 		_desde_o_toque = INF
 		_cortavel = true
 		_segurado_no_ar = -1.0
+		_toque_pendente = false
 		return Acao.PULAR
 	if apertou:
 		_segurado_no_ar = 0.0
@@ -63,7 +66,12 @@ func _decidir(delta: float, no_chao: bool, espaco: bool, apertou: bool, vy: floa
 	elif not espaco and _segurado_no_ar >= 0.0:
 		var foi_toque := _segurado_no_ar < _limiar_do_toque
 		_segurado_no_ar = -1.0
-		if foi_toque and not no_chao and cargas.usar_asas():
+		_toque_pendente = foi_toque and not no_chao
+	# O toque curto no ar só vira bater de asas depois da tolerância do pouso: se Ícaro pousar
+	# antes, ele vale como pulo guardado (a carga de asa fica).
+	if _toque_pendente and not no_chao and _desde_o_toque > _tolerancia_do_pouso:
+		_toque_pendente = false
+		if cargas.usar_asas():
 			_desde_o_toque = INF
 			return Acao.BATER_ASAS
 	if _cortavel and (vy <= 0.0 or no_chao):

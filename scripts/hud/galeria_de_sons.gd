@@ -112,7 +112,7 @@ func _candidato(acao: String, arquivo: String, numero: int) -> Control:
 		_preencher())
 	escolher.custom_minimum_size = Vector2(150, 56)
 	escolher.disabled = escolhido
-	var fonte := _rotulo("%s · %s" % [_fontes.get_value(arquivo, "autor", "?"), _fontes.get_value(arquivo, "licenca", "?")], 18)
+	var fonte := _rotulo(Textos.GALERIA_FONTE % [_fontes.get_value(arquivo, "autor", Textos.GALERIA_SEM_FONTE), _fontes.get_value(arquivo, "licenca", Textos.GALERIA_SEM_FONTE)], 18)
 	fonte.clip_text = true
 	fonte.custom_minimum_size = Vector2(300, 0)
 	caixa.add_child(fonte)

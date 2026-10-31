@@ -95,17 +95,17 @@ func teste_um_toque_no_ar_bate_as_asas_uma_vez_por_pulo() -> void:
 	var c := _novo()
 	_no_ar(c)
 	_passos(c, 3, false, true, -2.0)    # toque de 0,06 s
-	igual(c.passo(Q, false, false, -2.0), ControleDoPulo.Acao.BATER_ASAS, "soltou o toque no ar")
+	# Bate as asas quando passa a tolerância do pouso (0,12 s depois do aperto), ainda no ar.
+	igual(_passos(c, 4, false, false, -2.0), [ControleDoPulo.Acao.BATER_ASAS], "soltou o toque no ar")
 	verdadeiro(not c.cargas.tem_asas(), "gastou a carga do pulo")
 	_passos(c, 3, false, true, 3.0)
-	igual(c.passo(Q, false, false, 2.0), ControleDoPulo.Acao.NADA, "segundo toque no mesmo pulo")
+	igual(_passos(c, 6, false, false, 2.0), [], "segundo toque no mesmo pulo")
 
 
 func teste_pousar_recarrega_as_asas() -> void:
 	var c := _novo()
 	_no_ar(c)
 	_passos(c, 3, false, true, -2.0)
-	c.passo(Q, false, false, -2.0)
 	_passos(c, 10, false, false, -3.0)
 	_passos(c, 2, true, false, 0.0)
 	verdadeiro(c.cargas.tem_asas() and c.cargas.tem_dash(), "pousou: asas e dash de volta")
@@ -149,7 +149,7 @@ func teste_o_lancamento_do_pula_pula_nao_e_cortado_nem_vira_outro_pulo() -> void
 	c.lancado()                          # o pula-pula lançou sozinho
 	igual(_passos(c, 3, false, false, 14.0), [], "soltar o Espaço não corta o lançamento")
 	igual(c.passo(Q, false, true, 13.0), ControleDoPulo.Acao.NADA, "apertar logo depois não é pulo")
-	igual(c.passo(Q, false, false, 13.0), ControleDoPulo.Acao.BATER_ASAS, "é toque no ar: bate as asas")
+	igual(_passos(c, 6, false, false, 13.0), [ControleDoPulo.Acao.BATER_ASAS], "é toque no ar: bate as asas")
 
 
 func teste_a_carga_volta_no_pouso_e_nao_a_cada_quadro_no_chao() -> void:
@@ -163,3 +163,15 @@ func teste_a_carga_volta_no_pouso_e_nao_a_cada_quadro_no_chao() -> void:
 	_passos(c, 20, false, true, -1.0)
 	c.passo(Q, true, false, 0.0)
 	verdadeiro(c.cargas.tem_dash(), "pousou: volta")
+
+
+func teste_toque_curto_pouco_antes_de_pousar_com_carga_pula_e_nao_bate_as_asas() -> void:
+	# Revisão: com a carga de asa disponível, o toque solto ainda no ar virava bater de asas e o
+	# pulo guardado (tolerância do pouso) se perdia.
+	var c := _novo()
+	_no_ar(c)
+	var acoes := _passos(c, 2, false, true, -5.0)     # toque de 0,04 s, 0,08 s antes de pousar
+	acoes += _passos(c, 2, false, false, -5.0)
+	acoes.append(c.passo(Q, true, false, 0.0))
+	igual(acoes, [ControleDoPulo.Acao.PULAR], "pousou: pula, sem bater as asas antes")
+	verdadeiro(c.cargas.tem_asas(), "a carga de asa ficou")

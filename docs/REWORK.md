@@ -154,7 +154,7 @@ portátil, escudo de bronze (sombra portátil), boneco de cera (isca).
 - no ar: um novo toque no Espaço bate as asas (pulo extra) e segurar plana (cai devagar). Planar só
   começa quando Ícaro já está caindo; segurar o Espaço desde o chão para pular alto não vira planar
   nem gasta a carga;
-- dash no Shift, no ar ou no chão;
+- dash continua no Shift (como na etapa 1, funciona também no chão; a carga volta no pouso);
 - o pula-pula continua lançando sozinho;
 - dash e bater asas gastam carga de asa: 1 de cada por pulo, recarregadas ao pousar; planar não
   gasta. Nenhum pedaço exige dash ou asas: a regra de alcance conta o pulo máximo, sem asas e sem
@@ -229,6 +229,9 @@ Os inimigos endurecem com a altura. Na etapa 1 só Creta é implementada.
 | Céu | fênix | 3 |
 
 - a partir da Cidade, há chance de um **inimigo de elite**: borda dourada, mais forte, mais dracmas;
+- *proposta desta etapa, para Gabriel aprovar (números em `ajustes.gd`):* o escudo bloqueia a
+  flecha de frente até 45° acima da horizontal (de cima, passa) e o guarda com escudo gira devagar
+  (meia volta em 1 s), para dar para acertar as costas passando por ele;
 - o inimigo pisca a cada flechada, e quem aguenta mais de uma mostra uma barrinha de vida pequena;
 - rajadas e espíritos de fogo saíram da tabela; se voltam é **PENDENTE (Gabriel)**;
 - o movimento de cada inimigo é decidido por Gabriel na etapa de cada fase.
@@ -283,7 +286,10 @@ O visual é matéria de Computação Gráfica; a lista das técnicas usadas entr
 - clipes novos do Ícaro: dash, planar, bater asas, dano, derrota.
 
 **Pendência registrada (2026-10-31):** a pose dos braços no clipe `Subindo` ficou exagerada e
-ainda com defeito. O conserto fica para uma etapa futura; a etapa 1 não mexe nisso.
+ainda com defeito. **Resolvida em G-027:** os clipes foram refeitos (`Parado`, `Andar`, `Subindo`,
+`Caindo`, `Planar`), com os braços de `Subindo` abertos de 72° a 86° do eixo para baixo, nunca
+acima da cabeça; conferido por medida (nenhum braço encosta na cabeça, juntas presas ao corpo) e
+por renders de frente e de lado.
 
 ### Técnicas de CG usadas
 
@@ -296,7 +302,7 @@ Lista viva para a apresentação; cada etapa acrescenta o que implementou.
 | vinheta em espaço de tela | `assets/shaders/vinheta.gdshader` | protótipo |
 | bloom (glow do `Environment`) | `scenes/jogo/` | protótipo |
 | névoa de distância e ajuste de cor por fase | `scripts/efeitos/ambiente_da_subida.gd` | protótipo |
-| animação por quadros-chave exportada do Blender (glTF) | `assets/models/icaro.glb` | protótipo; pivôs refeitos na etapa 0 |
+| animação por quadros-chave exportada do Blender (glTF) | `assets/models/icaro.glb` | protótipo; pivôs refeitos na etapa 0; 5 clipes em G-027 |
 | mistura entre clipes de animação (cross-fade) | `scripts/icaro/modelo_do_icaro.gd` | etapa 0 |
 | sombra em tempo real: shadow map de luz direcional em projeção ortogonal | nó `LuzESombra/Sol` de `scenes/jogo/jogo.tscn` | etapa 1 |
 | geometria só-sombra (shadow proxy): caixas invisíveis que só projetam sombra, as mesmas do teste de sombra | `scripts/efeitos/faz_sombra.gd` | etapa 1 |
@@ -389,7 +395,8 @@ ficou o total de cerca de 12 min, com cerca de 2,3 min por fase. O chefe vem dep
 
 ### Ritmo com o pulo manual (G-027)
 
-Medido em 2026-10-31. Meta: cerca de 8 minutos bem jogados até o céu, uns 95 s por fase.
+Conta de 2026-10-31 (estimativa, ainda sem jogador cronometrado). Meta: cerca de 8 minutos bem
+jogados até o céu, uns 95 s por fase.
 
 **A altura de verdade é 1350 m (antes desta etapa).** Gabriel via "uns 5000 m": a tela não mostra
 metros, mostra o score, 10 pontos por metro e sem unidade (`hud.gd`, `PONTOS_POR_METRO`); a faixa

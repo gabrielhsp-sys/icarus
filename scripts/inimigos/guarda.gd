@@ -56,8 +56,7 @@ func _physics_process(delta: float) -> void:
 		_luz = LuzESombra.da_cena(self)
 	if _icaro == null or _luz == null or not Partida.em_andamento:
 		return
-	_virado = signf(_icaro.global_position.x - global_position.x) if absf(_icaro.global_position.x - global_position.x) > 0.05 else _virado
-	_visual.rotation.y = lerpf(_visual.rotation.y, (PI / 2.0) * _virado, 1.0 - exp(-8.0 * delta))
+	_girar(delta)
 	var antes := mira.estado
 	if mira.passo(delta, enxerga()):
 		_atirar()
@@ -68,6 +67,18 @@ func _physics_process(delta: float) -> void:
 		elif mira.estado == MiraDoGuarda.Estado.VIGIANDO:
 			_animacao.play("idle", 0.2)
 	_mostrar_mira()
+
+
+## Vira para Ícaro. O guarda com escudo gira devagar (GIRO_DO_GUARDA_COM_ESCUDO): quem passa por
+## ele e atira logo acerta as costas. O lado do escudo é para onde o modelo está virado agora.
+func _girar(delta: float) -> void:
+	var dx := _icaro.global_position.x - global_position.x
+	var alvo := (PI / 2.0) * signf(dx) if absf(dx) > 0.05 else _visual.rotation.y
+	if com_escudo:
+		_visual.rotation.y = move_toward(_visual.rotation.y, alvo, Ajustes.GIRO_DO_GUARDA_COM_ESCUDO * delta)
+	else:
+		_visual.rotation.y = lerpf(_visual.rotation.y, alvo, 1.0 - exp(-8.0 * delta))
+	_virado = signf(sin(_visual.rotation.y))
 
 
 ## Ícaro perto, na luz e sem nada que faça sombra no caminho da flecha até o peito dele.

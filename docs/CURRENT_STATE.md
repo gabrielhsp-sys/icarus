@@ -9,9 +9,12 @@ Atualizado em: 2026-10-31
   pedaços sorteados, chefe Sol, dois finais, bênçãos, relíquias, Oficina, Conquistas e tutorial em
   Creta. O que o rework substituiu das decisões do grupo está em G-025 de
   [`DECISIONS.md`](DECISIONS.md); o histórico do grupo fica em [`GROUP-DECISIONS.md`](GROUP-DECISIONS.md)
-- etapa atual: **1, fatia vertical em Creta**, feita na branch local `rework/fatia-creta` (a partir
-  de `rework/fundacao`; sem push, como manda o rework). Etapa 0 em `rework/fundacao`. Próxima:
-  etapa 2, a subida completa, relíquias e eventos
+- etapa atual: **ajustes de Gabriel em Creta (G-027)**, na branch local `rework/creta-ajustes`
+  (a partir de `rework/fatia-creta`; sem push). Etapa 1 em `rework/fatia-creta`, etapa 0 em
+  `rework/fundacao`. Próxima: Gabriel jogar e escolher os sons na galeria; depois a etapa 2
+- **DECIDIDO (Gabriel), G-027:** pulo manual (Espaço; segurar = mais alto; no ar, toque bate as
+  asas e segurar plana), subida de cerca de 8 minutos, inimigos que endurecem com a altura,
+  sons escolhidos numa galeria dentro do jogo, ESC pausa
 - **DECIDIDO (Gabriel), G-026:** mecânica central Luz e Sombra com penas; fio de Ariadne;
   engenhocas; relíquia guardada entre partidas; lugares sorteados para os poderes temporários
   (registrado, **ainda não implementado**: os pedaços têm 0 ou 1 lugar de poder)
@@ -41,17 +44,18 @@ Atualizado em: 2026-10-31
   O Ícaro provisório ficou na pasta, sem uso
 - Ícaro: modelo de Guilherme Falcucci, `assets/models/icaro.glb` (Git LFS, 16 nós), no jogo, na
   cutscene final e na tela inicial, pela mesma cena (`scenes/icaro/modelo_do_icaro.tscn`), que
-  guarda a escala, para ele ter a altura da colisão com os pés na origem. Duas animações em loop:
-  `Subindo` enquanto a velocidade vertical é positiva e `Caindo` no resto (regra em
-  `scripts/logica/animacao_do_icaro.gd`, com teste), misturadas por `TRANSICAO_ENTRE_CLIPES` na
-  troca; a cutscene toca `Caindo` e as chamas pintam `Asa_Dir` e `Asa_Esq`; a tela inicial toca
+  guarda a escala, para ele ter a altura da colisão com os pés na origem. Cinco animações em loop
+  (G-027): no chão `Parado` ou `Andar`, no ar `Subindo` ou `Caindo` pela velocidade vertical,
+  planando `Planar` (regra em `scripts/logica/animacao_do_icaro.gd`, com teste), misturadas por
+  `TRANSICAO_ENTRE_CLIPES` na troca; a cutscene toca `Caindo` e as chamas pintam `Asa_Dir` e `Asa_Esq`; a tela inicial toca
   `Subindo`. Na etapa 0 os pontos de giro foram refeitos pelos vértices, os dois clipes refeitos e
   um olho com as faces para dentro foi virado. Como trocar e de quais nomes o código depende:
   [`ARQUITETURA.md`](ARQUITETURA.md#o-modelo-de-ícaro)
 - subida: 25 pedaços desenhados à mão (5 por fase, `scripts/logica/pedacos.gd`), sorteados a cada
-  partida por `Fases.montar`; 9 pedaços de 30 m por fase, 1350 m até o céu. A regra de alcance
-  (`scripts/logica/alcance.gd`) confere os pedaços sem abrir o jogo. Números do ritmo e a conta dos
-  12 minutos: [`REWORK.md`](REWORK.md#ritmo-medido)
+  partida por `Fases.montar`; desde G-027, 5 pedaços de 30 m por fase, 750 m até o céu (antes 9
+  pedaços e 1350 m). A regra de alcance (`scripts/logica/alcance.gd`) conta o pulo máximo, sem asas
+  nem dash, e confere os pedaços sem abrir o jogo. A conta dos 7,5 minutos e a tabela antes/depois:
+  [`REWORK.md`](REWORK.md#ritmo-com-o-pulo-manual-g-027)
 - **apresentação provisória** (branch `feat/vibe-indie`): toon shading e contorno, paleta por
   cenário, luz e bloom na subida, game feel (squash, poeira, boing, tremor, hit stop, partículas),
   recorde salvo, marcas de altura, faixa de cenário, fonte Lilita One (OFL), frases do mito e
@@ -65,7 +69,13 @@ Atualizado em: 2026-10-31
   engenhocas (gancho e escudo de bronze) em 2 baús; altar com 5 bênçãos; guardas de Minos;
   tutorial em painéis de cerâmica; céu de amanhecer e paisagem com parallax; menu de teste no F1
   (só debug). Nas outras 4 fases, as mecânicas novas valem, mas o conteúdo é o da etapa 0
-- sons: 30 efeitos CC0 da Kenney em `assets/audio/` (lista e tratamento em `CREDITOS.md`)
+- sons (G-027): os 30 da Kenney saíram; cada ação tem candidatos de som natural em
+  `assets/audio/sons/<ação>/` e toca o escolhido na galeria de sons (F1), guardado em
+  `assets/audio/escolha_dos_sons.cfg`; até haver escolha, o primeiro (lista, fontes e licenças em
+  `CREDITOS.md`; som próprio: `ARQUITETURA.md`)
+- pausa (G-027): ESC pausa; volumes da música e dos efeitos guardados em `user://opcoes.cfg`
+- menu de teste (F1, só debug): bênçãos, engenhocas, penas, olhar do Sol, teste de sombra e, desde
+  G-027, ir para qualquer fase, pular para o fim da fase, invencível, altura e FPS, galeria de sons
 - modelos de Creta em `assets/models/creta/`: guarda e baú (Kenney, CC0), coluna e altar
   provisórios gerados por script
 - música tema (`assets/audio/musica_tema.ogg`, 4 min 9 s, de Gabriel, no FL Studio) tocando da tela
@@ -95,10 +105,11 @@ etapas do rework:
 - um poder por vez: pegar outro item substitui o poder ativo
 - cada inimigo causa um contato por encontro (ao começar a encostar), não um por quadro
 - o score nunca fica abaixo de zero
-- as 5 fases têm a mesma altura (9 pedaços de 30 m)
-- o som `asas` toca quando Ícaro começa a andar para o lado e no início da cutscene final
+- as 5 fases têm a mesma altura (5 pedaços de 30 m desde G-027)
+- o som `asas` toca só no início da cutscene final; andando, tocam os passos (`passo`)
 - os créditos listam a divisão de tarefas (G-013); "Voltar ao início" volta à tela inicial
-- ESC fecha o jogo em qualquer tela
+- ESC pausa só dentro da partida (G-027); na tela inicial e nos créditos não faz nada, e o jogo
+  fecha pela janela
 - nomes dos arquivos de fundo (`fundo_1_terra_creta.png` …) e de som (`pulo.ogg` …)
 - todos os números de `scripts/ajustes.gd`
 - depois do dano, Ícaro atravessa as plataformas por um instante (`TEMPO_SEM_QUIQUE_DEPOIS_DO_DANO`),
@@ -119,6 +130,29 @@ Desde 2026-10-22 a validação roda no Windows com WSL2, usando o Godot 4.7.2 in
 (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`),
 e não mais com o Godot do Flathub no Fedora. Em 2026-10-30, nessa instalação, `--quit`, os testes
 de regra e o teste de fumaça deram o mesmo resultado descrito abaixo.
+
+Em 2026-10-31, ajustes de Gabriel em Creta (G-027, branch `rework/creta-ajustes`):
+
+- `--headless --path . --quit`: código 0, só com o aviso de áudio ao fechar já aceito
+- `rodar_testes.gd`: 136 testes de regra (38 novos: pulo manual e tolerâncias, 5 clipes, alcance
+  do pulo manual, opções de volume, mira do guarda, vida dos inimigos, escudo por fase, visão com a
+  espessura da flecha, galeria de sons), 0 falhas, código 0
+- `fumaca_fluxo.gd`: "fumaça ok", 92 etapas (66 antes), código 0. Etapas que dependiam do salto
+  automático mudaram: "Ícaro salta sozinho" virou "sem o Espaço fica parado", "segurado pula alto"
+  e "soltar cedo pula mais baixo"; os pulos antes da lição do dash agora são apertados; depois do
+  teste do D, Ícaro volta à plataforma (sem quicar, andar para fora é cair); os inimigos sorteados
+  saem antes das etapas de movimento (parado, Ícaro é alvo dos guardas); a batida de asas é
+  esperada depois da tolerância do pouso. Novas: tutorial do começo, pausa e volume, refazer o
+  tutorial, voltar ao menu, guarda com escudo, F1 ampliado, galeria
+- sondas temporárias (apagadas): guardas nos 5 pedaços de Creta antes e depois (tabela no
+  `CHANGELOG.md`); o que a tela mostra em cada altura (score, não metros); conta do ritmo
+- `icaro.glb`: 5 clipes conferidos no Blender (nenhum braço encosta na cabeça, juntas presas ao
+  corpo como no `Caindo` aprovado), validado com `validate_glb.py`; transições sem pulo de pose
+  (teste); renders em `C:\Users\bonaz\Dev\tests\icaro-clipes\r2\`
+- quadros gravados com janela (`--write-movie`, pasta temporária apagada): tutorial em ordem,
+  Subindo, Planar e Parado de perto, guarda mirando com a linha vermelha e acertando Ícaro parado na
+  luz em 2,1 s (penas 5 → 4), guarda com escudo e barrinha, pausa, F1 e galeria
+- sons: 87 candidatos, maior pico −1,0 dBFS
 
 Em 2026-10-31, etapa 1 do rework (branch `rework/fatia-creta`):
 
@@ -209,5 +243,18 @@ ajudam ou cansam, a leitura do HUD e das faixas, e o desempenho em computadores 
   `REWORK.md`); o intervalo do olhar já tem valores para as 5 fases; raridades iniciais (Hermes e
   Ártemis comuns, Zeus e Poseidon raras, Atena épica); a lição do fio aparece depois que ele
   salva, e some sozinha
+- **para Gabriel decidir (G-027, nada foi trocado):**
+  - os sons, na galeria (F1 → Galeria de sons). Ficaram com 1 candidato só: `bencao`,
+    `engenhoca_sem_alvo`, `escudo_bloqueou` e `guarda_mira`; 29 de 33 ações têm 2 ou 3
+  - o modelo do guarda: o atual (Kenney, CC0) contra três soldados low poly do Poly Pizza, renders
+    lado a lado em `C:\Users\bonaz\Dev\tests\guarda-candidatos\guardas_frente.png` e
+    `guardas_tres_quartos.png`: "Roman Centurion" de blaeksprut (CC-BY, 2876 triângulos,
+    https://poly.pizza/m/g2ckFsGszB), "Warrior" de mastjie (CC0, 4300, https://poly.pizza/m/Z6ZUtm6kc1) e
+    "Warrior" de mastjie (CC0, 4222, https://poly.pizza/m/RaWl2GJ0NZ). Nenhum grego/hoplita livre
+    apareceu; os três têm proporção realista (o atual é cartum como Ícaro) e não têm animação
+  - propostas desta etapa: escudo bloqueia até 45° acima da horizontal e o guarda com escudo gira
+    devagar; o toque no ar bate as asas 0,12 s depois do aperto (para não engolir o pulo guardado);
+    ESC fora da partida não faz nada; o altar passou para a entrada do 3º pedaço de Creta (60 m)
+  - jogar e cronometrar a subida: os 7,5 min são conta com 0,25 s no chão por pulo
 - implementar os 2 ou 3 lugares sorteados de poder temporário por pedaço (decidido, não feito)
 - etapa 2 do rework: a subida completa, relíquias e eventos

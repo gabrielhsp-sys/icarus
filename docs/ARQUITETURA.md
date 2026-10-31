@@ -19,7 +19,7 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 |---|---|---|
 | `scenes/telas/tela_inicial.tscn` | tela inicial com "Jogar"; é a primeira cena do jogo | `scripts/telas/tela_inicial.gd` |
 | `scenes/jogo/jogo.tscn` | a partida: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o fim | `scripts/jogo/jogo.gd` |
-| `scenes/icaro/icaro.tscn` | Ícaro: A e D, salto automático, flechas | `scripts/icaro/icaro.gd` |
+| `scenes/icaro/icaro.tscn` | Ícaro: A e D, pulo no Espaço (regras em `ControleDoPulo`), dash, asas, planar, flechas | `scripts/icaro/icaro.gd` |
 | `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro.glb`) no tamanho da colisão, com as animações em loop; usado no jogo, na cutscene e na tela inicial | `scripts/icaro/modelo_do_icaro.gd` |
 | `scenes/plataformas/plataforma_fixa.tscn` | plataforma fixa | `scripts/plataformas/plataforma.gd` |
 | `scenes/plataformas/plataforma_movel.tscn` | plataforma móvel (vai e volta) | `scripts/plataformas/plataforma_movel.gd` |
@@ -42,6 +42,8 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/engenhocas/escudo_de_bronze.tscn` | escudo de bronze: sombra portátil sobre Ícaro | `scripts/engenhocas/escudo_de_bronze.gd` |
 | `scenes/cenario/coluna.tscn` | coluna grega de Creta, que faz sombra | `scripts/cenario/coluna.gd` |
 | `scenes/cenario/nuvem_de_sombra.tscn` | nuvem de sombra (bênção de Poseidon) | `scripts/cenario/nuvem_de_sombra.gd` |
+| `MenuDePausa` (nó de `scenes/jogo/jogo.tscn`) | menu de pausa no ESC | `scripts/hud/menu_de_pausa.gd` |
+| galeria de sons (aberta pelo F1) | ouvir e escolher os candidatos de cada som | `scripts/hud/galeria_de_sons.gd` |
 
 Na cena do jogo também ficam `LuzESombra` (`scripts/jogo/luz_e_sombra.gd`: a luz do Sol com
 sombra, o fundo que mostra luz e sombra, o aviso do olhar e o teste de sombra), `EscolhaDeBencao`
@@ -68,7 +70,7 @@ A câmera (`scripts/jogo/camera_da_subida.gd`), o gerador de plataformas
 |---|---|---|
 | `Partida` | score e poder ativo da partida em andamento | `scripts/autoload/partida.gd` |
 | `Sons` | toca um som pelo nome | `scripts/autoload/sons.gd` |
-| `Telas` | troca de tela com tela preta no meio; ESC fecha o jogo | `scripts/autoload/telas.gd` |
+| `Telas` | troca de tela com tela preta no meio (o ESC pausa: `scripts/hud/menu_de_pausa.gd`) | `scripts/autoload/telas.gd` |
 | `Efeitos` | efeitos de resposta: tremor, hit stop, estouro, poeira, anel, número flutuante | `scripts/autoload/efeitos.gd` |
 
 A `Partida` também guarda o recorde (veja [Onde fica o recorde](#onde-fica-o-recorde)).
@@ -86,8 +88,9 @@ do olhar e o golpe por olhar), `cargas_de_asa.gd` (dash e asas por pulo), `fio_d
 plataforma, Ícaro chega à próxima?), `fases.gd` (sorteia os pedaços de cada fase a cada partida),
 `recorde.gd` e `arquivo_de_recorde.gd` (recorde e o arquivo onde ele fica), `marcas.gd` (marcas a
 superar, cada uma avisa uma vez), `contador_animado.gd` (score subindo aos poucos no HUD) e
-`animacao_do_icaro.gd` (qual animação do modelo de Ícaro toca: Subindo ou Caindo, pela velocidade
-vertical).
+`animacao_do_icaro.gd` (qual dos 5 clipes do modelo de Ícaro toca), `controle_do_pulo.gd` (pulo
+manual, tolerâncias, toque contra segurar no ar), `mira_do_guarda.gd`, `vida_do_inimigo.gd`,
+`opcoes.gd` (volumes) e `catalogo_de_sons.gd` (galeria de sons).
 
 ### Pedaços e fases
 
@@ -99,7 +102,7 @@ seguida, e espelha alguns (x → −x). Cada lugar de inimigo recebe um inimigo 
 (`CHANCE_DE_INIMIGO_POR_FASE`).
 
 Ao desenhar ou mudar um pedaço, rode os testes de regra: `teste_pedacos.gd` confere, só sobre os
-dados, que toda plataforma é alcançável a partir da anterior com o salto automático e o controle
+dados, que toda plataforma é alcançável a partir da anterior com o pulo máximo (sem asas nem dash) e o controle
 no ar (`Alcance.do_jogo()`, com os números de `ajustes.gd`, incluindo a câmera que não desce), que
 as plataformas não ficam coladas, que ficam dentro das bordas, e que depois de uma instável não
 vem uma móvel (da instável não dá para esperar).
@@ -243,10 +246,12 @@ do modelo fica sem escala: no jogo e na cutscene ela é o nó `Visual`, na tela 
 
 O código depende destes nomes do modelo:
 
-- as animações `Subindo` e `Caindo`, no `AnimationPlayer` que o Godot cria ao importar. Elas tocam
-  em loop (ligado por código em `modelo_do_icaro.gd`); no jogo, `Subindo` enquanto Ícaro sobe e
-  `Caindo` no resto, na cutscene `Caindo` e na tela inicial `Subindo`. A troca mistura os dois
-  clipes por `TRANSICAO_ENTRE_CLIPES` segundos;
+- as animações `Parado`, `Andar`, `Subindo`, `Caindo` e `Planar` (G-027), no `AnimationPlayer` que
+  o Godot cria ao importar. Elas tocam em loop (ligado por código em `modelo_do_icaro.gd`); no jogo,
+  pela regra de `AnimacaoDoIcaro.clipe`, na cutscene `Caindo` e na tela inicial `Subindo`. A troca
+  mistura os clipes por `TRANSICAO_ENTRE_CLIPES` segundos. Os clipes são gerados por script no
+  Blender a partir do `.glb` original, com os pivôs da etapa 0 (roteiro fora do repositório, em
+  `C:\Users\bonaz\Dev\tests\icaro-clipes\clipes.py`, com `conferir.py` para medir e renderizar);
 - as asas, cujo nome começa com `Asa_` (`Asa_Dir` e `Asa_Esq`): a cutscene final pinta essas malhas
   de cor de fogo. Com outros nomes, a cutscene roda, mas as asas não ficam cor de fogo.
 
@@ -275,30 +280,41 @@ Salve cada fundo (PNG, 1920×1080, G-022) em `assets/textures/` com exatamente e
 O jogo usa o PNG quando ele existe e, quando não, um degradê provisório com a paleta do cenário
 (`FUNDO_EM_CIMA` e `FUNDO_EMBAIXO` em `ajustes.gd`). Não precisa mudar código.
 
-### O silêncio por um som
+### Os sons: galeria, candidatos e som próprio
 
-Salve o som em `assets/audio/` com um destes nomes, em `.ogg`, `.wav` ou `.mp3`:
+Desde G-027 cada ação tem uma pasta com candidatos, `assets/audio/sons/<ação>/`, e o jogo toca o
+que Gabriel escolheu na **galeria de sons**; até haver escolha, toca o primeiro em ordem de nome.
+A escolha fica num arquivo do projeto, `assets/audio/escolha_dos_sons.cfg` (texto, versionado; uma
+linha `ação="arquivo"` por ação). Fonte e licença de cada candidato: `assets/audio/sons/fontes.cfg`
+(a galeria mostra autor e licença) e a tabela de [`CREDITOS.md`](CREDITOS.md#efeitos-sonoros). As
+ações estão em `NOMES`, em `scripts/autoload/sons.gd`, e o que cada uma faz tocar aparece na
+galeria (`Textos.QUANDO_TOCA`). A música tema continua em `assets/audio/musica_tema.ogg`.
 
-| Nome | Quando toca |
-|---|---|
-| `pulo` | cada salto |
-| `plataforma_quebrando` | a plataforma instável quebra |
-| `flecha` | Ícaro atira |
-| `asas` | Ícaro começa a andar para o lado; início da cutscene final |
-| `poder` | Ícaro pega um item de poder; o escudo absorve um inimigo |
-| `dano` | um inimigo encosta em Ícaro |
-| `pula_pula` | Ícaro pisa numa plataforma pula-pula |
-| `acerto` | a flecha acerta um inimigo |
-| `recorde` | Ícaro passa uma marca de altura |
-| `clique` | um botão é apertado |
-| `musica_tema` | música tema, em loop, da tela inicial aos créditos, sem recomeçar na troca de cena |
+**Abrir a galeria:** rode o jogo pelo editor (F5) ou por `godot --path .`, comece a partida,
+aperte **F1** e clique em **Galeria de sons**. Cada linha é uma ação: "Ouvir 1", "Ouvir 2"…
+tocam os candidatos; "Escolher" grava a escolha e o jogo passa a usar aquele som na hora. Esc ou
+"Fechar" volta ao menu de teste. A galeria só existe em build de debug; a escolha gravada vale
+também no jogo exportado.
 
-Exemplo: `assets/audio/pulo.ogg`. Sem o arquivo, o jogo fica em silêncio, sem erro. Um som novo
-precisa entrar também na lista `NOMES` de `scripts/autoload/sons.gd`. Desde a etapa 1 há 30 sons
-(os da tabela acima e os novos: dash, bater asas, planar, olhar do Sol, guarda, baú, altar,
-engenhocas, fio, tutorial…); a lista completa, com quando toca cada um, a origem e o volume, está
-em [`CREDITOS.md`](CREDITOS.md#efeitos-sonoros). `Sons.tocar_em_loop` e `Sons.parar_loop` servem
-ao som que repete (planar).
+**Pôr um som próprio (FL Studio) no lugar de um candidato:**
+
+1. Exporte do FL Studio em WAV 44,1 kHz (mono, se puder), curto e sem silêncio no começo.
+2. Salve em `assets/audio/sons/<ação>/` com um nome que diga que é seu, por exemplo
+   `assets/audio/sons/pulo/0_gabriel_pulo.wav` (`.ogg` e `.mp3` também servem). O `0_` põe o
+   arquivo em primeiro, e ele passa a tocar enquanto a ação não tiver escolha.
+3. Abra o projeto no editor do Godot (ou rode `godot --headless --path . --import`) para ele
+   importar o arquivo e criar o `.import`.
+4. Abra a galeria (F1), ouça e clique em "Escolher" no seu som.
+5. Para tirar um candidato, apague o arquivo e o `.import` dele. Se ele era o escolhido, o jogo
+   volta a tocar o primeiro da pasta.
+6. Volume: os candidatos foram ajustados para conviver com a música a −16 LUFS (RMS da parte
+   ativa entre −26 dBFS nos sons que repetem e −18 nos eventos, pico até −1,5 dBFS). Mantenha o
+   seu numa faixa parecida; som próprio é autoral e não precisa de linha nova em `CREDITOS.md`
+   além de "Gabriel (FL Studio), autoral".
+
+Ação nova: crie a pasta com o nome, ponha o nome em `NOMES` de `sons.gd` e chame
+`Sons.tocar("nome")` no código. Sem nenhum arquivo na pasta, o jogo fica em silêncio, sem erro.
+`Sons.tocar_em_loop` e `Sons.parar_loop` servem ao som que repete (planar).
 
 ### As imagens dos itens de poder
 
