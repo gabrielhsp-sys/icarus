@@ -159,6 +159,38 @@ func _rodar() -> void:
 	await process_frame
 	confere(jogo.get_node("Hud/Margem/Linhas/Vida/Penas") != null, "o HUD mostra as penas")
 
+	# Baú: dá uma engenhoca no Q; o escudo de bronze faz sombra portátil e recarrega.
+	var bau: Node3D = load("res://scenes/itens/bau.tscn").instantiate()
+	jogo.add_child(bau)
+	bau.global_position = icaro.global_position
+	await _esperar(func() -> bool: return partida.engenhocas.no_espaco(0) != Engenhocas.Tipo.NENHUMA)
+	confere(partida.engenhocas.no_espaco(0) != Engenhocas.Tipo.NENHUMA, "o baú dá uma engenhoca no Q")
+	bau.queue_free()
+	partida.engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
+	partida.engenhocas.receber(Engenhocas.Tipo.ESCUDO_DE_BRONZE)
+	partida.engenhocas.receber(Engenhocas.Tipo.GANCHO)
+	var luz: Node = jogo.get_node("LuzESombra")
+	await _apertar("engenhoca_q")
+	confere(icaro.get_node_or_null("EscudoDeBronze") != null, "Q ergue o escudo de bronze")
+	await physics_frame
+	confere(luz.icaro_na_sombra(), "o escudo de bronze faz sombra sobre Ícaro")
+	confere(not partida.engenhocas.pronta(0), "o escudo fica recarregando")
+	await _esperar(func() -> bool: return icaro.get_node_or_null("EscudoDeBronze") == null, Ajustes.DURACAO_DO_ESCUDO_DE_BRONZE + 0.5)
+	confere(icaro.get_node_or_null("EscudoDeBronze") == null, "o escudo some depois de %d s" % Ajustes.DURACAO_DO_ESCUDO_DE_BRONZE)
+	var acima: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(acima)
+	acima.global_position = icaro.global_position + Vector3(0.0, 5.0, 0.0)
+	await physics_frame
+	var mira: Vector2 = jogo.get_node("Camera").unproject_position(acima.global_position + Vector3(0, 1, 0))
+	root.warp_mouse(mira)
+	Input.warp_mouse(mira)
+	await process_frame
+	await _apertar("engenhoca_e")
+	await create_timer(Ajustes.TEMPO_DO_GANCHO + 0.1).timeout
+	confere(absf(icaro.global_position.y - acima.global_position.y) < 1.5 and not partida.engenhocas.pronta(1),
+		"E lança o gancho na plataforma acima (Ícaro em %.1f, plataforma em %.1f)" % [icaro.global_position.y, acima.global_position.y])
+	acima.queue_free()
+
 	var item: Node3D = load("res://scenes/itens/item_de_poder.tscn").instantiate()
 	item.tipo = Poderes.Tipo.PULO_ALTO
 	jogo.add_child(item)

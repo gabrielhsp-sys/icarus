@@ -47,6 +47,11 @@ const NOMES_DOS_PODERES := {
 	Poderes.Tipo.ESCUDO: "Escudo",
 }
 
+const NOMES_DAS_ENGENHOCAS := {
+	Engenhocas.Tipo.GANCHO: "Gancho",
+	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze",
+}
+
 
 ## PROVISÓRIO, para o grupo aprovar (G-020 fala só de tela preta e reinício). Liga/desliga:
 ## Ajustes.TEXTO_NA_TELA_PRETA (não depende de FRASES). Sem recorde (Ajustes.RECORDE = false),

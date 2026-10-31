@@ -16,6 +16,8 @@ extends RefCounted
 ##                  Ajustes.CHANCE_DE_PENA_SOLTA
 ##   "colunas": [{"x", "y", "fase"}, ...]: x e y do topo da plataforma onde a coluna fica (o
 ##                  gerador põe a coluna na ponta do lado do Sol)
+##   "baus": [{"x", "y", "fase"}, ...]: Ajustes.BAUS_EM_CRETA baús, em pedaços diferentes de
+##                  Creta, sorteados entre os lugares de baú dos pedaços
 ##   "altura": altura do céu
 static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
 	var sequencia := []
@@ -24,6 +26,7 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 	var itens: Array[Dictionary] = []
 	var penas: Array[Dictionary] = []
 	var colunas: Array[Dictionary] = []
+	var lugares_de_bau: Array[Dictionary] = []
 	var base := 0.0
 	for fase in Pedacos.FASES.size():
 		var nomes := []
@@ -41,6 +44,9 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 					inimigos.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
 			for lugar in pedaco["itens"]:
 				itens.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
+			if fase == 0 and pedaco.has("bau"):
+				var do_bau: Array = pedaco["plataformas"][pedaco["bau"]]
+				lugares_de_bau.append({"x": do_bau[1] * lado, "y": base + do_bau[2], "fase": fase})
 			for indice in pedaco.get("colunas", []):
 				var embaixo: Array = pedaco["plataformas"][indice]
 				colunas.append({"x": embaixo[1] * lado, "y": base + embaixo[2], "fase": fase})
@@ -50,8 +56,12 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 			base += Pedacos.ALTURA
 		sequencia.append(nomes)
 	plataformas.append({"tipo": "fixa", "x": 0.0, "y": base, "fase": Pedacos.FASES.size() - 1})
+	var baus: Array[Dictionary] = []
+	while baus.size() < Ajustes.BAUS_EM_CRETA and not lugares_de_bau.is_empty():
+		baus.append(lugares_de_bau.pop_at(sorteio.randi_range(0, lugares_de_bau.size() - 1)))
+	baus.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
 	return {"sequencia": sequencia, "plataformas": plataformas, "inimigos": inimigos, "itens": itens,
-		"penas": penas, "colunas": colunas, "altura": base}
+		"penas": penas, "colunas": colunas, "baus": baus, "altura": base}
 
 
 ## Um índice de 0 a quantos - 1, diferente de `anterior`.

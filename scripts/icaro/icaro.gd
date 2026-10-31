@@ -6,6 +6,7 @@ extends CharacterBody3D
 ## A origem da cena fica nos pés de Ícaro.
 
 const CENA_DA_FLECHA := preload("res://scenes/flecha/flecha.tscn")
+const CENA_DO_ESCUDO_DE_BRONZE := preload("res://scenes/engenhocas/escudo_de_bronze.tscn")
 const CAMADA_DAS_PLATAFORMAS := 2
 
 ## Sem penas, Ícaro cai: não quica mais nem obedece às teclas, e a partida acaba quando ele
@@ -48,6 +49,10 @@ func _physics_process(delta: float) -> void:
 		_virado = signf(direcao)
 	if not caido:
 		_usar_asas(direcao)
+		if Input.is_action_just_pressed("engenhoca_q"):
+			_usar_engenhoca(Engenhocas.Q)
+		if Input.is_action_just_pressed("engenhoca_e"):
+			_usar_engenhoca(Engenhocas.E)
 	if _dash_restante > 0.0:
 		# Dash: reto para o lado, sem cair, e sai na velocidade normal.
 		_dash_restante -= delta
@@ -180,6 +185,68 @@ func _usar_asas(direcao: float) -> void:
 		Sons.tocar_em_loop("planar")
 	elif planava and not planando:
 		Sons.parar_loop("planar")
+
+
+## Q e E: a engenhoca do espaço, se estiver pronta. O gancho sem plataforma ao alcance não
+## gasta a recarga.
+func _usar_engenhoca(espaco: int) -> void:
+	if not Partida.engenhocas.pronta(espaco):
+		return
+	match Partida.engenhocas.no_espaco(espaco):
+		Engenhocas.Tipo.GANCHO:
+			var alvo := _alvo_do_gancho()
+			if alvo == null:
+				Sons.tocar("engenhoca_sem_alvo")
+				return
+			Partida.engenhocas.usar(espaco)
+			_puxar_pelo_gancho(alvo)
+		Engenhocas.Tipo.ESCUDO_DE_BRONZE:
+			Partida.engenhocas.usar(espaco)
+			var antigo := get_node_or_null("EscudoDeBronze")
+			if antigo != null:
+				antigo.free()
+			var escudo: EscudoDeBronze = CENA_DO_ESCUDO_DE_BRONZE.instantiate()
+			add_child(escudo)
+			var luz := LuzESombra.da_cena(self)
+			escudo.posicionar(luz.rumo_ao_sol() if luz != null else Vector3.UP)
+			Sons.tocar("escudo_de_bronze")
+	Partida.engenhoca_usada.emit(espaco)
+
+
+## A plataforma acima mais próxima na direção do mouse, dentro do alcance e da abertura.
+func _alvo_do_gancho() -> Plataforma:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return null
+	var mira := _direcao_do_cursor(camera, centro())
+	var melhor: Plataforma = null
+	var melhor_distancia := Ajustes.ALCANCE_DO_GANCHO
+	for no in get_tree().get_nodes_in_group(FazSombra.GRUPO):
+		var plataforma := no.get_parent() as Plataforma
+		if plataforma == null or plataforma is PlataformaInstavel or not (no as FazSombra).ligada:
+			continue
+		var ate := plataforma.global_position - centro()
+		if ate.y < 0.3 or ate.length() > melhor_distancia:
+			continue
+		if ate.normalized().dot(mira) < cos(deg_to_rad(Ajustes.ABERTURA_DO_GANCHO)):
+			continue
+		melhor = plataforma
+		melhor_distancia = ate.length()
+	return melhor
+
+
+func _puxar_pelo_gancho(plataforma: Plataforma) -> void:
+	no_fio = true
+	_dash_restante = 0.0
+	Sons.tocar("gancho")
+	var destino := plataforma.global_position + Vector3(0.0, 0.6, 0.0)
+	Efeitos.fio_de_ariadne(destino, self, Ajustes.TEMPO_DO_GANCHO, Color(0.55, 0.4, 0.25))
+	var puxao := create_tween()
+	puxao.tween_property(self, "global_position", destino, Ajustes.TEMPO_DO_GANCHO) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await puxao.finished
+	velocity = Vector3.ZERO
+	no_fio = false
 
 
 func _velocidade_do_dash() -> float:

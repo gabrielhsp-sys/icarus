@@ -14,11 +14,13 @@ const CENA_DO_INIMIGO := preload("res://scenes/inimigos/inimigo.tscn")
 const CENA_DO_ITEM := preload("res://scenes/itens/item_de_poder.tscn")
 const CENA_DA_PENA := preload("res://scenes/itens/pena_solta.tscn")
 const CENA_DA_COLUNA := preload("res://scenes/cenario/coluna.tscn")
+const CENA_DO_BAU := preload("res://scenes/itens/bau.tscn")
+const LADO_DO_BAU := 0.8   ## do centro da plataforma, para o lado contrário ao da coluna
 const COLUNA_ATRAS := -0.6   ## z da coluna: atrás de Ícaro, que passa na frente
 
 var _sorteio := RandomNumberGenerator.new()
 var _fases: Dictionary
-var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0}
+var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0, "baus": 0}
 
 
 func _ready() -> void:
@@ -74,6 +76,11 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 		"colunas":
 			no = CENA_DA_COLUNA.instantiate()
 			no.position = Vector3(coisa["x"] + Ajustes.LADO_DO_SOL * Ajustes.DESLOCAMENTO_DA_COLUNA, coisa["y"], COLUNA_ATRAS)
+			add_child(no)
+			return
+		"baus":
+			no = CENA_DO_BAU.instantiate()
+			no.position = Vector3(coisa["x"] - Ajustes.LADO_DO_SOL * LADO_DO_BAU, coisa["y"], 0.0)
 			add_child(no)
 			return
 	no.position = Vector3(coisa["x"], coisa["y"], 0.0)

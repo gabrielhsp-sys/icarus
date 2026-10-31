@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/hud/hud.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/hud/penas_no_hud.gd" id="2_penas"]
 [ext_resource type="Script" path="res://scripts/hud/carretel_no_hud.gd" id="3_carretel"]
+[ext_resource type="Script" path="res://scripts/hud/engenhocas_no_hud.gd" id="4_engenhocas"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -55,6 +56,18 @@ size_flags_horizontal = 0
 max_value = 10.0
 value = 5.0
 show_percentage = false
+
+[node name="Engenhocas" type="Control" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = -170.0
+offset_right = 280.0
+offset_bottom = -40.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("4_engenhocas")
 
 [node name="Faixa" type="MarginContainer" parent="."]
 anchors_preset = 10

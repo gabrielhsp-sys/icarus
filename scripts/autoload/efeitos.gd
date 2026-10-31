@@ -131,7 +131,7 @@ func anel(posicao: Vector3, cor: Color, tamanho := 1.6) -> void:
 
 
 ## Fio de Ariadne: uma linha dourada de `de` até o nó que ele puxa, que some no fim.
-func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float) -> void:
+func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float, cor := Color(1.0, 0.85, 0.3)) -> void:
 	var cena := get_tree().current_scene
 	if cena == null:
 		return
@@ -145,7 +145,7 @@ func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float) -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(1.0, 0.85, 0.3)
+	material.albedo_color = cor
 	malha.material = material
 	linha.mesh = malha
 	linha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -163,7 +163,7 @@ func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float) -> void:
 	animacao.tween_method(esticar, 0.0, 1.0, duracao)
 	animacao.tween_property(material, "albedo_color:a", 0.0, 0.3)
 	animacao.tween_callback(linha.queue_free)
-	anel(de, Color(1.0, 0.85, 0.3, 0.9), 2.0)
+	anel(de, Color(cor, 0.9), 2.0)
 
 
 ## Dash: um rastro de partículas para trás.

@@ -105,3 +105,21 @@ func teste_colunas_de_creta_ficam_em_cima_de_plataformas_de_creta() -> void:
 	for coluna in fases["colunas"]:
 		igual(coluna["fase"], 0, "coluna em Creta")
 		verdadeiro(topos.has(Vector2(snappedf(coluna["x"], 0.01), snappedf(coluna["y"], 0.01))), "coluna %s em cima de uma plataforma" % coluna)
+
+
+func teste_creta_tem_dois_baus_em_pedacos_diferentes_em_cima_de_plataformas() -> void:
+	for semente in 20:
+		var fases := _montar(semente)
+		var topos := {}
+		for p in fases["plataformas"]:
+			topos[Vector2(snappedf(p["x"], 0.01), snappedf(p["y"], 0.01))] = true
+		var baus: Array = fases["baus"]
+		igual(baus.size(), Ajustes.BAUS_EM_CRETA, "semente %d: baús" % semente)
+		var pedacos := {}
+		for bau in baus:
+			igual(bau["fase"], 0, "baú em Creta")
+			verdadeiro(topos.has(Vector2(snappedf(bau["x"], 0.01), snappedf(bau["y"], 0.01))), "baú %s numa plataforma" % bau)
+			pedacos[floori(bau["y"] / Pedacos.ALTURA)] = true
+		igual(pedacos.size(), baus.size(), "semente %d: um baú por pedaço" % semente)
+		for i in range(1, baus.size()):
+			verdadeiro(baus[i]["y"] >= baus[i - 1]["y"], "baús de baixo para cima")

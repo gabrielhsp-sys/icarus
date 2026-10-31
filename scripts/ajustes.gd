@@ -45,6 +45,18 @@ const CHANCE_DE_PENA_SOLTA := 0.5        ## cada lugar de pena solta de um peda�
 const CARRETEIS_NO_COMECO := 1           ## cada queda para fora da tela que o fio salva gasta um
 const TEMPO_DO_FIO := 0.6                ## segundos do puxão de volta à última plataforma segura
 
+# --- Engenhocas de Dédalo (docs/REWORK.md): Q e E, achadas em baús ----------------------
+const BAUS_EM_CRETA := 2                 ## baús sorteados entre os lugares de baú dos pedaços de Creta
+const RECARGA_DAS_ENGENHOCAS := {
+	Engenhocas.Tipo.GANCHO: 5.0,
+	Engenhocas.Tipo.ESCUDO_DE_BRONZE: 12.0,
+}
+const ALCANCE_DO_GANCHO := 9.0           ## metros até a plataforma acima mais próxima na direção do mouse
+const ABERTURA_DO_GANCHO := 50.0         ## graus para cada lado da direção do mouse
+const TEMPO_DO_GANCHO := 0.35            ## segundos do puxão
+const DURACAO_DO_ESCUDO_DE_BRONZE := 4.0 ## segundos de sombra portátil sobre Ícaro
+const LARGURA_DO_ESCUDO_DE_BRONZE := 1.8
+
 # --- Luz e Sombra: o Sol e o olhar do Sol (G-026, docs/REWORK.md) --------------------
 ## Segundos calmos entre um olhar e o próximo, por fase (Creta … Céu): fica mais frequente.
 const INTERVALO_DO_OLHAR_POR_FASE := [15.0, 13.0, 11.0, 9.0, 7.0]
