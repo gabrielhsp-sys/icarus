@@ -8,7 +8,7 @@ extends Node3D
 
 @onready var _icaro: Node3D = $Icaro
 @onready var _fogo: CPUParticles3D = $Icaro/Fogo
-@onready var _animacoes: AnimationPlayer = $Icaro/Visual/Modelo/AnimationPlayer
+@onready var _modelo: ModeloDoIcaro = $Icaro/Visual
 @onready var _sol: MeshInstance3D = $Sol
 @onready var _camera: Camera3D = $Camera
 @onready var _clarao: ColorRect = $Tela/Clarao
@@ -16,9 +16,8 @@ extends Node3D
 
 
 func _ready() -> void:
-	EstiloToon.aplicar($Icaro/Visual)
-	AnimacaoDoIcaro.repetir_os_clipes(_animacoes)
-	_animacoes.play(AnimacaoDoIcaro.CAINDO)
+	EstiloToon.aplicar(_modelo)
+	_modelo.tocar(AnimacaoDoIcaro.CAINDO)
 	Engine.time_scale = Ajustes.CAMERA_LENTA_NA_CUTSCENE
 	Sons.tocar("asas")
 	_fogo.emitting = true

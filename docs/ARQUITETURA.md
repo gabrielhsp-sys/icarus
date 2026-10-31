@@ -20,6 +20,7 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/telas/tela_inicial.tscn` | tela inicial com "Jogar"; é a primeira cena do jogo | `scripts/telas/tela_inicial.gd` |
 | `scenes/jogo/jogo.tscn` | a partida: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o fim | `scripts/jogo/jogo.gd` |
 | `scenes/icaro/icaro.tscn` | Ícaro: A e D, salto automático, flechas | `scripts/icaro/icaro.gd` |
+| `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro.glb`) no tamanho da colisão, com as animações em loop; usado no jogo, na cutscene e na tela inicial | `scripts/icaro/modelo_do_icaro.gd` |
 | `scenes/plataformas/plataforma_fixa.tscn` | plataforma fixa | `scripts/plataformas/plataforma.gd` |
 | `scenes/plataformas/plataforma_movel.tscn` | plataforma móvel (vai e volta) | `scripts/plataformas/plataforma_movel.gd` |
 | `scenes/plataformas/plataforma_instavel.tscn` | plataforma instável (quebra depois de pisada) | `scripts/plataformas/plataforma_instavel.gd` |
@@ -172,18 +173,23 @@ As formas provisórias são `.glb` low poly feitos por script no Blender, em
 
 ### O modelo de Ícaro
 
-Ícaro já usa o modelo feito por Guilherme Falcucci, `assets/models/icaro.glb`, no jogo, na cutscene final
-e na tela inicial. Ele foge do passo a passo acima num ponto: o script de Ícaro mexe na escala e na
-rotação de `Visual` (amassa/estica e inclinação), então `Visual` é um `Node3D` vazio e o `.glb`
-entra como filho dele, com o nome `Modelo`. A escala e o deslocamento ficam no `Transform` de
-`Modelo`, para o modelo ter a altura da colisão (1,6) com os pés na origem. Se o modelo for reexportado
-com outro tamanho ou outra origem, ajuste esse `Transform` nas três cenas
-(`scenes/icaro/icaro.tscn`, `scenes/cutscene/cutscene_final.tscn`, `scenes/telas/tela_inicial.tscn`).
+Ícaro já usa o modelo feito por Guilherme Falcucci, `assets/models/icaro.glb`, no jogo, na
+cutscene final e na tela inicial. As três usam a mesma cena, `scenes/icaro/modelo_do_icaro.tscn`
+(script `scripts/icaro/modelo_do_icaro.gd`, classe `ModeloDoIcaro`): uma raiz `Node3D` sem escala
+e, dentro dela, o `.glb` com o nome `Modelo`. **A escala e o deslocamento ficam só no `Transform`
+desse `Modelo`**, para o modelo ter a altura da colisão (1,6) com os pés na origem. Se o modelo for
+reexportado com outro tamanho ou outra origem, ajuste esse `Transform` nessa cena, e as três
+acompanham.
+
+Ele foge do passo a passo acima num ponto: o script de Ícaro mexe na escala e na rotação de
+`Visual` (amassa/estica e inclinação), e a tela inicial balança o modelo. Por isso a raiz da cena
+do modelo fica sem escala: no jogo e na cutscene ela é o nó `Visual`, na tela inicial é o nó
+`Icaro`. Quem usa o modelo chama `tocar(clipe)`, que só troca de clipe quando o nome muda.
 
 O código depende destes nomes do modelo:
 
 - as animações `Subindo` e `Caindo`, no `AnimationPlayer` que o Godot cria ao importar. Elas tocam
-  em loop (ligado por código em `animacao_do_icaro.gd`); no jogo, `Subindo` enquanto Ícaro sobe e
+  em loop (ligado por código em `modelo_do_icaro.gd`); no jogo, `Subindo` enquanto Ícaro sobe e
   `Caindo` no resto, na cutscene `Caindo` e na tela inicial `Subindo`;
 - as asas, cujo nome começa com `Asa_` (`Asa_Dir` e `Asa_Esq`): a cutscene final pinta essas malhas
   de cor de fogo. Com outros nomes, a cutscene roda, mas as asas não ficam cor de fogo.

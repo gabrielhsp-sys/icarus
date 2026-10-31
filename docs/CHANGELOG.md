@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-10-31 — o modelo de Ícaro numa cena só
+
+- `scenes/icaro/modelo_do_icaro.tscn` (classe `ModeloDoIcaro`): o `icaro.glb` com a escala 0,298 e
+  os pés na origem, o loop dos dois clipes e `tocar(clipe)`, que só troca quando o nome muda. O
+  jogo, a cutscene final e a tela inicial usam essa cena; a escala deixou de estar repetida nas
+  três e os scripts não precisam mais do caminho até o `AnimationPlayer`. Sem mudança de
+  comportamento: física, colisão, `scripts/ajustes.gd` e a regra de qual clipe toca não mudaram
+- o loop saiu de `AnimacaoDoIcaro` (que ficou só com a regra) e foi para a cena do modelo
+- atribuição corrigida: o modelo de Ícaro é de Guilherme Falcucci; as animações continuam
+  rascunho de Gabriel, aguardando a equipe de Modelos 3D (G-023)
+
 ## 2026-10-30 — Ícaro com o modelo de Guilherme Falcucci, animado
 
 - `assets/models/icaro.glb` (modelo de Guilherme Falcucci) no lugar do Ícaro provisório, no jogo, na

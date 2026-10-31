@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em: 2026-10-30
+Atualizado em: 2026-10-31
 
 ## Escopo e engine
 
@@ -53,13 +53,13 @@ Atualizado em: 2026-10-30
   LFS): as quatro plataformas chanfradas (topo em y = 0), o inimigo genérico com olhos e a flecha.
   O Ícaro provisório ficou na pasta, sem uso
 - Ícaro: modelo de Guilherme Falcucci, `assets/models/icaro.glb` (Git LFS, 16 nós), no jogo, na
-  cutscene final e na tela inicial. A escala fica na instância (`Visual/Modelo`), para ele ter a
-  altura da colisão com os pés na origem. Duas animações em loop: `Subindo` enquanto a velocidade
-  vertical é positiva e `Caindo` no resto (regra em `scripts/logica/animacao_do_icaro.gd`, com
-  teste); a cutscene toca `Caindo` e as chamas pintam `Asa_Dir` e `Asa_Esq`; a tela inicial toca
-  `Subindo`. **As animações são rascunho de Gabriel**, ainda sem revisão da equipe de Modelos 3D,
-  dona das animações de Ícaro (G-023). Como trocar e de quais nomes o código depende:
-  [`ARQUITETURA.md`](ARQUITETURA.md#o-modelo-de-ícaro)
+  cutscene final e na tela inicial, pela mesma cena (`scenes/icaro/modelo_do_icaro.tscn`), que
+  guarda a escala, para ele ter a altura da colisão com os pés na origem. Duas animações em loop:
+  `Subindo` enquanto a velocidade vertical é positiva e `Caindo` no resto (regra em
+  `scripts/logica/animacao_do_icaro.gd`, com teste); a cutscene toca `Caindo` e as chamas pintam
+  `Asa_Dir` e `Asa_Esq`; a tela inicial toca `Subindo`. **As animações são rascunho de Gabriel**,
+  ainda sem revisão da equipe de Modelos 3D, dona das animações de Ícaro (G-023). Como trocar e de
+  quais nomes o código depende: [`ARQUITETURA.md`](ARQUITETURA.md#o-modelo-de-ícaro)
 - **apresentação provisória** (branch `feat/vibe-indie`): toon shading e contorno, paleta por
   cenário, luz e bloom na subida, game feel (squash, poeira, boing, tremor, hit stop, partículas),
   recorde salvo, marcas de altura, faixa de cenário, fonte Lilita One (OFL), frases do mito e
@@ -117,6 +117,15 @@ Desde 2026-10-22 a validação roda no Windows com WSL2, usando o Godot 4.7.2 in
 (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`),
 e não mais com o Godot do Flathub no Fedora. Em 2026-10-30, nessa instalação, `--quit`, os testes
 de regra e o teste de fumaça deram o mesmo resultado descrito abaixo.
+
+Em 2026-10-31, depois de juntar o modelo de Ícaro numa cena só (`modelo_do_icaro.tscn`):
+
+- `--headless --path . --quit`: código 0, só com o aviso de áudio ao fechar já aceito
+- `rodar_testes.gd`: 35 testes de regra, 0 falhas, código 0
+- `fumaca_fluxo.gd`: 31 etapas, "fumaça ok", código 0
+- sonda temporária: nas três cenas o modelo fica com a mesma escala e o mesmo deslocamento de
+  antes; no jogo, com impulsos para cima, 17 trocas de clipe e nenhum reinício no meio; tela
+  inicial tocando `Subindo` em loop; cutscene tocando `Caindo`, com as duas asas cor de fogo
 
 Em 2026-10-30, depois da troca do Ícaro pelo `icaro.glb` (branch `feat/icaro-animado`):
 
