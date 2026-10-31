@@ -72,7 +72,7 @@ light_energy = 1.2
 [node name="Icaro" type="Node3D" parent="Vista/Mundo"]
 
 [node name="Modelo" parent="Vista/Mundo/Icaro" instance=ExtResource("3_icaro")]
-transform = Transform3D(0.292, 0, 0, 0, 0.292, 0, 0, 0, 0.292, -0.5614, 0.8881, -0.0681)
+transform = Transform3D(0.298, 0, 0, 0, 0.298, 0, 0, 0, 0.298, -0.5731, 0.8958, -0.0769)
 
 [node name="Centro" type="CenterContainer" parent="."]
 layout_mode = 1

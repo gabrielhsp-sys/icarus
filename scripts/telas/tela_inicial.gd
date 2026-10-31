@@ -22,8 +22,9 @@ func _ready() -> void:
 	_recorde.visible = Ajustes.RECORDE and recorde.melhor_score > 0
 	_recorde.text = Textos.RECORDE_NA_TELA_INICIAL % [recorde.melhor_score, roundi(recorde.melhor_altura)]
 	EstiloToon.aplicar(_icaro)
-	AnimacaoDoIcaro.repetir_os_clipes(_animacoes)
-	_animacoes.play(AnimacaoDoIcaro.SUBINDO)
+	if Ajustes.TELA_INICIAL_ANIMADA:
+		AnimacaoDoIcaro.repetir_os_clipes(_animacoes)
+		_animacoes.play(AnimacaoDoIcaro.SUBINDO)
 	Sons.tocar_musica()
 
 
