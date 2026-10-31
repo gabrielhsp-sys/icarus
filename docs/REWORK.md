@@ -105,8 +105,8 @@ _Evitar_: pena (sozinha, que é a pena das asas, a vida), ponto.
 ## Conceito
 
 Indie roguelite de subida. Cada partida sobe pelas 5 fases até o chefe Sol. Uma partida bem jogada
-até o Sol dura cerca de 12 minutos (*inicial, ajustar jogando*): uns 2 minutos por fase, mais o
-chefe.
+até o Sol dura cerca de 8 minutos (*inicial, ajustar jogando*): uns 95 s por fase, mais o chefe.
+**DECIDIDO (Gabriel), G-027** (antes eram 12 minutos).
 
 As fases são montadas com pedaços desenhados à mão e sorteados, no estilo de Dead Cells.
 
@@ -144,13 +144,20 @@ e é gasto. A partida começa com 1; a Oficina pode dar mais.
 Duas habilidades ativas, em Q e E, com tempo de recarga, achadas em baús. Exemplos: gancho, mola
 portátil, escudo de bronze (sombra portátil), boneco de cera (isca).
 
-## Movimento
+## Movimento — DECIDIDO (Gabriel), G-027
 
-- salto automático, mantido;
-- dash no ar (Shift), bater as asas (um toque no Espaço: pulo extra) e planar (segurar o Espaço:
-  cai devagar);
+- **pulo manual** (sai o salto automático do escopo original): o Espaço pula, e segurar mais tempo
+  pula mais alto; soltar cedo corta a subida. Ícaro fica parado e anda em cima das plataformas;
+- tolerâncias no estilo de Celeste, em `scripts/ajustes.gd`: dá para pular até um instante depois
+  de sair da borda, e o Espaço apertado um instante antes de pousar ainda vale;
+- no ar: um novo toque no Espaço bate as asas (pulo extra) e segurar plana (cai devagar). Planar só
+  começa quando Ícaro já está caindo; segurar o Espaço desde o chão para pular alto não vira planar
+  nem gasta a carga;
+- dash no Shift, no ar ou no chão;
+- o pula-pula continua lançando sozinho;
 - dash e bater asas gastam carga de asa: 1 de cada por pulo, recarregadas ao pousar; planar não
-  gasta. Nenhum pedaço exige dash ou asas: elas ajudam, não são obrigatórias.
+  gasta. Nenhum pedaço exige dash ou asas: a regra de alcance conta o pulo máximo, sem asas e sem
+  dash.
 
 ## Plataformas
 
@@ -200,15 +207,30 @@ Altar, loja de Hermes, baú de Dédalo, ventania, tempestade de Zeus.
 Dédalo e Ícaro fogem da torre do rei Minos. Abertura curta no estilo de cerâmica grega de figuras
 negras.
 
-| Fase | Inimigos |
-|---|---|
-| Terra/Creta | guardas de Minos |
-| Cidade | guardas de Minos |
-| Subida | harpias |
-| Nuvens | grifos e rajadas |
-| Céu | espíritos de fogo e fênix |
+### Inimigos por altura — DECIDIDO (Gabriel), G-027
 
-Quantidade e movimento de cada inimigo: decididos por Gabriel na etapa de cada fase.
+Os inimigos endurecem com a altura. Na etapa 1 só Creta é implementada.
+
+| Inimigo | Flechas para derrubar |
+|---|---|
+| guarda de Minos | 1 |
+| guarda com escudo | 2; bloqueia a flecha que vem de frente |
+| harpia | 3 |
+| grifo | 4 |
+| fênix | 4, e renasce uma vez com 2 |
+
+| Fase | Inimigos | Por pedaço |
+|---|---|---|
+| Terra/Creta | guardas e, na segunda metade, guardas com escudo | 0 a 1 |
+| Cidade | guardas e guardas com escudo | 1 a 2 |
+| Subida | harpias | 2 |
+| Nuvens | grifos | 2 a 3 |
+| Céu | fênix | 3 |
+
+- a partir da Cidade, há chance de um **inimigo de elite**: borda dourada, mais forte, mais dracmas;
+- o inimigo pisca a cada flechada, e quem aguenta mais de uma mostra uma barrinha de vida pequena;
+- rajadas e espíritos de fogo saíram da tabela; se voltam é **PENDENTE (Gabriel)**;
+- o movimento de cada inimigo é decidido por Gabriel na etapa de cada fase.
 
 ## Relíquias de Dédalo
 
@@ -244,7 +266,9 @@ Inspirado na luta com a Radiância de Hollow Knight.
 
 Creta funciona como tutorial na primeira partida. Cada mecânica mostra o ícone da tecla e uma
 demonstração curta na primeira vez que é necessária, e some ao ser usada. Os avisos são no estilo
-de vaso grego.
+de vaso grego. Desde G-027, logo no começo, um de cada vez conforme o jogador usa: A/D (andar),
+Espaço (pular; segurar = mais alto), clique (atirar na direção do mouse) e ESC (pausar); depois vêm
+os outros.
 
 ## Visual
 
@@ -291,6 +315,17 @@ Música e efeitos sonoros para tudo: cada ação, inimigo, menu, fase e chefe. V
 licença livre (CC0 de preferência; CC-BY com crédito) ou gerado do zero. Fonte e licença de tudo em
 [`CREDITOS.md`](CREDITOS.md).
 
+**Galeria de sons — DECIDIDO (Gabriel), G-027.** Os sons são escolhidos por Gabriel numa galeria
+dentro do jogo: para cada ação, 2 ou 3 candidatos; a escolha fica salva num arquivo do projeto e o
+jogo toca o escolhido (até haver escolha, o primeiro). Direção sonora: natural e grega antiga
+(corda de arco, bater de penas, pano, passos descalços em pedra, bronze, cerâmica, vento, lira para
+avisos e menu); nada de som de videogame genérico. Os 30 sons da etapa 1 foram reprovados.
+
+## Pausa — DECIDIDO (Gabriel), G-027
+
+ESC pausa o jogo (antes fechava). O menu de pausa tem: continuar, volume da música, volume dos
+efeitos, refazer o tutorial e voltar ao menu inicial. Os volumes ficam guardados entre partidas.
+
 ## Modelos
 
 O Ícaro é de Guilherme Falcucci. Os novos podem ser modelos prontos da internet com licença livre,
@@ -311,6 +346,7 @@ Sem push até o rework estar pronto e aprovado por Gabriel.
 |---|---|
 | 0 | fundação: este documento, conserto do Ícaro, música audível e ritmo |
 | 1 | fatia vertical em Creta: penas, Luz e Sombra, dash, asas, planar, fio de Ariadne, 2 engenhocas, altar com 5 bênçãos, guardas, tutorial, visual, sons, menu de teste |
+| 1b | ajustes de Gabriel em Creta (G-027): pulo manual, clipes do Ícaro, ritmo de 8 minutos, tutorial desde o começo, pausa, guardas que acertam e guarda com escudo, galeria de sons, menu de teste ampliado |
 | 2 | subida completa, relíquias e eventos |
 | 3 | chefe Sol e os dois finais |
 | 4 | Oficina e Conquistas |

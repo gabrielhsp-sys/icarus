@@ -36,6 +36,7 @@ Decisões novas entram no fim. Uma decisão não é reescrita: outra entrada a s
 | G-023 | 2026-09-26 | Animações de Ícaro (asas, queda de costas) e da plataforma quebrando: equipe de Modelos 3D (Danilo e Luiz) | **DECIDIDO (grupo)**, confirmado por Gabriel em 2026-09-26 | [abaixo](#g-013-a-g-024--decisões-finais-do-grupo) |
 | G-024 | 2026-09-26 | Sons: produzidos por Gabriel no FL Studio. São autorais, sem licença de terceiros | **DECIDIDO (grupo)**, confirmado por Gabriel em 2026-09-26 | [abaixo](#g-013-a-g-024--decisões-finais-do-grupo) |
 | G-025 | 2026-10-31 | Gabriel assumiu o desenvolvimento em 2026-10-31; o design passa a ser o de [`REWORK.md`](REWORK.md). **Substitui** G-005, G-006, G-011 a G-013, G-019, G-020, G-023 e G-024, e em parte G-001, G-009 e G-022; G-018 vale até a mecânica central ser decidida. Responde a pendência dos inimigos | **DECIDIDO (Gabriel)** | [abaixo](#g-025--gabriel-assume-o-desenvolvimento) |
+| G-027 | 2026-10-31 | Ajustes de Gabriel depois de jogar a fatia de Creta: pulo manual no Espaço (segurar pula mais alto), bater asas e planar só no ar, subida de cerca de 8 minutos, inimigos que endurecem com a altura, sons escolhidos numa galeria dentro do jogo, ESC pausa. **Substitui** o salto automático (G-001, G-009 e o que G-025 manteve deles) e a meta de 12 minutos | **DECIDIDO (Gabriel)** | [abaixo](#g-027--pulo-manual-ritmo-de-8-minutos-inimigos-por-altura-sons-e-pausa) |
 
 ## G-002 — Godot 4 + GDScript
 
@@ -158,3 +159,34 @@ partidas e que cada pedaço tem 2 ou 3 lugares possíveis para o poder temporár
 |---|---|---|
 | G-018 contato tira pontos, empurra, sem barra de vida | **SUBSTITUÍDA (G-026) em parte** | o contato tira uma pena em vez de pontos; ficam o empurrão e a invulnerabilidade |
 | G-010 sem checkpoint | vale | o fio de Ariadne não é checkpoint: volta só para a última plataforma segura, e o carretel é gasto |
+
+## G-027 — Pulo manual, ritmo de 8 minutos, inimigos por altura, sons e pausa
+
+Decidido por Gabriel em 2026-10-31, depois de jogar a fatia vertical de Creta. Detalhe em
+[`REWORK.md`](REWORK.md#movimento--decidido-gabriel-g-027).
+
+- **Pulo manual.** Sai o salto automático. O Espaço pula, e segurar mais tempo pula mais alto
+  (soltar cedo corta a subida). No ar, um novo toque no Espaço bate as asas (1 carga por pulo) e
+  segurar plana; planar só começa quando Ícaro já está caindo, e segurar o Espaço desde o chão
+  para pular alto não vira planar nem gasta a carga. O dash continua no Shift. O pula-pula continua
+  lançando sozinho. Ícaro agora fica parado e anda em cima das plataformas.
+- **Alcance.** A regra de alcance dos pedaços conta o pulo máximo, sem asas e sem dash.
+- **Ritmo.** Uma subida bem jogada até o Sol dura cerca de 8 minutos (antes, 12), uns 95 s por
+  fase. Os números ficam em `scripts/ajustes.gd` e a conta em `REWORK.md`.
+- **Inimigos endurecem com a altura** (tabela em `REWORK.md`): flechas para derrubar, tipos e
+  quantidade por fase, inimigo de elite a partir da Cidade, piscar a cada flechada e barrinha de
+  vida em quem aguenta mais de uma. Nesta etapa, só Creta é implementada.
+- **Sons** escolhidos por Gabriel numa galeria de sons dentro do jogo; até haver escolha, toca o
+  primeiro candidato.
+- **ESC pausa** o jogo (antes fechava).
+
+| Decisão | Situação | O que muda |
+|---|---|---|
+| G-001 escopo (o salto automático, que G-025 manteve) | **SUBSTITUÍDA (G-027) em parte** | o salto automático sai; o resto do que G-025 manteve de G-001 continua |
+| G-009 controles (A, D, salto automático e clique, mantidos por G-025) | **SUBSTITUÍDA (G-027) em parte** | A, D e clique ficam; o Espaço pula (segurar = mais alto) e, no ar, bate as asas (toque) ou plana (segurar); Shift continua o dash; ESC pausa |
+| G-016 sem limite de tempo | vale | a meta de ritmo passa de cerca de 12 para cerca de 8 minutos; continua meta, não limite |
+| G-025, tabela de inimigos por fase do `REWORK.md` | **SUBSTITUÍDA (G-027)** | Creta: guardas e, na segunda metade, guardas com escudo; Cidade: os dois; Subida: harpias; Nuvens: grifos; Céu: fênix. Rajadas e espíritos de fogo não estão na tabela nova; se voltam é **PENDENTE (Gabriel)** |
+| G-025, "quantidade e movimento de cada inimigo decididos na etapa de cada fase" | **SUBSTITUÍDA (G-027) em parte** | a quantidade por pedaço e as flechas para derrubar ficam decididas; o movimento continua para a etapa de cada fase |
+| padrão provisório "ESC fecha o jogo" (`CURRENT_STATE.md`) | **SUBSTITUÍDA (G-027)** | ESC pausa; o menu de pausa volta ao menu inicial |
+| os 30 sons da Kenney da etapa 1 | **SUBSTITUÍDA (G-027)** | reprovados por Gabriel; entram candidatos de som natural e grego antigo, escolhidos na galeria |
+
