@@ -1,8 +1,8 @@
 class_name Bau
 extends Area3D
 ## Baú de Dédalo (docs/REWORK.md): em cima de uma plataforma de Creta. Ao encostar, abre e dá uma
-## engenhoca que Ícaro ainda não tem, no primeiro espaço livre (Q, depois E). Com as duas,
-## PROPOSTA (falta decisão de Gabriel): repõe uma pena.
+## engenhoca que Ícaro ainda não tem, no primeiro espaço livre (Q, depois E). Com as duas, o baú
+## só abre: o que ele dá nesse caso é decisão de Gabriel (proposta em docs/CURRENT_STATE.md).
 
 var _aberto := false
 
@@ -25,7 +25,6 @@ func _ao_encostar(corpo: Node3D) -> void:
 	Efeitos.estouro(global_position + Vector3(0.0, 0.7, 0.0), Color(1.0, 0.8, 0.3), 24, 4.0)
 	var faltando := Partida.engenhocas.faltando()
 	if faltando.is_empty():
-		Partida.repor_pena()
 		return
 	var tipo: Engenhocas.Tipo = faltando[randi_range(0, faltando.size() - 1)]
 	var espaco := Partida.engenhocas.receber(tipo)

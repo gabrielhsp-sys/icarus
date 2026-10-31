@@ -34,7 +34,7 @@ func _process(delta: float) -> void:
 			var luz := LuzESombra.da_cena(self)
 			if luz != null:
 				luz.olhar_comecou.connect(func() -> void: _pedir("sombra"))
-				luz.olhar_terminou.connect(func() -> void: _aprendeu("sombra"))
+				luz.olhar_terminou.connect(_ao_terminar_o_olhar)
 	_tempo += delta
 	if licao_atual == "fio" and _tempo > Ajustes.TEMPO_DA_LICAO_DO_FIO:
 		_aprendeu("fio")
@@ -44,12 +44,20 @@ func _process(delta: float) -> void:
 
 func _ao_pular() -> void:
 	_pulos += 1
-	if _pulos >= Ajustes.PULOS_ANTES_DO_DASH:
+	# As três lições de asa entram na fila juntas; uma por vez na tela, cada uma some ao ser usada.
+	if _pulos >= Ajustes.PULOS_ANTES_DAS_LICOES_DE_ASA:
 		_pedir("dash")
-	if not Partida.tutorial.precisa_ensinar("dash"):
 		_pedir("asas")
-	if not Partida.tutorial.precisa_ensinar("asas"):
 		_pedir("planar")
+
+
+## A lição da sombra só é aprendida quando Ícaro passa um olhar inteiro sem o golpe da luz; se
+## levou o golpe, o painel sai e volta no próximo olhar.
+func _ao_terminar_o_olhar(acertou: bool) -> void:
+	if not acertou:
+		_aprendeu("sombra")
+	elif licao_atual == "sombra":
+		_esconder()
 
 
 func _altar_a_vista() -> bool:

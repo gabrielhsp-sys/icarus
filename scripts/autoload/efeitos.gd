@@ -1,6 +1,7 @@
 extends Node
 ## Autoload "Efeitos": um lugar só para os efeitos de resposta (o "juice"). Qualquer cena
-## chama daqui. tremer, abrir_fov, flash_de_dano, hit_stop, pena_arrancada e numero_flutuante conferem o
+## chama daqui. tremer, abrir_fov, flash_de_dano, hit_stop, pena_arrancada, numero_flutuante,
+## rastro_do_dash, bater_de_asas, fio_de_ariadne e raio conferem o
 ## próprio liga/desliga; estouro, poeira, estilhacos e anel são peças usadas por outras
 ## camadas, e quem chama confere o liga/desliga dela. Nenhum efeito muda regra do jogo.
 
@@ -133,7 +134,7 @@ func anel(posicao: Vector3, cor: Color, tamanho := 1.6) -> void:
 ## Fio de Ariadne: uma linha dourada de `de` até o nó que ele puxa, que some no fim.
 func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float, cor := Color(1.0, 0.85, 0.3)) -> void:
 	var cena := get_tree().current_scene
-	if cena == null:
+	if not Ajustes.LINHA_DO_FIO or cena == null:
 		return
 	var linha := MeshInstance3D.new()
 	var malha := CylinderMesh.new()
@@ -169,7 +170,7 @@ func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float, cor := Color(1.
 ## Raio de Zeus: uma linha em zigue-zague de `de` até `ate`, que pisca e some.
 func raio(de: Vector3, ate: Vector3) -> void:
 	var cena := get_tree().current_scene
-	if cena == null:
+	if not Ajustes.RAIO_DE_ZEUS_VISIVEL or cena == null:
 		return
 	var malha := ImmediateMesh.new()
 	var material := StandardMaterial3D.new()
@@ -198,6 +199,8 @@ func raio(de: Vector3, ate: Vector3) -> void:
 
 ## Dash: um rastro de partículas para trás.
 func rastro_do_dash(posicao: Vector3, direcao: float) -> void:
+	if not Ajustes.RASTRO_DO_DASH:
+		return
 	var particulas := _particulas(posicao, 16, 0.35)
 	particulas.mesh = _malha_do_estouro
 	particulas.color_ramp = _desbotar(Color(1.0, 1.0, 1.0, 0.8))
@@ -213,6 +216,8 @@ func rastro_do_dash(posicao: Vector3, direcao: float) -> void:
 
 ## Bater as asas: penugem que cai e um anel embaixo.
 func bater_de_asas(posicao: Vector3) -> void:
+	if not Ajustes.PENUGEM_DAS_ASAS:
+		return
 	var particulas := _particulas(posicao, 10, 0.7)
 	particulas.mesh = _malha_do_estouro
 	particulas.color_ramp = _desbotar(Color(1.0, 0.97, 0.9, 0.9))

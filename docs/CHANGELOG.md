@@ -1,5 +1,52 @@
 # Changelog
 
+## 2026-10-31 — rework, etapa 1: fatia vertical em Creta
+
+Branch local `rework/fatia-creta` (a partir de `rework/fundacao`), sem push.
+
+- **decisões de Gabriel registradas** (G-026 em `DECISIONS.md`, `REWORK.md`): mecânica central
+  Luz e Sombra com penas, fio de Ariadne, engenhocas de Dédalo, relíquia guardada entre partidas,
+  lugares sorteados para os poderes temporários. Glossário: pena, golpe, olhar do Sol, sombra,
+  carga de asa (revista), fio de Ariadne, carretel, engenhoca. Pendência registrada: a pose dos
+  braços em `Subindo`
+- **penas:** 5 penas de vida no HUD; cada golpe arranca uma, que sai voando; penas soltas em Creta
+  repõem uma; sem penas, Ícaro cai e a partida acaba. O inimigo que encosta tira pena, não pontos
+- **Luz e Sombra** (números iniciais, em `ajustes.gd`, para ajustar jogando): o Sol fica no alto,
+  25° à esquerda; plataformas, colunas gregas, o escudo de
+  bronze e a nuvem de Poseidon fazem sombra. Sombra em tempo real num fundo atrás do jogo, com
+  raios de luz; o teste de sombra é um raio de Ícaro rumo ao Sol contra as mesmas caixas que
+  desenham a sombra. Olhar do Sol a cada 15 s em Creta: aviso dourado de 1,5 s com som crescente,
+  explosão de 1 s com bloom; na luz, um golpe por olhar; um sol pequeno sobre Ícaro avisa que ele
+  está exposto
+- **movimento:** dash no Shift e bater asas num toque no Espaço (1 de cada por pulo, recarregam ao
+  pousar), planar segurando o Espaço; soltar antes de `LIMIAR_DO_TOQUE` é toque, e segurar para
+  planar não gasta o bater de asas. A regra de alcance ganhou `com_ajudas()`: os pedaços
+  continuam passando sem dash nem asas
+- **fio de Ariadne:** 1 carretel; na primeira queda para fora da tela, puxa Ícaro para a última
+  plataforma segura. Carretel no HUD
+- **engenhocas:** Q e E, achadas em 2 baús por partida em Creta: gancho (puxa para a plataforma
+  acima na direção do mouse) e escudo de bronze (sombra portátil por 4 s); recarga no HUD
+- **altar** no meio de Creta (entrada do 5º pedaço): 3 de 5 bênçãos em cartas de cerâmica — Hermes
+  (dash maior), Zeus (raio em cadeia), Ártemis (flecha a mais), Atena (bloqueia um olhar), Poseidon
+  (nuvem de sombra ao levar golpe); raridade como dado
+- **guardas de Minos** em plataformas de Creta (no lugar do inimigo genérico na fase): só veem
+  Ícaro na luz, com linha de visão; mira anunciada por uma linha vermelha; a flecha de Ícaro mata
+- **tutorial:** painel terracota com meandro e a tecla em figura negra, na primeira vez que cada
+  mecânica é necessária (dash, asas, planar, sombra, fio, engenhoca, altar); some ao usar; guardado
+  em `user://tutorial.cfg`; `REFAZER_TUTORIAL` em `ajustes.gd`
+- **visual de Creta:** céu de amanhecer e paisagem procedural em camadas com parallax (Ida, mar,
+  Cnossos, oliveiras e ciprestes). Lista de técnicas de CG no `REWORK.md`
+- **sons:** 30 efeitos CC0 da Kenney, normalizados para conviver com a música (−16 LUFS);
+  fonte e tratamento de cada um em `CREDITOS.md`
+- **modelos:** guarda e baú do Mini Dungeon (Kenney, CC0), coluna dórica e altar grego gerados por
+  script (provisórios), em `assets/models/creta/`
+- **menu de teste** no F1, só em build de debug: bênção à escolha, engenhoca, repor penas, forçar
+  olhar, mostrar o teste de sombra
+- testes de regra novos (43): penas, golpe de luz, sombra, cargas de asa, fio, bênçãos,
+  engenhocas, olhar do Sol, tutorial, alcance com ajudas e as listas novas das fases. O teste de
+  fumaça ganhou etapas para todas as mecânicas novas; duas etapas antigas mudaram de "tira pontos"
+  para "tira uma pena", por causa de G-026
+
 ## 2026-10-31 — rework, etapa 0: fundação
 
 - **Gabriel assumiu o desenvolvimento** (G-025). O design que vale é o de

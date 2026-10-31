@@ -90,9 +90,12 @@ func _rodar() -> void:
 	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
 	await _apertar("asas")
 	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, "um toque no Espaço bate as asas para cima")
+	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
+	icaro.cargas.pousou()
 	Input.action_press("asas")
-	await _esperar(func() -> bool: return icaro.velocity.y < -Ajustes.VELOCIDADE_DE_PLANAR - 0.5 or icaro.is_on_floor(), 1.5)
+	await create_timer(Ajustes.LIMIAR_DO_TOQUE + 0.25).timeout
 	confere(icaro.planando and icaro.velocity.y >= -Ajustes.VELOCIDADE_DE_PLANAR - 0.01, "segurar o Espaço plana (%.1f m/s)" % icaro.velocity.y)
+	confere(icaro.cargas.tem_asas(), "segurar para planar não gasta o bater de asas")
 	Input.action_release("asas")
 	var piso: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
 	jogo.add_child(piso)
@@ -335,7 +338,7 @@ func _rodar() -> void:
 	var icaro_novo: Node3D = current_scene.get_node("Icaro")
 	await create_timer(1.5).timeout  # algumas plataformas pisadas: há uma "última segura"
 	icaro_novo.position.y = current_scene.get_node("Camera").borda_de_baixo() - 5.0
-	await _esperar(func() -> bool: return not icaro_novo.no_fio and partida.fio.carreteis() == 0, Ajustes.TEMPO_DO_FIO + 1.0)
+	await _esperar(func() -> bool: return not icaro_novo.sendo_puxado and partida.fio.carreteis() == 0, Ajustes.TEMPO_DO_FIO + 1.0)
 	await create_timer(0.3).timeout
 	confere(current_scene == primeira_partida and partida.fio.carreteis() == 0, "o fio de Ariadne salva da primeira queda e gasta o carretel")
 	confere(icaro_novo.position.y > current_scene.get_node("Camera").borda_de_baixo(), "o fio puxa Ícaro de volta para a tela (y %.1f)" % icaro_novo.position.y)
@@ -392,6 +395,8 @@ func _apertar(acao: String) -> void:
 	await physics_frame
 	await physics_frame
 	Input.action_release(acao)
+	await physics_frame
+	await physics_frame
 
 
 ## Espera a condição ficar verdadeira, por no máximo `limite` segundos.

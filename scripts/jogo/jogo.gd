@@ -72,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 		_acabou = true
 		Partida.encerrar()
 		Telas.trocar_para(Telas.CUTSCENE_FINAL)
-	elif reiniciar_ao_cair and not _icaro.no_fio and _icaro.position.y < borda_de_baixo - Ajustes.MARGEM_DA_QUEDA:
+	elif reiniciar_ao_cair and not _icaro.sendo_puxado and _icaro.position.y < borda_de_baixo - Ajustes.MARGEM_DA_QUEDA:
 		if not _icaro.caido and _salvar_pelo_fio(borda_de_baixo):
 			return
 		_acabou = true

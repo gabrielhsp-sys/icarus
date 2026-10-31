@@ -34,6 +34,29 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/telas/creditos.tscn` | créditos rolando, score e recorde; "Voltar ao início" | `scripts/telas/creditos.gd` |
 | `scenes/efeitos/marca_de_altura.tscn` | linha no cenário na altura do recorde ou da partida anterior | `scripts/efeitos/marca_de_altura.gd` |
 | `scenes/efeitos/vinheta.tscn` | vinheta nas bordas e flash vermelho de dano | `scripts/efeitos/vinheta.gd` |
+| `scenes/itens/pena_solta.tscn` | pena solta: repõe uma pena | `scripts/itens/pena_solta.gd` |
+| `scenes/itens/bau.tscn` | baú de Dédalo: dá uma engenhoca | `scripts/itens/bau.gd` |
+| `scenes/itens/altar.tscn` | altar: abre a escolha de bênção | `scripts/itens/altar.gd` |
+| `scenes/inimigos/guarda.tscn` | guarda de Minos (arqueiro parado, só vê na luz) | `scripts/inimigos/guarda.gd` |
+| `scenes/inimigos/flecha_inimiga.tscn` | flecha do guarda | `scripts/inimigos/flecha_inimiga.gd` |
+| `scenes/engenhocas/escudo_de_bronze.tscn` | escudo de bronze: sombra portátil sobre Ícaro | `scripts/engenhocas/escudo_de_bronze.gd` |
+| `scenes/cenario/coluna.tscn` | coluna grega de Creta, que faz sombra | `scripts/cenario/coluna.gd` |
+| `scenes/cenario/nuvem_de_sombra.tscn` | nuvem de sombra (bênção de Poseidon) | `scripts/cenario/nuvem_de_sombra.gd` |
+
+Na cena do jogo também ficam `LuzESombra` (`scripts/jogo/luz_e_sombra.gd`: a luz do Sol com
+sombra, o fundo que mostra luz e sombra, o aviso do olhar e o teste de sombra), `EscolhaDeBencao`
+(`scripts/hud/escolha_de_bencao.gd`) e `MenuDeTeste` (`scripts/hud/menu_de_teste.gd`, F1, só em
+build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos e o tutorial
+(`scripts/hud/`).
+
+### Luz e Sombra: por que a sombra na tela bate com o teste
+
+Cada coisa que faz sombra tem um filho `FazSombra` (`scripts/efeitos/faz_sombra.gd`): uma caixa
+invisível que só projeta sombra, na camada 11, que vai de z = 1 até atrás do fundo de luz e sombra
+(z = −2). A luz `Sol` só ilumina a camada 11 e não tem componente em z: corre paralela ao fundo.
+Então a sombra que aparece no fundo só pode vir dessas caixas, e o teste de sombra
+(`Sombra.na_sombra`, um raio rumo ao Sol) usa exatamente as mesmas caixas. Coisa nova que faz
+sombra: `FazSombra.anexar(no, centro, tamanho)`. As malhas visíveis não projetam sombra.
 
 A câmera (`scripts/jogo/camera_da_subida.gd`), o gerador de plataformas
 (`scripts/jogo/gerador_de_plataformas.gd`, que põe as fases sorteadas por `Fases.montar`) e o clima da subida
@@ -55,6 +78,10 @@ A `Partida` também guarda o recorde (veja [Onde fica o recorde](#onde-fica-o-re
 As regras ficam em `scripts/logica/`, separadas das cenas, e têm testes: `placar.gd` (score),
 `poderes.gd` (os três poderes), `contato.gd` (inimigo que encosta, escudo, invulnerabilidade),
 `dificuldade.gd` (curva de dificuldade), `cenarios.gd` (qual cenário em cada altura),
+`penas.gd` (as penas), `sombra.gd` (teste de sombra e linha de visão), `olhar_do_sol.gd` (o ciclo
+do olhar e o golpe por olhar), `cargas_de_asa.gd` (dash e asas por pulo), `fio_de_ariadne.gd`,
+`engenhocas.gd` (espaços Q e E e recarga), `bencaos.gd` (oferta do altar e raridade),
+`tutorial.gd` (lições ensinadas, guardadas em `user://tutorial.cfg`),
 `pedacos.gd` (os pedaços desenhados à mão, por fase), `alcance.gd` (a regra de alcance: de uma
 plataforma, Ícaro chega à próxima?), `fases.gd` (sorteia os pedaços de cada fase a cada partida),
 `recorde.gd` e `arquivo_de_recorde.gd` (recorde e o arquivo onde ele fica), `marcas.gd` (marcas a
@@ -120,6 +147,15 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | inimigo estoura em partículas | `ESTOURO_DO_INIMIGO` | `scripts/inimigos/inimigo.gd` |
 | flash vermelho no dano | `FLASH_DE_DANO`; mais fraco: `REDUZIR_FLASHES` | `scripts/efeitos/vinheta.gd` |
 | "+1" flutuando ao repor uma pena | `NUMERO_FLUTUANTE` | `Efeitos.numero_flutuante()` |
+| raios de luz no fundo de luz e sombra | `RAIOS_DE_LUZ` (força em `FORCA_DOS_RAIOS_DE_LUZ`) | `assets/shaders/luz_e_sombra.gdshader` |
+| tela dourada no aviso do Sol | `AVISO_DOURADO` | `assets/shaders/aviso_do_sol.gdshader` |
+| clarão e bloom na explosão do Sol | `CLARAO_DA_EXPLOSAO`, `BLOOM_NA_EXPLOSAO` | `scripts/jogo/luz_e_sombra.gd` |
+| sol sobre Ícaro quando ele está exposto | `ICONE_DE_EXPOSTO` | nó `Exposto` de `scenes/icaro/icaro.tscn` |
+| mira anunciada do guarda | `MIRA_ANUNCIADA` | `scripts/inimigos/guarda.gd` |
+| paisagem de Creta e parallax | `PAISAGEM_DE_CRETA`, `PARALLAX_DO_FUNDO` | `assets/shaders/paisagem_de_creta.gdshader` |
+| tutorial (refazer: `REFAZER_TUTORIAL`) | `TUTORIAL` | `scripts/hud/tutorial_na_tela.gd` |
+| rastro do dash, penugem das asas | `RASTRO_DO_DASH`, `PENUGEM_DAS_ASAS` | `Efeitos.rastro_do_dash()`, `Efeitos.bater_de_asas()` |
+| linha do fio e do gancho, zigue-zague do raio de Zeus | `LINHA_DO_FIO`, `RAIO_DE_ZEUS_VISIVEL` | `Efeitos.fio_de_ariadne()`, `Efeitos.raio()` |
 | pena arrancada saindo voando | `PENA_ARRANCADA_VOANDO` | `Efeitos.pena_arrancada()` |
 | "pop" na coleta do item | `POP_NA_COLETA` | `scripts/itens/item_de_poder.gd` |
 | barra de tempo do poder | `BARRA_DO_PODER` | `scripts/hud/hud.gd` |
@@ -258,7 +294,11 @@ Salve o som em `assets/audio/` com um destes nomes, em `.ogg`, `.wav` ou `.mp3`:
 | `musica_tema` | música tema, em loop, da tela inicial aos créditos, sem recomeçar na troca de cena |
 
 Exemplo: `assets/audio/pulo.ogg`. Sem o arquivo, o jogo fica em silêncio, sem erro. Um som novo
-precisa entrar também na lista `NOMES` de `scripts/autoload/sons.gd`.
+precisa entrar também na lista `NOMES` de `scripts/autoload/sons.gd`. Desde a etapa 1 há 30 sons
+(os da tabela acima e os novos: dash, bater asas, planar, olhar do Sol, guarda, baú, altar,
+engenhocas, fio, tutorial…); a lista completa, com quando toca cada um, a origem e o volume, está
+em [`CREDITOS.md`](CREDITOS.md#efeitos-sonoros). `Sons.tocar_em_loop` e `Sons.parar_loop` servem
+ao som que repete (planar).
 
 ### As imagens dos itens de poder
 

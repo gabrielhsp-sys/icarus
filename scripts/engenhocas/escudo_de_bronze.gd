@@ -4,8 +4,6 @@ extends Node3D
 ## do Sol, que faz sombra portátil (FazSombra) por DURACAO_DO_ESCUDO_DE_BRONZE segundos.
 ## Fica preso a Ícaro.
 
-const ALTURA := 2.4   ## metros acima dos pés de Ícaro
-
 var _restante := Ajustes.DURACAO_DO_ESCUDO_DE_BRONZE
 
 
@@ -18,8 +16,8 @@ func _ready() -> void:
 
 ## Posição sobre Ícaro: acima da cabeça e deslocado para o lado do Sol, para a sombra cair no corpo.
 func posicionar(rumo_ao_sol: Vector3) -> void:
-	var subida := ALTURA - 0.8
-	position = Vector3(rumo_ao_sol.x / rumo_ao_sol.y * subida, ALTURA, 0.0)
+	var subida := Ajustes.ALTURA_DO_ESCUDO_DE_BRONZE - 0.8
+	position = Vector3(rumo_ao_sol.x / rumo_ao_sol.y * subida, Ajustes.ALTURA_DO_ESCUDO_DE_BRONZE, 0.0)
 	# Só o desenho inclina para o Sol: a caixa de sombra fica reta, igual à do teste.
 	$Visual.rotation.z = -atan2(rumo_ao_sol.x, rumo_ao_sol.y)
 

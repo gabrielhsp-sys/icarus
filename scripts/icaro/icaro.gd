@@ -22,8 +22,9 @@ var planando := false
 var _dash_restante := 0.0
 var _direcao_do_dash := 1.0
 var _virado := 1.0           ## último lado em que andou (o dash parado vai para lá)
+var _espaco_segurado := -1.0 ## segundos com o Espaço apertado (-1 = solto)
 var _ultima_segura: Plataforma   ## a última plataforma pisada que não quebra (o fio volta para ela)
-var no_fio := false         ## sendo puxado pelo fio de Ariadne (a queda não conta)
+var sendo_puxado := false   ## puxado pelo fio de Ariadne ou pelo gancho (a queda não conta)
 var _espera_do_tiro := 0.0
 var _andando := false
 var _tempo := 0.0
@@ -43,7 +44,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tempo += delta
-	if no_fio:
+	if sendo_puxado:
 		return
 	contato.avancar(delta)
 	_espera_do_tiro = maxf(0.0, _espera_do_tiro - delta)
@@ -129,7 +130,7 @@ func _chamar_nuvem() -> void:
 	var rumo := luz.rumo_ao_sol() if luz != null else Vector3.UP
 	var nuvem: Node3D = CENA_DA_NUVEM.instantiate()
 	get_parent().add_child(nuvem)
-	nuvem.global_position = centro() + rumo / rumo.y * 2.2
+	nuvem.global_position = centro() + rumo / rumo.y * Ajustes.ALTURA_DA_NUVEM_DE_POSEIDON
 
 
 ## Sem penas: um último impulso e a queda, sem quicar.
@@ -150,20 +151,24 @@ func ultima_plataforma_segura(altura_minima: float) -> Plataforma:
 
 ## O fio de Ariadne puxa Ícaro até em cima da plataforma (chamado pela cena do jogo).
 func puxar_pelo_fio(plataforma: Plataforma) -> void:
-	no_fio = true
+	Sons.tocar("fio")
+	await _puxar_ate(plataforma, Ajustes.TEMPO_DO_FIO, Color(1.0, 0.85, 0.3), Tween.EASE_OUT)
+	cargas.pousou()
+
+
+## Puxão (fio ou gancho): Ícaro vai até em cima da plataforma, sem física no caminho.
+func _puxar_ate(plataforma: Plataforma, tempo: float, cor: Color, curva: Tween.EaseType) -> void:
+	sendo_puxado = true
 	_dash_restante = 0.0
 	planando = false
 	Sons.parar_loop("planar")
-	Sons.tocar("fio")
 	var destino := plataforma.global_position + Vector3(0.0, 0.6, 0.0)
-	Efeitos.fio_de_ariadne(destino, self, Ajustes.TEMPO_DO_FIO)
+	Efeitos.fio_de_ariadne(destino, self, tempo, cor)
 	var puxao := create_tween()
-	puxao.tween_property(self, "global_position", destino, Ajustes.TEMPO_DO_FIO) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	puxao.tween_property(self, "global_position", destino, tempo).set_trans(Tween.TRANS_QUAD).set_ease(curva)
 	await puxao.finished
 	velocity = Vector3.ZERO
-	cargas.pousou()
-	no_fio = false
+	sendo_puxado = false
 
 
 ## O ponto que o teste de sombra usa: o meio do corpo.
@@ -191,13 +196,21 @@ func _usar_asas(direcao: float) -> void:
 		acao_de_asa.emit("dash")
 		Efeitos.rastro_do_dash(centro(), _direcao_do_dash)
 		_esticar_de_lado()
-	if Input.is_action_just_pressed("asas") and not is_on_floor() and cargas.usar_asas():
-		velocity.y = maxf(velocity.y, Ajustes.VELOCIDADE_DAS_ASAS)
-		Sons.tocar("bater_asas")
-		acao_de_asa.emit("asas")
-		Efeitos.bater_de_asas(global_position + Vector3(0.0, 0.6, 0.0))
+	# Toque (soltar antes de LIMIAR_DO_TOQUE) bate as asas; segurar além disso plana, sem gastar
+	# a carga de asa.
+	if Input.is_action_just_pressed("asas"):
+		_espaco_segurado = 0.0
+	elif Input.is_action_pressed("asas") and _espaco_segurado >= 0.0:
+		_espaco_segurado += get_physics_process_delta_time()
+	if Input.is_action_just_released("asas"):
+		if _espaco_segurado >= 0.0 and _espaco_segurado < Ajustes.LIMIAR_DO_TOQUE and not is_on_floor() and cargas.usar_asas():
+			velocity.y = maxf(velocity.y, Ajustes.VELOCIDADE_DAS_ASAS)
+			Sons.tocar("bater_asas")
+			acao_de_asa.emit("asas")
+			Efeitos.bater_de_asas(global_position + Vector3(0.0, 0.6, 0.0))
+		_espaco_segurado = -1.0
 	var planava := planando
-	planando = Input.is_action_pressed("asas") and velocity.y < 0.0 and _dash_restante <= 0.0
+	planando = _espaco_segurado >= Ajustes.LIMIAR_DO_TOQUE and velocity.y < 0.0 and _dash_restante <= 0.0
 	if planando and not planava:
 		Sons.tocar_em_loop("planar")
 		acao_de_asa.emit("planar")
@@ -254,17 +267,8 @@ func _alvo_do_gancho() -> Plataforma:
 
 
 func _puxar_pelo_gancho(plataforma: Plataforma) -> void:
-	no_fio = true
-	_dash_restante = 0.0
 	Sons.tocar("gancho")
-	var destino := plataforma.global_position + Vector3(0.0, 0.6, 0.0)
-	Efeitos.fio_de_ariadne(destino, self, Ajustes.TEMPO_DO_GANCHO, Color(0.55, 0.4, 0.25))
-	var puxao := create_tween()
-	puxao.tween_property(self, "global_position", destino, Ajustes.TEMPO_DO_GANCHO) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await puxao.finished
-	velocity = Vector3.ZERO
-	no_fio = false
+	_puxar_ate(plataforma, Ajustes.TEMPO_DO_GANCHO, Color(0.55, 0.4, 0.25), Tween.EASE_IN)
 
 
 func _velocidade_do_dash() -> float:

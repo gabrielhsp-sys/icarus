@@ -22,6 +22,7 @@ const DISTANCIA_DO_DASH := 3.0           ## Shift: metros para o lado, quase na 
 const TEMPO_DO_DASH := 0.18
 const VELOCIDADE_DAS_ASAS := 6.0         ## toque no Espaço no ar: pulo extra, cerca de 1,5 m a mais
 const VELOCIDADE_DE_PLANAR := 1.8        ## segurando o Espaço: cai no máximo a esta velocidade
+const LIMIAR_DO_TOQUE := 0.18            ## Espaço solto antes disto é um toque (bate as asas); segurado além, plana
 
 # --- Poderes (G-017) --------------------------------------------------------------------
 const DURACAO_DOS_PODERES := {
@@ -55,6 +56,7 @@ const ALCANCE_DO_GANCHO := 9.0           ## metros até a plataforma acima mais 
 const ABERTURA_DO_GANCHO := 50.0         ## graus para cada lado da direção do mouse
 const TEMPO_DO_GANCHO := 0.35            ## segundos do puxão
 const DURACAO_DO_ESCUDO_DE_BRONZE := 4.0 ## segundos de sombra portátil sobre Ícaro
+const ALTURA_DO_ESCUDO_DE_BRONZE := 2.4  ## metros acima dos pés de Ícaro
 const LARGURA_DO_ESCUDO_DE_BRONZE := 1.8
 
 # --- Guardas de Minos (Creta): arqueiros parados que só veem Ícaro na luz ------------------
@@ -74,6 +76,7 @@ const ABERTURA_DAS_FLECHAS_DE_ARTEMIS := 8.0  ## Ártemis: graus entre as duas f
 const OLHARES_BLOQUEADOS_POR_ATENA := 1
 const DURACAO_DA_NUVEM_DE_POSEIDON := 5.0     ## Poseidon: segundos da nuvem de sombra depois de um golpe
 const LARGURA_DA_NUVEM_DE_POSEIDON := 3.0
+const ALTURA_DA_NUVEM_DE_POSEIDON := 2.2      ## metros acima do meio do corpo de Ícaro, na direção do Sol
 
 # --- Luz e Sombra: o Sol e o olhar do Sol (G-026, docs/REWORK.md) --------------------
 ## Segundos calmos entre um olhar e o próximo, por fase (Creta … Céu): fica mais frequente.
@@ -195,6 +198,10 @@ const INCLINACAO_MAXIMA := 0.35          ## radianos para o lado em que anda
 const VIRADA_MAXIMA := 0.6               ## radianos: vira o corpo para o lado em que anda
 const RASTRO_NA_VELOCIDADE := true
 const AURA_DO_PODER := true
+const RASTRO_DO_DASH := true             ## partículas para trás no dash
+const PENUGEM_DAS_ASAS := true           ## penugem e anel ao bater as asas
+const LINHA_DO_FIO := true               ## linha do fio de Ariadne e do gancho durante o puxão
+const RAIO_DE_ZEUS_VISIVEL := true       ## zigue-zague do raio de Zeus (o efeito de jogo vale sem ele)
 const ICONE_DE_EXPOSTO := true           ## sol pequeno sobre Ícaro quando ele está na luz durante o olhar do Sol
 const ANIMACAO_DO_INIMIGO := true        ## o inimigo genérico balança e inclina (sem mudar a colisão)
 const MIRA_ANUNCIADA := true             ## linha vermelha do guarda até Ícaro antes do disparo
@@ -252,7 +259,7 @@ const TEMPO_DA_TELA_PRETA_AO_CAIR := 0.2 ## escurecer e clarear no reinício (a 
 # --- Tutorial (docs/REWORK.md): cada mecânica, na primeira vez que é necessária -------------
 const TUTORIAL := true                   ## false = sem avisos de tutorial
 const REFAZER_TUTORIAL := false          ## true = esquece o que já foi ensinado e ensina tudo de novo
-const PULOS_ANTES_DO_DASH := 4           ## a lição do dash aparece depois destes pulos na primeira partida
+const PULOS_ANTES_DAS_LICOES_DE_ASA := 4 ## dash, asas e planar entram na fila do tutorial depois destes pulos
 const TEMPO_DA_LICAO_DO_FIO := 3.5       ## a lição do fio some sozinha depois deste tempo
 
 # --- Interface e texto ------------------------------------------------------------------

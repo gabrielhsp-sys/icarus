@@ -177,6 +177,16 @@ Escolher 1 entre 3 em altares. Raridades comum, rara e épica; algumas combinam.
 | Éolo | planar, vento a favor |
 | Poseidon | proteção |
 
+Na etapa 1, o altar no meio de Creta oferece 3 destas 5, e o jogador escolhe 1:
+
+| Bênção | Efeito | Raridade (dado, sem efeito ainda) |
+|---|---|---|
+| Hermes | dash maior | comum |
+| Zeus | a flecha solta um raio que pula entre os inimigos | rara |
+| Ártemis | uma flecha a mais | comum |
+| Atena | bloqueia um olhar do Sol | épica |
+| Poseidon | nuvem de sombra quando Ícaro leva um golpe | rara |
+
 Os 3 poderes temporários atuais (velocidade, pulo alto, escudo) continuam como itens no caminho.
 Cada pedaço tem 2 ou 3 lugares possíveis para eles, e a partida sorteia um (às vezes nenhum), em
 vez de um lugar fixo. **DECIDIDO (Gabriel)**.
@@ -344,4 +354,6 @@ ficou o total de cerca de 12 min, com cerca de 2,3 min por fase. O chefe vem dep
 sem plataformas coladas, dentro das bordas, nada de móvel logo depois de instável) e
 `teste_fases.gd` (sorteio por semente, cada fase só com os seus pedaços, menos inimigos nas fases
 baixas). A regra de alcance está em `scripts/logica/alcance.gd`, com casos calculados à mão em
-`teste_alcance.gd`.
+`teste_alcance.gd`. Desde a etapa 1, a regra dos pedaços (`Alcance.do_jogo`) não conta o dash nem o
+bater de asas; `com_ajudas()` mostra que eles só somam alcance (para baixo, a câmera conta o topo
+sem asas: quem bate as asas sobe mais e pode perder de vista a plataforma de baixo).

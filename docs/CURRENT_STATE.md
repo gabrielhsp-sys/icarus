@@ -9,11 +9,12 @@ Atualizado em: 2026-10-31
   pedaços sorteados, chefe Sol, dois finais, bênçãos, relíquias, Oficina, Conquistas e tutorial em
   Creta. O que o rework substituiu das decisões do grupo está em G-025 de
   [`DECISIONS.md`](DECISIONS.md); o histórico do grupo fica em [`GROUP-DECISIONS.md`](GROUP-DECISIONS.md)
-- etapa atual: **0, fundação**, feita na branch local `rework/fundacao` (sem push, como manda o
-  rework). Próxima: etapa 1, a fatia vertical em Creta
-- **PENDENTE (Gabriel):** a mecânica central (penas nas asas como vida, corações, ou penas mais
-  sequência sem dano) e se a relíquia achada fica guardada entre partidas. Até a mecânica central,
-  vale o contato do protótipo (G-018)
+- etapa atual: **1, fatia vertical em Creta**, feita na branch local `rework/fatia-creta` (a partir
+  de `rework/fundacao`; sem push, como manda o rework). Etapa 0 em `rework/fundacao`. Próxima:
+  etapa 2, a subida completa, relíquias e eventos
+- **DECIDIDO (Gabriel), G-026:** mecânica central Luz e Sombra com penas; fio de Ariadne;
+  engenhocas; relíquia guardada entre partidas; lugares sorteados para os poderes temporários
+  (registrado, **ainda não implementado**: os pedaços têm 0 ou 1 lugar de poder)
 - continuam valendo: Godot 4.7.2 + GDScript (G-002), Ícaro, plataformas e inimigos em 3D com fundos
   2D (G-004), modelos `.glb` com 1 unidade = 1 metro (G-015), câmera em perspectiva (G-014), low
   poly cartoon (G-021), janela 1920×1080
@@ -59,14 +60,22 @@ Atualizado em: 2026-10-31
   [`GAME-FEEL.md`](GAME-FEEL.md)
 - recorde em `user://recorde.cfg` (onde fica em cada sistema:
   [`ARQUITETURA.md`](ARQUITETURA.md#onde-fica-o-recorde))
-- sons: 10 nomes prontos para arquivos em `assets/audio/`; nenhum som ainda (silêncio)
+- **etapa 1 (Creta)** (números iniciais em `scripts/ajustes.gd`, para ajustar jogando): 5 penas; Luz e Sombra (Sol no alto, sombra em tempo real que bate
+  com o teste de sombra, olhar do Sol a cada 15 s); dash, bater asas e planar; fio de Ariadne;
+  engenhocas (gancho e escudo de bronze) em 2 baús; altar com 5 bênçãos; guardas de Minos;
+  tutorial em painéis de cerâmica; céu de amanhecer e paisagem com parallax; menu de teste no F1
+  (só debug). Nas outras 4 fases, as mecânicas novas valem, mas o conteúdo é o da etapa 0
+- sons: 30 efeitos CC0 da Kenney em `assets/audio/` (lista e tratamento em `CREDITOS.md`)
+- modelos de Creta em `assets/models/creta/`: guarda e baú (Kenney, CC0), coluna e altar
+  provisórios gerados por script
 - música tema (`assets/audio/musica_tema.ogg`, 4 min 9 s, de Gabriel, no FL Studio) tocando da tela
   inicial aos créditos, sem recomeçar na troca de cena. Normalizada na etapa 0 para −16,0 LUFS
   integrado e pico real de −1,6 dBTP (antes −31,3 LUFS e −15,4 dBTP), a partir do `.ogg`; o mp3
   original não está no projeto. Loop decidido por Gabriel em 2026-09-28:
   repete o arquivo inteiro, e o silêncio de 1,2 s do fim foi cortado no próprio `.ogg`, então o
   fade-out emenda direto no fade-in
-- fundos: 5 nomes prontos para PNG em `assets/textures/`; nenhum PNG ainda (degradê provisório)
+- fundos: 5 nomes prontos para PNG em `assets/textures/`; nenhum PNG ainda. Creta usa a paisagem
+  procedural (`assets/shaders/paisagem_de_creta.gdshader`); as outras fases, o degradê provisório
 - `.gitignore` do Godot 4 (`.godot/`, `/android/`, saídas de exportação: `/build/`, `/export/`,
   `*.pck`, `*.exe`, `*.x86_64`, `*.apk`, `*.aab`, `*.dmg`, `/*.zip`), backups do Blender,
   `renders/`, `tmp/`, `*.log`, editores e `.env`
@@ -110,6 +119,19 @@ Desde 2026-10-22 a validação roda no Windows com WSL2, usando o Godot 4.7.2 in
 (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`),
 e não mais com o Godot do Flathub no Fedora. Em 2026-10-30, nessa instalação, `--quit`, os testes
 de regra e o teste de fumaça deram o mesmo resultado descrito abaixo.
+
+Em 2026-10-31, etapa 1 do rework (branch `rework/fatia-creta`):
+
+- `--headless --path . --quit`: código 0, só com o aviso de áudio ao fechar já aceito
+- `rodar_testes.gd`: 98 testes de regra (43 novos), 0 falhas, código 0
+- `fumaca_fluxo.gd`: "fumaça ok", 66 etapas (31 antes), código 0, com etapas novas para penas, dash, asas, planar, fio,
+  engenhocas, baú, guarda, altar, bênçãos, tutorial e menu de teste
+- sonda com janela e `--write-movie` (pasta temporária fora do repositório, apagada): com o fundo
+  de luz e sombra em preto e branco, 3969 pontos da tela comparados com o teste de sombra: 3938
+  batem, 31 divergem só a até 0,15 m de uma borda de sombra (o serrilhado do shadow map), 0
+  longe das bordas. Olhar forçado com Ícaro na sombra: penas 5 → 5; na luz: 5 → 4, com o sol de
+  "exposto" sobre ele no aviso. A lição do dash aparece depois de alguns pulos e some depois do dash
+- `.glb` de Creta validados com `validate_glb.py`; sons medidos (RMS ativo e pico ≤ −0,8 dBFS)
 
 Em 2026-10-31, etapa 0 do rework (branch `rework/fundacao`):
 
@@ -177,7 +199,15 @@ ajudam ou cansam, a leitura do HUD e das faixas, e o desempenho em computadores 
 
 ## Próximos passos
 
-- Gabriel: decidir a mecânica central e a relíquia entre partidas (**PENDENTE (Gabriel)** em
-  [`REWORK.md`](REWORK.md)); jogar a etapa 0 e ajustar os números de `scripts/ajustes.gd`
-- etapa 1 do rework: a fatia vertical em Creta (mecânica central, dash, asas, planar, tutorial, 4 a
-  6 bênçãos, guardas, visual, sons)
+- Gabriel: jogar a fatia de Creta e ajustar os números de `scripts/ajustes.gd` (olhar do Sol,
+  ângulo do Sol, dash, asas, planar, guardas, recargas)
+- **para Gabriel decidir (escolhas desta etapa, todas fáceis de mudar):** o que o baú dá quando
+  Ícaro já tem as duas engenhocas (hoje só abre; proposta: repor uma pena); encostar no guarda não
+  dá golpe (só a flecha dele); o golpe de luz não empurra Ícaro; a luz ignora o poder escudo (só a
+  sombra protege); se a última plataforma segura já saiu da tela, o fio leva à mais baixa ainda à
+  vista; os guardas tomaram o lugar do inimigo genérico em Creta (tabela de inimigos do
+  `REWORK.md`); o intervalo do olhar já tem valores para as 5 fases; raridades iniciais (Hermes e
+  Ártemis comuns, Zeus e Poseidon raras, Atena épica); a lição do fio aparece depois que ele
+  salva, e some sozinha
+- implementar os 2 ou 3 lugares sorteados de poder temporário por pedaço (decidido, não feito)
+- etapa 2 do rework: a subida completa, relíquias e eventos

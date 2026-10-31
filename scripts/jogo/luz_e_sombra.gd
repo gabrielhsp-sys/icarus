@@ -6,7 +6,7 @@ extends Node3D
 ## luz direta. Os guardas usam o mesmo teste (na_sombra).
 
 signal olhar_comecou      ## começou o aviso (o tutorial ensina a sombra)
-signal olhar_terminou
+signal olhar_terminou(acertou: bool)   ## acertou: a luz deu um golpe em Ícaro neste olhar
 
 const GRUPO := "luz_e_sombra"
 
@@ -18,6 +18,7 @@ var olhar := OlharDoSol.new(Ajustes.INTERVALO_DO_OLHAR_POR_FASE[0], Ajustes.TEMP
 	Ajustes.TEMPO_DA_EXPLOSAO_DO_OLHAR)
 var _estado := OlharDoSol.Estado.CALMO
 var _explosao := 0.0
+var _acertou_neste_olhar := false
 
 @onready var _sol: DirectionalLight3D = $Sol
 @onready var _fundo: MeshInstance3D = $FundoDeSombra
@@ -80,6 +81,7 @@ func _physics_process(delta: float) -> void:
 	if estado == OlharDoSol.Estado.EXPLOSAO:
 		match olhar.exposto(exposto):
 			OlharDoSol.Efeito.GOLPE:
+				_acertou_neste_olhar = true
 				icaro.luz_acertou()
 			OlharDoSol.Efeito.BLOQUEADO_POR_ATENA:
 				Sons.tocar("luz_bloqueada")
@@ -104,6 +106,7 @@ func _mudou(estado: OlharDoSol.Estado) -> void:
 	_estado = estado
 	match estado:
 		OlharDoSol.Estado.AVISO:
+			_acertou_neste_olhar = false
 			Sons.tocar("aviso_do_sol")
 			olhar_comecou.emit()
 		OlharDoSol.Estado.EXPLOSAO:
@@ -111,4 +114,4 @@ func _mudou(estado: OlharDoSol.Estado) -> void:
 			Sons.tocar("explosao_do_sol")
 			Efeitos.tremer(Ajustes.TRAUMA_NA_EXPLOSAO)
 		OlharDoSol.Estado.CALMO:
-			olhar_terminou.emit()
+			olhar_terminou.emit(_acertou_neste_olhar)
