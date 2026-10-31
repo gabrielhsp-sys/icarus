@@ -1,6 +1,6 @@
 extends Control
 ## Tela inicial com o botão "Jogar". Apresentação provisória: título animado, Ícaro
-## provisório em loop, o recorde e uma frase (textos em scripts/textos.gd).
+## subindo em loop, o recorde e uma frase (textos em scripts/textos.gd).
 
 var _tempo := 0.0
 
@@ -9,6 +9,7 @@ var _tempo := 0.0
 @onready var _frase: Label = $Centro/Linhas/Frase
 @onready var _recorde: Label = $Centro/Linhas/Recorde
 @onready var _icaro: Node3D = $Vista/Mundo/Icaro
+@onready var _animacoes: AnimationPlayer = $Vista/Mundo/Icaro/Modelo/AnimationPlayer
 
 
 func _ready() -> void:
@@ -21,6 +22,8 @@ func _ready() -> void:
 	_recorde.visible = Ajustes.RECORDE and recorde.melhor_score > 0
 	_recorde.text = Textos.RECORDE_NA_TELA_INICIAL % [recorde.melhor_score, roundi(recorde.melhor_altura)]
 	EstiloToon.aplicar(_icaro)
+	AnimacaoDoIcaro.repetir_os_clipes(_animacoes)
+	_animacoes.play(AnimacaoDoIcaro.SUBINDO)
 	Sons.tocar_musica()
 
 

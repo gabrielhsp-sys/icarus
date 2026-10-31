@@ -8,6 +8,7 @@ extends Node3D
 
 @onready var _icaro: Node3D = $Icaro
 @onready var _fogo: CPUParticles3D = $Icaro/Fogo
+@onready var _animacoes: AnimationPlayer = $Icaro/Visual/Modelo/AnimationPlayer
 @onready var _sol: MeshInstance3D = $Sol
 @onready var _camera: Camera3D = $Camera
 @onready var _clarao: ColorRect = $Tela/Clarao
@@ -16,6 +17,8 @@ extends Node3D
 
 func _ready() -> void:
 	EstiloToon.aplicar($Icaro/Visual)
+	AnimacaoDoIcaro.repetir_os_clipes(_animacoes)
+	_animacoes.play(AnimacaoDoIcaro.CAINDO)
 	Engine.time_scale = Ajustes.CAMERA_LENTA_NA_CUTSCENE
 	Sons.tocar("asas")
 	_fogo.emitting = true
@@ -62,12 +65,12 @@ func _mostrar_frase_final() -> void:
 	await frase.finished
 
 
-## As asas do modelo provisório (asa_*) ficam cor de fogo.
+## As asas do modelo (Asa_Dir e Asa_Esq) ficam cor de fogo.
 func _queimar_asas() -> void:
 	var fogo := StandardMaterial3D.new()
 	fogo.albedo_color = Color(1.0, 0.35, 0.05)
 	fogo.emission_enabled = true
 	fogo.emission = Color(1.0, 0.3, 0.0)
 	fogo.emission_energy_multiplier = 1.5
-	for asa in _icaro.find_children("asa_*", "MeshInstance3D", true, false):
+	for asa in _icaro.find_children("Asa_*", "MeshInstance3D", true, false):
 		(asa as MeshInstance3D).material_override = fogo

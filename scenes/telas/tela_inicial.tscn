@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/telas/tela_inicial.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/interface/botao_vivo.gd" id="2_botao"]
-[ext_resource type="PackedScene" path="res://assets/models/_provisorio/icaro_provisorio.glb" id="3_icaro"]
+[ext_resource type="PackedScene" path="res://assets/models/icaro.glb" id="3_icaro"]
 
 [sub_resource type="Gradient" id="cores_do_fundo"]
 colors = PackedColorArray(0.3, 0.6, 1, 1, 1, 0.8, 0.45, 1)
@@ -69,7 +69,10 @@ fov = 40.0
 transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 3, 0)
 light_energy = 1.2
 
-[node name="Icaro" parent="Vista/Mundo" instance=ExtResource("3_icaro")]
+[node name="Icaro" type="Node3D" parent="Vista/Mundo"]
+
+[node name="Modelo" parent="Vista/Mundo/Icaro" instance=ExtResource("3_icaro")]
+transform = Transform3D(0.292, 0, 0, 0, 0.292, 0, 0, 0, 0.292, -0.5614, 0.8881, -0.0681)
 
 [node name="Centro" type="CenterContainer" parent="."]
 layout_mode = 1
