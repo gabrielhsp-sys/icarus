@@ -119,7 +119,8 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | hit stop no acerto | `HIT_STOP` | `Efeitos.hit_stop()` |
 | inimigo estoura em partículas | `ESTOURO_DO_INIMIGO` | `scripts/inimigos/inimigo.gd` |
 | flash vermelho no dano | `FLASH_DE_DANO`; mais fraco: `REDUZIR_FLASHES` | `scripts/efeitos/vinheta.gd` |
-| "-50" flutuando | `NUMERO_FLUTUANTE` | `Efeitos.numero_flutuante()` |
+| "+1" flutuando ao repor uma pena | `NUMERO_FLUTUANTE` | `Efeitos.numero_flutuante()` |
+| pena arrancada saindo voando | `PENA_ARRANCADA_VOANDO` | `Efeitos.pena_arrancada()` |
 | "pop" na coleta do item | `POP_NA_COLETA` | `scripts/itens/item_de_poder.gd` |
 | barra de tempo do poder | `BARRA_DO_PODER` | `scripts/hud/hud.gd` |
 | recorde salvo e mostrado | `RECORDE` | `scripts/autoload/partida.gd` |

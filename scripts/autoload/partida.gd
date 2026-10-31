@@ -1,10 +1,14 @@
 extends Node
-## Autoload "Partida": estado da partida em andamento — score e poder ativo.
+## Autoload "Partida": estado da partida em andamento — score, penas e poder ativo.
 ## Qualquer cena lê daqui (ex.: o HUD). A cena do jogo chama nova_partida() ao começar e
-## encerrar() no fim; depois do fim, altura e dano não mudam mais o score.
+## encerrar() no fim; depois do fim, altura e golpes não mudam mais nada.
+
+signal pena_perdida   ## o HUD escuta e solta a pena
+signal pena_reposta
 
 var placar := Placar.new(Ajustes.PONTOS_POR_METRO)
 var poderes := Poderes.new(Ajustes.DURACAO_DOS_PODERES)
+var penas := Penas.new(Ajustes.PENAS_NO_COMECO)
 var em_andamento := false
 ## Recorde salvo no computador (Ajustes.RECORDE). Onde fica: ArquivoDeRecorde.
 var recorde := Recorde.new()
@@ -26,6 +30,7 @@ func usar_arquivo_de_recorde(caminho: String) -> void:
 func nova_partida() -> void:
 	placar = Placar.new(Ajustes.PONTOS_POR_METRO)
 	poderes = Poderes.new(Ajustes.DURACAO_DOS_PODERES)
+	penas = Penas.new(Ajustes.PENAS_NO_COMECO)
 	em_andamento = true
 
 
@@ -46,9 +51,21 @@ func registrar_altura(altura: float) -> void:
 		placar.registrar_altura(altura)
 
 
-func perder_pontos() -> void:
-	if em_andamento:
-		placar.perder_pontos(Ajustes.PONTOS_PERDIDOS)
+## Um golpe arranca uma pena. Devolve true se Ícaro ficou sem nenhuma.
+func arrancar_pena() -> bool:
+	if not em_andamento:
+		return false
+	penas.arrancar()
+	pena_perdida.emit()
+	return penas.acabaram()
+
+
+## Uma pena solta: repõe uma, se couber. Devolve se repôs.
+func repor_pena() -> bool:
+	if not em_andamento or not penas.repor():
+		return false
+	pena_reposta.emit()
+	return true
 
 
 func _carregar_recorde() -> void:

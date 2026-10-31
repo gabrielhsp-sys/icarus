@@ -49,3 +49,13 @@ func teste_escudo_nao_tira_o_quique() -> void:
 	poderes.ativar(Poderes.Tipo.ESCUDO)
 	contato.inimigo_encostou(poderes)
 	verdadeiro(contato.pode_quicar(), "o escudo absorveu: não há empurrão")
+
+
+func teste_o_golpe_de_luz_nao_e_absorvido_pelo_escudo_mas_respeita_a_invulnerabilidade() -> void:
+	# O poder escudo (G-017) protege de inimigos; contra a luz do Sol só a sombra protege.
+	var contato := Contato.new(1.5)
+	var poderes := Poderes.new(DURACOES)
+	poderes.ativar(Poderes.Tipo.ESCUDO)
+	igual(contato.golpe_sem_escudo(), Contato.Resultado.DANO, "luz com escudo")
+	igual(poderes.ativo(), Poderes.Tipo.ESCUDO, "o escudo continua")
+	igual(contato.golpe_sem_escudo(), Contato.Resultado.IGNORADO_INVULNERAVEL, "piscando")

@@ -7,8 +7,9 @@ extends CharacterBody3D
 const CENA_DA_FLECHA := preload("res://scenes/flecha/flecha.tscn")
 const CAMADA_DAS_PLATAFORMAS := 2
 
-const COR_DO_DANO := Color(1.0, 0.25, 0.2)
-
+## Sem penas, Ícaro cai: não quica mais nem obedece às teclas, e a partida acaba quando ele
+## sai da tela (o fio de Ariadne não salva essa queda).
+var caido := false
 var contato := Contato.new(Ajustes.TEMPO_INVULNERAVEL, Ajustes.TEMPO_SEM_QUIQUE_DEPOIS_DO_DANO)
 var _espera_do_tiro := 0.0
 var _andando := false
@@ -31,7 +32,7 @@ func _physics_process(delta: float) -> void:
 	contato.avancar(delta)
 	_espera_do_tiro = maxf(0.0, _espera_do_tiro - delta)
 
-	var direcao := Input.get_axis("mover_esquerda", "mover_direita")
+	var direcao := 0.0 if caido else Input.get_axis("mover_esquerda", "mover_direita")
 	# Acelera ao apertar e freia ao soltar ou virar: mais controle no ar que a troca seca.
 	var acelerando := direcao != 0.0 and velocity.x * direcao >= 0.0
 	var taxa := Ajustes.ACELERACAO_LATERAL if acelerando else Ajustes.FRENAGEM_LATERAL
@@ -39,7 +40,7 @@ func _physics_process(delta: float) -> void:
 	velocity.y -= Ajustes.GRAVIDADE * delta
 	velocity.z = 0.0
 	# Logo depois do dano, as plataformas não seguram Ícaro: o empurrão leva ele para baixo.
-	set_collision_mask_value(CAMADA_DAS_PLATAFORMAS, contato.pode_quicar())
+	set_collision_mask_value(CAMADA_DAS_PLATAFORMAS, contato.pode_quicar() and not caido)
 	move_and_slide()
 
 	if is_on_floor() and contato.pode_quicar():
@@ -54,22 +55,43 @@ func _physics_process(delta: float) -> void:
 	_inclinar(direcao, delta)
 	_mostrar_poder()
 
-	if Input.is_action_pressed("atirar") and _espera_do_tiro == 0.0:
+	if not caido and Input.is_action_pressed("atirar") and _espera_do_tiro == 0.0:
 		_atirar()
 
 
-## Um inimigo encostou (chamado pelo inimigo). G-018 e escudo (G-017).
+## Um inimigo encostou ou uma flecha inimiga acertou: um golpe (G-018, G-026), que o poder
+## escudo (G-017) absorve.
 func inimigo_encostou() -> void:
+	if caido:
+		return
 	match contato.inimigo_encostou(Partida.poderes):
 		Contato.Resultado.DANO:
-			Partida.perder_pontos()
 			velocity.y = -Ajustes.EMPURRAO_PARA_BAIXO
-			Sons.tocar("dano")
-			Efeitos.tremer(Ajustes.TRAUMA_NO_DANO)
-			Efeitos.flash_de_dano()
-			Efeitos.numero_flutuante(global_position + Vector3(0.0, 1.8, 0.5), "-%d" % Ajustes.PONTOS_PERDIDOS, COR_DO_DANO)
+			_perder_pena()
 		Contato.Resultado.ABSORVIDO_PELO_ESCUDO:
 			Sons.tocar("poder")
+
+
+## A luz do olhar do Sol acertou Ícaro fora da sombra: um golpe que o poder escudo não segura.
+func luz_acertou() -> void:
+	if not caido and contato.golpe_sem_escudo() == Contato.Resultado.DANO:
+		_perder_pena()
+
+
+func _perder_pena() -> void:
+	Sons.tocar("dano")
+	Efeitos.tremer(Ajustes.TRAUMA_NO_DANO)
+	Efeitos.flash_de_dano()
+	Efeitos.pena_arrancada(global_position + Vector3(0.0, 1.2, 0.3))
+	if Partida.arrancar_pena():
+		_cair()
+
+
+## Sem penas: um último impulso e a queda, sem quicar.
+func _cair() -> void:
+	caido = true
+	velocity = Vector3(0.0, Ajustes.VELOCIDADE_DO_SALTO * 0.5, 0.0)
+	Sons.tocar("queda")
 
 
 ## Ícaro pegou um item de poder (chamado pelo item).

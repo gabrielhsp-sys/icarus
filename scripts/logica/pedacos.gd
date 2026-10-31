@@ -19,7 +19,8 @@ const FASES := [
 				["fixa", -3.0, 20.0], ["fixa", 1.0, 22.5], ["fixa", -2.0, 25.0], ["fixa", 2.0, 27.4]
 			],
 			"inimigos": [],
-			"itens": [[-2.0, 13.5]]},
+			"itens": [[-2.0, 13.5]],
+			"penas": [[0.5, 9.0], [-0.5, 21.5]]},
 		{"nome": "muro_de_creta",
 			"plataformas": [
 				["fixa", 0.0, 0.0], ["fixa", -4.0, 2.4], ["fixa", 1.0, 5.0], ["fixa", 6.0, 5.3],
@@ -28,7 +29,8 @@ const FASES := [
 				["fixa", -1.0, 25.6], ["fixa", 2.0, 27.8]
 			],
 			"inimigos": [[0.0, 20.0]],
-			"itens": []},
+			"itens": [],
+			"penas": [[6.0, 6.6], [-8.0, 12.0]]},
 		{"nome": "oliveiras",
 			"plataformas": [
 				["fixa", 0.0, 0.0], ["fixa", 4.0, 2.5], ["fixa", 0.0, 5.0], ["fixa", -4.0, 7.5],
@@ -37,7 +39,8 @@ const FASES := [
 				["fixa", 1.5, 27.8]
 			],
 			"inimigos": [],
-			"itens": [[5.0, 13.4]]},
+			"itens": [[5.0, 13.4]],
+			"penas": [[2.0, 3.8], [-8.0, 19.2]]},
 		{"nome": "primeiro_pula_pula",
 			"plataformas": [
 				["fixa", 0.0, 0.0], ["fixa", -3.0, 2.5], ["fixa", 1.0, 5.0], ["pula_pula", -2.0, 7.5],
@@ -45,7 +48,8 @@ const FASES := [
 				["fixa", 3.0, 24.7], ["fixa", -1.0, 27.3]
 			],
 			"inimigos": [],
-			"itens": [[1.0, 13.5]]},
+			"itens": [[1.0, 13.5]],
+			"penas": [[-2.0, 11.0], [0.5, 23.6]]},
 		{"nome": "porto",
 			"plataformas": [
 				["fixa", 0.0, 0.0], ["fixa", 5.0, 2.4], ["fixa", 1.0, 5.0], ["fixa", -3.5, 7.5],
@@ -54,7 +58,8 @@ const FASES := [
 				["fixa", 1.0, 25.6], ["fixa", -2.0, 27.8]
 			],
 			"inimigos": [[3.0, 12.0]],
-			"itens": []},
+			"itens": [],
+			"penas": [[-8.0, 9.1], [9.0, 17.0]]},
 	],
 	# cidade
 	[

@@ -83,16 +83,15 @@ func _rodar() -> void:
 	# o teste tira esses inimigos e espera a invulnerabilidade acabar.
 	_tirar_inimigos_sorteados(jogo)
 	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
-	partida.placar.registrar_altura(20.0)
-	var score_antes: int = partida.placar.score()
+	var penas_antes: int = partida.penas.atual()
 	inimigo = _novo_inimigo(jogo, icaro.global_position + Vector3(0.0, 0.8, 0.0))
 	await _esperar(func() -> bool: return icaro.contato.invulneravel())
-	var tirou: bool = partida.placar.score() == score_antes - Ajustes.PONTOS_PERDIDOS
-	confere(tirou, "inimigo que encosta tira pontos")
+	var tirou: bool = partida.penas.atual() == penas_antes - 1
+	confere(tirou, "inimigo que encosta arranca uma pena")
 	if not tirou:
-		print("        estado: inimigo vivo %s, distância %.2f m, velocidade de Ícaro %s, invulnerável %s, partida em andamento %s, time_scale %.2f, score %d → %d"
+		print("        estado: inimigo vivo %s, distância %.2f m, velocidade de Ícaro %s, invulnerável %s, partida em andamento %s, time_scale %.2f, penas %d → %d"
 			% [is_instance_valid(inimigo), icaro.global_position.distance_to(inimigo.global_position) if is_instance_valid(inimigo) else -1.0,
-			icaro.velocity, icaro.contato.invulneravel(), partida.em_andamento, Engine.time_scale, score_antes, partida.placar.score()])
+			icaro.velocity, icaro.contato.invulneravel(), partida.em_andamento, Engine.time_scale, penas_antes, partida.penas.atual()])
 	confere(icaro.contato.invulneravel(), "depois do dano Ícaro fica invulnerável")
 	inimigo.queue_free()
 
@@ -116,18 +115,27 @@ func _rodar() -> void:
 	_tirar_inimigos_sorteados(jogo)
 	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
 	partida.poderes.ativar(Poderes.Tipo.ESCUDO)
-	score_antes = partida.placar.score()
+	penas_antes = partida.penas.atual()
 	inimigo = _novo_inimigo(jogo, icaro.global_position + Vector3(0.0, 0.8, 0.0))
 	await _esperar(func() -> bool: return partida.poderes.ativo() != Poderes.Tipo.ESCUDO)
 	confere(partida.poderes.ativo() == Poderes.Tipo.NENHUM, "o escudo some ao ser usado")
-	confere(partida.placar.score() == score_antes, "o escudo absorve o inimigo, sem perder pontos")
+	confere(partida.penas.atual() == penas_antes, "o escudo absorve o inimigo, sem perder pena")
 	confere(not icaro.contato.invulneravel(), "o escudo não deixa Ícaro piscando")
 	var seguir := func() -> bool:
 		inimigo.global_position = icaro.global_position + Vector3(0.0, 0.8, 0.0)
 		return false
 	await _esperar(seguir, 0.5)
-	confere(partida.placar.score() == score_antes, "o inimigo absorvido não causa dano enquanto continua encostado")
+	confere(partida.penas.atual() == penas_antes, "o inimigo absorvido não causa dano enquanto continua encostado")
 	inimigo.queue_free()
+
+	var pena: Node3D = load("res://scenes/itens/pena_solta.tscn").instantiate()
+	jogo.add_child(pena)
+	penas_antes = partida.penas.atual()
+	pena.global_position = icaro.global_position + Vector3(0.0, 0.8, 0.0)
+	await _esperar(func() -> bool: return partida.penas.atual() > penas_antes)
+	confere(partida.penas.atual() == penas_antes + 1, "a pena solta repõe uma pena (%d → %d)" % [penas_antes, partida.penas.atual()])
+	await process_frame
+	confere(jogo.get_node("Hud/Margem/Linhas/Penas") != null, "o HUD mostra as penas")
 
 	var item: Node3D = load("res://scenes/itens/item_de_poder.tscn").instantiate()
 	item.tipo = Poderes.Tipo.PULO_ALTO

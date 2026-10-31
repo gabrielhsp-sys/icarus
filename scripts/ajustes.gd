@@ -29,8 +29,11 @@ const MULTIPLICADOR_DO_PULA_PULA := 1.7  ## a plataforma pula-pula dá um impuls
 const TEMPO_PARA_QUEBRAR := 0.4          ## plataforma instável: tempo entre ser pisada e quebrar
 const AMPLITUDE_DA_PLATAFORMA_MOVEL := 2.5  ## quanto a plataforma móvel anda para cada lado
 
-# --- Inimigo que encosta em Ícaro (G-018) ----------------------------------------------
-const PONTOS_PERDIDOS := 50
+# --- Penas: a vida de Ícaro (G-026, docs/REWORK.md) ------------------------------------
+const PENAS_NO_COMECO := 5               ## cada golpe arranca uma; sem nenhuma, a partida acaba
+const CHANCE_DE_PENA_SOLTA := 0.5        ## cada lugar de pena solta de um pedaço recebe uma pena com esta chance
+
+# --- Golpe: inimigo que encosta, flecha inimiga, luz do Sol (G-018, G-026) -------------
 const TEMPO_INVULNERAVEL := 1.5          ## Ícaro fica piscando
 const EMPURRAO_PARA_BAIXO := 9.0         ## velocidade para baixo logo depois do dano
 const TEMPO_SEM_QUIQUE_DEPOIS_DO_DANO := 0.3   ## Ícaro atravessa as plataformas, sem quicar
@@ -161,7 +164,8 @@ const ESCALA_DO_TEMPO_NO_HIT_STOP := 0.05
 const ESTOURO_DO_INIMIGO := true
 const FLASH_DE_DANO := true
 const FORCA_DO_FLASH_DE_DANO := 0.85     ## 0 a 1
-const NUMERO_FLUTUANTE := true           ## "-50" subindo quando Ícaro perde pontos
+const NUMERO_FLUTUANTE := true           ## "+1" subindo quando uma pena solta repõe uma pena
+const PENA_ARRANCADA_VOANDO := true      ## a pena arrancada por um golpe sai voando, girando
 const POP_NA_COLETA := true
 const BARRA_DO_PODER := true
 

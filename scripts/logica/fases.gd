@@ -12,12 +12,15 @@ extends RefCounted
 ##                  do pedaço seguinte ao último, no céu
 ##   "inimigos", "itens": [{"x", "y", "fase"}, ...]; cada lugar de inimigo do pedaço recebe um
 ##                  inimigo com a chance da fase (Ajustes.CHANCE_DE_INIMIGO_POR_FASE)
+##   "penas": [{"x", "y", "fase"}, ...]; cada lugar de pena solta recebe uma pena com
+##                  Ajustes.CHANCE_DE_PENA_SOLTA
 ##   "altura": altura do céu
 static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
 	var sequencia := []
 	var plataformas: Array[Dictionary] = []
 	var inimigos: Array[Dictionary] = []
 	var itens: Array[Dictionary] = []
+	var penas: Array[Dictionary] = []
 	var base := 0.0
 	for fase in Pedacos.FASES.size():
 		var nomes := []
@@ -35,10 +38,14 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 					inimigos.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
 			for lugar in pedaco["itens"]:
 				itens.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
+			for lugar in pedaco.get("penas", []):
+				if sorteio.randf() < Ajustes.CHANCE_DE_PENA_SOLTA:
+					penas.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
 			base += Pedacos.ALTURA
 		sequencia.append(nomes)
 	plataformas.append({"tipo": "fixa", "x": 0.0, "y": base, "fase": Pedacos.FASES.size() - 1})
-	return {"sequencia": sequencia, "plataformas": plataformas, "inimigos": inimigos, "itens": itens, "altura": base}
+	return {"sequencia": sequencia, "plataformas": plataformas, "inimigos": inimigos, "itens": itens,
+		"penas": penas, "altura": base}
 
 
 ## Um índice de 0 a quantos - 1, diferente de `anterior`.

@@ -12,10 +12,11 @@ const CENAS := {
 }
 const CENA_DO_INIMIGO := preload("res://scenes/inimigos/inimigo.tscn")
 const CENA_DO_ITEM := preload("res://scenes/itens/item_de_poder.tscn")
+const CENA_DA_PENA := preload("res://scenes/itens/pena_solta.tscn")
 
 var _sorteio := RandomNumberGenerator.new()
 var _fases: Dictionary
-var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0}
+var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0}
 
 
 func _ready() -> void:
@@ -53,5 +54,7 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 			no = CENA_DO_ITEM.instantiate()
 			var tipos := Ajustes.DURACAO_DOS_PODERES.keys()
 			no.tipo = tipos[_sorteio.randi_range(0, tipos.size() - 1)]
+		"penas":
+			no = CENA_DA_PENA.instantiate()
 	no.position = Vector3(coisa["x"], coisa["y"], 0.0)
 	add_child(no)

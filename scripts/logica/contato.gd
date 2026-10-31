@@ -1,7 +1,8 @@
 class_name Contato
 extends RefCounted
-## O que acontece quando um inimigo encosta em Ícaro (G-018). Guarda o tempo de
-## invulnerabilidade (Ícaro piscando) depois de um dano. Não há barra de vida.
+## O que acontece quando algo dá um golpe em Ícaro (G-018, G-026): um inimigo que encosta,
+## uma flecha inimiga, a luz do olhar do Sol. Guarda o tempo de invulnerabilidade (Ícaro
+## piscando) depois de um golpe; quem chama arranca a pena (Penas).
 
 enum Resultado { DANO, ABSORVIDO_PELO_ESCUDO, IGNORADO_INVULNERAVEL }
 
@@ -41,6 +42,13 @@ func inimigo_encostou(poderes: Poderes) -> Resultado:
 		return Resultado.IGNORADO_INVULNERAVEL
 	if poderes.usar_escudo():
 		return Resultado.ABSORVIDO_PELO_ESCUDO
+	return golpe_sem_escudo()
+
+
+## Um golpe que o poder escudo não segura (a luz do Sol): só a invulnerabilidade protege.
+func golpe_sem_escudo() -> Resultado:
+	if invulneravel():
+		return Resultado.IGNORADO_INVULNERAVEL
 	_restante = _tempo_invulneravel
 	_restante_sem_quique = _tempo_sem_quique
 	return Resultado.DANO

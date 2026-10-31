@@ -81,6 +81,16 @@ func teste_inimigos_e_itens_ficam_na_altura_da_sua_fase() -> void:
 func teste_cada_lista_sai_de_baixo_para_cima() -> void:
 	# O gerador cria na ordem das listas e para no primeiro item acima da tela.
 	var fases := _montar(13)
-	for lista in ["plataformas", "inimigos", "itens"]:
+	for lista in ["plataformas", "inimigos", "itens", "penas"]:
 		for i in range(1, fases[lista].size()):
 			verdadeiro(fases[lista][i]["y"] >= fases[lista][i - 1]["y"], "%s em ordem no item %d" % [lista, i])
+
+
+func teste_creta_tem_penas_soltas_na_altura_da_fase() -> void:
+	var em_creta := 0
+	for semente in 10:
+		for pena in _montar(semente)["penas"]:
+			verdadeiro(pena["y"] >= pena["fase"] * 270.0 and pena["y"] <= (pena["fase"] + 1) * 270.0, "pena %s" % pena)
+			if pena["fase"] == 0:
+				em_creta += 1
+	verdadeiro(em_creta > 10, "%d penas soltas em Creta em 10 partidas" % em_creta)

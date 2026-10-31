@@ -7,7 +7,7 @@ extends Node
 
 const PASTA := "res://assets/audio/"
 const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano",
-	"pula_pula", "acerto", "recorde", "clique"]
+	"pula_pula", "acerto", "recorde", "clique", "pena_reposta", "queda"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 
