@@ -63,10 +63,19 @@ const ALTURA_DO_ESCUDO_DE_BRONZE := 2.4  ## metros acima dos pés de Ícaro
 const LARGURA_DO_ESCUDO_DE_BRONZE := 1.8
 
 # --- Guardas de Minos (Creta): arqueiros parados que só veem Ícaro na luz ------------------
+## Meta (G-027): parado na luz, à vista de um guarda, Ícaro leva uma flechada em uns 2 a 3 s;
+## quem se mexe ou usa a sombra escapa. Inimigos por altura: tabela em docs/REWORK.md.
 const CHANCE_DE_GUARDA := 0.6            ## cada lugar de guarda de um pedaço de Creta recebe um guarda
 const ALCANCE_DO_GUARDA := 14.0          ## metros: mais longe que isto, o guarda não enxerga
-const TEMPO_DE_MIRA := 0.9               ## a flecha é anunciada (linha vermelha) por este tempo antes do disparo
+const TEMPO_DE_MIRA := 1.6               ## segundos vendo Ícaro, com a linha vermelha, antes do disparo
+const MEMORIA_DA_MIRA := 0.4             ## sem ver Ícaro por menos que isto, a mira só pausa; por mais, cancela
 const RECARGA_DO_GUARDA := 2.2           ## segundos entre um disparo e a próxima mira
+const ALTURA_DA_MIRA_DO_GUARDA := 1.15   ## metros acima dos pés de Ícaro (o peito) aonde o guarda mira
+const FOLGA_DA_FLECHA_INIMIGA := 0.12    ## a visão do guarda conta esta espessura da flecha (não raspa em quina)
+const FLECHAS_DO_GUARDA := 1             ## flechas de Ícaro para derrubar
+const FLECHAS_DO_GUARDA_COM_ESCUDO := 2  ## e o escudo bloqueia a que vem de frente
+const ANGULO_DO_ESCUDO := 45.0           ## graus acima da horizontal até onde o escudo bloqueia; de mais alto, passa
+const TEMPO_DO_PISCAR_DO_INIMIGO := 0.3  ## o inimigo pisca a cada flechada
 const VELOCIDADE_DA_FLECHA_INIMIGA := 13.0
 const DURACAO_DA_FLECHA_INIMIGA := 2.0
 

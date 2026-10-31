@@ -146,3 +146,17 @@ func teste_creta_tem_guardas_em_cima_de_plataformas_e_nao_tem_o_inimigo_generico
 		for inimigo in fases["inimigos"]:
 			verdadeiro(inimigo["fase"] > 0, "inimigo genérico fora de Creta: %s" % inimigo)
 	verdadeiro(guardas >= 20, "%d guardas em 20 partidas" % guardas)
+
+
+func teste_os_guardas_da_segunda_metade_de_creta_tem_escudo() -> void:
+	# 9 pedaços de 30 m: Creta vai de 0 a 270 m; a segunda metade começa em 135 m.
+	var com_escudo := 0
+	var sem_escudo := 0
+	for semente in 20:
+		for guarda in _montar(semente)["guardas"]:
+			igual(guarda["escudo"], guarda["y"] >= 135.0, "guarda em %.1f m" % guarda["y"])
+			if guarda["escudo"]:
+				com_escudo += 1
+			else:
+				sem_escudo += 1
+	verdadeiro(com_escudo > 0 and sem_escudo > 0, "%d com escudo e %d sem, em 20 partidas" % [com_escudo, sem_escudo])

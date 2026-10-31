@@ -79,6 +79,7 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 			no = CENA_DO_ALTAR.instantiate()
 		"guardas":
 			no = CENA_DO_GUARDA.instantiate()
+			no.com_escudo = coisa.get("escudo", false)
 		"colunas":
 			no = CENA_DA_COLUNA.instantiate()
 			no.position = Vector3(coisa["x"] + Ajustes.LADO_DO_SOL * Ajustes.DESLOCAMENTO_DA_COLUNA, coisa["y"], COLUNA_ATRAS)

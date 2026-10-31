@@ -34,3 +34,13 @@ func teste_linha_de_visao_so_corta_o_que_esta_entre_os_dois() -> void:
 	verdadeiro(Sombra.visao_bloqueada(Vector3(0.0, 5.0, 0.0), Vector3(0.0, 0.0, 0.0), [plataforma]), "plataforma no meio")
 	# Guarda em (0; 1,5), Ícaro em (0; 0): a plataforma está acima dos dois.
 	verdadeiro(not Sombra.visao_bloqueada(Vector3(0.0, 1.5, 0.0), Vector3(0.0, 0.0, 0.0), [plataforma]), "plataforma além do guarda")
+
+
+func teste_a_visao_do_guarda_conta_a_espessura_da_flecha() -> void:
+	# O caso medido na sonda (pedaço "oliveiras"): a linha do olho do guarda até Ícaro passa 0,03 m
+	# acima da quina da plataforma onde Ícaro está, e a flecha, que tem espessura, parava ali.
+	var plataforma := AABB(Vector3(-5.5, 20.1, -3.0), Vector3(3.0, 0.4, 4.0))
+	var olho := Vector3(-8.0, 19.25, 0.0)
+	var icaro := Vector3(-4.0, 21.3, 0.0)
+	verdadeiro(not Sombra.visao_bloqueada(olho, icaro, [plataforma]), "raio fino passa")
+	verdadeiro(Sombra.visao_bloqueada(olho, icaro, [plataforma], 0.12), "com a espessura da flecha, não passa")

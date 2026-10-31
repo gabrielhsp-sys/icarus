@@ -39,8 +39,8 @@ func _physics_process(delta: float) -> void:
 	_encostado = icaro != null
 
 
-## Atingido por uma flecha: morre (G-008).
-func atingido() -> void:
+## Atingido por uma flecha (na direção `_direcao`): morre (G-008).
+func atingido(_direcao := Vector3.ZERO) -> void:
 	Sons.tocar("acerto")
 	if Ajustes.ESTOURO_DO_INIMIGO:
 		Efeitos.estouro(global_position, COR_DO_ESTOURO, 30, 6.0)

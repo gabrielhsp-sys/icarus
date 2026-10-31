@@ -19,8 +19,9 @@ extends RefCounted
 ##   "baus": [{"x", "y", "fase"}, ...]: Ajustes.BAUS_EM_CRETA baús, em pedaços diferentes de
 ##                  Creta, sorteados entre os lugares de baú dos pedaços
 ##   "altares": [{"x", "y", "fase"}]: um altar de bênçãos na entrada do pedaço do meio de Creta
-##   "guardas": [{"x", "y", "fase"}, ...]: guardas de Minos no topo de plataformas; cada lugar
-##                  recebe um guarda com Ajustes.CHANCE_DE_GUARDA
+##   "guardas": [{"x", "y", "fase", "escudo"}, ...]: guardas de Minos no topo de plataformas; cada
+##                  lugar recebe um guarda com Ajustes.CHANCE_DE_GUARDA; na segunda metade da fase,
+##                  com escudo (G-027)
 ##   "altura": altura do céu
 static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
 	var sequencia := []
@@ -54,7 +55,10 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 			for indice in pedaco.get("guardas", []):
 				if sorteio.randf() < Ajustes.CHANCE_DE_GUARDA:
 					var do_guarda: Array = pedaco["plataformas"][indice]
-					guardas.append({"x": do_guarda[1] * lado, "y": base + do_guarda[2], "fase": fase})
+					var y_do_guarda: float = base + do_guarda[2]
+					# G-027: na segunda metade de Creta, guardas com escudo.
+					var metade := (fase + 0.5) * pedacos_por_fase * Pedacos.ALTURA
+					guardas.append({"x": do_guarda[1] * lado, "y": y_do_guarda, "fase": fase, "escudo": y_do_guarda >= metade})
 			for indice in pedaco.get("colunas", []):
 				var embaixo: Array = pedaco["plataformas"][indice]
 				colunas.append({"x": embaixo[1] * lado, "y": base + embaixo[2], "fase": fase})

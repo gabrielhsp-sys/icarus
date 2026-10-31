@@ -185,6 +185,12 @@ func centro() -> Vector3:
 	return global_position + Vector3(0.0, 0.8, 0.0)
 
 
+## Onde o guarda mira (G-027): o peito, mais alto que o meio do corpo, para a flecha não raspar
+## na quina da plataforma em que Ícaro está.
+func peito() -> Vector3:
+	return global_position + Vector3(0.0, Ajustes.ALTURA_DA_MIRA_DO_GUARDA, 0.0)
+
+
 ## Durante o olhar do Sol, o sol pequeno sobre a cabeça diz que Ícaro está na luz.
 func mostrar_exposicao(exposto: bool) -> void:
 	_exposto.visible = exposto and Ajustes.ICONE_DE_EXPOSTO

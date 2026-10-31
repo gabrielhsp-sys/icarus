@@ -29,6 +29,35 @@ height = 1.0
 radial_segments = 6
 rings = 1
 
+[sub_resource type="StandardMaterial3D" id="bronze"]
+albedo_color = Color(0.72, 0.48, 0.18, 1)
+metallic = 0.6
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="malha_do_escudo"]
+material = SubResource("bronze")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.07
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="cor_do_fundo_da_barra"]
+shading_mode = 0
+albedo_color = Color(0.09, 0.05, 0.04, 1)
+
+[sub_resource type="QuadMesh" id="malha_do_fundo_da_barra"]
+material = SubResource("cor_do_fundo_da_barra")
+size = Vector2(0.9, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="cor_da_barra"]
+shading_mode = 0
+albedo_color = Color(0.85, 0.2, 0.12, 1)
+
+[sub_resource type="QuadMesh" id="malha_da_barra"]
+material = SubResource("cor_da_barra")
+size = Vector2(0.8, 0.09)
+
 [node name="Guarda" type="Area3D"]
 collision_layer = 4
 collision_mask = 0
@@ -55,3 +84,22 @@ visible = false
 material_override = SubResource("cor_da_mira")
 cast_shadow = 0
 mesh = SubResource("malha_da_mira")
+
+[node name="Escudo" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.05, 0.85, 0.55)
+visible = false
+cast_shadow = 0
+mesh = SubResource("malha_do_escudo")
+
+[node name="Barra" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0.3)
+visible = false
+
+[node name="Fundo" type="MeshInstance3D" parent="Barra"]
+cast_shadow = 0
+mesh = SubResource("malha_do_fundo_da_barra")
+
+[node name="Cheio" type="MeshInstance3D" parent="Barra"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+cast_shadow = 0
+mesh = SubResource("malha_da_barra")

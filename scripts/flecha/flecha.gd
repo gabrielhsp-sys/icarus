@@ -1,6 +1,7 @@
 class_name Flecha
 extends Area3D
-## Flecha disparada por Ícaro. Anda em linha reta; o inimigo atingido morre (G-008).
+## Flecha disparada por Ícaro. Anda em linha reta; o inimigo atingido perde uma flecha de vida
+## (G-008, G-027) ou, com escudo, bloqueia a que vem de frente.
 
 var _direcao := Vector3.UP
 var _vida := 0.0
@@ -29,7 +30,7 @@ func _ao_tocar(area: Area3D) -> void:
 	if area.is_in_group(Inimigo.GRUPO):
 		if Partida.bencaos.tem(Bencaos.Deus.ZEUS):
 			_raio_de_zeus(area)
-		area.atingido()
+		area.atingido(_direcao)
 		queue_free()
 
 

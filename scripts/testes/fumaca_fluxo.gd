@@ -267,6 +267,26 @@ func _rodar() -> void:
 	no_guarda.lancar(guarda.global_position + Vector3(-2.0, 0.9, 0.0), Vector3.RIGHT)
 	await create_timer(0.4).timeout
 	confere(not is_instance_valid(guarda), "a flecha de Ícaro mata o guarda")
+
+	# Guarda com escudo (G-027): bloqueia a flecha de frente; por trás, aguenta 2, com barrinha.
+	_tirar_inimigos_sorteados(jogo)
+	var blindado: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
+	blindado.com_escudo = true
+	jogo.add_child(blindado)
+	blindado.global_position = icaro.global_position + Vector3(5.0, 0.0, 0.0)
+	await physics_frame
+	await physics_frame
+	confere(blindado.get_node("Barra").visible and blindado.get_node("Visual/Escudo").visible, "o guarda com escudo mostra o escudo e a barrinha de vida")
+	blindado.atingido(Vector3.RIGHT)   # Ícaro à esquerda, o guarda virado para ele: de frente
+	confere(blindado.vida.restante() == 2, "o escudo bloqueia a flecha que vem de frente")
+	blindado.atingido(Vector3.LEFT)    # por trás
+	confere(is_instance_valid(blindado) and blindado.vida.restante() == 1 and blindado.get_node("Barra/Cheio").scale.x < 0.6,
+		"por trás, a flecha tira vida e a barrinha diminui")
+	await physics_frame
+	confere(not blindado.get_node("Visual").visible or blindado._piscando > 0.0, "o guarda pisca com a flechada")
+	blindado.atingido(Vector3.LEFT)
+	await physics_frame
+	confere(not is_instance_valid(blindado), "a segunda flecha por trás derruba o guarda com escudo")
 	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
 	partida.repor_pena()
 
