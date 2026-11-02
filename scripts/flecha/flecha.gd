@@ -1,7 +1,10 @@
 class_name Flecha
 extends Area3D
 ## Flecha disparada por Ícaro. Anda em linha reta; o inimigo atingido perde uma flecha de vida
-## (G-008, G-027) ou, com escudo, bloqueia a que vem de frente.
+## (G-008, G-027) ou, com escudo, bloqueia a que vem de frente. Para no que é sólido (G-029, Solido).
+
+const PONTA := 0.4   ## do centro da flecha até a ponta
+const COR_DA_BATIDA := Color(1.0, 0.97, 0.9, 0.85)
 
 var _direcao := Vector3.UP
 var _vida := 0.0
@@ -21,7 +24,13 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	position += _direcao * Ajustes.VELOCIDADE_DA_FLECHA * delta
+	var passo := _direcao * Ajustes.VELOCIDADE_DA_FLECHA * delta
+	var batida: Variant = Solido.no_caminho(get_world_3d(), global_position, global_position + passo + _direcao * PONTA)
+	if batida != null:
+		Efeitos.poeira(batida, COR_DA_BATIDA)
+		queue_free()
+		return
+	position += passo
 	_vida += delta
 	if _vida > Ajustes.DURACAO_DA_FLECHA:
 		queue_free()

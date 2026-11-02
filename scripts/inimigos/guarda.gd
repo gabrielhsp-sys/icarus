@@ -51,6 +51,7 @@ func _ready() -> void:
 		torre.name = "Torre"
 		add_child(torre)
 		EstiloToon.aplicar(torre)
+		Solido.anexar(self, Vector2(0.0, -Ajustes.ALTURA_DA_TORRE / 2.0), Vector2(Ajustes.LARGURA_DA_TORRE, Ajustes.ALTURA_DA_TORRE))
 	if elite:
 		_visual.scale *= Ajustes.ESCALA_DA_ELITE
 		EstiloToon.aplicar(_visual, InimigoVoador.COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO * 2.5)
@@ -111,6 +112,8 @@ func enxerga() -> bool:
 	if olho.distance_to(alvo) > _alcance():
 		return false
 	if _isca() == null and (_icaro.caido or _luz.na_sombra(_icaro.centro())):
+		return false
+	if Solido.no_caminho(get_world_3d(), olho, alvo) != null:   # a torre não faz sombra, mas para a flecha
 		return false
 	return not Sombra.visao_bloqueada(olho, alvo, FazSombra.caixas(get_tree()), Ajustes.FOLGA_DA_FLECHA_INIMIGA)
 

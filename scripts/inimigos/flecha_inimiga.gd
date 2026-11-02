@@ -1,7 +1,9 @@
 class_name FlechaInimiga
 extends Area3D
-## Flecha de um guarda de Minos (e a bola de fogo do espírito de fogo, G-028): reta; em Ícaro é um golpe (o poder escudo absorve); numa
-## plataforma, para e some.
+## Flecha de um guarda de Minos (e a bola de fogo do espírito de fogo, G-028): reta; em Ícaro é um
+## golpe (o poder escudo absorve); no que é sólido (G-029, Solido), para e some.
+
+const PONTA := 0.35   ## do centro da flecha até a ponta
 
 var velocidade := Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA   ## a bola de fogo do espírito é mais lenta
 var _direcao := Vector3.RIGHT
@@ -20,7 +22,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	position += _direcao * velocidade * delta
+	var passo := _direcao * velocidade * delta
+	if Solido.no_caminho(get_world_3d(), global_position, global_position + passo + _direcao * PONTA) != null:
+		queue_free()
+		return
+	position += passo
 	_vida += delta
 	if _vida > Ajustes.DURACAO_DA_FLECHA_INIMIGA:
 		queue_free()
@@ -29,7 +35,5 @@ func _physics_process(delta: float) -> void:
 func _ao_tocar(corpo: Node3D) -> void:
 	if corpo is Icaro:
 		corpo.inimigo_encostou()
-	elif not corpo is Plataforma:
-		return
-	set_deferred("monitoring", false)
-	queue_free()
+		set_deferred("monitoring", false)
+		queue_free()

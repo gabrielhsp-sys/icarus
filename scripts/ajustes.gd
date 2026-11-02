@@ -130,6 +130,8 @@ const CHANCE_DE_ELITE_POR_FASE := [0.0, 0.08, 0.12, 0.16, 0.2]
 const ESCALA_DA_ELITE := 1.2               ## a elite é um pouco maior, além da borda dourada
 ## Guarda em torre (Cidade): atira de mais longe.
 const ALCANCE_DO_GUARDA_EM_TORRE := 20.0
+const ALTURA_DA_TORRE := 7.1               ## do alto (onde o guarda fica) até a base; sólida para as flechas (G-029)
+const LARGURA_DA_TORRE := 1.3
 ## Voadores: todo ataque é anunciado (a linha vermelha) por este tempo antes de acertar.
 const TEMPO_DO_AVISO_DOS_VOADORES := 0.9
 const RECARGA_DOS_VOADORES := 2.6          ## segundos entre um ataque e o próximo aviso

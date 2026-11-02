@@ -71,6 +71,11 @@ func _rodar() -> void:
 	# Parado, Ícaro é alvo fácil dos guardas sorteados: o teste os tira antes das etapas de movimento.
 	await create_timer(1.0).timeout
 	_tirar_inimigos_sorteados(jogo)
+	if "combate" in OS.get_cmdline_user_args():   # só as etapas de combate, para testar mais rápido
+		await _combate(jogo, icaro, partida)
+		print("\n%s" % ("fumaça ok" if _falhas == 0 else "%d etapa(s) falharam" % _falhas))
+		quit(0 if _falhas == 0 else 1)
+		return
 	var tutorial: Node = jogo.get_node("Hud/Tutorial")
 	confere(tutorial.licao_atual == "andar" and tutorial.mostrando(), "o tutorial começa ensinando a andar (A e D)")
 	confere(icaro.is_on_floor() and partida.placar.altura_maxima() < 0.5, "sem o Espaço, Ícaro fica parado na plataforma")
@@ -172,10 +177,11 @@ func _rodar() -> void:
 	piso.queue_free()
 	icaro.position.x = 0.0
 
-	var inimigo := _novo_inimigo(jogo, icaro.global_position + Vector3(4.0, 0.0, 0.0))
+	# Na altura da saída da flecha: saindo dos pés, ela começaria dentro do piso e pararia ali (G-029).
+	var inimigo := _novo_inimigo(jogo, icaro.global_position + Vector3(4.0, 1.1, 0.0))
 	var flecha: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
 	jogo.add_child(flecha)
-	flecha.lancar(icaro.global_position, Vector3.RIGHT)
+	flecha.lancar(icaro.global_position + Vector3(0.0, 1.1, 0.0), Vector3.RIGHT)
 	await create_timer(0.5).timeout
 	confere(not is_instance_valid(inimigo), "a flecha mata o inimigo atingido")
 
@@ -853,6 +859,85 @@ func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	partida.penas = Penas.new(Ajustes.PENAS_NO_COMECO)
 	partida.fio = FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 	await _em_pe(jogo, icaro)
+
+
+## G-029: o combate. Flechas param no que é sólido.
+func _combate(jogo: Node, icaro: Node3D, partida: Node) -> void:
+	await _flechas_param_no_solido(jogo, icaro, partida)
+
+
+func _guarda_em(jogo: Node, posicao: Vector3, tipo := "guarda") -> Node3D:
+	var guarda: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
+	guarda.tipo = tipo
+	jogo.add_child(guarda)
+	guarda.global_position = posicao
+	return guarda
+
+
+func _flecha_de_icaro(jogo: Node, saida: Vector3, direcao: Vector3) -> Node3D:
+	var flecha: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
+	jogo.add_child(flecha)
+	flecha.lancar(saida, direcao)
+	return flecha
+
+
+## Tudo longe de Ícaro (x = 40 em diante), para ele não ser alvo de nada.
+func _flechas_param_no_solido(jogo: Node, icaro: Node3D, partida: Node) -> void:
+	_tirar_inimigos_sorteados(jogo)
+	var lugar := Vector3(40.0, icaro.global_position.y + 30.0, 0.0)
+	# Plataforma: de baixo não acerta quem está em cima; por cima dela, acerta.
+	var piso: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(piso)
+	piso.global_position = lugar
+	var em_cima := _guarda_em(jogo, lugar)
+	await physics_frame
+	var vida_cheia: int = em_cima.vida.restante()
+	var por_baixo := _flecha_de_icaro(jogo, lugar + Vector3(0.0, -2.5, 0.0), Vector3.UP)
+	await create_timer(0.5).timeout
+	confere(is_instance_valid(em_cima) and em_cima.vida.restante() == vida_cheia, "a flecha de baixo não acerta o guarda em cima da plataforma")
+	confere(not is_instance_valid(por_baixo), "e para na plataforma")
+	_flecha_de_icaro(jogo, lugar + Vector3(-3.0, 0.9, 0.0), Vector3.RIGHT)
+	await create_timer(0.3).timeout
+	confere(not is_instance_valid(em_cima) or em_cima.vida.restante() < vida_cheia, "por cima da plataforma, a flecha acerta o guarda")
+	if is_instance_valid(em_cima):
+		em_cima.queue_free()
+	piso.queue_free()
+	await physics_frame
+	# Coluna: um pouco atrás do plano do jogo, mas a flecha de Ícaro e a do inimigo param nela.
+	lugar += Vector3(0.0, 10.0, 0.0)
+	var coluna: Node3D = load("res://scenes/cenario/coluna.tscn").instantiate()
+	coluna.position = lugar + Vector3(0.0, 0.0, -0.8)
+	jogo.add_child(coluna)
+	var atras_da_coluna := _guarda_em(jogo, lugar + Vector3(2.0, 0.0, 0.0))
+	await physics_frame
+	await physics_frame
+	vida_cheia = atras_da_coluna.vida.restante()
+	var na_coluna := _flecha_de_icaro(jogo, lugar + Vector3(-3.0, 0.9, 0.0), Vector3.RIGHT)
+	await create_timer(0.4).timeout
+	confere(is_instance_valid(atras_da_coluna) and atras_da_coluna.vida.restante() == vida_cheia and not is_instance_valid(na_coluna), "a flecha de Ícaro para na coluna")
+	if is_instance_valid(atras_da_coluna):
+		atras_da_coluna.queue_free()
+	var inimiga: Node3D = load("res://scenes/inimigos/flecha_inimiga.tscn").instantiate()
+	jogo.add_child(inimiga)
+	inimiga.lancar(lugar + Vector3(3.0, 0.9, 0.0), Vector3.LEFT)
+	await create_timer(0.3 * Ajustes.VELOCIDADE_DA_FLECHA / Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA).timeout
+	confere(not is_instance_valid(inimiga), "a flecha do inimigo para na coluna")
+	coluna.queue_free()
+	await physics_frame
+	# Torre: o guarda fica no alto; a flecha que bate no corpo dela para ali.
+	lugar += Vector3(0.0, 10.0, 0.0)
+	var na_torre := _guarda_em(jogo, lugar, "guarda_em_torre")
+	var atras_da_torre := _guarda_em(jogo, lugar + Vector3(2.0, -3.0, 0.0))
+	await physics_frame
+	await physics_frame
+	vida_cheia = atras_da_torre.vida.restante()
+	var na_base := _flecha_de_icaro(jogo, lugar + Vector3(-3.0, -2.1, 0.0), Vector3.RIGHT)
+	await create_timer(0.4).timeout
+	confere(is_instance_valid(atras_da_torre) and atras_da_torre.vida.restante() == vida_cheia and not is_instance_valid(na_base), "a flecha de Ícaro para na torre")
+	na_torre.queue_free()
+	if is_instance_valid(atras_da_torre):
+		atras_da_torre.queue_free()
+	await physics_frame
 
 
 ## Compra tudo, seguido, apertando o botão de cada item (G-029): a lista é refeita a cada compra, e
