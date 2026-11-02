@@ -9,6 +9,7 @@ signal engenhoca_recebida(tipo: Engenhocas.Tipo, espaco: int)   ## o tutorial en
 signal engenhoca_usada(espaco: int)
 signal bencao_escolhida(deus: Bencaos.Deus)
 signal fio_usado
+signal dracmas_mudaram(total: int)   ## o HUD mostra; a loja de Hermes gasta (G-028)
 signal pausou                ## o menu de pausa abriu (o tutorial ensina o ESC)
 signal tutorial_refeito       ## o menu de pausa mandou refazer o tutorial
 
@@ -23,6 +24,8 @@ var fio := FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 var engenhocas := Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
 var bencaos := Bencaos.new()
 var em_andamento := false
+## Moeda da partida (G-028): inimigos derrubados dão dracmas; a loja de Hermes gasta.
+var dracmas := 0
 ## Menu de teste (F1, só debug): sem perder penas e sem morrer na queda.
 var invencivel := false
 ## Menu de teste: a próxima partida começa nesta fase (0 = Creta). Volta a 0 ao ser usada.
@@ -73,6 +76,7 @@ func nova_partida() -> void:
 	fio = FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 	engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
 	bencaos = Bencaos.new()
+	dracmas = 0
 	em_andamento = true
 
 
@@ -100,6 +104,22 @@ func arrancar_pena() -> bool:
 	penas.arrancar()
 	pena_perdida.emit()
 	return penas.acabaram()
+
+
+func ganhar_dracmas(quantas: int) -> void:
+	if not em_andamento:
+		return
+	dracmas += quantas
+	dracmas_mudaram.emit(dracmas)
+
+
+## Gasta, se tiver: devolve se gastou.
+func gastar_dracmas(quantas: int) -> bool:
+	if not em_andamento or dracmas < quantas:
+		return false
+	dracmas -= quantas
+	dracmas_mudaram.emit(dracmas)
+	return true
 
 
 ## Uma pena solta: repõe uma, se couber. Devolve se repôs.

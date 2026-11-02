@@ -6,14 +6,21 @@ extends Area3D
 ## linha vermelha (regras da mira em MiraDoGuarda). Encostar nele não dá golpe: o perigo é a
 ## flecha. Vida em VidaDoInimigo (G-027): o guarda cai com 1 flecha; o guarda com escudo, com 2,
 ## e o escudo bloqueia a que vem de frente; pisca a cada flechada e mostra a barrinha de vida.
+## Desde G-028: o guarda em torre (Cidade) fica no alto de uma torre na borda e atira de mais
+## longe; qualquer guarda pode sair de elite (borda dourada, maior, aguenta mais); derrubado, dá
+## dracmas; o boneco de cera (Alvo) atrai a mira.
 
 const CENA_DA_FLECHA := preload("res://scenes/inimigos/flecha_inimiga.tscn")
 const COR_DO_ESTOURO := Color(0.75, 0.15, 0.12)
 const COR_DO_BRONZE := Color(1.0, 0.75, 0.35, 0.95)
 const OLHO := Vector3(0.0, 1.35, 0.0)
 const Estado := MiraDoGuarda.Estado
+const CENA_DA_TORRE := preload("res://assets/models/subida/torre.glb")
 
 @export var com_escudo := false
+## "guarda", "guarda_com_escudo" ou "guarda_em_torre" (G-028); vazio = pelo com_escudo.
+var tipo := ""
+var elite := false
 
 var mira := MiraDoGuarda.new(Ajustes.TEMPO_DE_MIRA, Ajustes.RECARGA_DO_GUARDA, Ajustes.MEMORIA_DA_MIRA)
 var vida: VidaDoInimigo
@@ -33,10 +40,23 @@ var _piscando := 0.0
 
 func _ready() -> void:
 	add_to_group(Inimigo.GRUPO)
-	vida = VidaDoInimigo.new(Ajustes.FLECHAS_DO_GUARDA_COM_ESCUDO if com_escudo else Ajustes.FLECHAS_DO_GUARDA, com_escudo)
+	if tipo == "":
+		tipo = "guarda_com_escudo" if com_escudo else "guarda"
+	com_escudo = tipo == "guarda_com_escudo"
+	vida = TiposDeInimigo.vida(tipo, elite)
 	_escudo.visible = com_escudo
 	_barra.visible = vida.mostra_barra()
-	EstiloToon.aplicar(_visual)
+	if tipo == "guarda_em_torre":
+		var torre: Node3D = CENA_DA_TORRE.instantiate()
+		torre.name = "Torre"
+		add_child(torre)
+		EstiloToon.aplicar(torre)
+	if elite:
+		_visual.scale *= Ajustes.ESCALA_DA_ELITE
+		EstiloToon.aplicar(_visual, InimigoVoador.COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO * 2.5)
+		(_cheio as MeshInstance3D).material_override = _material_dourado()
+	else:
+		EstiloToon.aplicar(_visual)
 	_material_da_mira = _material_da_mira.duplicate()
 	_mira.material_override = _material_da_mira
 	_mira.visible = false
@@ -72,7 +92,7 @@ func _physics_process(delta: float) -> void:
 ## Vira para Ícaro. O guarda com escudo gira devagar (GIRO_DO_GUARDA_COM_ESCUDO): quem passa por
 ## ele e atira logo acerta as costas. O lado do escudo é para onde o modelo está virado agora.
 func _girar(delta: float) -> void:
-	var dx := _icaro.global_position.x - global_position.x
+	var dx := _alvo().x - global_position.x
 	var alvo := (PI / 2.0) * signf(dx) if absf(dx) > 0.05 else _visual.rotation.y
 	if com_escudo:
 		_visual.rotation.y = move_toward(_visual.rotation.y, alvo, Ajustes.GIRO_DO_GUARDA_COM_ESCUDO * delta)
@@ -81,15 +101,16 @@ func _girar(delta: float) -> void:
 	_virado = signf(sin(_visual.rotation.y))
 
 
-## Ícaro perto, na luz e sem nada que faça sombra no caminho da flecha até o peito dele.
+## Ícaro perto, na luz e sem nada que faça sombra no caminho da flecha até o peito dele (ou o
+## boneco de cera perto, na luz ou na sombra).
 func enxerga() -> bool:
-	if _icaro == null or _luz == null or _icaro.caido:
+	if _icaro == null or _luz == null:
 		return false
 	var olho := global_position + OLHO
-	var alvo := _icaro.peito()
-	if olho.distance_to(alvo) > Ajustes.ALCANCE_DO_GUARDA:
+	var alvo := _alvo()
+	if olho.distance_to(alvo) > _alcance():
 		return false
-	if _luz.na_sombra(_icaro.centro()):
+	if _isca() == null and (_icaro.caido or _luz.na_sombra(_icaro.centro())):
 		return false
 	return not Sombra.visao_bloqueada(olho, alvo, FazSombra.caixas(get_tree()), Ajustes.FOLGA_DA_FLECHA_INIMIGA)
 
@@ -107,6 +128,10 @@ func atingido(direcao := Vector3.ZERO) -> void:
 			_cheio.position.x = -0.4 * (1.0 - vida.fracao())
 		VidaDoInimigo.Resultado.DERRUBADO:
 			Sons.tocar("guarda")
+			var dracmas := TiposDeInimigo.dracmas(tipo, elite)
+			Partida.ganhar_dracmas(dracmas)
+			Sons.tocar("dracmas")
+			Efeitos.numero_flutuante(global_position + OLHO + Vector3(0.0, 0.6, 0.0), "+%d" % dracmas, InimigoVoador.COR_DO_OURO)
 			if Ajustes.ESTOURO_DO_INIMIGO:
 				Efeitos.estouro(global_position + OLHO, COR_DO_ESTOURO, 30, 6.0)
 				Efeitos.anel(global_position + OLHO, Color(1.0, 1.0, 1.0, 0.9), 2.0)
@@ -114,11 +139,32 @@ func atingido(direcao := Vector3.ZERO) -> void:
 			queue_free()
 
 
+func _alcance() -> float:
+	return Ajustes.ALCANCE_DO_GUARDA_EM_TORRE if tipo == "guarda_em_torre" else Ajustes.ALCANCE_DO_GUARDA
+
+
+func _isca() -> Node3D:
+	return Alvo.isca_perto(get_tree(), global_position, _alcance())
+
+
+## Para onde a mira vai: o boneco de cera perto ou o peito de Ícaro.
+func _alvo() -> Vector3:
+	var isca := _isca()
+	return isca.global_position + Vector3(0.0, 0.9, 0.0) if isca != null else _icaro.peito()
+
+
+func _material_dourado() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = InimigoVoador.COR_DO_OURO
+	return material
+
+
 func _atirar() -> void:
 	var saida := global_position + OLHO
 	var flecha: FlechaInimiga = CENA_DA_FLECHA.instantiate()
 	get_parent().add_child(flecha)
-	flecha.lancar(saida, (_icaro.peito() - saida).normalized())
+	flecha.lancar(saida, (_alvo() - saida).normalized())
 	Sons.tocar("flecha_inimiga")
 	_animacao.play("holding-right-shoot", 0.05)
 
@@ -137,7 +183,7 @@ func _mostrar_mira() -> void:
 	if not _mira.visible:
 		return
 	var de := global_position + OLHO
-	var ate := _icaro.peito()
+	var ate := _alvo()
 	var comprimento := de.distance_to(ate)
 	_mira.global_position = (de + ate) / 2.0
 	_mira.global_basis = Basis(Quaternion(Vector3.UP, (ate - de).normalized())).scaled(Vector3(1.0, comprimento, 1.0))

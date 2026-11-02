@@ -521,6 +521,7 @@ func _rodar() -> void:
 
 ## Põe Ícaro em pé numa plataforma fixa nova, parado, e devolve a plataforma.
 func _em_pe(jogo: Node, icaro: Node3D) -> Node3D:
+	await _esperar(func() -> bool: return icaro.contato.pode_quicar(), 1.0)   # logo depois de um golpe, atravessa
 	var piso: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
 	jogo.add_child(piso)
 	piso.global_position = Vector3(0.0, icaro.global_position.y - 0.6, 0.0)
@@ -597,6 +598,104 @@ func _fases_altas(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	confere(icaro.global_position.x > x_antes + 0.5, "a rajada arrasta Ícaro para o lado (%.1f m)" % (icaro.global_position.x - x_antes))
 	rajada.queue_free()
 	piso.queue_free()
+	piso = await _em_pe(jogo, icaro)
+	await _inimigos_das_fases_altas(jogo, icaro, partida, piso)
+
+
+func _novo_voador(jogo: Node, tipo: String, posicao: Vector3, elite := false) -> Node3D:
+	var voador: Node3D = load("res://scenes/inimigos/%s.tscn" % tipo).instantiate()
+	voador.elite = elite
+	jogo.add_child(voador)
+	voador.global_position = posicao
+	return voador
+
+
+func _flechar(inimigo: Node3D, vezes: int) -> void:
+	for i in vezes:
+		if is_instance_valid(inimigo):
+			inimigo.atingido(Vector3.RIGHT)
+	await process_frame   # o inimigo derrubado sai no fim do quadro
+
+
+func _inimigos_das_fases_altas(jogo: Node, icaro: Node3D, partida: Node, piso: Node3D) -> void:
+	var luz: Node = jogo.get_node("LuzESombra")
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	while partida.repor_pena():
+		pass
+	# Harpia: na sombra não ataca; na luz avisa (linha vermelha) e mergulha.
+	var abrigo: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(abrigo)
+	abrigo.global_position = icaro.centro() + luz.rumo_ao_sol() * 2.0
+	var harpia := _novo_voador(jogo, "harpia", icaro.global_position + Vector3(5.0, 2.0, 0.0))
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + 0.3).timeout
+	confere(harpia.ataque.estado == MiraDoGuarda.Estado.VIGIANDO and not harpia.atacando, "com Ícaro na sombra, a harpia não ataca")
+	abrigo.queue_free()
+	var penas_antes: int = partida.penas.atual()
+	await _esperar(func() -> bool: return harpia.ataque.estado == MiraDoGuarda.Estado.MIRANDO, 1.0)
+	await physics_frame
+	confere(harpia._linha.visible and not harpia.atacando and partida.penas.atual() == penas_antes,
+		"na luz, a harpia avisa com a linha vermelha antes de mergulhar")
+	await _esperar(func() -> bool: return partida.penas.atual() < penas_antes, Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + Ajustes.TEMPO_MAXIMO_DO_MERGULHO + 0.5)
+	confere(partida.penas.atual() < penas_antes, "o mergulho da harpia acerta Ícaro parado na luz")
+	piso.queue_free()
+	piso = await _em_pe(jogo, icaro)   # o golpe empurrou Ícaro para baixo do piso
+	var dracmas_antes: int = partida.dracmas
+	await _flechar(harpia, 2)
+	confere(is_instance_valid(harpia) and harpia.vida.restante() == 1 and harpia._barra.visible, "a harpia aguenta 3 flechas e mostra a barrinha")
+	await _flechar(harpia, 1)
+	confere(not is_instance_valid(harpia) and partida.dracmas > dracmas_antes, "a 3ª flecha derruba a harpia e dá dracmas (%d)" % (partida.dracmas - dracmas_antes))
+	# Elite: borda dourada, aguenta mais, mais dracmas.
+	var elite := _novo_voador(jogo, "harpia", icaro.global_position + Vector3(-6.0, 6.0, 0.0), true)
+	await physics_frame
+	confere(elite.vida.restante() > Ajustes.FLECHAS_POR_INIMIGO["harpia"] and elite._visual.scale.x > 1.05, "a harpia de elite é maior e aguenta mais (%d flechas)" % elite.vida.restante())
+	dracmas_antes = partida.dracmas
+	await _flechar(elite, elite.vida.restante())
+	confere(partida.dracmas - dracmas_antes == TiposDeInimigo.dracmas("harpia", true), "a elite dá mais dracmas (%d)" % (partida.dracmas - dracmas_antes))
+	# Grifo: na faixa de altura dele, avisa e investe na horizontal.
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	partida.repor_pena()
+	penas_antes = partida.penas.atual()
+	var grifo := _novo_voador(jogo, "grifo", Vector3(-8.0, icaro.global_position.y + 0.2, 0.0))
+	await _esperar(func() -> bool: return grifo.ataque.estado == MiraDoGuarda.Estado.MIRANDO, 1.0)
+	await physics_frame
+	confere(grifo._linha.visible and not grifo.atacando, "o grifo marca a faixa antes de investir")
+	await _esperar(func() -> bool: return partida.penas.atual() < penas_antes, Ajustes.TEMPO_DO_AVISO_DO_GRIFO + 2.0)
+	confere(partida.penas.atual() < penas_antes, "a investida do grifo acerta Ícaro na faixa")
+	piso.queue_free()
+	piso = await _em_pe(jogo, icaro)
+	await _flechar(grifo, 4)
+	confere(not is_instance_valid(grifo), "o grifo cai com 4 flechas")
+	# Espírito de fogo: na luz, carrega (aviso) e cospe bola de fogo.
+	var espirito := _novo_voador(jogo, "espirito_de_fogo", icaro.global_position + Vector3(6.0, 3.0, 0.0))
+	await _esperar(func() -> bool: return _contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + 1.0)
+	confere(_contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, "na luz, o espírito de fogo cospe uma bola de fogo depois do aviso")
+	await _flechar(espirito, 2)
+	confere(not is_instance_valid(espirito), "o espírito de fogo cai com 2 flechas")
+	# Fênix: 4 flechas, vira brasa e renasce uma vez com 2.
+	var fenix := _novo_voador(jogo, "fenix", icaro.global_position + Vector3(-7.0, 7.0, 0.0))
+	await physics_frame
+	await _flechar(fenix, 4)
+	confere(is_instance_valid(fenix) and fenix.renascendo(), "a 4ª flecha não derruba a fênix: ela vira brasa")
+	await _esperar(func() -> bool: return not fenix.renascendo(), Ajustes.TEMPO_DO_RENASCIMENTO_DA_FENIX + 0.5)
+	confere(is_instance_valid(fenix) and fenix.vida.restante() == 2, "a fênix renasce com 2")
+	await _flechar(fenix, 2)
+	confere(not is_instance_valid(fenix), "e cai de vez com mais 2")
+	# Guarda em torre: atira de mais longe que o guarda comum.
+	var torre: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
+	torre.tipo = "guarda_em_torre"
+	jogo.add_child(torre)
+	torre.global_position = icaro.global_position + Vector3(17.0, 0.0, 0.0)
+	var comum: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
+	jogo.add_child(comum)
+	comum.global_position = icaro.global_position + Vector3(-17.0, 0.0, 0.0)
+	await physics_frame
+	await physics_frame
+	confere(torre.get_node_or_null("Torre") != null and torre.enxerga() and not comum.enxerga() and torre.vida.restante() == 2,
+		"o guarda em torre (2 flechas) enxerga a 17 m; o comum, não")
+	torre.queue_free()
+	comum.queue_free()
+	piso.queue_free()
+	_tirar_inimigos_sorteados(jogo)
 	await _em_pe(jogo, icaro)
 
 
@@ -609,7 +708,7 @@ func confere(condicao: bool, descricao: String) -> void:
 func _tirar_inimigos_sorteados(jogo: Node) -> void:
 	for no in jogo.get_node("Plataformas").get_children():
 		var script: Script = no.get_script()
-		if script != null and script.resource_path in ["res://scripts/inimigos/inimigo.gd", "res://scripts/inimigos/guarda.gd"]:
+		if script != null and (script.resource_path in ["res://scripts/inimigos/inimigo.gd", "res://scripts/inimigos/guarda.gd"] or no.has_method("renascendo")):
 			no.free()
 
 

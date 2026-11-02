@@ -111,6 +111,32 @@ const DRACMAS_POR_INIMIGO := {
 const VIDA_DA_ELITE := 1.5
 const DRACMAS_DA_ELITE := 3
 const CHANCE_DE_ELITE_POR_FASE := [0.0, 0.08, 0.12, 0.16, 0.2]
+const ESCALA_DA_ELITE := 1.2               ## a elite é um pouco maior, além da borda dourada
+## Guarda em torre (Cidade): atira de mais longe.
+const ALCANCE_DO_GUARDA_EM_TORRE := 20.0
+## Voadores: todo ataque é anunciado (a linha vermelha) por este tempo antes de acertar.
+const TEMPO_DO_AVISO_DOS_VOADORES := 0.9
+const RECARGA_DOS_VOADORES := 2.6          ## segundos entre um ataque e o próximo aviso
+const ALCANCE_DOS_VOADORES := 12.0
+const VELOCIDADE_DE_VOLTA_DOS_VOADORES := 3.0
+const BATIDA_DAS_ASAS_DOS_VOADORES := 9.0  ## rad/s do bater de asas (dobra atacando)
+## Harpia (Subida): só ataca na luz; mergulha reto até o ponto marcado.
+const ALCANCE_DA_HARPIA := 11.0
+const VELOCIDADE_DO_MERGULHO := 13.0
+const TEMPO_MAXIMO_DO_MERGULHO := 1.3
+## Grifo (Nuvens): investe na horizontal quando Ícaro entra na faixa de altura dele.
+const FAIXA_DO_GRIFO := 2.2                ## metros acima e abaixo do grifo
+const ALCANCE_DO_GRIFO := 20.0
+const TEMPO_DO_AVISO_DO_GRIFO := 1.1
+const VELOCIDADE_DA_INVESTIDA := 15.0
+## Espírito de fogo (Céu): mais forte na luz (mais rápido e cospe bola de fogo).
+const ALCANCE_DO_ESPIRITO := 13.0
+const VELOCIDADE_DO_ESPIRITO_NA_LUZ := 2.2
+const VELOCIDADE_DO_ESPIRITO_NA_SOMBRA := 0.7
+const VELOCIDADE_DA_BOLA_DE_FOGO := 8.0
+## Fênix (Céu): mergulha como a harpia, na luz ou na sombra; renasce em brasa.
+const ALCANCE_DA_FENIX := 12.0
+const TEMPO_DO_RENASCIMENTO_DA_FENIX := 1.5
 
 # --- Bênçãos do Olimpo (docs/REWORK.md): um altar no meio de Creta, 1 entre 3 ------------
 const BENCAOS_NO_ALTAR := 3

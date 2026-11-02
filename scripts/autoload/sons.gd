@@ -17,7 +17,11 @@ const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano
 	"flecha_inimiga", "guarda", "tutorial", "pouso", "passo", "escudo_bloqueou",
 	# G-028: plataformas e obstáculos das fases altas
 	"coluna_rachando", "coluna_desmoronando", "nuvem_sumindo", "espinhos", "corrente_de_vento",
-	"rajada_aviso", "rajada"]
+	"rajada_aviso", "rajada",
+	# G-028: inimigos das fases altas e dracmas
+	"harpia_aviso", "harpia_ataque", "harpia_derrubado", "grifo_aviso", "grifo_ataque", "grifo_derrubado",
+	"espirito_de_fogo_aviso", "espirito_de_fogo_ataque", "espirito_de_fogo_derrubado",
+	"fenix_aviso", "fenix_ataque", "fenix_derrubado", "fenix_cinzas", "fenix_renasce", "dracmas"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 const BARRAMENTO_DA_MUSICA := "Musica"

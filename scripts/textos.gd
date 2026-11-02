@@ -112,6 +112,21 @@ const GALERIA_FONTE := "%s · %s"   ## autor · licença do candidato
 const GALERIA_SEM_FONTE := "?"
 ## Quando toca cada som (a galeria mostra ao lado do nome da ação).
 const QUANDO_TOCA := {
+	"harpia_aviso": "a harpia grita antes de mergulhar (aviso)",
+	"harpia_ataque": "a harpia mergulha",
+	"harpia_derrubado": "a harpia cai",
+	"grifo_aviso": "o grifo empina antes de investir (aviso)",
+	"grifo_ataque": "o grifo investe na horizontal",
+	"grifo_derrubado": "o grifo cai",
+	"espirito_de_fogo_aviso": "o espírito de fogo carrega a bola de fogo (aviso)",
+	"espirito_de_fogo_ataque": "o espírito de fogo cospe a bola de fogo",
+	"espirito_de_fogo_derrubado": "o espírito de fogo se apaga",
+	"fenix_aviso": "a fênix grita antes de mergulhar (aviso)",
+	"fenix_ataque": "a fênix mergulha",
+	"fenix_derrubado": "a fênix cai de vez",
+	"fenix_cinzas": "a fênix vira brasa (vai renascer)",
+	"fenix_renasce": "a fênix renasce",
+	"dracmas": "Ícaro ganha dracmas (inimigo derrubado)",
 	"coluna_rachando": "Ícaro pisa na coluna que desmorona (ela racha)",
 	"coluna_desmoronando": "a coluna que desmorona cai",
 	"nuvem_sumindo": "Ícaro pisa na nuvem que some",

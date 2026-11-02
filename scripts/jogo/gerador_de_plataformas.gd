@@ -15,13 +15,21 @@ const CENAS := {
 const CENA_DOS_ESPINHOS := preload("res://scenes/obstaculos/espinhos.tscn")
 const CENA_DA_CORRENTE := preload("res://scenes/obstaculos/corrente_de_vento.tscn")
 const CENA_DA_RAJADA := preload("res://scenes/obstaculos/rajada_lateral.tscn")
-const CENA_DO_INIMIGO := preload("res://scenes/inimigos/inimigo.tscn")
+## Inimigos por tipo (G-028; tabela em docs/REWORK.md). Os três guardas usam a mesma cena.
+const CENAS_DOS_INIMIGOS := {
+	"guarda": preload("res://scenes/inimigos/guarda.tscn"),
+	"guarda_com_escudo": preload("res://scenes/inimigos/guarda.tscn"),
+	"guarda_em_torre": preload("res://scenes/inimigos/guarda.tscn"),
+	"harpia": preload("res://scenes/inimigos/harpia.tscn"),
+	"grifo": preload("res://scenes/inimigos/grifo.tscn"),
+	"espirito_de_fogo": preload("res://scenes/inimigos/espirito_de_fogo.tscn"),
+	"fenix": preload("res://scenes/inimigos/fenix.tscn"),
+}
 const CENA_DO_ITEM := preload("res://scenes/itens/item_de_poder.tscn")
 const CENA_DA_PENA := preload("res://scenes/itens/pena_solta.tscn")
 const CENA_DA_COLUNA := preload("res://scenes/cenario/coluna.tscn")
 const CENA_DO_BAU := preload("res://scenes/itens/bau.tscn")
 const CENA_DO_ALTAR := preload("res://scenes/itens/altar.tscn")
-const CENA_DO_GUARDA := preload("res://scenes/inimigos/guarda.tscn")
 const LADO_DO_BAU := 0.8   ## do centro da plataforma, para o lado contrário ao da coluna
 const COLUNA_ATRAS := -0.6   ## z da coluna: atrás de Ícaro, que passa na frente
 
@@ -82,13 +90,9 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 				no.velocidade = Dificuldade.valor(
 					Ajustes.VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_COMECO, Ajustes.VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_FIM, fator)
 		"inimigos":
-			if coisa["tipo"] in ["guarda", "guarda_com_escudo"]:
-				no = CENA_DO_GUARDA.instantiate()
-				no.com_escudo = coisa["tipo"] == "guarda_com_escudo"
-			else:
-				no = CENA_DO_INIMIGO.instantiate()
-				no.velocidade = Dificuldade.valor(
-					Ajustes.VELOCIDADE_DO_INIMIGO_NO_COMECO, Ajustes.VELOCIDADE_DO_INIMIGO_NO_FIM, fator)
+			no = CENAS_DOS_INIMIGOS[coisa["tipo"]].instantiate()
+			no.tipo = coisa["tipo"]
+			no.elite = coisa["elite"]
 		"itens":
 			no = CENA_DO_ITEM.instantiate()
 			var tipos := Ajustes.DURACAO_DOS_PODERES.keys()

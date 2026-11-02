@@ -1,8 +1,9 @@
 class_name FlechaInimiga
 extends Area3D
-## Flecha de um guarda de Minos: reta; em Ícaro é um golpe (o poder escudo absorve); numa
+## Flecha de um guarda de Minos (e a bola de fogo do espírito de fogo, G-028): reta; em Ícaro é um golpe (o poder escudo absorve); numa
 ## plataforma, para e some.
 
+var velocidade := Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA   ## a bola de fogo do espírito é mais lenta
 var _direcao := Vector3.RIGHT
 var _vida := 0.0
 
@@ -19,7 +20,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	position += _direcao * Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA * delta
+	position += _direcao * velocidade * delta
 	_vida += delta
 	if _vida > Ajustes.DURACAO_DA_FLECHA_INIMIGA:
 		queue_free()
