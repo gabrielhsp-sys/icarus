@@ -480,6 +480,10 @@ func _rodar() -> void:
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
 	await _esperar_cena("Jogo")
 	current_scene.get_node("MenuDeTeste").alternar()
+	await process_frame
+	var painel_f1: Control = current_scene.get_node("MenuDeTeste")._painel
+	confere(Rect2(Vector2.ZERO, painel_f1.get_viewport_rect().size).encloses(painel_f1.get_global_rect()),
+		"o F1 cabe inteiro na tela (%s em %s)" % [painel_f1.get_global_rect(), painel_f1.get_viewport_rect().size])
 	current_scene.get_node("MenuDeTeste").ir_para_a_fase(2)
 	await create_timer(0.2).timeout
 	confere(await _esperar_cena("Jogo") and current_scene.get_node("Icaro").global_position.y > 2.0 * Ajustes.PEDACOS_POR_FASE * Pedacos.ALTURA - 1.0,

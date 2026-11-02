@@ -18,6 +18,9 @@ var _botao_medidas: Button
 var _medidas: Label
 var _galeria: GaleriaDeSons
 
+const LARGURA_DO_PAINEL := 860.0
+const MARGEM := 24.0
+
 
 func _ready() -> void:
 	layer = 6
@@ -119,54 +122,96 @@ func mostrar_sombra() -> void:
 	_botao_da_sombra.text = Textos.MENU_DE_TESTE_SOMBRA[1 if _depurando else 0]
 
 
+## Painel ancorado à direita, na altura da tela menos as margens: o título fica fixo e as
+## seções, em duas colunas, rolam quando não cabem (nada sai da tela, em 1920×1080 ou menor).
 func _montar() -> void:
 	_painel = PanelContainer.new()
-	_painel.position = Vector2(1360, 24)
+	_painel.anchor_left = 1.0
+	_painel.anchor_right = 1.0
+	_painel.anchor_top = 0.0
+	_painel.anchor_bottom = 1.0
+	_painel.offset_left = -LARGURA_DO_PAINEL - MARGEM
+	_painel.offset_right = -MARGEM
+	_painel.offset_top = MARGEM
+	_painel.offset_bottom = -MARGEM
 	var fundo := StyleBoxFlat.new()
 	fundo.bg_color = Color(0.09, 0.05, 0.04, 0.92)
 	fundo.border_color = PainelDeCeramica.TERRACOTA
 	fundo.set_border_width_all(4)
 	fundo.set_content_margin_all(20)
 	_painel.add_theme_stylebox_override("panel", fundo)
-	add_child(_painel)
+	var raiz := Control.new()
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(raiz)
+	raiz.add_child(_painel)
 	var linhas := VBoxContainer.new()
-	linhas.add_theme_constant_override("separation", 4)
+	linhas.add_theme_constant_override("separation", 10)
 	_painel.add_child(linhas)
 	var titulo := Label.new()
 	titulo.text = Textos.MENU_DE_TESTE
-	titulo.add_theme_font_size_override("font_size", 40)
+	titulo.add_theme_font_size_override("font_size", 36)
 	titulo.add_theme_color_override("font_color", PainelDeCeramica.CREME)
 	linhas.add_child(titulo)
+	var rolagem := ScrollContainer.new()
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	linhas.add_child(rolagem)
+	var colunas := HBoxContainer.new()
+	colunas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colunas.add_theme_constant_override("separation", 16)
+	rolagem.add_child(colunas)
+	var esquerda := _coluna(colunas)
+	var direita := _coluna(colunas)
+	_montar_colunas(esquerda, direita)
+
+
+## O que vai em cada coluna: à esquerda, o que Ícaro ganha; à direita, onde ele está e o mundo.
+func _montar_colunas(esquerda: VBoxContainer, direita: VBoxContainer) -> void:
+	_secao(esquerda, Textos.MENU_DE_TESTE_SECOES[0])
 	for deus in Bencaos.Deus.values():
-		_botao(linhas, Textos.MENU_DE_TESTE_BENCAO % Textos.DEUSES[deus], dar_bencao.bind(deus))
+		_botao(esquerda, Textos.MENU_DE_TESTE_BENCAO % Textos.DEUSES[deus], dar_bencao.bind(deus))
+	_secao(esquerda, Textos.MENU_DE_TESTE_SECOES[1])
 	for tipo in [Engenhocas.Tipo.GANCHO, Engenhocas.Tipo.ESCUDO_DE_BRONZE]:
-		_botao(linhas, Textos.MENU_DE_TESTE_ENGENHOCA % Textos.NOMES_DAS_ENGENHOCAS[tipo], dar_engenhoca.bind(tipo))
-	_botao(linhas, Textos.MENU_DE_TESTE_PENAS, repor_penas)
-	_botao(linhas, Textos.MENU_DE_TESTE_OLHAR, forcar_olhar)
-	_botao_da_sombra = _botao(linhas, Textos.MENU_DE_TESTE_SOMBRA[0], mostrar_sombra)
-	var fases := HBoxContainer.new()
-	linhas.add_child(fases)
-	var rotulo := Label.new()
-	rotulo.text = Textos.MENU_DE_TESTE_FASES
-	rotulo.add_theme_font_size_override("font_size", 26)
-	rotulo.add_theme_color_override("font_color", PainelDeCeramica.CREME)
-	fases.add_child(rotulo)
+		_botao(esquerda, Textos.MENU_DE_TESTE_ENGENHOCA % Textos.NOMES_DAS_ENGENHOCAS[tipo], dar_engenhoca.bind(tipo))
+	_botao(esquerda, Textos.MENU_DE_TESTE_PENAS, repor_penas)
+	_secao(direita, Textos.MENU_DE_TESTE_SECOES[2])
+	var fases := HFlowContainer.new()
+	direita.add_child(fases)
 	for fase in Cenarios.NOMES.size():
 		_botao(fases, str(fase + 1), ir_para_a_fase.bind(fase)).tooltip_text = Cenarios.NOMES[fase]
-	_botao(linhas, Textos.MENU_DE_TESTE_FIM_DA_FASE, ir_para_o_fim_da_fase)
-	_botao_invencivel = _botao(linhas, Textos.MENU_DE_TESTE_INVENCIVEL[0], alternar_invencivel)
-	_botao_medidas = _botao(linhas, Textos.MENU_DE_TESTE_MOSTRAR_MEDIDAS[0], alternar_medidas)
-	_botao(linhas, Textos.MENU_DE_TESTE_GALERIA, abrir_galeria)
-	# Encostado na borda direita, inteiro na tela (a linha das fases alarga o painel).
-	_painel.reset_size()
-	_painel.position = Vector2(1920.0 - _painel.get_combined_minimum_size().x - 24.0, 24.0)
+	_botao(direita, Textos.MENU_DE_TESTE_FIM_DA_FASE, ir_para_o_fim_da_fase)
+	_botao_invencivel = _botao(direita, Textos.MENU_DE_TESTE_INVENCIVEL[0], alternar_invencivel)
+	_botao_medidas = _botao(direita, Textos.MENU_DE_TESTE_MOSTRAR_MEDIDAS[0], alternar_medidas)
+	_secao(direita, Textos.MENU_DE_TESTE_SECOES[3])
+	_botao(direita, Textos.MENU_DE_TESTE_OLHAR, forcar_olhar)
+	_botao_da_sombra = _botao(direita, Textos.MENU_DE_TESTE_SOMBRA[0], mostrar_sombra)
+	_botao(direita, Textos.MENU_DE_TESTE_GALERIA, abrir_galeria)
+
+
+func _coluna(onde: Container) -> VBoxContainer:
+	var coluna := VBoxContainer.new()
+	coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coluna.add_theme_constant_override("separation", 4)
+	onde.add_child(coluna)
+	return coluna
+
+
+func _secao(onde: Container, texto: String) -> void:
+	var rotulo := Label.new()
+	rotulo.text = texto
+	rotulo.add_theme_font_size_override("font_size", 24)
+	rotulo.add_theme_color_override("font_color", PainelDeCeramica.TERRACOTA.lightened(0.35))
+	onde.add_child(rotulo)
 
 
 func _botao(onde: Container, texto: String, acao: Callable) -> Button:
 	var botao := Button.new()
 	botao.text = texto
-	botao.add_theme_font_size_override("font_size", 25)
+	botao.add_theme_font_size_override("font_size", 22)
 	botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	botao.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	botao.tooltip_text = texto
 	botao.pressed.connect(func() -> void:
 		Sons.tocar("clique")
 		acao.call())
