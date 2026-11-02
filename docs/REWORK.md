@@ -265,6 +265,23 @@ antes de acertar, como a linha vermelha do guarda.
   resistente, mais dracmas; a chance sobe com a fase;
 - o espírito de fogo volta (resolve a pendência de G-027); a rajada virou obstáculo das Nuvens.
 
+### Teste com amigos — DECIDIDO (Gabriel), G-029
+
+Números *inicial, ajustar jogando*; onde esta seção difere da tabela acima, vale esta.
+
+- **Sólidos param flechas:** as de Ícaro e as dos inimigos param em plataformas, colunas e em
+  qualquer coisa sólida. Um inimigo em cima de uma plataforma não pode ser acertado por baixo dela.
+- **Vida** (flechas para derrubar): guarda 2; com escudo 3; em torre 3; harpia 4; grifo 5; espírito
+  de fogo 3; fênix 5, que renasce com 3. Elite: metade a mais.
+- **Visão:** ver Ícaro na luz e na linha de visão em até 0,2 s, com alcance maior. A sombra continua
+  escondendo.
+- **Ataque:** aviso de uns 0,6 s, com a linha vermelha. Flecha mais rápida, mirando onde Ícaro vai
+  estar. Parado na luz à vista de um guarda, leva uma flechada em uns 1 s; se mexendo ou na sombra,
+  dá para escapar.
+- **Dracmas** também em lugares arriscados dos pedaços, não só de inimigos.
+- **Build de teste:** um `.exe` de Windows, em release, sem o menu F1, com a versão no canto da tela
+  inicial, para os amigos dizerem de qual versão é o feedback.
+
 ### Inimigos por altura — G-027 (SUBSTITUÍDA (G-028))
 
 Os inimigos endurecem com a altura. Na etapa 1 só Creta é implementada.

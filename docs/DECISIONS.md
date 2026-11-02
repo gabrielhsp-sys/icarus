@@ -225,3 +225,32 @@ Cidade, Subida, Nuvens e Céu ainda não tinham conteúdo e Creta tinha guardas 
 | G-027, "rajadas e espíritos de fogo: se voltam é PENDENTE" | **respondida (G-028)** | o espírito de fogo volta no Céu; a rajada vira obstáculo das Nuvens (rajada lateral), não inimigo |
 | G-027, toque no ar bate as asas 0,12 s depois (proposta da etapa) | **SUBSTITUÍDA (G-028)** | a batida sai no quadro do aperto; o pouso é previsto |
 | G-016 sem limite de tempo | vale | a meta passa de 8 para 10 minutos; continua meta |
+
+## G-029 — Build de teste para os amigos, flechas param no sólido, inimigos mais difíceis
+
+Decidido por Gabriel em 2026-11-02, depois de testar a subida completa. Ele quer um `.exe` para os
+amigos jogarem e darem feedback. Detalhe em
+[`REWORK.md`](REWORK.md#teste-com-amigos--decidido-gabriel-g-029).
+
+- **Flechas param no que é sólido.** Atirar de baixo da plataforma e acertar o inimigo em cima é
+  roubado: as flechas de Ícaro e as dos inimigos param em plataformas, colunas e em qualquer coisa
+  sólida.
+- **Inimigos mais difíceis.** O relato: morrem fácil demais, demoram para enxergar e para atirar, o
+  jogador passa por eles rápido e às vezes fica parado na frente de um guarda sem ser visto nem
+  acertado. Metas: ver Ícaro na luz e na linha de visão em até 0,2 s (a sombra continua
+  escondendo); alcance de visão maior; aviso de ataque de uns 0,6 s, com a linha vermelha; flecha
+  mais rápida, mirando onde Ícaro vai estar; parado na luz à vista de um guarda, leva uma flechada
+  em uns 1 s; se mexendo ou na sombra, dá para escapar.
+- **Vida nova** (flechas para derrubar): guarda 2; com escudo 3; em torre 3; harpia 4; grifo 5;
+  espírito de fogo 3; fênix 5, que renasce com 3. Elite: metade a mais.
+- **Dracmas também em lugares arriscados dos pedaços**, não só de inimigos.
+- **Teste de fumaça que falha de verdade:** erro de script dentro de uma etapa dá código diferente
+  de 0.
+- **`.exe` de teste:** Windows Desktop, release, PCK embutido, sem console, sem o menu F1, com a
+  versão no canto da tela inicial, fora do repositório, num `.zip` com um `LEIAME.txt`.
+
+| Decisão | Situação | O que muda |
+|---|---|---|
+| G-027 e G-028, vida dos inimigos (guarda 1 a fênix 4) | **SUBSTITUÍDA (G-029)** | tabela nova em `REWORK.md` |
+| G-027, tempo de mira do guarda e flecha reta no ponto atual | **SUBSTITUÍDA (G-029)** | aviso mais curto; a flecha mira onde Ícaro vai estar |
+| G-028, todo ataque inimigo é anunciado | vale | o aviso encurta, a linha vermelha continua |
