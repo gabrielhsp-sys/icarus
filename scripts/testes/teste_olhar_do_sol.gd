@@ -61,3 +61,12 @@ func teste_forcar_comeca_o_aviso_na_hora() -> void:
 	igual(olhar.estado(), OlharDoSol.Estado.AVISO, "forçado")
 	olhar.avancar(1.6)
 	igual(olhar.estado(), OlharDoSol.Estado.EXPLOSAO, "explosão depois do aviso")
+
+
+
+func teste_o_olhar_fica_mais_frequente_a_cada_fase() -> void:
+	# REWORK.md (mecânica central e tabela de G-028). Os segundos são ajuste (Ajustes).
+	var intervalos: Array = Ajustes.INTERVALO_DO_OLHAR_POR_FASE
+	igual(intervalos.size(), 5, "um intervalo por fase")
+	for fase in range(1, 5):
+		verdadeiro(intervalos[fase] < intervalos[fase - 1], "fase %d (%.0f s) mais frequente que a %d (%.0f s)" % [fase, intervalos[fase], fase - 1, intervalos[fase - 1]])

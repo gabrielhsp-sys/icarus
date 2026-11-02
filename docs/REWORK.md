@@ -501,3 +501,34 @@ baixas). A regra de alcance está em `scripts/logica/alcance.gd`, com casos calc
 `teste_alcance.gd`. Desde a etapa 1, a regra dos pedaços (`Alcance.do_jogo`) não conta o dash nem o
 bater de asas; `com_ajudas()` mostra que eles só somam alcance (para baixo, a câmera conta o topo
 sem asas: quem bate as asas sobe mais e pode perder de vista a plataforma de baixo).
+
+### Ritmo da subida completa (G-028)
+
+Conta de 2026-11-02 sobre os pedaços de verdade (`scripts/logica/pedacos.gd`), com a mesma fórmula
+do G-027: por pulo, o voo até pousar na próxima (`(v + √(v² − 2·g·Δy)) / g`), mais 0,25 s no chão
+(o pula-pula lança na hora), mais 0,75 s por plataforma móvel. Acrescento os inimigos: 1,5 s por
+inimigo (atirar até derrubar, ou esperar o aviso passar), com a média da tabela por pedaço. Meta:
+uns 10 minutos até o céu, uns 2 por fase.
+
+| Fase | Pedaços desenhados | Só pulos (média por pedaço) | Inimigos por pedaço (média) | Total por pedaço |
+|---|---|---|---|---|
+| Creta | 5 | 17,9 s | 1,5 × 1,5 s = 2,2 s | 20,2 s |
+| Cidade | 6 | 17,6 s | 2 × 1,5 s = 3,0 s | 20,6 s |
+| Subida | 6 | 14,1 s | 2,5 × 1,5 s = 3,8 s | 17,8 s |
+| Nuvens | 6 | 15,4 s | 3 × 1,5 s = 4,5 s | 19,9 s |
+| Céu | 6 | 14,9 s | 3,5 × 1,5 s = 5,2 s | 20,1 s |
+
+| Pedaços por fase | Tempo até o céu | Por fase (Creta … Céu) |
+|---|---|---|
+| 5 | 493 s ≈ 8,2 min | 101 · 103 · 89 · 99 · 101 s |
+| **6 (escolhido)** | **591 s ≈ 9,9 min** | **121 · 123 · 107 · 119 · 121 s** |
+| 7 | 690 s ≈ 11,5 min | 141 · 144 · 125 · 139 · 141 s |
+
+Com 6 pedaços de 30 m por fase, a subida tem 900 m (antes, 750 m). O olhar do Sol (a cada 15, 12,
+10, 8 e 6 s, tabela de G-028) ainda custa uns 56 s se quem joga perde 1 s por olhar indo para a
+sombra: 9,9 min sem o Sol, uns 10,8 min com ele. Os pedaços das fases altas são mais rápidos de
+pular (plataformas menores e mais altas, mais pula-pula) e mais lentos de atravessar (mais
+inimigos), e o total por fase ficou parecido em todas.
+
+Números *inicial, ajustar jogando*: o tempo no chão e o custo por inimigo são estimativa, não
+medida de jogador. O altar de Creta fica na entrada do 4º pedaço (90 m).

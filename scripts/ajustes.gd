@@ -151,7 +151,7 @@ const ALTURA_DA_NUVEM_DE_POSEIDON := 2.2      ## metros acima do meio do corpo d
 
 # --- Luz e Sombra: o Sol e o olhar do Sol (G-026, docs/REWORK.md) --------------------
 ## Segundos calmos entre um olhar e o próximo, por fase (Creta … Céu): fica mais frequente.
-const INTERVALO_DO_OLHAR_POR_FASE := [15.0, 13.0, 11.0, 9.0, 7.0]
+const INTERVALO_DO_OLHAR_POR_FASE := [15.0, 12.0, 10.0, 8.0, 6.0]   ## G-028, tabela de REWORK.md
 const TEMPO_DO_AVISO_DO_OLHAR := 1.5      ## tela dourada e som crescente antes da explosão
 const TEMPO_DA_EXPLOSAO_DO_OLHAR := 1.0   ## durante a explosão, Ícaro na luz direta perde uma pena (uma vez por olhar)
 const ANGULO_DO_SOL := 25.0               ## graus da vertical: 0 = luz bem de cima; as sombras caem inclinadas
@@ -176,9 +176,9 @@ const PONTOS_POR_METRO := 10.0
 
 # --- Subida, fases e pedaços (docs/REWORK.md) ------------------------------------------
 ## Cada fase sorteia esta quantidade de pedaços (scripts/logica/pedacos.gd, 30 m cada).
-## 5 pedaços (G-027): uns 90 s por fase e 7,5 min até o céu, bem jogado com o pulo manual
-## (conta em REWORK.md, Ritmo medido). Antes, com o salto automático, 9 pedaços e 11,4 min.
-const PEDACOS_POR_FASE := 5
+## 6 pedaços (G-028): uns 2 min por fase e uns 10 min até o céu, bem jogado, contando os
+## inimigos (conta em REWORK.md, Ritmo da subida completa). Antes (G-027), 5 e 7,5 min.
+const PEDACOS_POR_FASE := 6
 const ALTURA_DO_CEU := 5 * PEDACOS_POR_FASE * Pedacos.ALTURA  ## 5 fases; chegar aqui leva à cutscene final
 const CHANCE_DE_ESPELHAR_O_PEDACO := 0.5     ## o pedaço sai com x → -x (o alcance não muda)
 ## G-028: quantos inimigos cada pedaço recebe, [mínimo, máximo], por fase (Creta … Céu), entre os
