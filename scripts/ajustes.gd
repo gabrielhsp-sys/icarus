@@ -5,6 +5,16 @@ extends RefCounted
 ## metros (1 unidade = 1 metro, G-015), tempos em segundos, velocidades em metros por segundo.
 ## As animações provisórias (plataforma quebrando, pula-pula, Ícaro piscando, cutscene) têm
 ## os números no próprio script, porque vão ser trocadas pela arte.
+##
+## BOTÕES DE DIFICULDADE (G-028). Meta: quem joga bem chega ao céu lá pela 3ª a 5ª partida.
+## Mexa primeiro, nesta ordem (o efeito de cada um em docs/REWORK.md, Dificuldade):
+##   INIMIGOS_POR_PEDACO            quantos inimigos cada pedaço recebe, por fase
+##   INTERVALO_DO_OLHAR_POR_FASE    de quanto em quanto tempo o Sol olha, por fase
+##   PENAS_NO_COMECO, CHANCE_DE_PENA_SOLTA   quantos golpes cabem numa partida
+##   CHANCE_DE_ELITE_POR_FASE, VIDA_DA_ELITE  quanto a elite aparece e aguenta
+##   LARGURA_DAS_PLATAFORMAS_POR_FASE        tamanho das plataformas (os pedaços conferem o alcance)
+##   TEMPO_DO_AVISO_DOS_VOADORES, TEMPO_DE_MIRA, TEMPO_DO_AVISO_DO_GRIFO   quanto tempo para reagir
+## Para ver a direção de um ajuste: scripts/testes/sonda_de_dificuldade.gd (ARQUITETURA.md).
 
 # --- Ícaro -----------------------------------------------------------------------------
 const VELOCIDADE_LATERAL := 5.0          ## A e D (G-009): velocidade máxima para o lado

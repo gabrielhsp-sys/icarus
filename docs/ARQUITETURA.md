@@ -43,6 +43,13 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/cenario/coluna.tscn` | coluna grega de Creta, que faz sombra | `scripts/cenario/coluna.gd` |
 | `scenes/cenario/nuvem_de_sombra.tscn` | nuvem de sombra (bênção de Poseidon) | `scripts/cenario/nuvem_de_sombra.gd` |
 | `MenuDePausa` (nó de `scenes/jogo/jogo.tscn`) | menu de pausa no ESC | `scripts/hud/menu_de_pausa.gd` |
+| `scenes/plataformas/plataforma_desmoronavel.tscn`, `plataforma_nuvem.tscn` | coluna que desmorona (Cidade) e nuvem que some e volta (Nuvens, Céu), G-028 | `scripts/plataformas/plataforma_desmoronavel.gd`, `plataforma_nuvem.gd` |
+| `scenes/obstaculos/espinhos.tscn`, `corrente_de_vento.tscn`, `rajada_lateral.tscn` | espinhos de bronze (golpe), corrente que empurra para cima, rajada lateral anunciada (G-028) | `scripts/obstaculos/` |
+| `scenes/inimigos/harpia.tscn`, `grifo.tscn`, `espirito_de_fogo.tscn`, `fenix.tscn`, `bola_de_fogo.tscn` | voadores das fases altas, numa base comum com ataque anunciado (G-028) | `scripts/inimigos/inimigo_voador.gd` e um script por tipo |
+| `scenes/itens/reliquia.tscn` | relíquia de Dédalo (com caminho lateral ou desafio sem golpe) | `scripts/itens/reliquia.gd` |
+| `scenes/itens/banca_de_hermes.tscn` + `LojaNaTela` (criada pela cena do jogo) | loja de Hermes | `scripts/itens/banca_de_hermes.gd`, `scripts/hud/loja_na_tela.gd` |
+| `scenes/eventos/ventania.tscn`, `tempestade.tscn` | eventos: vento para um lado; raios marcados no Céu (G-028) | `scripts/eventos/` |
+| `scenes/engenhocas/mola_portatil.tscn`, `boneco_de_cera.tscn` | engenhocas novas: pula-pula portátil e isca (G-028) | `scripts/engenhocas/` |
 | galeria de sons (aberta pelo F1) | ouvir e escolher os candidatos de cada som | `scripts/hud/galeria_de_sons.gd` |
 
 Na cena do jogo também ficam `LuzESombra` (`scripts/jogo/luz_e_sombra.gd`: a luz do Sol com
@@ -90,7 +97,10 @@ plataforma, Ícaro chega à próxima?), `fases.gd` (sorteia os pedaços de cada 
 superar, cada uma avisa uma vez), `contador_animado.gd` (score subindo aos poucos no HUD) e
 `animacao_do_icaro.gd` (qual dos 5 clipes do modelo de Ícaro toca), `controle_do_pulo.gd` (pulo
 manual, tolerâncias, toque contra segurar no ar), `mira_do_guarda.gd`, `vida_do_inimigo.gd`,
-`opcoes.gd` (volumes) e `catalogo_de_sons.gd` (galeria de sons).
+`opcoes.gd` (volumes) e `catalogo_de_sons.gd` (galeria de sons). Desde G-028: `tipos_de_inimigo.gd`
+(flechas, dracmas e elite de cada inimigo), `reliquias.gd` (as 3 relíquias, guardadas em
+`user://reliquias.cfg`), `eventos.gd` (sorteio dos eventos da partida) e `loja_de_hermes.gd`
+(oferta e compra).
 
 ### Pedaços e fases
 
@@ -106,6 +116,23 @@ dados, que toda plataforma é alcançável a partir da anterior com o pulo máxi
 no ar (`Alcance.do_jogo()`, com os números de `ajustes.gd`, incluindo a câmera que não desce), que
 as plataformas não ficam coladas, que ficam dentro das bordas, e que depois de uma instável não
 vem uma móvel (da instável não dá para esperar).
+
+### Sonda de dificuldade (G-028)
+
+`scripts/testes/sonda_de_dificuldade.gd` não faz parte dos testes: é uma ferramenta para ver a
+direção de um ajuste. Um robô joga a partida de verdade (inimigos, olhar do Sol, eventos) pulando o
+caminho de plataformas em arcos com o tempo de voo da física. `ingenuo` não atira nem usa a
+sombra; `sombra` se esconde na sombra no aviso do Sol e atira no inimigo mais perto. Roda a 4×
+(uns 30 a 60 s por partida) e imprime altura, fase, tempo e de onde vieram os golpes:
+
+```bash
+godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd -- ingenuo 1 2 3 4 5
+godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd -- sombra 1 2 3 4 5
+```
+
+Os números são de um robô, não de gente: o robô não erra pulo, não usa asas nem dash, não pega
+poderes de propósito e não foge de mergulho. A dificuldade-alvo (céu entre a 3ª e a 5ª partida de
+quem joga bem) só se confirma jogando.
 
 ## Onde mudar os números
 

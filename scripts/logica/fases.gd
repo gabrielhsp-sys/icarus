@@ -133,7 +133,7 @@ static func _por_pedaco(sorteio: RandomNumberGenerator, pedaco: Dictionary, fase
 			"desafio": [base + pedaco["desafio"][0], base + pedaco["desafio"][1]] if pedaco.has("desafio") else []})
 		for p in pedaco.get("lateral", []):
 			listas["plataformas"].append({"tipo": p[0], "x": p[1] * lado, "y": base + p[2], "fase": fase,
-				"largura": Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE[fase]})
+				"largura": Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE[fase], "lateral": true})
 	var lugares_de_poder: Array = pedaco["itens"]
 	if not lugares_de_poder.is_empty() and sorteio.randf() < Ajustes.CHANCE_DE_PODER_NO_PEDACO:
 		var item: Array = lugares_de_poder[sorteio.randi_range(0, lugares_de_poder.size() - 1)]
