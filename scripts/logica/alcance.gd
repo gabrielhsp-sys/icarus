@@ -4,13 +4,15 @@ extends RefCounted
 ## máximo (Espaço segurado), sem asas e sem dash? Roda sobre os dados (tipo, x, y do topo), sem
 ## abrir o jogo. Da fixa e da móvel, Ícaro corre e decola da borda; da instável (quebra logo
 ## depois de pisada) e do pula-pula (lança sozinho), conta saindo parado do centro.
-## Plataformas em dicionários {"tipo", "x", "y"}; a móvel conta pelo centro do vaivém.
+## Plataformas em dicionários {"tipo", "x", "y"} e, opcional, "largura" (G-028: menores nas
+## fases altas; sem ela, 2 × MEIA_LARGURA); a móvel conta pelo centro do vaivém. A desmoronável e
+## a nuvem (G-028) aguentam o bastante para correr e decolar da borda.
 ## A regra dos pedaços (do_jogo) não conta o dash nem o bater de asas: eles ajudam, mas nenhum
 ## pedaço pode exigir (docs/REWORK.md, Movimento). com_ajudas() mostra quanto eles somam.
 
 ## Folga de altura para pousar: a física roda em passos e Ícaro precisa passar do topo.
 const FOLGA_DE_ALTURA := 0.4
-const MEIA_LARGURA := 1.5        ## das plataformas (todas têm 3 m; teste_pedacos confere nas cenas)
+const MEIA_LARGURA := 1.5        ## das plataformas sem "largura" (as cenas têm 3 m; teste_pedacos confere)
 const POUSO_PARA_DENTRO := 0.5   ## Ícaro tem de pousar pelo menos isto para dentro da borda
 const FOLGA_LATERAL := 0.9       ## usa só 90% do que Ícaro anda no ar
 const FOLGA_DA_QUEDA := 0.5      ## metros antes da borda de baixo da tela
@@ -65,10 +67,10 @@ func alcanca(origem: Dictionary, destino: Dictionary) -> bool:
 	if subida > topo_com_asas - FOLGA_DE_ALTURA or subida < topo - queda_permitida:
 		return false
 	var voo := tempo_de_voo(origem, destino)
-	var preciso := absf(destino["x"] - origem["x"]) - MEIA_LARGURA + POUSO_PARA_DENTRO
+	var preciso := absf(destino["x"] - origem["x"]) - _meia(destino) + POUSO_PARA_DENTRO
 	var no_ar := _distancia_no_ar(voo)
 	if not origem["tipo"] in SEM_CORRIDA:
-		preciso -= MEIA_LARGURA - DECOLAGEM_NA_BORDA
+		preciso -= _meia(origem) - DECOLAGEM_NA_BORDA
 		no_ar = lateral * voo
 	return preciso <= no_ar * FOLGA_LATERAL + dash_extra
 
@@ -97,3 +99,7 @@ func _distancia_no_ar(tempo: float) -> float:
 	if tempo <= ate_o_maximo:
 		return aceleracao * tempo * tempo / 2.0
 	return lateral * tempo - lateral * lateral / (2.0 * aceleracao)
+
+
+static func _meia(plataforma: Dictionary) -> float:
+	return plataforma.get("largura", 2.0 * MEIA_LARGURA) / 2.0

@@ -67,7 +67,6 @@ const LARGURA_DO_ESCUDO_DE_BRONZE := 1.8
 # --- Guardas de Minos (Creta): arqueiros parados que só veem Ícaro na luz ------------------
 ## Meta (G-027): parado na luz, à vista de um guarda, Ícaro leva uma flechada em uns 2 a 3 s;
 ## quem se mexe ou usa a sombra escapa. Inimigos por altura: tabela em docs/REWORK.md.
-const CHANCE_DE_GUARDA := 0.6            ## cada lugar de guarda de um pedaço de Creta recebe um guarda
 const ALCANCE_DO_GUARDA := 14.0          ## metros: mais longe que isto, o guarda não enxerga
 const TEMPO_DE_MIRA := 1.6               ## segundos vendo Ícaro, com a linha vermelha, antes do disparo
 const MEMORIA_DA_MIRA := 0.4             ## sem ver Ícaro por menos que isto, a mira só pausa; por mais, cancela
@@ -81,6 +80,22 @@ const ANGULO_DO_ESCUDO := 45.0           ## graus acima da horizontal até onde 
 const TEMPO_DO_PISCAR_DO_INIMIGO := 0.3  ## o inimigo pisca a cada flechada
 const VELOCIDADE_DA_FLECHA_INIMIGA := 13.0
 const DURACAO_DA_FLECHA_INIMIGA := 2.0
+
+# --- Inimigos de cada fase (G-028, tabela em docs/REWORK.md) -------------------------------
+const FLECHAS_POR_INIMIGO := {
+	"guarda": 1, "guarda_com_escudo": 2, "guarda_em_torre": 2, "harpia": 3, "grifo": 4,
+	"espirito_de_fogo": 2, "fenix": 4,
+}
+const RENASCIMENTO_DA_FENIX := 2         ## a fênix renasce uma vez, com estas flechas de vida
+const DRACMAS_POR_INIMIGO := {
+	"guarda": 1, "guarda_com_escudo": 2, "guarda_em_torre": 2, "harpia": 3, "grifo": 4,
+	"espirito_de_fogo": 2, "fenix": 5,
+}
+## Elite (borda dourada): aguenta esta vez mais flechas (arredondado, pelo menos 1 a mais) e dá
+## esta vez mais dracmas. A chance de cada inimigo sair de elite, por fase (Creta … Céu).
+const VIDA_DA_ELITE := 1.5
+const DRACMAS_DA_ELITE := 3
+const CHANCE_DE_ELITE_POR_FASE := [0.0, 0.08, 0.12, 0.16, 0.2]
 
 # --- Bênçãos do Olimpo (docs/REWORK.md): um altar no meio de Creta, 1 entre 3 ------------
 const BENCAOS_NO_ALTAR := 3
@@ -124,9 +139,16 @@ const PONTOS_POR_METRO := 10.0
 ## (conta em REWORK.md, Ritmo medido). Antes, com o salto automático, 9 pedaços e 11,4 min.
 const PEDACOS_POR_FASE := 5
 const ALTURA_DO_CEU := 5 * PEDACOS_POR_FASE * Pedacos.ALTURA  ## 5 fases; chegar aqui leva à cutscene final
-## Chance de cada lugar de inimigo de um pedaço receber um inimigo, por fase (Creta … Céu).
-const CHANCE_DE_INIMIGO_POR_FASE := [0.15, 0.35, 0.55, 0.75, 0.9]
 const CHANCE_DE_ESPELHAR_O_PEDACO := 0.5     ## o pedaço sai com x → -x (o alcance não muda)
+## G-028: quantos inimigos cada pedaço recebe, [mínimo, máximo], por fase (Creta … Céu), entre os
+## lugares de inimigo do pedaço. É o primeiro botão de dificuldade.
+const INIMIGOS_POR_PEDACO := [[1, 2], [2, 2], [2, 3], [3, 3], [3, 4]]
+## Largura das plataformas por fase (a entrada de cada pedaço fica sempre com 3 m). Menor =
+## mais difícil; os pedaços foram conferidos com estas larguras (teste_pedacos.gd).
+const LARGURA_DAS_PLATAFORMAS_POR_FASE := [3.0, 2.8, 2.6, 2.4, 2.2]
+const CHANCE_DE_ESCUDO_NA_CIDADE := 0.5      ## guarda em cima de plataforma na Cidade: com escudo
+const CHANCE_DE_FENIX := 0.35                ## lugar no ar do Céu: fênix (senão, espírito de fogo)
+const CHANCE_DE_PODER_NO_PEDACO := 0.7       ## G-026: um dos 2 ou 3 lugares de poder do pedaço recebe um poder
 const EXPOENTE_DA_DIFICULDADE := 1.0     ## 1 = cresce em linha reta; 2 = mais fácil no começo
 ## Velocidades no chão e no céu; no meio, conforme a altura.
 const VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_COMECO := 1.2

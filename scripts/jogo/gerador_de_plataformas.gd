@@ -22,7 +22,7 @@ const COLUNA_ATRAS := -0.6   ## z da coluna: atrás de Ícaro, que passa na fren
 
 var _sorteio := RandomNumberGenerator.new()
 var _fases: Dictionary
-var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0, "baus": 0, "altares": 0, "guardas": 0}
+var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0, "baus": 0, "altares": 0}
 
 
 func _ready() -> void:
@@ -70,14 +70,18 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 	var no: Node3D
 	match lista:
 		"plataformas":
-			no = CENAS[coisa["tipo"]].instantiate()
+			no = CENAS.get(coisa["tipo"], CENAS["fixa"]).instantiate()
 			if no is PlataformaMovel:
 				no.velocidade = Dificuldade.valor(
 					Ajustes.VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_COMECO, Ajustes.VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_FIM, fator)
 		"inimigos":
-			no = CENA_DO_INIMIGO.instantiate()
-			no.velocidade = Dificuldade.valor(
-				Ajustes.VELOCIDADE_DO_INIMIGO_NO_COMECO, Ajustes.VELOCIDADE_DO_INIMIGO_NO_FIM, fator)
+			if coisa["tipo"] in ["guarda", "guarda_com_escudo"]:
+				no = CENA_DO_GUARDA.instantiate()
+				no.com_escudo = coisa["tipo"] == "guarda_com_escudo"
+			else:
+				no = CENA_DO_INIMIGO.instantiate()
+				no.velocidade = Dificuldade.valor(
+					Ajustes.VELOCIDADE_DO_INIMIGO_NO_COMECO, Ajustes.VELOCIDADE_DO_INIMIGO_NO_FIM, fator)
 		"itens":
 			no = CENA_DO_ITEM.instantiate()
 			var tipos := Ajustes.DURACAO_DOS_PODERES.keys()
@@ -86,9 +90,6 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 			no = CENA_DA_PENA.instantiate()
 		"altares":
 			no = CENA_DO_ALTAR.instantiate()
-		"guardas":
-			no = CENA_DO_GUARDA.instantiate()
-			no.com_escudo = coisa.get("escudo", false)
 		"colunas":
 			no = CENA_DA_COLUNA.instantiate()
 			no.position = Vector3(coisa["x"] + Ajustes.LADO_DO_SOL * Ajustes.DESLOCAMENTO_DA_COLUNA, coisa["y"], COLUNA_ATRAS)

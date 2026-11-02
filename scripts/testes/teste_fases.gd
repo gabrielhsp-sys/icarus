@@ -81,7 +81,7 @@ func teste_inimigos_e_itens_ficam_na_altura_da_sua_fase() -> void:
 func teste_cada_lista_sai_de_baixo_para_cima() -> void:
 	# O gerador cria na ordem das listas e para no primeiro item acima da tela.
 	var fases := _montar(13)
-	for lista in ["plataformas", "inimigos", "itens", "penas"]:
+	for lista in ["plataformas", "inimigos", "itens", "penas", "espinhos", "ventos", "rajadas"]:
 		for i in range(1, fases[lista].size()):
 			verdadeiro(fases[lista][i]["y"] >= fases[lista][i - 1]["y"], "%s em ordem no item %d" % [lista, i])
 
@@ -96,14 +96,15 @@ func teste_creta_tem_penas_soltas_na_altura_da_fase() -> void:
 	verdadeiro(em_creta > 10, "%d penas soltas em Creta em 10 partidas" % em_creta)
 
 
-func teste_colunas_de_creta_ficam_em_cima_de_plataformas_de_creta() -> void:
+func teste_colunas_ficam_em_cima_de_plataformas_so_em_creta_e_na_cidade() -> void:
+	# Menos sombra lá no alto (REWORK.md): colunas gregas só em Creta e na Cidade.
 	var fases := _montar(17)
 	var topos := {}
 	for p in fases["plataformas"]:
 		topos[Vector2(snappedf(p["x"], 0.01), snappedf(p["y"], 0.01))] = p
 	verdadeiro(not fases["colunas"].is_empty(), "há colunas")
 	for coluna in fases["colunas"]:
-		igual(coluna["fase"], 0, "coluna em Creta")
+		verdadeiro(coluna["fase"] <= 1, "coluna em Creta ou na Cidade: %s" % coluna)
 		verdadeiro(topos.has(Vector2(snappedf(coluna["x"], 0.01), snappedf(coluna["y"], 0.01))), "coluna %s em cima de uma plataforma" % coluna)
 
 
@@ -132,20 +133,24 @@ func teste_um_altar_no_meio_de_creta_na_entrada_de_um_pedaco() -> void:
 	igual(altares[0], {"x": 0.0, "y": 120.0, "fase": 0}, "na entrada do 5º pedaço de Creta")
 
 
-func teste_creta_tem_guardas_em_cima_de_plataformas_e_nao_tem_o_inimigo_generico() -> void:
+func _guardas(fases: Dictionary) -> Array:
+	return fases["inimigos"].filter(func(i: Dictionary) -> bool: return i["tipo"] in ["guarda", "guarda_com_escudo"])
+
+
+func teste_guardas_ficam_em_cima_de_plataformas_e_o_inimigo_generico_saiu() -> void:
 	var guardas := 0
 	for semente in 20:
 		var fases := _montar(semente)
 		var topos := {}
 		for p in fases["plataformas"]:
 			topos[Vector2(snappedf(p["x"], 0.01), snappedf(p["y"], 0.01))] = true
-		for guarda in fases["guardas"]:
-			igual(guarda["fase"], 0, "guarda em Creta")
+		for guarda in _guardas(fases):
+			verdadeiro(guarda["fase"] <= 1, "guarda em Creta ou na Cidade: %s" % guarda)
 			verdadeiro(topos.has(Vector2(snappedf(guarda["x"], 0.01), snappedf(guarda["y"], 0.01))), "guarda %s numa plataforma" % guarda)
 			guardas += 1
 		for inimigo in fases["inimigos"]:
-			verdadeiro(inimigo["fase"] > 0, "inimigo genérico fora de Creta: %s" % inimigo)
-	verdadeiro(guardas >= 20, "%d guardas em 20 partidas" % guardas)
+			verdadeiro(inimigo["tipo"] != "", "todo inimigo tem tipo: %s" % inimigo)
+	verdadeiro(guardas >= 20 * 9, "%d guardas em 20 partidas" % guardas)
 
 
 func teste_os_guardas_da_segunda_metade_de_creta_tem_escudo() -> void:
@@ -153,10 +158,92 @@ func teste_os_guardas_da_segunda_metade_de_creta_tem_escudo() -> void:
 	var com_escudo := 0
 	var sem_escudo := 0
 	for semente in 20:
-		for guarda in _montar(semente)["guardas"]:
-			igual(guarda["escudo"], guarda["y"] >= 135.0, "guarda em %.1f m" % guarda["y"])
-			if guarda["escudo"]:
+		for guarda in _guardas(_montar(semente)):
+			if guarda["fase"] != 0:
+				continue
+			igual(guarda["tipo"] == "guarda_com_escudo", guarda["y"] >= 135.0, "guarda em %.1f m" % guarda["y"])
+			if guarda["tipo"] == "guarda_com_escudo":
 				com_escudo += 1
 			else:
 				sem_escudo += 1
 	verdadeiro(com_escudo > 0 and sem_escudo > 0, "%d com escudo e %d sem, em 20 partidas" % [com_escudo, sem_escudo])
+
+
+## G-028, a tabela de REWORK.md: inimigos por pedaço e quais em cada fase.
+const POR_PEDACO := [[1, 2], [2, 2], [2, 3], [3, 3], [3, 4]]
+const DA_FASE := [
+	["guarda", "guarda_com_escudo"],
+	["guarda", "guarda_com_escudo", "guarda_em_torre"],
+	["harpia"],
+	["grifo"],
+	["espirito_de_fogo", "fenix"],
+]
+
+
+func teste_cada_pedaco_tem_os_inimigos_da_tabela() -> void:
+	for semente in 20:
+		var fases := _montar(semente)
+		var por_pedaco := {}
+		for inimigo in fases["inimigos"]:
+			var pedaco := floori(inimigo["y"] / Pedacos.ALTURA)
+			por_pedaco[pedaco] = por_pedaco.get(pedaco, 0) + 1
+		for pedaco in 5 * 9:
+			var fase := pedaco / 9
+			var quantos: int = por_pedaco.get(pedaco, 0)
+			verdadeiro(quantos >= POR_PEDACO[fase][0] and quantos <= POR_PEDACO[fase][1],
+				"semente %d, pedaço %d (fase %d): %d inimigos" % [semente, pedaco, fase, quantos])
+
+
+func teste_cada_fase_so_tem_os_seus_inimigos_e_todos_aparecem() -> void:
+	var vistos := {}
+	for semente in 30:
+		for inimigo in _montar(semente)["inimigos"]:
+			verdadeiro(inimigo["tipo"] in DA_FASE[inimigo["fase"]], "fase %d: %s" % [inimigo["fase"], inimigo["tipo"]])
+			vistos[inimigo["tipo"]] = true
+	for fase in DA_FASE:
+		for tipo in fase:
+			verdadeiro(vistos.has(tipo), "%s aparece" % tipo)
+
+
+func teste_a_elite_so_aparece_a_partir_da_cidade() -> void:
+	var elites := 0
+	for semente in 30:
+		for inimigo in _montar(semente)["inimigos"]:
+			if inimigo["elite"]:
+				elites += 1
+				verdadeiro(inimigo["fase"] >= 1, "elite na fase %d" % inimigo["fase"])
+	verdadeiro(elites > 0, "%d elites em 30 partidas" % elites)
+
+
+func teste_as_plataformas_ficam_menores_subindo_e_a_entrada_tem_a_largura_cheia() -> void:
+	var fases := _montar(4)
+	var menor_por_fase := [INF, INF, INF, INF, INF]
+	for p in fases["plataformas"]:
+		menor_por_fase[p["fase"]] = minf(menor_por_fase[p["fase"]], p["largura"])
+		if is_zero_approx(fmod(p["y"], Pedacos.ALTURA)):
+			quase_igual(p["largura"], 3.0, "entrada em %.1f m com a largura cheia" % p["y"])
+	for fase in range(1, 5):
+		verdadeiro(menor_por_fase[fase] < menor_por_fase[fase - 1], "fase %d (%.1f m) menor que a %d (%.1f m)" % [fase, menor_por_fase[fase], fase - 1, menor_por_fase[fase - 1]])
+
+
+func teste_no_maximo_um_poder_temporario_por_pedaco() -> void:
+	# G-026: cada pedaço tem 2 ou 3 lugares de poder; a partida sorteia um (às vezes nenhum).
+	var total := 0
+	for semente in 20:
+		var por_pedaco := {}
+		for item in _montar(semente)["itens"]:
+			var pedaco := floori(item["y"] / Pedacos.ALTURA)
+			por_pedaco[pedaco] = por_pedaco.get(pedaco, 0) + 1
+			total += 1
+		for pedaco in por_pedaco:
+			verdadeiro(por_pedaco[pedaco] <= 1, "semente %d, pedaço %d: %d poderes" % [semente, pedaco, por_pedaco[pedaco]])
+	verdadeiro(total > 20 * 9, "%d poderes em 20 partidas" % total)
+
+
+func teste_obstaculos_das_fases_altas_ficam_na_sua_fase() -> void:
+	var fases := _montar(9)
+	for lista_e_fase in [["espinhos", 1], ["ventos", 2], ["rajadas", 3]]:
+		var lista: Array = fases[lista_e_fase[0]]
+		verdadeiro(not lista.is_empty(), "há %s" % lista_e_fase[0])
+		for coisa in lista:
+			igual(coisa["fase"], lista_e_fase[1], "%s %s" % [lista_e_fase[0], coisa])

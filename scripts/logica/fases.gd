@@ -8,30 +8,32 @@ extends RefCounted
 
 ## Devolve:
 ##   "sequencia": [[nomes dos pedaços da fase 0], ...]
-##   "plataformas": [{"tipo", "x", "y", "fase"}, ...], de baixo para cima; a última é a entrada
-##                  do pedaço seguinte ao último, no céu
-##   "inimigos", "itens": [{"x", "y", "fase"}, ...]; cada lugar de inimigo do pedaço recebe um
-##                  inimigo com a chance da fase (Ajustes.CHANCE_DE_INIMIGO_POR_FASE)
+##   "plataformas": [{"tipo", "x", "y", "fase", "largura"}, ...], de baixo para cima; a última é a
+##                  entrada do pedaço seguinte ao último, no céu. A entrada de cada pedaço tem
+##                  3 m; as outras, Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE (G-028)
+##   "inimigos": [{"tipo", "x", "y", "fase", "elite"}, ...] (G-028): cada pedaço recebe de
+##                  Ajustes.INIMIGOS_POR_PEDACO[fase] inimigos, em lugares sorteados entre os dele
+##                  ("guardas", "torres", "voos"); o tipo vem do lugar e da fase (_tipo_do_lugar).
+##                  Guardas ficam no topo da plataforma; em Creta, os da segunda metade da fase
+##                  têm escudo (G-027). A partir da Cidade, cada um pode sair de elite
+##   "itens": [{"x", "y", "fase"}, ...]: no máximo um poder por pedaço, sorteado entre os 2 ou 3
+##                  lugares dele, com Ajustes.CHANCE_DE_PODER_NO_PEDACO (G-026)
 ##   "penas": [{"x", "y", "fase"}, ...]; cada lugar de pena solta recebe uma pena com
 ##                  Ajustes.CHANCE_DE_PENA_SOLTA
 ##   "colunas": [{"x", "y", "fase"}, ...]: x e y do topo da plataforma onde a coluna fica (o
 ##                  gerador põe a coluna na ponta do lado do Sol)
+##   "espinhos", "ventos": [{"x", "y", "largura" ou "altura", "fase"}, ...]; "rajadas":
+##                  [{"y", "altura", "lado", "fase"}, ...] (G-028), o lado sorteado
 ##   "baus": [{"x", "y", "fase"}, ...]: Ajustes.BAUS_EM_CRETA baús, em pedaços diferentes de
 ##                  Creta, sorteados entre os lugares de baú dos pedaços
 ##   "altares": [{"x", "y", "fase"}]: um altar de bênçãos na entrada do pedaço do meio de Creta
-##   "guardas": [{"x", "y", "fase", "escudo"}, ...]: guardas de Minos no topo de plataformas; cada
-##                  lugar recebe um guarda com Ajustes.CHANCE_DE_GUARDA; na segunda metade da fase,
-##                  com escudo (G-027)
 ##   "altura": altura do céu
 static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
 	var sequencia := []
-	var plataformas: Array[Dictionary] = []
-	var inimigos: Array[Dictionary] = []
-	var itens: Array[Dictionary] = []
-	var penas: Array[Dictionary] = []
-	var colunas: Array[Dictionary] = []
+	var listas := {}
+	for nome in ["plataformas", "inimigos", "itens", "penas", "colunas", "espinhos", "ventos", "rajadas"]:
+		listas[nome] = [] as Array[Dictionary]
 	var lugares_de_bau: Array[Dictionary] = []
-	var guardas: Array[Dictionary] = []
 	var base := 0.0
 	for fase in Pedacos.FASES.size():
 		var nomes := []
@@ -42,39 +44,84 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 			var pedaco: Dictionary = Pedacos.FASES[fase][escolhido]
 			nomes.append(pedaco["nome"])
 			var lado := -1.0 if sorteio.randf() < Ajustes.CHANCE_DE_ESPELHAR_O_PEDACO else 1.0
-			for p in pedaco["plataformas"]:
-				plataformas.append({"tipo": p[0], "x": p[1] * lado, "y": base + p[2], "fase": fase})
-			for lugar in pedaco["inimigos"]:
-				if sorteio.randf() < Ajustes.CHANCE_DE_INIMIGO_POR_FASE[fase]:
-					inimigos.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
-			for lugar in pedaco["itens"]:
-				itens.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
+			var metade := (fase + 0.5) * pedacos_por_fase * Pedacos.ALTURA
+			_por_pedaco(sorteio, pedaco, fase, base, lado, metade, listas)
 			if fase == 0 and pedaco.has("bau"):
 				var do_bau: Array = pedaco["plataformas"][pedaco["bau"]]
 				lugares_de_bau.append({"x": do_bau[1] * lado, "y": base + do_bau[2], "fase": fase})
-			for indice in pedaco.get("guardas", []):
-				if sorteio.randf() < Ajustes.CHANCE_DE_GUARDA:
-					var do_guarda: Array = pedaco["plataformas"][indice]
-					var y_do_guarda: float = base + do_guarda[2]
-					# G-027: na segunda metade de Creta, guardas com escudo.
-					var metade := (fase + 0.5) * pedacos_por_fase * Pedacos.ALTURA
-					guardas.append({"x": do_guarda[1] * lado, "y": y_do_guarda, "fase": fase, "escudo": y_do_guarda >= metade})
-			for indice in pedaco.get("colunas", []):
-				var embaixo: Array = pedaco["plataformas"][indice]
-				colunas.append({"x": embaixo[1] * lado, "y": base + embaixo[2], "fase": fase})
-			for lugar in pedaco.get("penas", []):
-				if sorteio.randf() < Ajustes.CHANCE_DE_PENA_SOLTA:
-					penas.append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
 			base += Pedacos.ALTURA
 		sequencia.append(nomes)
-	plataformas.append({"tipo": "fixa", "x": 0.0, "y": base, "fase": Pedacos.FASES.size() - 1})
+	listas["plataformas"].append({"tipo": "fixa", "x": 0.0, "y": base, "fase": Pedacos.FASES.size() - 1, "largura": 3.0})
+	for nome in ["inimigos", "itens", "penas", "espinhos", "ventos", "rajadas"]:
+		listas[nome].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
 	var baus: Array[Dictionary] = []
 	while baus.size() < Ajustes.BAUS_EM_CRETA and not lugares_de_bau.is_empty():
 		baus.append(lugares_de_bau.pop_at(sorteio.randi_range(0, lugares_de_bau.size() - 1)))
 	baus.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
-	return {"sequencia": sequencia, "plataformas": plataformas, "inimigos": inimigos, "itens": itens,
-		"penas": penas, "colunas": colunas, "baus": baus, "guardas": guardas,
-		"altares": [{"x": 0.0, "y": floorf(pedacos_por_fase / 2.0) * Pedacos.ALTURA, "fase": 0}], "altura": base}
+	var resultado := listas.duplicate()
+	resultado.merge({"sequencia": sequencia, "baus": baus, "altura": base,
+		"altares": [{"x": 0.0, "y": floorf(pedacos_por_fase / 2.0) * Pedacos.ALTURA, "fase": 0}]})
+	return resultado
+
+
+## Põe nas listas o que um pedaço sorteado traz, já espelhado (`lado`) e na altura (`base`).
+static func _por_pedaco(sorteio: RandomNumberGenerator, pedaco: Dictionary, fase: int, base: float,
+		lado: float, metade: float, listas: Dictionary) -> void:
+	var desenho: Array = pedaco["plataformas"]
+	for k in desenho.size():
+		var p: Array = desenho[k]
+		var largura: float = 3.0 if k == 0 else Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE[fase]
+		listas["plataformas"].append({"tipo": p[0], "x": p[1] * lado, "y": base + p[2], "fase": fase, "largura": largura})
+	# Inimigos: lugares do pedaço, sorteados sem repetir, na quantidade da fase.
+	var lugares := []
+	for indice in pedaco.get("guardas", []):
+		lugares.append(["chao", desenho[indice][1], desenho[indice][2]])
+	for lugar in pedaco.get("torres", []):
+		lugares.append(["torre", lugar[0], lugar[1]])
+	for lugar in pedaco.get("voos", []):
+		lugares.append(["voo", lugar[0], lugar[1]])
+	var faixa: Array = Ajustes.INIMIGOS_POR_PEDACO[fase]
+	var quantos := mini(sorteio.randi_range(faixa[0], faixa[1]), lugares.size())
+	for n in quantos:
+		var lugar: Array = lugares.pop_at(sorteio.randi_range(0, lugares.size() - 1))
+		var y: float = base + lugar[2]
+		listas["inimigos"].append({"tipo": _tipo_do_lugar(sorteio, lugar[0], fase, y >= metade),
+			"x": lugar[1] * lado, "y": y, "fase": fase,
+			"elite": sorteio.randf() < TiposDeInimigo.chance_de_elite(fase)})
+	var lugares_de_poder: Array = pedaco["itens"]
+	if not lugares_de_poder.is_empty() and sorteio.randf() < Ajustes.CHANCE_DE_PODER_NO_PEDACO:
+		var item: Array = lugares_de_poder[sorteio.randi_range(0, lugares_de_poder.size() - 1)]
+		listas["itens"].append({"x": item[0] * lado, "y": base + item[1], "fase": fase})
+	for indice in pedaco.get("colunas", []):
+		listas["colunas"].append({"x": desenho[indice][1] * lado, "y": base + desenho[indice][2], "fase": fase})
+	for lugar in pedaco.get("penas", []):
+		if sorteio.randf() < Ajustes.CHANCE_DE_PENA_SOLTA:
+			listas["penas"].append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
+	for espinho in pedaco.get("espinhos", []):
+		listas["espinhos"].append({"x": espinho[0] * lado, "y": base + espinho[1], "largura": espinho[2], "fase": fase})
+	for vento in pedaco.get("ventos", []):
+		listas["ventos"].append({"x": vento[0] * lado, "y": base + vento[1], "altura": vento[2], "fase": fase})
+	for rajada in pedaco.get("rajadas", []):
+		listas["rajadas"].append({"y": base + rajada[0], "altura": rajada[1], "lado": -1.0 if sorteio.randf() < 0.5 else 1.0, "fase": fase})
+
+
+## O inimigo de um lugar (G-028, tabela de REWORK.md): no chão, guarda (em Creta, com escudo na
+## segunda metade; na Cidade, com escudo por sorteio); na torre, guarda em torre; no ar, harpia na
+## Subida, grifo nas Nuvens, espírito de fogo ou fênix no Céu.
+static func _tipo_do_lugar(sorteio: RandomNumberGenerator, lugar: String, fase: int, segunda_metade: bool) -> String:
+	match lugar:
+		"chao":
+			if fase == 0:
+				return "guarda_com_escudo" if segunda_metade else "guarda"
+			return "guarda_com_escudo" if sorteio.randf() < Ajustes.CHANCE_DE_ESCUDO_NA_CIDADE else "guarda"
+		"torre":
+			return "guarda_em_torre"
+	match fase:
+		2:
+			return "harpia"
+		3:
+			return "grifo"
+	return "fenix" if sorteio.randf() < Ajustes.CHANCE_DE_FENIX else "espirito_de_fogo"
 
 
 ## Um índice de 0 a quantos - 1, diferente de `anterior`.

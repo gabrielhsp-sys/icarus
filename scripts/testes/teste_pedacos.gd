@@ -1,24 +1,32 @@
 extends CasoDeTeste
 ## Os pedaços desenhados à mão (scripts/logica/pedacos.gd), com a física do jogo (Ajustes).
 
-const TIPOS := ["fixa", "movel", "instavel", "pula_pula"]  ## as plataformas que existem
-const ENTRADA := {"tipo": "fixa", "x": 0.0, "y": 0.0}
+const TIPOS := ["fixa", "movel", "instavel", "pula_pula", "desmoronavel", "nuvem"]  ## as plataformas que existem
+const SOMEM := ["instavel", "desmoronavel", "nuvem"]  ## depois destas, nada de móvel (não dá para esperar)
+const ENTRADA := {"tipo": "fixa", "x": 0.0, "y": 0.0, "largura": 3.0}
 
 var alcance := Alcance.do_jogo()
 
 
-func _plataformas(pedaco: Dictionary) -> Array[Dictionary]:
+## As plataformas do pedaço na fase: a entrada com a largura cheia, as outras com a da fase.
+func _plataformas(pedaco: Dictionary, fase := 0) -> Array[Dictionary]:
 	var lista: Array[Dictionary] = []
 	for p in pedaco["plataformas"]:
-		lista.append({"tipo": p[0], "x": float(p[1]), "y": float(p[2])})
+		var largura: float = 3.0 if lista.is_empty() else Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE[fase]
+		lista.append({"tipo": p[0], "x": float(p[1]), "y": float(p[2]), "largura": largura})
+	return lista
+
+
+func _com_a_proxima_entrada(pedaco: Dictionary, fase: int) -> Array[Dictionary]:
+	var lista := _plataformas(pedaco, fase)
+	lista.append({"tipo": "fixa", "x": 0.0, "y": Pedacos.ALTURA, "largura": 3.0})
 	return lista
 
 
 func teste_toda_plataforma_de_todo_pedaco_e_alcancavel_da_anterior() -> void:
 	for fase in Pedacos.FASES.size():
 		for pedaco in Pedacos.FASES[fase]:
-			var cadeia := _plataformas(pedaco)
-			cadeia.append({"tipo": "fixa", "x": 0.0, "y": Pedacos.ALTURA})  # a entrada do próximo
+			var cadeia := _com_a_proxima_entrada(pedaco, fase)
 			for i in range(1, cadeia.size()):
 				verdadeiro(alcance.alcanca(cadeia[i - 1], cadeia[i]),
 					"fase %d, %s: %s → %s" % [fase, pedaco["nome"], cadeia[i - 1], cadeia[i]])
@@ -29,15 +37,14 @@ func teste_plataformas_nao_ficam_coladas() -> void:
 	# pelo menos 1,5 m entre as bordas, contando o vaivém da móvel.
 	for fase in Pedacos.FASES.size():
 		for pedaco in Pedacos.FASES[fase]:
-			var lista := _plataformas(pedaco)
-			lista.append({"tipo": "fixa", "x": 0.0, "y": Pedacos.ALTURA})
+			var lista := _com_a_proxima_entrada(pedaco, fase)
 			for i in lista.size():
 				for j in range(i + 1, lista.size()):
 					var a := lista[i]
 					var b := lista[j]
 					if absf(b["y"] - a["y"]) >= 2.2 - 0.001:
 						continue
-					var folga := 3.0 + 1.5 + _vaivem(a) + _vaivem(b)
+					var folga: float = (a["largura"] + b["largura"]) / 2.0 + 1.5 + _vaivem(a) + _vaivem(b)
 					verdadeiro(absf(b["x"] - a["x"]) >= folga, "fase %d, %s: %s e %s coladas" % [fase, pedaco["nome"], a, b])
 
 
@@ -65,14 +72,46 @@ func _vaivem(p: Dictionary) -> float:
 	return Ajustes.AMPLITUDE_DA_PLATAFORMA_MOVEL if p["tipo"] == "movel" else 0.0
 
 
-func teste_depois_de_uma_instavel_a_proxima_nao_e_movel() -> void:
-	# A instável quebra logo depois de pisada: dela não dá para esperar a móvel chegar.
+func teste_depois_de_uma_que_some_a_proxima_nao_e_movel() -> void:
+	# A instável quebra logo depois de pisada (e, desde G-028, a desmoronável e a nuvem também
+	# somem): delas não dá para esperar a móvel chegar.
 	for fase in Pedacos.FASES.size():
 		for pedaco in Pedacos.FASES[fase]:
 			var lista := _plataformas(pedaco)
 			for i in range(1, lista.size()):
-				verdadeiro(not (lista[i - 1]["tipo"] == "instavel" and lista[i]["tipo"] == "movel"),
+				verdadeiro(not (lista[i - 1]["tipo"] in SOMEM and lista[i]["tipo"] == "movel"),
 					"fase %d, %s: %s → %s" % [fase, pedaco["nome"], lista[i - 1], lista[i]])
+
+
+func teste_os_lugares_de_inimigo_bastam_para_a_tabela_e_os_guardas_ficam_em_fixas() -> void:
+	# G-028: o pedaço precisa de lugares para o máximo de inimigos da fase.
+	for fase in Pedacos.FASES.size():
+		for pedaco in Pedacos.FASES[fase]:
+			var lugares: int = pedaco.get("guardas", []).size() + pedaco.get("torres", []).size() + pedaco.get("voos", []).size()
+			verdadeiro(lugares >= Ajustes.INIMIGOS_POR_PEDACO[fase][1], "fase %d, %s: %d lugares" % [fase, pedaco["nome"], lugares])
+			for indice in pedaco.get("guardas", []):
+				igual(pedaco["plataformas"][indice][0], "fixa", "fase %d, %s: guarda na plataforma %d" % [fase, pedaco["nome"], indice])
+
+
+func teste_espinhos_ficam_longe_do_caminho() -> void:
+	# Nenhum espinho colado numa plataforma, logo acima dela (atrapalha o pulo) ou entre duas
+	# plataformas seguidas (no arco do salto): o caminho não obriga a encostar.
+	for fase in Pedacos.FASES.size():
+		for pedaco in Pedacos.FASES[fase]:
+			var cadeia := _com_a_proxima_entrada(pedaco, fase)
+			for espinho in pedaco.get("espinhos", []):
+				var x: float = espinho[0]
+				var y: float = espinho[1]
+				for p in cadeia:
+					var perto_na_altura: bool = y - p["y"] > -2.2 and y - p["y"] < 3.6
+					verdadeiro(not perto_na_altura or absf(x - p["x"]) >= (p["largura"] + espinho[2]) / 2.0 + 1.5 + _vaivem(p) - 0.001,
+						"fase %d, %s: espinho %s perto de %s" % [fase, pedaco["nome"], espinho, p])
+				for i in range(1, cadeia.size()):
+					var a := cadeia[i - 1]
+					var b := cadeia[i]
+					var no_vao: bool = x >= minf(a["x"], b["x"]) and x <= maxf(a["x"], b["x"])
+					var na_altura: bool = y >= minf(a["y"], b["y"]) - 1.0 and y <= maxf(a["y"], b["y"]) + 3.6
+					verdadeiro(not (no_vao and na_altura), "fase %d, %s: espinho %s no salto %s → %s" % [fase, pedaco["nome"], espinho, a, b])
 
 
 func teste_a_largura_da_regra_e_a_das_plataformas() -> void:
