@@ -1,3 +1,4 @@
+class_name GeradorDePlataformas
 extends Node3D
 ## Põe as plataformas, os inimigos e os itens de poder das fases da partida (docs/REWORK.md):
 ## no começo da partida, Fases.montar sorteia os pedaços de cada fase; enquanto Ícaro sobe, o
@@ -40,12 +41,17 @@ const COLUNA_ATRAS := -0.6   ## z da coluna: atrás de Ícaro, que passa na fren
 
 var _sorteio := RandomNumberGenerator.new()
 var _fases: Dictionary
+## Semente fixa da partida (a sonda de dificuldade usa); negativa = sorteada.
+var semente := -1
 var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0, "baus": 0, "altares": 0,
 	"espinhos": 0, "ventos": 0, "rajadas": 0, "reliquias": 0, "lojas": 0, "ventanias": 0, "tempestades": 0}
 
 
 func _ready() -> void:
-	_sorteio.randomize()
+	if semente >= 0:
+		_sorteio.seed = semente
+	else:
+		_sorteio.randomize()
 	_fases = Fases.montar(_sorteio, Ajustes.PEDACOS_POR_FASE, Partida.reliquias.guardadas())
 
 

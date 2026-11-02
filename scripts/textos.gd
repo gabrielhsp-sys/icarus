@@ -224,7 +224,14 @@ const MENU_DE_TESTE_ENGENHOCA := "Engenhoca: %s"
 const MENU_DE_TESTE_PENAS := "Repor as penas"
 const MENU_DE_TESTE_OLHAR := "Forçar um olhar do Sol"
 const MENU_DE_TESTE_SOMBRA := ["Mostrar o teste de sombra", "Esconder o teste de sombra"]
-const MENU_DE_TESTE_SECOES := ["Bênçãos", "Engenhocas e penas", "Ir para a fase", "Sol, sombra e sons"]
+const MENU_DE_TESTE_SECOES := ["Bênçãos", "Engenhocas e penas", "Ir para a fase", "Sol, sombra e sons", "Relíquias",
+	"Loja e eventos (perto de Ícaro)", "Inimigo de elite"]
+const MENU_DE_TESTE_RELIQUIAS := ["Dar as 3 relíquias", "Zerar as relíquias"]
+const MENU_DE_TESTE_LOJA := "Abrir a loja de Hermes"
+const MENU_DE_TESTE_EVENTO := "Evento: %s"
+const MENU_DE_TESTE_EVENTOS := {"altar": "altar de bênção", "bau": "baú de Dédalo", "ventania": "ventania", "tempestade": "tempestade de Zeus"}
+const MENU_DE_TESTE_INIMIGOS := {"guarda": "Guarda", "guarda_com_escudo": "Com escudo", "guarda_em_torre": "Em torre", "harpia": "Harpia",
+	"grifo": "Grifo", "espirito_de_fogo": "Espírito", "fenix": "Fênix"}
 const MENU_DE_TESTE_FIM_DA_FASE := "Pular para o fim da fase"
 const MENU_DE_TESTE_INVENCIVEL := ["Ficar invencível", "Deixar de ser invencível"]
 const MENU_DE_TESTE_MOSTRAR_MEDIDAS := ["Mostrar altura e FPS", "Esconder altura e FPS"]

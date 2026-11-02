@@ -374,6 +374,27 @@ func _rodar() -> void:
 	menu.repor_penas()
 	confere(partida.engenhocas.no_espaco(0) == Engenhocas.Tipo.GANCHO and partida.penas.atual() == Ajustes.PENAS_NO_COMECO,
 		"o menu dá engenhoca e repõe as penas")
+	# G-028: relíquias, loja, eventos e elite pelo F1.
+	menu.definir_reliquias(true)
+	confere(partida.reliquias.quantas() == 3, "o F1 dá as 3 relíquias")
+	menu.definir_reliquias(false)
+	confere(partida.reliquias.quantas() == 0, "o F1 zera as relíquias")
+	var elite_do_menu: Node3D = menu.criar_elite("grifo")
+	confere(not menu.aberto() and elite_do_menu.elite and elite_do_menu.tipo == "grifo", "o F1 cria um grifo de elite")
+	elite_do_menu.queue_free()
+	menu.alternar()
+	menu.chamar_evento("ventania")
+	await physics_frame
+	var ventanias := get_nodes_in_group("se_apaga_sozinho")
+	confere(not ventanias.is_empty() and ventanias[0].estado == "aviso", "o F1 chama a ventania")
+	for no in ventanias:
+		no.queue_free()
+	menu.alternar()
+	menu.abrir_loja()
+	var loja_do_menu: Node = get_first_node_in_group("loja_na_tela")
+	confere(loja_do_menu.aberta() and paused, "o F1 abre a loja de Hermes")
+	loja_do_menu.fechar()
+	menu.alternar()
 	# F1 ampliado (G-027): invencível, altura e FPS, fim da fase e galeria de sons.
 	menu.alternar_invencivel()
 	var penas_antes_do_golpe: int = partida.penas.atual()
@@ -382,6 +403,7 @@ func _rodar() -> void:
 	menu.alternar_invencivel()
 	menu.alternar_medidas()
 	await process_frame
+	await process_frame   # o rótulo se atualiza no _process do menu
 	confere(menu._medidas.visible and menu._medidas.text.contains(" m · ") and menu._medidas.text.ends_with("FPS"), "o F1 mostra a altura e o FPS (%s)" % menu._medidas.text)
 	menu.alternar_medidas()
 	menu.abrir_galeria()

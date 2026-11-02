@@ -5,7 +5,16 @@ extends CanvasLayer
 ## jogo. Dá uma bênção à escolha, dá uma engenhoca, repõe as penas, força um olhar do Sol e
 ## liga o fundo de luz e sombra em preto e branco (o que o teste de sombra vê). Desde G-027:
 ## ir direto a qualquer fase, pular para o fim da fase, ficar invencível, mostrar altura e FPS
-## e abrir a galeria de sons.
+## e abrir a galeria de sons. Desde G-028: dar ou zerar as relíquias, abrir a loja de Hermes,
+## chamar cada evento perto de Ícaro e criar um inimigo de elite de cada tipo.
+
+const CENAS_DOS_EVENTOS := {
+	"altar": preload("res://scenes/itens/altar.tscn"),
+	"bau": preload("res://scenes/itens/bau.tscn"),
+	"ventania": preload("res://scenes/eventos/ventania.tscn"),
+	"tempestade": preload("res://scenes/eventos/tempestade.tscn"),
+}
+const TIPOS_DE_INIMIGO := ["guarda", "guarda_com_escudo", "guarda_em_torre", "harpia", "grifo", "espirito_de_fogo", "fenix"]
 
 @export var jogo: Node
 @export var luz_e_sombra: LuzESombra
@@ -116,6 +125,44 @@ func abrir_galeria() -> void:
 		_painel.visible = true)
 
 
+func definir_reliquias(todas: bool) -> void:
+	Partida.definir_reliquias(todas)
+
+
+func abrir_loja() -> void:
+	alternar()
+	var tela := get_tree().get_first_node_in_group(LojaNaTela.GRUPO) as LojaNaTela
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.randomize()
+	tela.abrir(LojaDeHermes.new(sorteio, Partida.bencaos, Partida.engenhocas))
+
+
+## Põe o evento perto de Ícaro: altar e baú embaixo dele, ventania e tempestade começando já.
+func chamar_evento(tipo: String) -> void:
+	alternar()
+	var icaro: Icaro = jogo.get_node("Icaro")
+	var no: Node3D = CENAS_DOS_EVENTOS[tipo].instantiate()
+	jogo.get_node("Plataformas").add_child(no)
+	no.global_position = Vector3(icaro.global_position.x, icaro.global_position.y - (2.0 if tipo == "tempestade" else 0.0), 0.0)
+	if tipo == "ventania":
+		no.lado = 1.0 if icaro.global_position.x < 0.0 else -1.0
+		no.comecar()
+
+
+## Um inimigo de elite do tipo, à frente de Ícaro (os voadores um pouco acima).
+func criar_elite(tipo: String) -> Node3D:
+	alternar()
+	var icaro: Icaro = jogo.get_node("Icaro")
+	var no: Node3D = load(GeradorDePlataformas.CENAS_DOS_INIMIGOS[tipo].resource_path).instantiate()
+	no.tipo = tipo
+	no.elite = true
+	jogo.get_node("Plataformas").add_child(no)
+	var lado := -1.0 if icaro.global_position.x > 0.0 else 1.0
+	var acima := 0.0 if tipo.begins_with("guarda") else 2.5
+	no.global_position = icaro.global_position + Vector3(lado * 6.0, acima, 0.0)
+	return no
+
+
 func mostrar_sombra() -> void:
 	_depurando = not _depurando
 	luz_e_sombra.depurar(_depurando)
@@ -172,9 +219,12 @@ func _montar_colunas(esquerda: VBoxContainer, direita: VBoxContainer) -> void:
 	for deus in Bencaos.Deus.values():
 		_botao(esquerda, Textos.MENU_DE_TESTE_BENCAO % Textos.DEUSES[deus], dar_bencao.bind(deus))
 	_secao(esquerda, Textos.MENU_DE_TESTE_SECOES[1])
-	for tipo in [Engenhocas.Tipo.GANCHO, Engenhocas.Tipo.ESCUDO_DE_BRONZE]:
+	for tipo in [Engenhocas.Tipo.GANCHO, Engenhocas.Tipo.ESCUDO_DE_BRONZE, Engenhocas.Tipo.MOLA, Engenhocas.Tipo.BONECO_DE_CERA]:
 		_botao(esquerda, Textos.MENU_DE_TESTE_ENGENHOCA % Textos.NOMES_DAS_ENGENHOCAS[tipo], dar_engenhoca.bind(tipo))
 	_botao(esquerda, Textos.MENU_DE_TESTE_PENAS, repor_penas)
+	_secao(esquerda, Textos.MENU_DE_TESTE_SECOES[4])
+	_botao(esquerda, Textos.MENU_DE_TESTE_RELIQUIAS[0], definir_reliquias.bind(true))
+	_botao(esquerda, Textos.MENU_DE_TESTE_RELIQUIAS[1], definir_reliquias.bind(false))
 	_secao(direita, Textos.MENU_DE_TESTE_SECOES[2])
 	var fases := HFlowContainer.new()
 	direita.add_child(fases)
@@ -183,6 +233,15 @@ func _montar_colunas(esquerda: VBoxContainer, direita: VBoxContainer) -> void:
 	_botao(direita, Textos.MENU_DE_TESTE_FIM_DA_FASE, ir_para_o_fim_da_fase)
 	_botao_invencivel = _botao(direita, Textos.MENU_DE_TESTE_INVENCIVEL[0], alternar_invencivel)
 	_botao_medidas = _botao(direita, Textos.MENU_DE_TESTE_MOSTRAR_MEDIDAS[0], alternar_medidas)
+	_secao(direita, Textos.MENU_DE_TESTE_SECOES[5])
+	_botao(direita, Textos.MENU_DE_TESTE_LOJA, abrir_loja)
+	for evento in CENAS_DOS_EVENTOS:
+		_botao(direita, Textos.MENU_DE_TESTE_EVENTO % Textos.MENU_DE_TESTE_EVENTOS[evento], chamar_evento.bind(evento))
+	_secao(direita, Textos.MENU_DE_TESTE_SECOES[6])
+	var elites := HFlowContainer.new()
+	direita.add_child(elites)
+	for tipo in TIPOS_DE_INIMIGO:
+		_botao(elites, Textos.MENU_DE_TESTE_INIMIGOS[tipo], criar_elite.bind(tipo))
 	_secao(direita, Textos.MENU_DE_TESTE_SECOES[3])
 	_botao(direita, Textos.MENU_DE_TESTE_OLHAR, forcar_olhar)
 	_botao_da_sombra = _botao(direita, Textos.MENU_DE_TESTE_SOMBRA[0], mostrar_sombra)
