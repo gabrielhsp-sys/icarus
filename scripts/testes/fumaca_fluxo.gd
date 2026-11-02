@@ -773,6 +773,7 @@ func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	confere(tela.comprar(indice_das_penas) == LojaDeHermes.Resultado.COMPRADO and partida.dracmas == dracmas_antes - Ajustes.PRECO_DAS_PENAS,
 		"comprar as penas gasta %d dracmas" % Ajustes.PRECO_DAS_PENAS)
 	confere(partida.penas.atual() > penas_antes and tela.comprar(indice_das_penas) == LojaDeHermes.Resultado.VENDIDO, "repõe as penas e não vende de novo")
+	await _comprar_pelos_botoes(tela, partida)
 	tela.fechar()
 	confere(not paused and not tela.aberta(), "sair da loja continua o jogo")
 	banca.queue_free()
@@ -852,6 +853,36 @@ func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	partida.penas = Penas.new(Ajustes.PENAS_NO_COMECO)
 	partida.fio = FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 	await _em_pe(jogo, icaro)
+
+
+## Compra tudo, seguido, apertando o botão de cada item (G-029): a lista é refeita a cada compra, e
+## apagar o botão que ainda emite o sinal abortava a compra e deixava a lista pela metade.
+func _comprar_pelos_botoes(tela: Node, partida: Node) -> void:
+	var bencaos: Bencaos = partida.bencaos
+	var engenhocas: Engenhocas = partida.engenhocas
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = 7
+	partida.ganhar_dracmas(500)
+	tela.abrir(LojaDeHermes.new(sorteio, Bencaos.new(), Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)))
+	await process_frame
+	var itens: int = tela.loja.oferta.size()
+	var compradas := 0
+	for i in itens:
+		var dracmas: int = partida.dracmas
+		var botoes := _botoes_vivos(tela._itens)
+		if botoes.size() == itens and not botoes[i].disabled:
+			botoes[i].pressed.emit()
+		await process_frame
+		botoes = _botoes_vivos(tela._itens)
+		if botoes.size() == itens and botoes[i].disabled and partida.dracmas < dracmas:
+			compradas += 1
+	confere(compradas == itens and tela.aberta(), "comprar %d vezes seguidas pelos botões refaz a lista a cada compra (%d de %d)" % [itens, compradas, itens])
+	partida.bencaos = bencaos
+	partida.engenhocas = engenhocas
+
+
+func _botoes_vivos(onde: Node) -> Array:
+	return onde.get_children().filter(func(no: Node) -> bool: return not no.is_queued_for_deletion())
 
 
 func confere(condicao: bool, descricao: String) -> void:

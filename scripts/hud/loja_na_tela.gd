@@ -67,13 +67,16 @@ func comprar(indice: int) -> LojaDeHermes.Resultado:
 			for i in item["quantas"]:
 				Partida.repor_pena()
 	_atualizar()
+	_sair.grab_focus()   # o botão do item, que tinha o foco, foi refeito
 	return resultado
 
 
 func _atualizar() -> void:
 	_dracmas.text = Textos.LOJA_DRACMAS % Partida.dracmas
+	# queue_free: quem comprou está no meio do sinal do próprio botão, e apagar um botão que ainda
+	# emite aborta a função ("Attempted to free a locked object"), com a lista pela metade.
 	for filho in _itens.get_children():
-		filho.free()
+		filho.queue_free()
 	for i in loja.oferta.size():
 		var item: Dictionary = loja.oferta[i]
 		var botao := _botao(_itens, "", comprar.bind(i))
