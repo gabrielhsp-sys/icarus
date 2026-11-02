@@ -243,6 +243,7 @@ const VINHETA := true
 const FORCA_DA_VINHETA := 0.35
 const PARTICULAS_AMBIENTE := true        ## poeira, pó e nuvenzinhas ao fundo, sem colisão
 const PAISAGEM_DE_CRETA := true          ## céu de amanhecer e paisagem em camadas no fundo de Creta (sem o PNG)
+const PAISAGENS_DAS_FASES := true        ## G-028: Cidade, Subida, Nuvens e Céu com paisagem e céu próprios (sem o PNG)
 const PARALLAX_DO_FUNDO := true          ## as camadas da paisagem descem em ritmos diferentes quando a câmera sobe
 const RAIOS_DE_LUZ := true               ## faixas de luz na direção do Sol, no fundo de luz e sombra
 const FORCA_DOS_RAIOS_DE_LUZ := 0.6      ## 0 = luz lisa

@@ -376,6 +376,13 @@ Lista viva para a apresentação; cada etapa acrescenta o que implementou.
 | billboard no shader de vértice (o sol sobre Ícaro) | `assets/shaders/icone_do_sol.gdshader` | etapa 1 |
 | malha gerada por código: triangulação de polígono (a pena) | `scripts/efeitos/forma_de_pena.gd` | etapa 1 |
 | interface desenhada por código (meandro grego, figuras negras) | `scripts/interface/painel_de_ceramica.gd`, `scripts/interface/tecla_de_ceramica.gd` | etapa 1 |
+| silhuetas procedurais repetidas com `fract` e sorteio por bloco (casas, templos, arcos de aqueduto) | `assets/shaders/paisagem_da_cidade.gdshader` | etapa 2 (G-028) |
+| ruído "ridged" (1 − \|ruído\|) para bordas de rocha afiadas, em camadas de parallax | `assets/shaders/paisagem_da_subida.gdshader` | etapa 2 (G-028) |
+| nuvens volumétricas falsas: fBm 2D com distorção de domínio e borda iluminada pela diferença na direção da luz | `assets/shaders/paisagem_das_nuvens.gdshader` | etapa 2 (G-028) |
+| distorção de calor (deslocamento de UV por ondas) e raios radiais por faixas angulares | `assets/shaders/paisagem_do_ceu.gdshader` | etapa 2 (G-028) |
+| céu que vai do amanhecer (Creta) ao meio-dia ofuscante (Céu), um shader por fase com a subida da fase como parâmetro | `scripts/fundo/fundo.gd` | etapa 2 (G-028) |
+| contorno por casca invertida com cor e espessura por objeto (borda dourada da elite) | `scripts/efeitos/estilo_toon.gd` | etapa 2 (G-028) |
+| partículas orientadas (riscos de vento) como aviso visual de rajada e corrente | `scenes/obstaculos/` | etapa 2 (G-028) |
 
 ## Áudio
 
