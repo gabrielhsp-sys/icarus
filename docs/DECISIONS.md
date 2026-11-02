@@ -190,3 +190,38 @@ Decidido por Gabriel em 2026-10-31, depois de jogar a fatia vertical de Creta. D
 | padrão provisório "ESC fecha o jogo" (`CURRENT_STATE.md`) | **SUBSTITUÍDA (G-027)** | ESC pausa; o menu de pausa volta ao menu inicial |
 | os 30 sons da Kenney da etapa 1 | **SUBSTITUÍDA (G-027)** | reprovados por Gabriel; entram candidatos de som natural e grego antigo, escolhidos na galeria |
 
+
+## G-028 — Subida completa: 10 minutos, dificuldade-alvo, inimigos por fase, relíquias e eventos
+
+Decidido por Gabriel em 2026-11-02, depois de testar com um amigo que chegou ao céu de primeira:
+Cidade, Subida, Nuvens e Céu ainda não tinham conteúdo e Creta tinha guardas de menos. Detalhe em
+[`REWORK.md`](REWORK.md#inimigos-por-fase--decidido-gabriel-g-028).
+
+- **Duração.** Uma subida bem jogada até o céu dura cerca de 10 minutos (antes, 8), uns 2 minutos
+  por fase. Continua meta, não limite (G-016).
+- **Dificuldade-alvo.** Quem joga bem chega ao céu lá pela 3ª a 5ª partida; a primeira partida
+  normalmente não chega. Os botões de dificuldade ficam em `scripts/ajustes.gd`; a prova é Gabriel
+  jogar (uma sonda só mostra a direção).
+- **Batida de asas instantânea.** O Espaço apertado no ar bate as asas no mesmo quadro (sai o
+  atraso de 0,12 s); continuar segurando vira planar. O pulo guardado perto do chão é protegido
+  prevendo o pouso, não atrasando a batida.
+- **Tabela de fases e inimigos nova** (substitui a de G-027): Creta com guarda e guarda com escudo;
+  Cidade com guarda, guarda com escudo e guarda em torre; Subida com harpia; Nuvens com grifo; Céu
+  com espírito de fogo e fênix. Por pedaço, de 1 a 4 inimigos conforme a fase; o olhar do Sol vem a
+  cada 15, 12, 10, 8 e 6 s.
+- **Inimigo de elite** a partir da Cidade, com chance que sobe por fase: borda dourada, mais
+  resistente, mais dracmas.
+- **Plataformas** ficam menores, mais espaçadas e com mais instáveis e móveis a cada fase, sempre
+  dentro da regra de alcance. **Todo ataque inimigo é anunciado** antes de acertar.
+- **Relíquias:** uma na Cidade, uma na Subida e uma nas Nuvens, guardadas entre partidas.
+- **Eventos sorteados por partida:** altar de bênção (um por fase), loja de Hermes, baú de Dédalo,
+  ventania e tempestade de Zeus (só no Céu). Engenhocas novas: mola portátil e boneco de cera.
+  Bênçãos: entra Éolo e variações até umas 10, cada uma com raridade.
+
+| Decisão | Situação | O que muda |
+|---|---|---|
+| G-027, ritmo de cerca de 8 minutos | **SUBSTITUÍDA (G-028)** | cerca de 10 minutos, uns 2 por fase |
+| G-027, tabela de inimigos por fase | **SUBSTITUÍDA (G-028)** | tabela nova em `REWORK.md`, com guarda em torre, espírito de fogo e as quantidades por pedaço |
+| G-027, "rajadas e espíritos de fogo: se voltam é PENDENTE" | **respondida (G-028)** | o espírito de fogo volta no Céu; a rajada vira obstáculo das Nuvens (rajada lateral), não inimigo |
+| G-027, toque no ar bate as asas 0,12 s depois (proposta da etapa) | **SUBSTITUÍDA (G-028)** | a batida sai no quadro do aperto; o pouso é previsto |
+| G-016 sem limite de tempo | vale | a meta passa de 8 para 10 minutos; continua meta |

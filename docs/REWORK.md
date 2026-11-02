@@ -44,10 +44,14 @@ Um dos 3 itens do caminho (velocidade, pulo alto, escudo) que vale por alguns se
 _Evitar_: bênção, power-up.
 
 **Relíquia**
-Um dos 3 objetos de Dédalo escondidos em caminhos laterais ou atrás de desafios. Fica guardada
-entre partidas depois de achada. Com as 3, Ícaro aguenta a supernova do Sol e entra o final
-secreto.
+Um dos 3 objetos de Dédalo escondidos em caminhos laterais ou atrás de desafios, um na Cidade, um
+na Subida e um nas Nuvens. Com as 3, Ícaro aguenta a supernova do Sol e entra o final secreto.
 _Evitar_: item, artefato, colecionável.
+
+**Relíquia guardada**
+Uma relíquia já achada em alguma partida: fica com o jogador para sempre (entre partidas), aparece
+no HUD e no menu inicial e não aparece mais no caminho.
+_Evitar_: relíquia salva, relíquia desbloqueada.
 
 **Pena**
 Uma das penas das asas de Ícaro, que são a vida dele na partida. Cada golpe arranca uma; sem
@@ -96,6 +100,20 @@ _Evitar_: moeda, ouro.
 A moeda permanente, ganha nas partidas e nas conquistas e gasta na Oficina de Dédalo.
 _Evitar_: pena (sozinha, que é a pena das asas, a vida), ponto.
 
+**Inimigo de elite**
+Uma variação mais resistente de qualquer inimigo, com borda dourada, que dá mais dracmas. Aparece
+a partir da Cidade, com chance maior a cada fase.
+_Evitar_: chefe (reservado ao Sol), mini-chefe, inimigo forte.
+
+**Evento**
+Uma coisa especial sorteada por partida num lugar da subida, fora dos pedaços comuns: altar de
+bênção, loja de Hermes, baú de Dédalo, ventania ou tempestade de Zeus.
+_Evitar_: encontro, sala especial. Não confundir com o olhar do Sol, que se repete sempre.
+
+**Loja de Hermes**
+O evento em que Hermes vende, por dracmas, uma bênção, uma engenhoca ou penas.
+_Evitar_: mercado, vendedor, shop.
+
 ### Resolvidos em 2026-10-31
 
 - **Relíquia entre partidas:** fica guardada entre partidas. **DECIDIDO (Gabriel)**.
@@ -105,8 +123,13 @@ _Evitar_: pena (sozinha, que é a pena das asas, a vida), ponto.
 ## Conceito
 
 Indie roguelite de subida. Cada partida sobe pelas 5 fases até o chefe Sol. Uma partida bem jogada
-até o Sol dura cerca de 8 minutos (*inicial, ajustar jogando*): uns 95 s por fase, mais o chefe.
-**DECIDIDO (Gabriel), G-027** (antes eram 12 minutos).
+até o Sol dura cerca de 10 minutos (*inicial, ajustar jogando*): uns 2 minutos por fase, mais o
+chefe. **DECIDIDO (Gabriel), G-028** (antes, 8 minutos em G-027 e 12 no começo do rework).
+
+**Dificuldade-alvo — DECIDIDO (Gabriel), G-028.** Quem joga bem chega ao céu lá pela 3ª a 5ª
+partida; a primeira partida normalmente não chega. Os botões de dificuldade ficam em
+`scripts/ajustes.gd` (inimigos por pedaço, cadência do olhar, chance de elite, tamanho das
+plataformas); quem confirma é Gabriel jogando.
 
 As fases são montadas com pedaços desenhados à mão e sorteados, no estilo de Dead Cells.
 
@@ -151,9 +174,12 @@ portátil, escudo de bronze (sombra portátil), boneco de cera (isca).
 - tolerâncias no estilo de Celeste, em `scripts/ajustes.gd`: dá para pular até um instante depois
   de sair da borda (`TOLERANCIA_DA_BORDA`), e o Espaço apertado um instante antes de pousar ainda
   vale (`TOLERANCIA_DO_POUSO`); soltar cedo multiplica a subida por `CORTE_DO_PULO`;
-- no ar: um novo toque no Espaço bate as asas (pulo extra) e segurar plana (cai devagar). Planar só
-  começa quando Ícaro já está caindo; segurar o Espaço desde o chão para pular alto não vira planar
-  nem gasta a carga;
+- no ar: um novo aperto no Espaço bate as asas (pulo extra) **no mesmo quadro** e continuar
+  segurando plana (cai devagar). **DECIDIDO (Gabriel), G-028** (antes a batida saía 0,12 s depois,
+  para não engolir o pulo guardado). Perto do chão, o aperto que vai pousar dentro da tolerância do
+  pouso vale como pulo guardado: o jogo prevê o pouso (raio para baixo) em vez de atrasar a batida.
+  Planar só começa quando Ícaro já está caindo; segurar o Espaço desde o chão para pular alto não
+  vira planar nem gasta a carga;
 - dash continua no Shift (como na etapa 1, funciona também no chão; a carga volta no pouso);
 - o pula-pula continua lançando sozinho;
 - dash e bater asas gastam carga de asa: 1 de cada por pulo, recarregadas ao pousar; planar não
@@ -165,7 +191,11 @@ portátil, escudo de bronze (sombra portátil), boneco de cera (isca).
 - já existem: fixa, móvel, instável e pula-pula;
 - uma instável nunca é seguida de uma móvel (da instável não dá para esperar). **DECIDIDO
   (Gabriel)**;
-- novas: nuvem que some, coluna grega que desmorona, corrente de vento e espinhos de bronze.
+- novas (G-028): coluna grega que desmorona e espinhos de bronze na Cidade, corrente de vento que
+  empurra para cima na Subida, nuvem que some depois de pisada e rajada de vento lateral nas
+  Nuvens;
+- subindo, as plataformas ficam menores, mais espaçadas e com mais instáveis e móveis, sempre
+  dentro da regra de alcance. **DECIDIDO (Gabriel), G-028**.
 
 ## Coletáveis
 
@@ -199,16 +229,43 @@ Os 3 poderes temporários atuais (velocidade, pulo alto, escudo) continuam como 
 Cada pedaço tem 2 ou 3 lugares possíveis para eles, e a partida sorteia um (às vezes nenhum), em
 vez de um lugar fixo. **DECIDIDO (Gabriel)**.
 
-## Eventos sorteados
+## Eventos sorteados — DECIDIDO (Gabriel), G-028
 
-Altar, loja de Hermes, baú de Dédalo, ventania, tempestade de Zeus.
+Sorteados a cada partida:
+
+- **altar de bênção**: um por fase;
+- **loja de Hermes**: vende bênção, engenhoca e penas por dracmas;
+- **baú de Dédalo**: dá uma engenhoca;
+- **ventania**: vento que empurra Ícaro para um lado por um tempo;
+- **tempestade de Zeus**, só no Céu: raios anunciados que caem em pontos marcados.
+
+Engenhocas novas: **mola portátil** (cria uma plataforma pula-pula por alguns segundos) e **boneco
+de cera** (isca que atrai os inimigos por alguns segundos). Bênçãos: entra **Éolo** (planar melhor
+e rajadas a favor) e variações das existentes até umas 10, cada uma com raridade.
 
 ## História e inimigos
 
 Dédalo e Ícaro fogem da torre do rei Minos. Abertura curta no estilo de cerâmica grega de figuras
 negras.
 
-### Inimigos por altura — DECIDIDO (Gabriel), G-027
+### Inimigos por fase — DECIDIDO (Gabriel), G-028
+
+Substitui a tabela de G-027 (abaixo, mantida como histórico). Todo ataque inimigo é anunciado
+antes de acertar, como a linha vermelha do guarda.
+
+| Fase | Ambiente e plataformas | Inimigos (flechas para derrubar) | Por pedaço | Sol olha a cada |
+|---|---|---|---|---|
+| Creta | o que já existe | guarda 1; guarda com escudo 2 | 1 a 2 | 15 s |
+| Cidade | telhados e aquedutos; colunas que desmoronam; espinhos de bronze | guarda 1; com escudo 2; guarda em torre 2 (atira de longe) | 2 | 12 s |
+| Subida | penhascos; correntes de vento que empurram para cima | harpia 3 (só ataca na luz; mergulha com aviso) | 2 a 3 | 10 s |
+| Nuvens | nuvens que somem depois de pisadas; rajadas de vento laterais | grifo 4 (investe na horizontal com aviso) | 3 | 8 s |
+| Céu | pouca sombra; plataformas pequenas | espírito de fogo 2 (mais forte na luz); fênix 4 que renasce uma vez com 2 | 3 a 4 | 6 s |
+
+- a partir da Cidade, há chance de um **inimigo de elite** (glossário): borda dourada, mais
+  resistente, mais dracmas; a chance sobe com a fase;
+- o espírito de fogo volta (resolve a pendência de G-027); a rajada virou obstáculo das Nuvens.
+
+### Inimigos por altura — G-027 (SUBSTITUÍDA (G-028))
 
 Os inimigos endurecem com a altura. Na etapa 1 só Creta é implementada.
 
@@ -240,6 +297,10 @@ Os inimigos endurecem com a altura. Na etapa 1 só Creta é implementada.
 
 3, escondidas em caminhos laterais ou atrás de desafios. Decidem o final (abaixo). A relíquia
 achada fica guardada entre partidas. **DECIDIDO (Gabriel)**.
+
+Desde G-028: uma na Cidade, uma na Subida e uma nas Nuvens, cada uma num pedaço especial com
+caminho lateral arriscado ou um desafio (por exemplo, uma sequência sem levar golpe). As
+relíquias guardadas aparecem no HUD e no menu inicial e não reaparecem no caminho.
 
 ## Chefe Sol
 
@@ -354,7 +415,7 @@ Sem push até o rework estar pronto e aprovado por Gabriel.
 | 0 | fundação: este documento, conserto do Ícaro, música audível e ritmo |
 | 1 | fatia vertical em Creta: penas, Luz e Sombra, dash, asas, planar, fio de Ariadne, 2 engenhocas, altar com 5 bênçãos, guardas, tutorial, visual, sons, menu de teste |
 | 1b | ajustes de Gabriel em Creta (G-027): pulo manual, clipes do Ícaro, ritmo de 8 minutos, tutorial desde o começo, pausa, guardas que acertam e guarda com escudo, galeria de sons, menu de teste ampliado |
-| 2 | subida completa, relíquias e eventos |
+| 2 | subida completa, relíquias e eventos (G-028): 10 minutos, inimigos e plataformas de cada fase, elite, relíquias, eventos, loja de Hermes, engenhocas e bênçãos novas, batida de asas instantânea |
 | 3 | chefe Sol e os dois finais |
 | 4 | Oficina e Conquistas |
 | 5 | abertura, áudio completo e acabamento |
