@@ -139,22 +139,33 @@ func _rodar() -> void:
 	await physics_frame   # o controle precisa ver o Espaço solto antes do novo toque
 	await physics_frame
 	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
-	await _apertar("asas")
-	# A batida vem quando passa a tolerância do pouso (o toque pode ser um pulo guardado).
-	await _esperar(func() -> bool: return icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, Ajustes.TOLERANCIA_DO_POUSO + 0.3)
-	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, "um novo toque no Espaço, no ar, bate as asas para cima")
+	Input.action_press("asas")
+	await physics_frame
+	await physics_frame
+	# G-028: a batida sai no quadro do aperto (antes, 0,12 s depois).
+	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DAS_ASAS * 0.8, "um novo aperto no Espaço, no ar, bate as asas para cima na hora (%.1f m/s)" % icaro.velocity.y)
+	Input.action_release("asas")
 	await _esperar(func() -> bool: return icaro.velocity.y < -1.0, 2.0)
-	icaro.cargas.pousou()
 	Input.action_press("asas")
 	await create_timer(Ajustes.LIMIAR_DO_TOQUE + 0.25).timeout
-	confere(icaro.planando and icaro.velocity.y >= -Ajustes.VELOCIDADE_DE_PLANAR - 0.01, "segurar o Espaço plana (%.1f m/s)" % icaro.velocity.y)
-	confere(icaro.cargas.tem_asas(), "segurar para planar não gasta o bater de asas")
+	confere(icaro.planando and icaro.velocity.y >= -Ajustes.VELOCIDADE_DE_PLANAR - 0.01, "segurar o Espaço plana, mesmo sem carga (%.1f m/s)" % icaro.velocity.y)
 	Input.action_release("asas")
 	var piso: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
 	jogo.add_child(piso)
 	piso.global_position = Vector3(icaro.position.x, icaro.position.y - 1.0, 0.0)
 	await _esperar(func() -> bool: return icaro.cargas.tem_dash(), 3.0)
 	confere(icaro.cargas.tem_dash() and icaro.cargas.tem_asas(), "pousar recarrega o dash e as asas")
+	# Aperto caindo, a menos de 0,55 m do chão: o raio prevê o pouso e o aperto vira pulo guardado.
+	await create_timer(0.1).timeout
+	icaro.global_position.y = piso.global_position.y + 2.0
+	icaro.velocity.y = 0.0
+	await _esperar(func() -> bool: return not icaro.is_on_floor() and icaro.global_position.y - piso.global_position.y < 0.55, 2.0)
+	var vy_no_aperto: float = icaro.velocity.y
+	await _apertar("asas")
+	await _esperar(func() -> bool: return icaro.velocity.y > Ajustes.VELOCIDADE_DO_SALTO * 0.8, 0.4)
+	confere(icaro.velocity.y > Ajustes.VELOCIDADE_DO_SALTO * 0.8 and icaro.cargas.tem_asas(),
+		"o aperto logo antes de pousar (caindo a %.1f m/s) vira pulo guardado, sem gastar as asas (%.1f m/s)" % [vy_no_aperto, icaro.velocity.y])
+	await _esperar(func() -> bool: return icaro.is_on_floor(), 3.0)
 	piso.queue_free()
 	icaro.position.x = 0.0
 

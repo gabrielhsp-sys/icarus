@@ -10,6 +10,7 @@ const CENA_DA_FLECHA := preload("res://scenes/flecha/flecha.tscn")
 const CENA_DO_ESCUDO_DE_BRONZE := preload("res://scenes/engenhocas/escudo_de_bronze.tscn")
 const CENA_DA_NUVEM := preload("res://scenes/cenario/nuvem_de_sombra.tscn")
 const CAMADA_DAS_PLATAFORMAS := 2
+const ALCANCE_DA_PREVISAO := 4.0   ## metros do raio para baixo que prevê o pouso (G-028)
 
 signal acao_de_asa(nome: String)   ## "dash", "asas" ou "planar" (o tutorial escuta)
 signal pulou
@@ -218,7 +219,7 @@ func _usar_dash(direcao: float) -> void:
 ## O Espaço: pular, cortar a subida, bater as asas e planar (regras em ControleDoPulo).
 func _pular_e_bater_asas(delta: float) -> void:
 	var espaco := not caido and Input.is_action_pressed("asas")
-	match controle.passo(delta, _no_chao, espaco, velocity.y):
+	match controle.passo(delta, _no_chao, espaco, velocity.y, espaco and _pouso_previsto()):
 		ControleDoPulo.Acao.PULAR:
 			_saltar()
 		ControleDoPulo.Acao.CORTAR:
@@ -235,6 +236,20 @@ func _pular_e_bater_asas(delta: float) -> void:
 		acao_de_asa.emit("planar")
 	elif planava and not planando:
 		Sons.parar_loop("planar")
+
+
+## G-028: caindo, o chão embaixo está perto o bastante para Ícaro pousar dentro da tolerância do
+## pouso? Um raio para baixo dos pés, só contra as plataformas. Aí o aperto vale como pulo
+## guardado, em vez de bater as asas.
+func _pouso_previsto() -> bool:
+	if _no_chao or velocity.y > 0.0:
+		return false
+	var de := global_position + Vector3(0.0, 0.05, 0.0)
+	var raio := PhysicsRayQueryParameters3D.create(de, de + Vector3(0.0, -ALCANCE_DA_PREVISAO, 0.0), 1 << (CAMADA_DAS_PLATAFORMAS - 1))
+	var bateu := get_world_3d().direct_space_state.intersect_ray(raio)
+	if bateu.is_empty():
+		return false
+	return ControleDoPulo.vai_pousar(global_position.y - bateu["position"].y, velocity.y, Ajustes.GRAVIDADE, Ajustes.TOLERANCIA_DO_POUSO)
 
 
 ## Q e E: a engenhoca do espaço, se estiver pronta. O gancho sem plataforma ao alcance não

@@ -27,7 +27,7 @@ const DISTANCIA_DO_DASH := 3.0           ## Shift: metros para o lado, quase na 
 const TEMPO_DO_DASH := 0.18
 const VELOCIDADE_DAS_ASAS := 6.0         ## novo toque no Espaço no ar: pulo extra, cerca de 1,5 m a mais
 const VELOCIDADE_DE_PLANAR := 1.8        ## segurando um aperto feito no ar, já caindo: cai no máximo a esta velocidade
-const LIMIAR_DO_TOQUE := 0.18            ## no ar, Espaço solto antes disto é um toque (bate as asas); segurado além, plana
+const LIMIAR_DO_TOQUE := 0.18            ## no ar, o aperto bate as asas na hora (G-028); segurado além disto, já caindo, plana
 
 # --- Poderes (G-017) --------------------------------------------------------------------
 const DURACAO_DOS_PODERES := {
