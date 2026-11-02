@@ -520,22 +520,53 @@ uns 10 minutos até o céu, uns 2 por fase.
 | Fase | Pedaços desenhados | Só pulos (média por pedaço) | Inimigos por pedaço (média) | Total por pedaço |
 |---|---|---|---|---|
 | Creta | 5 | 17,9 s | 1,5 × 1,5 s = 2,2 s | 20,2 s |
-| Cidade | 6 | 17,6 s | 2 × 1,5 s = 3,0 s | 20,6 s |
-| Subida | 6 | 14,1 s | 2,5 × 1,5 s = 3,8 s | 17,8 s |
-| Nuvens | 6 | 15,4 s | 3 × 1,5 s = 4,5 s | 19,9 s |
-| Céu | 6 | 14,9 s | 3,5 × 1,5 s = 5,2 s | 20,1 s |
+| Cidade | 6 | 16,9 s | 2 × 1,5 s = 3,0 s | 19,9 s |
+| Subida | 6 | 15,2 s | 2,5 × 1,5 s = 3,8 s | 19,0 s |
+| Nuvens | 6 | 15,2 s | 3 × 1,5 s = 4,5 s | 19,7 s |
+| Céu | 6 | 15,8 s | 3,5 × 1,5 s = 5,2 s | 21,1 s |
 
 | Pedaços por fase | Tempo até o céu | Por fase (Creta … Céu) |
 |---|---|---|
-| 5 | 493 s ≈ 8,2 min | 101 · 103 · 89 · 99 · 101 s |
-| **6 (escolhido)** | **591 s ≈ 9,9 min** | **121 · 123 · 107 · 119 · 121 s** |
-| 7 | 690 s ≈ 11,5 min | 141 · 144 · 125 · 139 · 141 s |
+| 5 | 500 s ≈ 8,3 min | 101 · 100 · 95 · 99 · 105 s |
+| **6 (escolhido)** | **599 s ≈ 10,0 min** | **121 · 120 · 114 · 118 · 127 s** |
+| 7 | 699 s ≈ 11,7 min | 141 · 140 · 133 · 138 · 148 s |
 
 Com 6 pedaços de 30 m por fase, a subida tem 900 m (antes, 750 m). O olhar do Sol (a cada 15, 12,
 10, 8 e 6 s, tabela de G-028) ainda custa uns 56 s se quem joga perde 1 s por olhar indo para a
-sombra: 9,9 min sem o Sol, uns 10,8 min com ele. Os pedaços das fases altas são mais rápidos de
-pular (plataformas menores e mais altas, mais pula-pula) e mais lentos de atravessar (mais
-inimigos), e o total por fase ficou parecido em todas.
+sombra: 10,0 min sem o Sol, uns 10,9 min com ele. Os pedaços das fases altas são mais rápidos de
+pular (plataformas menores e mais altas) e mais lentos de atravessar (mais inimigos), e o total
+por fase ficou parecido em todas. Subindo, cresce a fração de plataformas que não são fixas
+(Cidade 24%, Subida 41%, Nuvens 63%, Céu 67%) e o vão vertical médio (2,49 · 2,66 · 2,73 ·
+2,76 m), conferidos por `teste_pedacos.gd`.
 
 Números *inicial, ajustar jogando*: o tempo no chão e o custo por inimigo são estimativa, não
 medida de jogador. O altar de Creta fica na entrada do 4º pedaço (90 m).
+
+### Dificuldade (G-028)
+
+Meta: quem joga bem chega ao céu lá pela 3ª a 5ª partida; a primeira normalmente não chega. Os
+botões ficam listados no topo de `scripts/ajustes.gd`. Medida de 2026-11-02 com a sonda
+`scripts/testes/sonda_de_dificuldade.gd` (5 partidas por robô, sementes 1 a 5; a subida tem 900 m):
+
+| Robô | Joga como | Altura alcançada | Chegou ao céu | Golpes por partida |
+|---|---|---|---|---|
+| `ingenuo` | pula bem, não atira, não usa a sombra, não foge | 361 · 257 · 453 · 379 · 366 m (média 363 m) | 0 de 5 | 7 a 9 (4 a 7 do Sol) |
+| `so_sombra` | igual, mas vai para a sombra no aviso do Sol | 499 · 405 · 486 · 469 · 510 m (média 474 m) | 0 de 5 | 6 a 8 (1 a 2 do Sol) |
+| `sombra` | usa a sombra e atira (mira perfeita, sem tempo de reação) | 898 m | 5 de 5, em 586 a 608 s | 0 a 2 |
+
+Leitura: quem ignora o Sol e os inimigos morre na Cidade ou na Subida. A sombra quase zera os
+golpes do Sol, mas os inimigos da Subida (harpias) ainda matam quem não atira. O robô que atira
+chega sempre, em uns 10 min (bate com a conta do ritmo), mas ele é bem melhor que gente: derruba
+cada voador antes do fim do aviso. A dificuldade-alvo só se confirma jogando.
+
+O que mexer primeiro, nesta ordem, se ficar fácil (ao contrário, se ficar difícil):
+
+1. `INIMIGOS_POR_PEDACO`: subir o mínimo da Subida e das Nuvens (`[2, 3]` → `[3, 3]`) ou o máximo do
+   Céu; é o que mais pesa, porque os inimigos dão quase todos os golpes de quem usa a sombra;
+2. `TEMPO_DO_AVISO_DOS_VOADORES` (0,9 s) e `TEMPO_DO_AVISO_DO_GRIFO` (1,1 s): menos aviso, menos
+   tempo para atirar antes do golpe;
+3. `PENAS_NO_COMECO` (5) e `CHANCE_DE_PENA_SOLTA` (0,5): quantos golpes cabem numa partida;
+4. `INTERVALO_DO_OLHAR_POR_FASE`: pesa em quem não usa a sombra;
+5. `CHANCE_DE_ELITE_POR_FASE` e `VIDA_DA_ELITE`;
+6. `LARGURA_DAS_PLATAFORMAS_POR_FASE`: mexe no pulo; diminuir exige rodar `teste_pedacos.gd`
+   (a regra de alcance foi conferida com estas larguras).

@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em: 2026-10-31
+Atualizado em: 2026-11-02
 
 ## Escopo e engine
 
@@ -9,9 +9,14 @@ Atualizado em: 2026-10-31
   pedaços sorteados, chefe Sol, dois finais, bênçãos, relíquias, Oficina, Conquistas e tutorial em
   Creta. O que o rework substituiu das decisões do grupo está em G-025 de
   [`DECISIONS.md`](DECISIONS.md); o histórico do grupo fica em [`GROUP-DECISIONS.md`](GROUP-DECISIONS.md)
-- etapa atual: **ajustes de Gabriel em Creta (G-027)**, na branch local `rework/creta-ajustes`
-  (a partir de `rework/fatia-creta`; sem push). Etapa 1 em `rework/fatia-creta`, etapa 0 em
-  `rework/fundacao`. Próxima: Gabriel jogar e escolher os sons na galeria; depois a etapa 2
+- etapa atual: **etapa 2, a subida completa (G-028)**, na branch local `rework/subida-completa`
+  (a partir de `rework/creta-ajustes`; sem push). G-027 em `rework/creta-ajustes`, etapa 1 em
+  `rework/fatia-creta`, etapa 0 em `rework/fundacao`. Próxima: Gabriel jogar, ajustar a
+  dificuldade e escolher os sons novos na galeria; depois a etapa 3 (chefe Sol e finais)
+- **DECIDIDO (Gabriel), G-028:** uns 10 min até o céu (6 pedaços por fase, 900 m), céu lá pela 3ª a
+  5ª partida, batida de asas no quadro do aperto, tabela de fases e inimigos nova, elite,
+  relíquias na Cidade, Subida e Nuvens, eventos (altar por fase, loja de Hermes, baú, ventania,
+  tempestade), mola portátil, boneco de cera, umas 10 bênçãos
 - **DECIDIDO (Gabriel), G-027:** pulo manual (Espaço; segurar = mais alto; no ar, toque bate as
   asas e segurar plana), subida de cerca de 8 minutos, inimigos que endurecem com a altura,
   sons escolhidos numa galeria dentro do jogo, ESC pausa
@@ -126,6 +131,38 @@ etapas do rework:
 
 ## Validação — TÉCNICO (verificado)
 
+Em 2026-11-02, etapa 2 (G-028, branch `rework/subida-completa`):
+
+- `--headless --path . --quit`: código 0, só com o aviso de áudio ao fechar já aceito
+- `rodar_testes.gd`: 175 testes de regra (39 novos: batida instantânea e previsão de pouso, tipos
+  de inimigo e elite, fênix que renasce, montagem das fases da tabela, largura por fase, lugares
+  de inimigo, espinhos longe do caminho, plataformas mais instáveis, móveis e espaçadas subindo,
+  relíquias guardadas, caminho lateral e desafio sem golpe, sorteio de eventos, loja de Hermes,
+  raridade das bênçãos, engenhocas novas, olhar mais frequente), 0 falhas, código 0
+- `fumaca_fluxo.gd`: "fumaça ok", 144 etapas (92 antes), código 0; etapas novas: Sair e "Sair do
+  jogo?", F1 inteiro na tela, batida no quadro e pulo guardado com o raio para baixo, coluna que
+  desmorona, nuvem que some e volta, espinhos, corrente, rajada, harpia (cega na sombra, aviso,
+  mergulho), elite, grifo, espírito de fogo, fênix que renasce, guarda em torre, relíquia
+  guardada, desafio partido por um golpe, loja, ventania, tempestade, mola, boneco, bênçãos novas,
+  F1 com relíquias, elite, eventos e loja
+- sonda do pulo duplo (apagada): 25 de 25 apertos no ar sem batida no mesmo quadro antes do fix,
+  0 de 25 depois
+- sonda de dificuldade (`sonda_de_dificuldade.gd`): números em `REWORK.md`, Dificuldade
+- 14 `.glb` novos gerados por script no Blender 5.2 e validados (`validate_glb.py`: GLB VÁLIDO),
+  importados e medidos no Godot (topo das plataformas em y = 0, asas nomeadas)
+- quadros gravados com janela (`--write-movie`, 10 fps, pasta temporária fora do repositório,
+  apagada): menu inicial e "Sair do jogo?", as 5 fases com o fundo próprio e inimigos de elite,
+  harpia e grifo de perto, a relíquia pega com o aviso e o losango no HUD, a tempestade, a loja e
+  o F1. Achados corrigidos: botões curtos do F1 vazios; ventanias de fases de baixo disparando ao
+  começar uma fase pelo F1
+- revisão em dois eixos (padrões e spec, `pocock-code-review`) antes do último commit; achados
+  corrigidos: Éolo aplicado duas vezes à ventania; voador que encostava dava golpe sem aviso (a
+  harpia acertava na sombra); fração de instáveis e móveis não crescia subindo; regra do desafio
+  só na cena; sorteio de poder mexia em Creta; comentários fora do lugar
+- sons: 98 candidatos novos (94 CC0 1.0, 4 CC-BY 4.0) para 33 ações, maior pico −1,2 dBFS
+- a fumaça imprime "SCRIPT ERROR" de corrotina sem falhar o código de saída (comportamento antigo,
+  não mudou); conferi a saída de cada rodada com `grep "SCRIPT ERROR"` (0)
+
 Desde 2026-10-22 a validação roda no Windows com WSL2, usando o Godot 4.7.2 instalado pelo winget
 (`%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`),
 e não mais com o Godot do Flathub no Fedora. Em 2026-10-30, nessa instalação, `--quit`, os testes
@@ -233,6 +270,24 @@ ajudam ou cansam, a leitura do HUD e das faixas, e o desempenho em computadores 
 
 ## Próximos passos
 
+- **para Gabriel decidir (escolhas da etapa 2, todas fáceis de mudar):**
+  - jogar e ajustar a dificuldade (o que mexer primeiro: `REWORK.md`, Dificuldade)
+  - os sons das 33 ações novas, na galeria (F1 → Galeria de sons)
+  - os modelos novos são provisórios gerados por script (harpia, grifo, espírito, fênix, torre,
+    plataformas, banca, relíquias, mola, boneco); trocar por prontos de licença livre é trocar o
+    nó `Visual`
+  - nomes das relíquias (proposta): Compasso de Dédalo (Cidade), Esquadro de Dédalo (Subida), Pena
+    de bronze (Nuvens); a da Subida é o desafio "subir sem levar golpe" (um golpe a parte nesta
+    partida); as outras ficam no fim de um caminho lateral
+  - dracmas vêm só de inimigo derrubado (elite × 3); preços da loja 8/12/18 (bênção por raridade),
+    10 (engenhoca), 6 (2 penas); 2 lojas por partida
+  - colunas de sombra também na Cidade (de Subida para cima, nenhuma: "menos sombra lá no alto")
+  - a rajada virou obstáculo das Nuvens e a ventania é evento; Éolo faz as duas empurrarem 40%
+  - a tempestade respeita a sombra (o raio vem do céu); com Q e E cheios, baú e loja não dão
+    engenhoca
+  - os pedaços das 4 fases altas foram gerados por um roteiro offline com a regra de alcance;
+    desenhar à mão os favoritos é editar `pedacos.gd` e rodar `teste_pedacos.gd`
+
 - Gabriel: jogar a fatia de Creta e ajustar os números de `scripts/ajustes.gd` (olhar do Sol,
   ângulo do Sol, dash, asas, planar, guardas, recargas)
 - **para Gabriel decidir (escolhas desta etapa, todas fáceis de mudar):** o que o baú dá quando
@@ -253,8 +308,10 @@ ajudam ou cansam, a leitura do HUD e das faixas, e o desempenho em computadores 
     "Warrior" de mastjie (CC0, 4222, https://poly.pizza/m/RaWl2GJ0NZ). Nenhum grego/hoplita livre
     apareceu; os três têm proporção realista (o atual é cartum como Ícaro) e não têm animação
   - propostas desta etapa: escudo bloqueia até 45° acima da horizontal e o guarda com escudo gira
-    devagar; o toque no ar bate as asas 0,12 s depois do aperto (para não engolir o pulo guardado);
-    ESC fora da partida não faz nada; o altar passou para a entrada do 3º pedaço de Creta (60 m)
-  - jogar e cronometrar a subida: os 7,5 min são conta com 0,25 s no chão por pulo
-- implementar os 2 ou 3 lugares sorteados de poder temporário por pedaço (decidido, não feito)
-- etapa 2 do rework: a subida completa, relíquias e eventos
+    devagar; o altar passou para a entrada do 4º pedaço de Creta (90 m, desde G-028). O atraso de
+    0,12 s da batida saiu em G-028; o ESC fora da partida, desde G-028, pergunta "Sair do jogo?" no
+    menu inicial
+  - jogar e cronometrar a subida: os 10 min são conta (`REWORK.md`, Ritmo da subida completa)
+- os 2 ou 3 lugares sorteados de poder temporário valem nos pedaços das fases altas (os de Creta
+  têm um lugar só, que fica como era)
+- etapa 3 do rework: chefe Sol e os dois finais

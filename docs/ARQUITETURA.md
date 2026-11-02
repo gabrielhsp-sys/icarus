@@ -122,7 +122,8 @@ vem uma móvel (da instável não dá para esperar).
 `scripts/testes/sonda_de_dificuldade.gd` não faz parte dos testes: é uma ferramenta para ver a
 direção de um ajuste. Um robô joga a partida de verdade (inimigos, olhar do Sol, eventos) pulando o
 caminho de plataformas em arcos com o tempo de voo da física. `ingenuo` não atira nem usa a
-sombra; `sombra` se esconde na sombra no aviso do Sol e atira no inimigo mais perto. Roda a 4×
+sombra; `so_sombra` se esconde na sombra no aviso do Sol; `sombra` se esconde e atira no inimigo
+mais perto. Os números de 2026-11-02 estão em `REWORK.md`, Dificuldade. Roda a 4×
 (uns 30 a 60 s por partida) e imprime altura, fase, tempo e de onde vieram os golpes:
 
 ```bash

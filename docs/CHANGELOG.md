@@ -1,5 +1,52 @@
 # Changelog
 
+## 2026-11-02 — rework, etapa 2: a subida completa (G-028)
+
+Branch local `rework/subida-completa` (a partir de `rework/creta-ajustes`), sem push.
+
+- **decisões de Gabriel registradas** (G-028 em `DECISIONS.md`, `REWORK.md`): uns 10 min até o
+  céu, dificuldade-alvo (céu lá pela 3ª a 5ª partida), batida de asas instantânea, tabela de fases
+  e inimigos nova, elite, relíquias na Cidade, Subida e Nuvens, eventos. Glossário: inimigo de
+  elite, evento, loja de Hermes, relíquia guardada
+- **menu de teste (F1)** em duas colunas com rolagem, ancorado à direita, inteiro em 1920×1080 e em
+  janelas menores; ganhou relíquias (dar, zerar), loja, cada evento e um inimigo de elite de cada tipo
+- **menu inicial:** botão "Sair"; o ESC pergunta "Sair do jogo?" (Ficar / Sair)
+- **pulo duplo difícil — causa:** a batida de asas só saía ao **soltar** um toque de menos de
+  0,18 s e ainda esperava 0,12 s (tolerância do pouso). Aperto firme (0,2 s ou mais) nunca batia,
+  só planava; o curto saía 133 a 200 ms atrasado. Sonda: 25 de 25 apertos sem batida no quadro;
+  depois do fix, 0 de 25. Agora o aperto bate na hora e segurar plana; perto do chão um raio para
+  baixo prevê o pouso e o aperto vira pulo guardado (se não pousar, bate ao fim da tolerância)
+- **fases:** Creta ganha um segundo lugar de guarda por pedaço; Cidade, Subida, Nuvens e Céu ganham
+  6 pedaços cada (gerados por um roteiro offline com a regra de alcance e conferidos por
+  `teste_pedacos.gd`), mais 3 pedaços de relíquia. Inimigos por pedaço da tabela, tipo pelo lugar
+  e pela fase, elite a partir da Cidade, plataformas menores subindo (3,0 → 2,2 m; a entrada fica
+  com 3 m), um poder temporário sorteado entre os 2 ou 3 lugares do pedaço (G-026)
+- **plataformas e obstáculos:** coluna que desmorona, nuvem que some e volta, espinhos de bronze,
+  corrente de vento para cima, rajada lateral anunciada
+- **inimigos:** harpia (só na luz, mergulho anunciado), grifo (investida horizontal anunciada),
+  espírito de fogo (mais rápido e com bola de fogo na luz), fênix (renasce uma vez com 2), guarda em
+  torre (atira de 20 m), elite com borda dourada; dracmas ao derrubar
+- **ritmo:** 6 pedaços por fase, 900 m, 10,0 min pela conta (10,9 com as esperas do Sol); olhar a
+  cada 15, 12, 10, 8 e 6 s; subindo, mais plataformas não fixas (24% → 67%) e vãos maiores
+- **visual:** céu e paisagem em camadas próprios de cada fase, do amanhecer ao meio-dia
+  ofuscante; técnicas de CG novas na lista do `REWORK.md`
+- **modelos provisórios** gerados por script no Blender (14 `.glb`, validados): harpia, grifo,
+  espírito de fogo, fênix, torre, coluna que desmorona, nuvem, espinhos, banca de Hermes, 3
+  relíquias, mola e boneco de cera
+- **relíquias e eventos:** relíquias guardadas em `user://reliquias.cfg`, no HUD e no menu inicial,
+  sem reaparecer; a da Subida é um desafio (subir sem levar golpe). Eventos por partida: um altar
+  por fase, 2 lojas de Hermes (bênção, engenhoca e penas por dracmas), baús, ventania e tempestade
+  de Zeus no Céu (raios anunciados que respeitam a sombra)
+- **engenhocas e bênçãos:** mola portátil e boneco de cera; 10 bênçãos com peso por raridade
+  (Éolo, Sandálias de Hermes, Flecha de Ártemis, Pena de Atena, Maré de Poseidon a mais)
+- **dificuldade:** botões listados no topo de `ajustes.gd`; sonda com três robôs
+  (`scripts/testes/sonda_de_dificuldade.gd`; números em `REWORK.md`, Dificuldade)
+- **revisão:** Éolo deixa o vento a favor inteiro e enfraquece só o contra (e não duas vezes); o
+  voador só fere encostando no meio do ataque anunciado; o desafio da relíquia virou regra testada
+  (`DesafioSemGolpe`); o sorteio de poder não mexe em Creta
+- **sons:** 33 ações novas na galeria, 2 ou 3 candidatos cada, do Freesound (CC0 e CC-BY 4.0), no
+  mesmo tratamento; as escolhas de Gabriel ficaram
+
 ## 2026-10-31 — rework, ajustes de Gabriel em Creta (G-027)
 
 Branch local `rework/creta-ajustes` (a partir de `rework/fatia-creta`), sem push.
