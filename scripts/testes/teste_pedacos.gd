@@ -165,3 +165,31 @@ func teste_o_caminho_lateral_da_reliquia_e_alcancavel_e_nao_cola_no_principal() 
 					"fase %d: lateral %s colada em %s" % [fase, cadeia[i], p])
 		var ultima: Dictionary = cadeia[-1]
 		verdadeiro(absf(pedaco["reliquia"][0] - ultima["x"]) < 0.01 and pedaco["reliquia"][1] > ultima["y"], "fase %d: relíquia em cima da última lateral" % fase)
+
+
+## Fração de plataformas que não são fixas (móvel, instável, desmoronável, nuvem) e o vão vertical
+## médio entre plataformas seguidas (sem contar o lançamento do pula-pula), por fase.
+func _perfil(fase: int) -> Vector2:
+	var outras := 0
+	var total := 0
+	var vao := 0.0
+	var pulos := 0
+	for pedaco in Pedacos.FASES[fase]:
+		var lista: Array = pedaco["plataformas"]
+		for i in range(1, lista.size()):
+			total += 1
+			if lista[i][0] in ["movel", "instavel", "desmoronavel", "nuvem"]:
+				outras += 1
+			if lista[i - 1][0] != "pula_pula":
+				vao += lista[i][2] - lista[i - 1][2]
+				pulos += 1
+	return Vector2(float(outras) / total, vao / pulos)
+
+
+func teste_subindo_as_plataformas_ficam_mais_instaveis_moveis_e_espacadas() -> void:
+	# G-028: "subindo, as plataformas ficam menores, mais espaçadas e com mais instáveis e móveis".
+	for fase in range(2, Pedacos.FASES.size()):
+		var antes := _perfil(fase - 1)
+		var agora := _perfil(fase)
+		verdadeiro(agora.x > antes.x, "fase %d: %.0f%% não fixas, fase %d: %.0f%%" % [fase - 1, antes.x * 100.0, fase, agora.x * 100.0])
+		verdadeiro(agora.y > antes.y, "fase %d: vão %.2f m, fase %d: %.2f m" % [fase - 1, antes.y, fase, agora.y])
