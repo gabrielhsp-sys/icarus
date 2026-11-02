@@ -4,7 +4,7 @@ extends Area3D
 ## fênix. Vida e elite em TiposDeInimigo. Todo ataque é anunciado: o estado "mirando" da
 ## MiraDoGuarda é o aviso (linha vermelha até onde o golpe vai, tremor e som); depois vem o
 ## ataque e, recarregando, a volta para o ninho. Encostar é um golpe. Pisca a cada flechada,
-## mostra a barrinha, estoura e dá dracmas ao cair. A elite tem borda dourada, é maior e aguenta
+## mostra a barrinha, estoura e dá dracmas ao cair. Encostar só fere no meio do ataque. A elite tem borda dourada, é maior e aguenta
 ## mais. O boneco de cera (Alvo) atrai o ataque. Cada tipo muda _ve, _comecar_ataque,
 ## _mover_atacando e _mover_vigiando.
 
@@ -166,13 +166,14 @@ func _bater_asas() -> void:
 		asa.rotation.x = a if asa.name == "Asa_Esq" else -a
 
 
-## Encostar dá um golpe (um por encontro), menos renascendo.
+## Encostar dá um golpe (um por encontro) só no meio do ataque, que foi anunciado (G-028:
+## todo ataque é anunciado; como o guarda, o voador parado não fere quem passa por ele).
 func _encostar() -> void:
 	var icaro: Icaro = null
 	for corpo in get_overlapping_bodies():
 		if corpo is Icaro:
 			icaro = corpo
-	if icaro != null and not _encostado:
+	if icaro != null and not _encostado and atacando:
 		icaro.inimigo_encostou()
 	_encostado = icaro != null
 
@@ -218,7 +219,8 @@ func _comecar_renascimento() -> void:
 	_linha.visible = false
 	remove_from_group(Inimigo.GRUPO)
 	Sons.tocar("fenix_cinzas")
-	Efeitos.estouro(centro(), Color(1.0, 0.45, 0.08), 30, 3.0)
+	if Ajustes.ESTOURO_DO_INIMIGO:
+		Efeitos.estouro(centro(), Color(1.0, 0.45, 0.08), 30, 3.0)
 	_atualizar_barra()
 
 

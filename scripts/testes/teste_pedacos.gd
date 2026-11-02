@@ -63,11 +63,11 @@ func teste_plataformas_dentro_das_bordas_e_espaco_para_o_proximo_pedaco() -> voi
 				verdadeiro(p["y"] <= Pedacos.ALTURA - 2.2 + 0.001, "fase %d, %s: %s colada no próximo pedaço" % [fase, pedaco["nome"], p])
 
 
-func teste_cada_fase_tem_de_4_a_6_pedacos_que_comecam_na_entrada() -> void:
+func teste_cada_fase_tem_de_5_a_6_pedacos_que_comecam_na_entrada() -> void:
 	igual(Pedacos.FASES.size(), 5, "5 fases")
 	for fase in Pedacos.FASES.size():
 		var quantos: int = Pedacos.FASES[fase].size()
-		verdadeiro(quantos >= 4 and quantos <= 6, "fase %d com %d pedaços" % [fase, quantos])
+		verdadeiro(quantos >= 5 and quantos <= 6, "fase %d com %d pedaços (G-028: de 5 a 6)" % [fase, quantos])
 		for pedaco in Pedacos.FASES[fase]:
 			igual(_plataformas(pedaco)[0], ENTRADA, "fase %d, %s: entrada" % [fase, pedaco["nome"]])
 			for p in _plataformas(pedaco):

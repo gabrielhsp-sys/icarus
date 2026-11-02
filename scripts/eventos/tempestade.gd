@@ -12,7 +12,7 @@ var _icaro: Icaro
 
 
 func _ready() -> void:
-	add_to_group("se_apaga_sozinho")
+	add_to_group(GeradorDePlataformas.GRUPO_QUE_SE_APAGA_SOZINHO)
 
 
 func _physics_process(delta: float) -> void:

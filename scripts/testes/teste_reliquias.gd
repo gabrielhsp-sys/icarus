@@ -26,7 +26,7 @@ func teste_ficam_guardadas_entre_partidas() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))
 
 
-func teste_sem_arquivo_nenhuma_e_relíquia_desconhecida_nao_entra() -> void:
+func teste_sem_arquivo_nenhuma_e_reliquia_desconhecida_nao_entra() -> void:
 	var lidas := Reliquias.ler("user://nao_existe_reliquias.cfg")
 	igual(lidas.quantas(), 0, "sem arquivo")
 	verdadeiro(not lidas.achar("olimpo"), "só as três de Dédalo")
@@ -39,7 +39,7 @@ func _montar(semente: int, guardadas: Array) -> Dictionary:
 	return Fases.montar(sorteio, 6, guardadas)
 
 
-func teste_cada_relíquia_que_falta_aparece_uma_vez_na_sua_fase() -> void:
+func teste_cada_reliquia_que_falta_aparece_uma_vez_na_sua_fase() -> void:
 	for semente in 15:
 		var fases := _montar(semente, [])
 		var por_id := {}
@@ -49,10 +49,31 @@ func teste_cada_relíquia_que_falta_aparece_uma_vez_na_sua_fase() -> void:
 		igual(por_id, {"cidade": 1, "subida": 1, "nuvens": 1}, "semente %d" % semente)
 
 
-func teste_a_relíquia_guardada_nao_reaparece() -> void:
+func teste_a_reliquia_guardada_nao_reaparece() -> void:
 	for semente in 10:
 		var ids := []
 		for reliquia in _montar(semente, ["subida"])["reliquias"]:
 			ids.append(reliquia["id"])
 		ids.sort()
 		igual(ids, ["cidade", "nuvens"], "semente %d" % semente)
+
+
+func teste_o_desafio_comeca_ao_passar_da_altura_e_vence_no_alto() -> void:
+	var desafio := DesafioSemGolpe.new(10.0, 30.0)
+	igual(desafio.estado, DesafioSemGolpe.Estado.ESPERANDO, "antes")
+	desafio.subiu(9.0)
+	igual(desafio.estado, DesafioSemGolpe.Estado.ESPERANDO, "abaixo do começo")
+	desafio.subiu(10.5)
+	igual(desafio.estado, DesafioSemGolpe.Estado.EM_CURSO, "passou do começo")
+	desafio.subiu(29.6)
+	igual(desafio.estado, DesafioSemGolpe.Estado.VENCIDO, "chegou ao alto (meio metro de folga)")
+
+
+func teste_um_golpe_no_desafio_perde_a_reliquia_e_fora_dele_nao_conta() -> void:
+	var desafio := DesafioSemGolpe.new(10.0, 30.0)
+	verdadeiro(not desafio.golpe(), "golpe antes de começar não conta")
+	desafio.subiu(12.0)
+	verdadeiro(desafio.golpe(), "golpe no meio do desafio")
+	igual(desafio.estado, DesafioSemGolpe.Estado.PERDIDO, "perdeu")
+	desafio.subiu(30.0)
+	igual(desafio.estado, DesafioSemGolpe.Estado.PERDIDO, "perdido não volta")

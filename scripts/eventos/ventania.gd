@@ -2,7 +2,7 @@ class_name Ventania
 extends Node3D
 ## Ventania (evento, G-028): quando Ícaro passa da altura do nó, o vento avisa (som, riscos e o
 ## aviso na tela) e depois sopra para um lado por DURACAO_DA_VENTANIA, arrastando Ícaro. Éolo
-## (bênção): empurra menos.
+## (bênção): empurra menos (o desconto fica em Icaro.soprar, para a rajada e a ventania).
 
 var lado := 1.0
 var estado := "esperando"   ## "esperando", "aviso", "soprando", "acabou"
@@ -13,7 +13,7 @@ var _icaro: Icaro
 
 
 func _ready() -> void:
-	add_to_group("se_apaga_sozinho")
+	add_to_group(GeradorDePlataformas.GRUPO_QUE_SE_APAGA_SOZINHO)
 
 
 func _physics_process(delta: float) -> void:
@@ -40,8 +40,7 @@ func _physics_process(delta: float) -> void:
 				Sons.tocar("ventania")
 		"soprando":
 			_tempo -= delta
-			var eolo := Ajustes.VENTO_CONTRA_COM_EOLO if Partida.bencaos.tem(Bencaos.Deus.EOLO) else 1.0
-			_icaro.soprar(lado * Ajustes.FORCA_DA_VENTANIA * eolo)
+			_icaro.soprar(lado * Ajustes.FORCA_DA_VENTANIA)   # Éolo desconta em Icaro.soprar
 			if _tempo <= 0.0:
 				estado = "acabou"
 				_riscos.emitting = false

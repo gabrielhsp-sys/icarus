@@ -8,12 +8,12 @@ extends RefCounted
 ##
 ## BOTÕES DE DIFICULDADE (G-028). Meta: quem joga bem chega ao céu lá pela 3ª a 5ª partida.
 ## Mexa primeiro, nesta ordem (o efeito de cada um em docs/REWORK.md, Dificuldade):
-##   INIMIGOS_POR_PEDACO            quantos inimigos cada pedaço recebe, por fase
-##   INTERVALO_DO_OLHAR_POR_FASE    de quanto em quanto tempo o Sol olha, por fase
-##   PENAS_NO_COMECO, CHANCE_DE_PENA_SOLTA   quantos golpes cabem numa partida
-##   CHANCE_DE_ELITE_POR_FASE, VIDA_DA_ELITE  quanto a elite aparece e aguenta
-##   LARGURA_DAS_PLATAFORMAS_POR_FASE        tamanho das plataformas (os pedaços conferem o alcance)
-##   TEMPO_DO_AVISO_DOS_VOADORES, TEMPO_DE_MIRA, TEMPO_DO_AVISO_DO_GRIFO   quanto tempo para reagir
+##   1. INIMIGOS_POR_PEDACO            quantos inimigos cada pedaço recebe, por fase
+##   2. TEMPO_DO_AVISO_DOS_VOADORES, TEMPO_DO_AVISO_DO_GRIFO   quanto tempo para reagir
+##   3. PENAS_NO_COMECO, CHANCE_DE_PENA_SOLTA   quantos golpes cabem numa partida
+##   4. INTERVALO_DO_OLHAR_POR_FASE    de quanto em quanto tempo o Sol olha, por fase
+##   5. CHANCE_DE_ELITE_POR_FASE, VIDA_DA_ELITE  quanto a elite aparece e aguenta
+##   6. LARGURA_DAS_PLATAFORMAS_POR_FASE        tamanho das plataformas (os pedaços conferem o alcance)
 ## Para ver a direção de um ajuste: scripts/testes/sonda_de_dificuldade.gd (ARQUITETURA.md).
 
 # --- Ícaro -----------------------------------------------------------------------------
@@ -162,7 +162,7 @@ const SANDALIAS_DE_HERMES := 1.2          ## anda esta vez mais rápido
 const PENAS_A_MAIS_DE_ATENA := 1          ## Pena de Atena: uma pena a mais (e repõe)
 const CARRETEIS_DA_MARE := 1              ## Maré de Poseidon: um carretel a mais
 const PLANAR_DE_EOLO := 0.6               ## Éolo: cai planando a esta fração da velocidade
-const VENTO_CONTRA_COM_EOLO := 0.4        ## Éolo: rajadas e ventania empurram só isto
+const VENTO_CONTRA_COM_EOLO := 0.4        ## Éolo: rajadas e ventania contra Ícaro empurram só isto (a favor, inteiras)
 const CORRENTE_COM_EOLO := 1.4            ## Éolo: correntes de vento empurram mais
 const DASH_DE_HERMES := 1.7              ## Hermes: o dash vai esta vez mais longe
 const SALTOS_DO_RAIO_DE_ZEUS := 3        ## Zeus: quantos inimigos a mais o raio alcança, um depois do outro

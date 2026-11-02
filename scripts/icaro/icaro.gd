@@ -133,9 +133,12 @@ func subir_no_vento(aceleracao: float) -> void:
 	_vento_para_cima += aceleracao * (Ajustes.CORRENTE_COM_EOLO if Partida.bencaos.tem(Bencaos.Deus.EOLO) else 1.0)
 
 
-## Uma rajada (ou a ventania) arrasta para o lado neste quadro (m/s; negativo = esquerda).
+## Uma rajada (ou a ventania) arrasta para o lado neste quadro (m/s; negativo = esquerda). Éolo
+## (bênção): o vento a favor (para o lado em que Ícaro anda) empurra inteiro; o contra, pouco.
 func soprar(velocidade: float) -> void:
-	_vento_lateral += velocidade * (Ajustes.VENTO_CONTRA_COM_EOLO if Partida.bencaos.tem(Bencaos.Deus.EOLO) else 1.0)
+	var contra := signf(velocidade) != _virado
+	var eolo := Partida.bencaos.tem(Bencaos.Deus.EOLO)
+	_vento_lateral += velocidade * (Ajustes.VENTO_CONTRA_COM_EOLO if eolo and contra else 1.0)
 
 
 ## A luz do olhar do Sol acertou Ícaro fora da sombra: um golpe que o poder escudo não segura.

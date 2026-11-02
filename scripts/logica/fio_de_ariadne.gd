@@ -14,12 +14,12 @@ func carreteis() -> int:
 	return _carreteis
 
 
-## Ícaro caiu para fora da tela: se houver carretel, gasta um e devolve true (o fio puxa).
 ## Maré de Poseidon (G-028): carretéis a mais.
 func ganhar(quantos: int) -> void:
 	_carreteis += quantos
 
 
+## Ícaro caiu para fora da tela: se houver carretel, gasta um e devolve true (o fio puxa).
 func salvar_da_queda() -> bool:
 	if _carreteis <= 0:
 		return false

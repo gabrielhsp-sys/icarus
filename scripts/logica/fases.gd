@@ -135,7 +135,8 @@ static func _por_pedaco(sorteio: RandomNumberGenerator, pedaco: Dictionary, fase
 			listas["plataformas"].append({"tipo": p[0], "x": p[1] * lado, "y": base + p[2], "fase": fase,
 				"largura": Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE[fase], "lateral": true})
 	var lugares_de_poder: Array = pedaco["itens"]
-	if not lugares_de_poder.is_empty() and sorteio.randf() < Ajustes.CHANCE_DE_PODER_NO_PEDACO:
+	# G-026: com 2 ou 3 lugares, a partida sorteia um (às vezes nenhum); com um só (Creta), ele fica.
+	if lugares_de_poder.size() == 1 or (not lugares_de_poder.is_empty() and sorteio.randf() < Ajustes.CHANCE_DE_PODER_NO_PEDACO):
 		var item: Array = lugares_de_poder[sorteio.randi_range(0, lugares_de_poder.size() - 1)]
 		listas["itens"].append({"x": item[0] * lado, "y": base + item[1], "fase": fase})
 	for indice in pedaco.get("colunas", []):

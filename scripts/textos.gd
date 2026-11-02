@@ -76,7 +76,7 @@ const EFEITOS_DAS_BENCAOS := {
 	Bencaos.Deus.ARTEMIS: "Uma flecha a mais em cada tiro.",
 	Bencaos.Deus.ATENA: "Bloqueia um olhar do Sol.",
 	Bencaos.Deus.POSEIDON: "Ao levar um golpe, uma nuvem de sombra te cobre.",
-	Bencaos.Deus.EOLO: "Plana melhor; rajadas e ventania quase não empurram; correntes sobem mais.",
+	Bencaos.Deus.EOLO: "Plana melhor; o vento a favor ajuda e o contra quase não empurra; correntes sobem mais.",
 	Bencaos.Deus.SANDALIAS_DE_HERMES: "Anda mais rápido.",
 	Bencaos.Deus.FLECHA_DE_ARTEMIS: "A flecha atravessa os inimigos.",
 	Bencaos.Deus.PENA_DE_ATENA: "Uma pena a mais.",

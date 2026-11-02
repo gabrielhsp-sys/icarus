@@ -14,7 +14,7 @@ const COR := Color(1.0, 0.82, 0.3)
 
 var id := "cidade"
 var desafio: Array = []   ## [y do começo, y do fim] ou []
-var estado_do_desafio := "nenhum"   ## "nenhum", "esperando", "em_curso", "vencido", "perdido"
+var regra: DesafioSemGolpe   ## a regra do desafio (null sem desafio)
 var _pega := false
 var _tempo := 0.0
 var _visual: Node3D
@@ -28,7 +28,7 @@ func _ready() -> void:
 	EstiloToon.aplicar(_visual, Color(0.45, 0.28, 0.05), Ajustes.ESPESSURA_DO_CONTORNO * 1.5)
 	body_entered.connect(_ao_encostar)
 	if not desafio.is_empty():
-		estado_do_desafio = "esperando"
+		regra = DesafioSemGolpe.new(desafio[0], desafio[1])
 		Partida.pena_perdida.connect(_ao_levar_golpe)
 	_selar(not desafio.is_empty())
 
@@ -37,23 +37,20 @@ func _process(delta: float) -> void:
 	_tempo += delta
 	_visual.rotation.y += delta * 1.8
 	_visual.position.y = 0.2 + sin(_tempo * 2.5) * 0.15
-	if estado_do_desafio in ["esperando", "em_curso"]:
-		var icaro := get_tree().get_first_node_in_group("icaro") as Node3D
-		if icaro != null:
-			if estado_do_desafio == "esperando" and icaro.global_position.y >= desafio[0]:
-				estado_do_desafio = "em_curso"
+	var icaro := get_tree().get_first_node_in_group("icaro") as Node3D
+	if regra != null and icaro != null and regra.subiu(icaro.global_position.y):
+		match regra.estado:
+			DesafioSemGolpe.Estado.EM_CURSO:
 				Partida.desafio_comecou.emit()
-			elif estado_do_desafio == "em_curso" and icaro.global_position.y >= desafio[1] - 0.5:
-				estado_do_desafio = "vencido"
+			DesafioSemGolpe.Estado.VENCIDO:
 				Sons.tocar("desafio_vencido")
 				Efeitos.anel(global_position + Vector3(0.0, 0.5, 0.0), COR, 2.5)
 				_selar(false)
 
 
 func _ao_levar_golpe() -> void:
-	if estado_do_desafio != "em_curso":
+	if not regra.golpe():
 		return
-	estado_do_desafio = "perdido"
 	Sons.tocar("desafio_perdido")
 	Partida.desafio_perdido.emit()
 	Efeitos.estilhacos(global_position + Vector3(0.0, 0.5, 0.0), COR)

@@ -751,7 +751,7 @@ func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	selada.global_position = icaro.global_position + Vector3(0.0, 20.0, 0.0)
 	await physics_frame
 	await physics_frame
-	confere(selada.estado_do_desafio == "em_curso", "o desafio começa ao passar da altura dele")
+	confere(selada.regra.estado == DesafioSemGolpe.Estado.EM_CURSO, "o desafio começa ao passar da altura dele")
 	icaro.inimigo_encostou()
 	await physics_frame
 	confere(not is_instance_valid(selada) or selada.is_queued_for_deletion(), "um golpe no desafio parte a relíquia")
