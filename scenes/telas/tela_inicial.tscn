@@ -105,6 +105,14 @@ theme_override_font_sizes/font_size = 64
 text = "Jogar"
 script = ExtResource("2_botao")
 
+[node name="Sair" type="Button" parent="Centro/Linhas"]
+custom_minimum_size = Vector2(380, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 44
+text = "Sair"
+script = ExtResource("2_botao")
+
 [node name="Recorde" type="Label" parent="Centro/Linhas"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)

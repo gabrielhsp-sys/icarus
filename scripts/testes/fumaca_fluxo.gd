@@ -47,6 +47,15 @@ func _rodar() -> void:
 		# Adianta a música: se a troca de cena a recomeçasse, ela voltaria para perto do 0.
 		musica.seek(musica_adiantada)
 
+	var inicial := current_scene
+	await _tecla(KEY_ESCAPE)
+	confere(inicial.pergunta_aberta(), "o ESC na tela inicial pergunta \"Sair do jogo?\"")
+	await _tecla(KEY_ESCAPE)
+	confere(not inicial.pergunta_aberta() and current_scene == inicial, "o ESC de novo fecha a pergunta, sem sair")
+	inicial.get_node("Centro/Linhas/Sair").pressed.emit()
+	confere(inicial.pergunta_aberta(), "o botão \"Sair\" também pergunta")
+	inicial.ficar()
+	confere(not inicial.pergunta_aberta(), "\"Ficar\" fecha a pergunta")
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
 	confere(await _esperar_cena("Jogo"), "\"Jogar\" abre a cena do jogo")
 	if Ajustes.MUSICA:
