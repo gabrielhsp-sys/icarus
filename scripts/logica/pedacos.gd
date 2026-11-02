@@ -18,6 +18,9 @@ extends RefCounted
 ## fênix). Obstáculos (G-028): "espinhos" ([x, y, largura], bronze que dá golpe, Cidade),
 ## "ventos" ([x, y, altura], corrente que empurra para cima, Subida) e "rajadas" ([y, altura],
 ## faixa de vento lateral anunciada, Nuvens).
+## Pedaços de relíquia (RELIQUIAS, G-028): "reliquia" ([x, y] da relíquia), e um caminho lateral
+## ("lateral": plataformas fora do caminho principal, a primeira alcançável da plataforma
+## "lateral_de") ou um desafio ("desafio": [y do começo, y do fim], subir sem levar golpe).
 ## Fases 1 a 4 geradas em 2026-11-02 por um roteiro offline com a mesma regra de alcance
 ## (semente 2028, fora do repositório) e conferidas por teste_pedacos.gd; dá para editar à mão.
 
@@ -346,3 +349,49 @@ const FASES := [
 			"penas": [[5.5, 8.5], [-6.5, 15.0]]},
 	],
 ]
+
+
+## Pedaços especiais com as relíquias de Dédalo (G-028), um por fase da Cidade às Nuvens. Entram
+## no lugar de um pedaço sorteado enquanto a relíquia não está guardada (Fases.montar).
+const RELIQUIAS := {
+	1: {"nome": "telhado_do_tesouro",
+		"plataformas": [
+			["fixa", 0.0, 0.0], ["instavel", 3.0, 2.7], ["desmoronavel", -1.0, 5.1], ["desmoronavel", 3.0, 7.7],
+			["desmoronavel", -1.5, 10.2], ["fixa", 3.0, 12.6], ["fixa", -0.5, 15.2], ["fixa", 4.0, 17.8],
+			["fixa", 0.0, 20.3], ["desmoronavel", 4.5, 22.8], ["fixa", -1.0, 25.2], ["fixa", -5.5, 27.6]
+		],
+		"guardas": [6, 10, 11],
+		"torres": [[9.5, 18.5], [-9.5, 12.0]],
+		"colunas": [7, 8],
+		"espinhos": [[-6.0, 13.8, 1.6]],
+		"itens": [[3.0, 13.6], [4.0, 18.8], [-5.5, 28.6]],
+		"penas": [[5.5, 12.0], [-3.5, 14.0]],
+		"lateral_de": 6,
+		"lateral": [["desmoronavel", -6.0, 16.4], ["instavel", -6.5, 18.9], ["fixa", -9.0, 21.2]],
+		"reliquia": [-9.0, 22.2]},
+	2: {"nome": "escalada_de_dedalo",
+		"plataformas": [
+			["fixa", 0.0, 0.0], ["instavel", -3.0, 2.7], ["pula_pula", 1.0, 5.2], ["fixa", 4.0, 12.4],
+			["movel", 3.5, 14.9], ["movel", 0.0, 17.4], ["fixa", 5.0, 20.0], ["fixa", -0.5, 22.6],
+			["fixa", 3.5, 25.3], ["fixa", -1.0, 27.8]
+		],
+		"voos": [[-5.0, 4.5], [-5.0, 10.0], [-3.0, 21.0], [7.5, 26.0]],
+		"ventos": [[-8.0, 15.6, 7.0]],
+		"itens": [[-0.5, 23.6], [3.5, 26.3]],
+		"penas": [[7.0, 20.0], [-3.0, 21.0]],
+		"reliquia": [-1.0, 29.0],
+		"desafio": [5.0, 27.8]},
+	3: {"nome": "nuvens_do_tesouro",
+		"plataformas": [
+			["fixa", 0.0, 0.0], ["nuvem", -3.0, 2.6], ["nuvem", 1.0, 5.4], ["nuvem", 3.5, 8.0],
+			["fixa", 0.5, 10.8], ["movel", 1.0, 13.6], ["nuvem", -3.5, 16.4], ["instavel", 1.0, 19.2],
+			["nuvem", -4.0, 21.9], ["instavel", 1.0, 24.6], ["fixa", -3.0, 27.2]
+		],
+		"voos": [[6.5, 4.5], [-6.5, 12.0], [7.0, 19.0], [-3.0, 24.5]],
+		"rajadas": [[10.9, 4.0]],
+		"itens": [[0.5, 11.8], [-3.0, 28.2]],
+		"penas": [[-6.0, 8.0], [3.5, 26.0]],
+		"lateral_de": 4,
+		"lateral": [["nuvem", 5.5, 11.4], ["nuvem", 9.5, 14.0], ["fixa", 6.5, 16.6]],
+		"reliquia": [6.5, 17.6]},
+}

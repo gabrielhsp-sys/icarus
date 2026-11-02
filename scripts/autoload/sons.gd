@@ -21,7 +21,10 @@ const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano
 	# G-028: inimigos das fases altas e dracmas
 	"harpia_aviso", "harpia_ataque", "harpia_derrubado", "grifo_aviso", "grifo_ataque", "grifo_derrubado",
 	"espirito_de_fogo_aviso", "espirito_de_fogo_ataque", "espirito_de_fogo_derrubado",
-	"fenix_aviso", "fenix_ataque", "fenix_derrubado", "fenix_cinzas", "fenix_renasce", "dracmas"]
+	"fenix_aviso", "fenix_ataque", "fenix_derrubado", "fenix_cinzas", "fenix_renasce", "dracmas",
+	# G-028: relíquias, loja, eventos e engenhocas novas
+	"reliquia", "desafio_vencido", "desafio_perdido", "loja", "compra", "ventania_aviso", "ventania",
+	"raio_aviso", "trovao", "mola", "boneco_de_cera"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 const BARRAMENTO_DA_MUSICA := "Musica"

@@ -10,6 +10,9 @@ signal engenhoca_usada(espaco: int)
 signal bencao_escolhida(deus: Bencaos.Deus)
 signal fio_usado
 signal dracmas_mudaram(total: int)   ## o HUD mostra; a loja de Hermes gasta (G-028)
+signal reliquia_achada(id: String)    ## G-028: o HUD mostra
+signal desafio_comecou                ## a relíquia da Subida: subir sem levar golpe
+signal desafio_perdido
 signal pausou                ## o menu de pausa abriu (o tutorial ensina o ESC)
 signal tutorial_refeito       ## o menu de pausa mandou refazer o tutorial
 
@@ -32,6 +35,9 @@ var invencivel := false
 var fase_inicial := 0
 ## Recorde salvo no computador (Ajustes.RECORDE). Onde fica: ArquivoDeRecorde.
 var recorde := Recorde.new()
+## Relíquias de Dédalo guardadas entre partidas (G-028, user://reliquias.cfg).
+var reliquias := Reliquias.new()
+var _caminho_das_reliquias := Reliquias.CAMINHO_PADRAO
 var ultima_foi_recorde := false            ## recorde de score
 var ultima_altura_foi_recorde := false
 var _caminho_do_recorde := ArquivoDeRecorde.CAMINHO_PADRAO
@@ -40,6 +46,30 @@ var _caminho_do_recorde := ArquivoDeRecorde.CAMINHO_PADRAO
 func _ready() -> void:
 	_carregar_recorde()
 	tutorial = Tutorial.ler(_caminho_do_tutorial, Ajustes.REFAZER_TUTORIAL)
+	reliquias = Reliquias.ler(_caminho_das_reliquias)
+
+
+## Troca o arquivo das relíquias (o teste de fumaça usa um arquivo próprio).
+func usar_arquivo_de_reliquias(caminho: String) -> void:
+	_caminho_das_reliquias = caminho
+	reliquias = Reliquias.ler(caminho)
+
+
+## Ícaro pegou a relíquia: fica guardada no arquivo na hora.
+func achar_reliquia(id: String) -> void:
+	if reliquias.achar(id):
+		reliquias.salvar(_caminho_das_reliquias)
+		reliquia_achada.emit(id)
+
+
+## Menu de teste: dá todas ou esquece todas.
+func definir_reliquias(todas: bool) -> void:
+	reliquias.zerar()
+	if todas:
+		for id in Reliquias.TODAS:
+			reliquias.achar(id)
+	reliquias.salvar(_caminho_das_reliquias)
+	reliquia_achada.emit("")
 
 
 ## Troca o arquivo do tutorial (o teste de fumaça usa um arquivo próprio, sempre do zero).

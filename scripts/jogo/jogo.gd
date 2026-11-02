@@ -38,6 +38,12 @@ func _ready() -> void:
 		_icaro.position = Vector3(0.0, base + 0.3, 0.0)
 		_camera.position.y = base + Ajustes.CAMERA_ACIMA_DE_ICARO
 	_escolha_de_bencao.escolhida.connect(aplicar_bencao)
+	add_child(LojaNaTela.new())
+	Partida.reliquia_achada.connect(func(id: String) -> void:
+		if id != "":
+			_hud.avisar(Textos.RELIQUIA_ACHADA % Textos.NOMES_DAS_RELIQUIAS[id]))
+	Partida.desafio_comecou.connect(func() -> void: _hud.avisar(Textos.DESAFIO_COMECOU))
+	Partida.desafio_perdido.connect(func() -> void: _hud.avisar(Textos.DESAFIO_PERDIDO))
 	var recorde := Partida.recorde
 	_recorde_de_score = Marcas.new({"score": float(recorde.melhor_score)})
 	var alturas := {}
@@ -100,6 +106,11 @@ func aplicar_bencao(deus: Bencaos.Deus) -> void:
 	Partida.bencaos.escolher(deus)
 	if deus == Bencaos.Deus.ATENA:
 		_luz_e_sombra.olhar.bloqueios_de_atena += Ajustes.OLHARES_BLOQUEADOS_POR_ATENA
+	elif deus == Bencaos.Deus.PENA_DE_ATENA:
+		Partida.penas.aumentar_maximo(Ajustes.PENAS_A_MAIS_DE_ATENA)
+		Partida.pena_reposta.emit()
+	elif deus == Bencaos.Deus.MARE_DE_POSEIDON:
+		Partida.fio.ganhar(Ajustes.CARRETEIS_DA_MARE)
 	Partida.bencao_escolhida.emit(deus)
 	_hud.avisar(Textos.DEUSES[deus])
 

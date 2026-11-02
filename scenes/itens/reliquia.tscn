@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/itens/reliquia.gd" id="1_script"]
+
+[sub_resource type="SphereShape3D" id="forma"]
+radius = 0.8
+
+[node name="Reliquia" type="Area3D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("forma")
+
+[node name="Brilho" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.6)
+light_color = Color(1, 0.82, 0.4, 1)
+light_energy = 1.5
+omni_range = 3.0

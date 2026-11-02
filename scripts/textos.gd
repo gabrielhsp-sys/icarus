@@ -53,6 +53,8 @@ const NOMES_DOS_PODERES := {
 const NOMES_DAS_ENGENHOCAS := {
 	Engenhocas.Tipo.GANCHO: "Gancho",
 	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze",
+	Engenhocas.Tipo.MOLA: "Mola portátil",
+	Engenhocas.Tipo.BONECO_DE_CERA: "Boneco de cera",
 }
 
 ## Bênçãos do Olimpo (docs/REWORK.md): nome, efeito curto e raridade, nas cartas do altar.
@@ -62,6 +64,11 @@ const DEUSES := {
 	Bencaos.Deus.ARTEMIS: "Ártemis",
 	Bencaos.Deus.ATENA: "Atena",
 	Bencaos.Deus.POSEIDON: "Poseidon",
+	Bencaos.Deus.EOLO: "Éolo",
+	Bencaos.Deus.SANDALIAS_DE_HERMES: "Sandálias de Hermes",
+	Bencaos.Deus.FLECHA_DE_ARTEMIS: "Flecha de Ártemis",
+	Bencaos.Deus.PENA_DE_ATENA: "Pena de Atena",
+	Bencaos.Deus.MARE_DE_POSEIDON: "Maré de Poseidon",
 }
 const EFEITOS_DAS_BENCAOS := {
 	Bencaos.Deus.HERMES: "Dash bem maior.",
@@ -69,6 +76,11 @@ const EFEITOS_DAS_BENCAOS := {
 	Bencaos.Deus.ARTEMIS: "Uma flecha a mais em cada tiro.",
 	Bencaos.Deus.ATENA: "Bloqueia um olhar do Sol.",
 	Bencaos.Deus.POSEIDON: "Ao levar um golpe, uma nuvem de sombra te cobre.",
+	Bencaos.Deus.EOLO: "Plana melhor; rajadas e ventania quase não empurram; correntes sobem mais.",
+	Bencaos.Deus.SANDALIAS_DE_HERMES: "Anda mais rápido.",
+	Bencaos.Deus.FLECHA_DE_ARTEMIS: "A flecha atravessa os inimigos.",
+	Bencaos.Deus.PENA_DE_ATENA: "Uma pena a mais.",
+	Bencaos.Deus.MARE_DE_POSEIDON: "Um carretel a mais no fio de Ariadne.",
 }
 const RARIDADES := {
 	Bencaos.Raridade.COMUM: "comum",
@@ -83,7 +95,7 @@ const LICOES := {
 	"atirar": ["clique", "Atire na direção do mouse"],
 	"pausar": ["Esc", "Pausa"],
 	"dash": ["Shift", "Dash para o lado"],
-	"asas": ["Espaço", "No ar, toque de novo: bata as asas"],
+	"asas": ["Espaço", "No ar, aperte de novo: bata as asas"],
 	"planar": ["Espaço", "Caindo, segure: plane devagar"],
 	"sombra": ["sol", "O Sol vai olhar! Fique na sombra"],
 	"fio": ["fio", "O fio de Ariadne te puxou de volta"],
@@ -92,7 +104,34 @@ const LICOES := {
 const LICAO_DA_ENGENHOCA := {
 	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma na mira",
 	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze: sombra portátil",
+	Engenhocas.Tipo.MOLA: "Mola portátil: um pula-pula embaixo dos pés",
+	Engenhocas.Tipo.BONECO_DE_CERA: "Boneco de cera: os inimigos atacam ele",
 }
+
+## G-028: relíquias, loja de Hermes e eventos.
+const NOMES_DAS_RELIQUIAS := {"cidade": "Compasso de Dédalo", "subida": "Esquadro de Dédalo", "nuvens": "Pena de bronze"}
+const RELIQUIA_ACHADA := "Relíquia: %s!"
+const RELIQUIAS_NA_TELA_INICIAL := "Relíquias de Dédalo: %d de 3"
+const DESAFIO_COMECOU := "Suba sem levar golpe!"
+const DESAFIO_PERDIDO := "A relíquia se partiu"
+const DRACMAS_NO_HUD := "%d dracmas"
+const LOJA_TITULO := "Loja de Hermes"
+const LOJA_DRACMAS := "Você tem %d dracmas"
+const LOJA_SAIR := "Sair"
+const LOJA_VENDIDO := "  (vendido)"
+const LOJA_SEM_DRACMAS := "  (faltam dracmas)"
+const VENTANIA := "Ventania!"
+
+
+## O texto do botão de um item da loja (LojaDeHermes.oferta).
+static func item_da_loja(item: Dictionary) -> String:
+	match item["tipo"]:
+		"bencao":
+			return "%s (%s): %s  —  %d dracmas" % [DEUSES[item["deus"]], RARIDADES[Bencaos.RARIDADE[item["deus"]]],
+				EFEITOS_DAS_BENCAOS[item["deus"]], item["preco"]]
+		"engenhoca":
+			return "%s  —  %d dracmas" % [LICAO_DA_ENGENHOCA[item["engenhoca"]], item["preco"]]
+	return "%d penas  —  %d dracmas" % [item["quantas"], item["preco"]]
 const PAUSA := "Pausa"
 const PAUSA_CONTINUAR := "Continuar"
 const PAUSA_MUSICA := "Música"
@@ -112,6 +151,17 @@ const GALERIA_FONTE := "%s · %s"   ## autor · licença do candidato
 const GALERIA_SEM_FONTE := "?"
 ## Quando toca cada som (a galeria mostra ao lado do nome da ação).
 const QUANDO_TOCA := {
+	"reliquia": "Ícaro pega uma relíquia de Dédalo",
+	"desafio_vencido": "o desafio da relíquia foi vencido (o selo abre)",
+	"desafio_perdido": "o desafio falhou (a relíquia se parte)",
+	"loja": "Ícaro chega à loja de Hermes",
+	"compra": "Ícaro compra na loja",
+	"ventania_aviso": "o aviso da ventania",
+	"ventania": "a ventania sopra",
+	"raio_aviso": "um raio da tempestade é marcado (aviso)",
+	"trovao": "o raio da tempestade cai",
+	"mola": "Ícaro põe a mola portátil",
+	"boneco_de_cera": "Ícaro deixa o boneco de cera",
 	"harpia_aviso": "a harpia grita antes de mergulhar (aviso)",
 	"harpia_ataque": "a harpia mergulha",
 	"harpia_derrubado": "a harpia cai",

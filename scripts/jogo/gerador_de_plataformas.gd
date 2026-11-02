@@ -15,6 +15,10 @@ const CENAS := {
 const CENA_DOS_ESPINHOS := preload("res://scenes/obstaculos/espinhos.tscn")
 const CENA_DA_CORRENTE := preload("res://scenes/obstaculos/corrente_de_vento.tscn")
 const CENA_DA_RAJADA := preload("res://scenes/obstaculos/rajada_lateral.tscn")
+const CENA_DA_RELIQUIA := preload("res://scenes/itens/reliquia.tscn")
+const CENA_DA_BANCA := preload("res://scenes/itens/banca_de_hermes.tscn")
+const CENA_DA_VENTANIA := preload("res://scenes/eventos/ventania.tscn")
+const CENA_DA_TEMPESTADE := preload("res://scenes/eventos/tempestade.tscn")
 ## Inimigos por tipo (G-028; tabela em docs/REWORK.md). Os três guardas usam a mesma cena.
 const CENAS_DOS_INIMIGOS := {
 	"guarda": preload("res://scenes/inimigos/guarda.tscn"),
@@ -30,18 +34,19 @@ const CENA_DA_PENA := preload("res://scenes/itens/pena_solta.tscn")
 const CENA_DA_COLUNA := preload("res://scenes/cenario/coluna.tscn")
 const CENA_DO_BAU := preload("res://scenes/itens/bau.tscn")
 const CENA_DO_ALTAR := preload("res://scenes/itens/altar.tscn")
+const GRUPO_QUE_SE_APAGA_SOZINHO := "se_apaga_sozinho"   ## ventania e tempestade duram além da base
 const LADO_DO_BAU := 0.8   ## do centro da plataforma, para o lado contrário ao da coluna
 const COLUNA_ATRAS := -0.6   ## z da coluna: atrás de Ícaro, que passa na frente
 
 var _sorteio := RandomNumberGenerator.new()
 var _fases: Dictionary
 var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0, "baus": 0, "altares": 0,
-	"espinhos": 0, "ventos": 0, "rajadas": 0}
+	"espinhos": 0, "ventos": 0, "rajadas": 0, "reliquias": 0, "lojas": 0, "ventanias": 0, "tempestades": 0}
 
 
 func _ready() -> void:
 	_sorteio.randomize()
-	_fases = Fases.montar(_sorteio, Ajustes.PEDACOS_POR_FASE)
+	_fases = Fases.montar(_sorteio, Ajustes.PEDACOS_POR_FASE, Partida.reliquias.guardadas())
 
 
 ## Chamado pela cena do jogo a cada quadro, com a altura da câmera e da borda de baixo.
@@ -53,7 +58,8 @@ func atualizar(altura_da_camera: float, borda_de_baixo: float) -> void:
 			_criar(lista, coisas[_proximos[lista]])
 			_proximos[lista] += 1
 	for filho in get_children():
-		if filho is Node3D and filho.position.y < borda_de_baixo - Ajustes.DISTANCIA_PARA_APAGAR_ABAIXO:
+		if filho is Node3D and filho.position.y < borda_de_baixo - Ajustes.DISTANCIA_PARA_APAGAR_ABAIXO \
+				and not filho.is_in_group(GRUPO_QUE_SE_APAGA_SOZINHO):
 			filho.queue_free()
 
 
@@ -107,6 +113,24 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 		"ventos":
 			no = CENA_DA_CORRENTE.instantiate()
 			no.altura = coisa["altura"]
+		"reliquias":
+			no = CENA_DA_RELIQUIA.instantiate()
+			no.id = coisa["id"]
+			no.desafio = coisa["desafio"]
+		"lojas":
+			no = CENA_DA_BANCA.instantiate()
+		"ventanias":
+			no = CENA_DA_VENTANIA.instantiate()
+			no.lado = coisa["lado"]
+			no.position = Vector3(0.0, coisa["y"], 0.0)
+			add_child(no)
+			return
+		"tempestades":
+			no = CENA_DA_TEMPESTADE.instantiate()
+			no.altura = coisa["altura"]
+			no.position = Vector3(0.0, coisa["y"], 0.0)
+			add_child(no)
+			return
 		"rajadas":
 			no = CENA_DA_RAJADA.instantiate()
 			no.altura = coisa["altura"]

@@ -21,6 +21,8 @@ func teste_cada_fase_usa_so_os_seus_pedacos_sem_repetir_em_seguida() -> void:
 			var da_fase := []
 			for pedaco in Pedacos.FASES[fase]:
 				da_fase.append(pedaco["nome"])
+			if Pedacos.RELIQUIAS.has(fase):
+				da_fase.append(Pedacos.RELIQUIAS[fase]["nome"])   # G-028: o pedaço da relíquia
 			igual(sequencia[fase].size(), 9, "9 pedaços na fase %d" % fase)
 			for i in sequencia[fase].size():
 				verdadeiro(sequencia[fase][i] in da_fase, "fase %d: %s" % [fase, sequencia[fase][i]])
@@ -51,7 +53,7 @@ func teste_pedaco_espelhado_ou_nao_mantem_as_plataformas() -> void:
 	for fase in 5:
 		for nome in fases["sequencia"][fase]:
 			var desenho: Dictionary
-			for pedaco in Pedacos.FASES[fase]:
+			for pedaco in Pedacos.FASES[fase] + ([Pedacos.RELIQUIAS[fase]] if Pedacos.RELIQUIAS.has(fase) else []):
 				if pedaco["nome"] == nome:
 					desenho = pedaco
 			var segunda: Array = desenho["plataformas"][1]
@@ -114,7 +116,7 @@ func teste_creta_tem_dois_baus_em_pedacos_diferentes_em_cima_de_plataformas() ->
 		var topos := {}
 		for p in fases["plataformas"]:
 			topos[Vector2(snappedf(p["x"], 0.01), snappedf(p["y"], 0.01))] = true
-		var baus: Array = fases["baus"]
+		var baus: Array = fases["baus"].filter(func(b: Dictionary) -> bool: return b["fase"] == 0)   # G-028: há baús de evento nas outras
 		igual(baus.size(), Ajustes.BAUS_EM_CRETA, "semente %d: baús" % semente)
 		var pedacos := {}
 		for bau in baus:
@@ -128,8 +130,8 @@ func teste_creta_tem_dois_baus_em_pedacos_diferentes_em_cima_de_plataformas() ->
 
 func teste_um_altar_no_meio_de_creta_na_entrada_de_um_pedaco() -> void:
 	# 9 pedaços: o do meio é o 5º (índice 4), que começa em 4 × 30 = 120 m, na entrada (0; 120).
-	var altares: Array = _montar(21)["altares"]
-	igual(altares.size(), 1, "um altar")
+	var altares: Array = _montar(21)["altares"].filter(func(a: Dictionary) -> bool: return a["fase"] == 0)
+	igual(altares.size(), 1, "um altar em Creta")
 	igual(altares[0], {"x": 0.0, "y": 120.0, "fase": 0}, "na entrada do 5º pedaço de Creta")
 
 

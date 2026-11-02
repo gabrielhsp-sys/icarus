@@ -3,7 +3,7 @@ extends RefCounted
 ## As engenhocas de Dédalo da partida (docs/REWORK.md): dois espaços, Q e E. A achada num baú
 ## vai para o primeiro espaço livre; usar uma começa o tempo de recarga dela.
 
-enum Tipo { NENHUMA, GANCHO, ESCUDO_DE_BRONZE }
+enum Tipo { NENHUMA, GANCHO, ESCUDO_DE_BRONZE, MOLA, BONECO_DE_CERA }   ## mola e boneco: G-028
 
 const Q := 0
 const E := 1
@@ -33,9 +33,11 @@ func no_espaco(espaco: int) -> Tipo:
 	return _espacos[espaco]
 
 
-## As engenhocas que Ícaro ainda não tem (o baú sorteia uma delas).
+## As engenhocas que Ícaro ainda não tem e que cabem (o baú e a loja sorteiam uma delas).
 func faltando() -> Array:
 	var lista := []
+	if not Tipo.NENHUMA in _espacos:
+		return lista   # G-028: com Q e E ocupados, não cabe outra (o baú e a loja não dão)
 	for tipo in _recargas:
 		if not tipo in _espacos:
 			lista.append(tipo)

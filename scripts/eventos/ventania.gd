@@ -1,0 +1,56 @@
+class_name Ventania
+extends Node3D
+## Ventania (evento, G-028): quando Ícaro passa da altura do nó, o vento avisa (som, riscos e o
+## aviso na tela) e depois sopra para um lado por DURACAO_DA_VENTANIA, arrastando Ícaro. Éolo
+## (bênção): empurra menos.
+
+var lado := 1.0
+var estado := "esperando"   ## "esperando", "aviso", "soprando", "acabou"
+var _tempo := 0.0
+var _icaro: Icaro
+
+@onready var _riscos: CPUParticles3D = $Riscos
+
+
+func _ready() -> void:
+	add_to_group("se_apaga_sozinho")
+
+
+func _physics_process(delta: float) -> void:
+	if _icaro == null:
+		_icaro = get_tree().get_first_node_in_group("icaro") as Icaro
+		if _icaro == null:
+			return
+	_riscos.global_position = Vector3(-lado * 12.0, _icaro.global_position.y + 1.0, 0.6)
+	match estado:
+		"esperando":
+			if _icaro.global_position.y >= global_position.y:
+				comecar()
+		"aviso":
+			_tempo -= delta
+			if _tempo <= 0.0:
+				estado = "soprando"
+				_tempo = Ajustes.DURACAO_DA_VENTANIA
+				_riscos.color.a = 0.85
+				Sons.tocar("ventania")
+		"soprando":
+			_tempo -= delta
+			var eolo := Ajustes.VENTO_CONTRA_COM_EOLO if Partida.bencaos.tem(Bencaos.Deus.EOLO) else 1.0
+			_icaro.soprar(lado * Ajustes.FORCA_DA_VENTANIA * eolo)
+			if _tempo <= 0.0:
+				estado = "acabou"
+				_riscos.emitting = false
+				get_tree().create_timer(2.0).timeout.connect(queue_free)
+
+
+## Começa o aviso (o menu de teste chama direto).
+func comecar() -> void:
+	estado = "aviso"
+	_tempo = Ajustes.TEMPO_DO_AVISO_DA_VENTANIA
+	_riscos.direction = Vector3(lado, 0.0, 0.0)
+	_riscos.color.a = 0.25
+	_riscos.emitting = true
+	Sons.tocar("ventania_aviso")
+	var hud := get_tree().current_scene.get_node_or_null("Hud")
+	if hud != null:
+		hud.avisar(Textos.VENTANIA)

@@ -9,6 +9,8 @@ extends CharacterBody3D
 const CENA_DA_FLECHA := preload("res://scenes/flecha/flecha.tscn")
 const CENA_DO_ESCUDO_DE_BRONZE := preload("res://scenes/engenhocas/escudo_de_bronze.tscn")
 const CENA_DA_NUVEM := preload("res://scenes/cenario/nuvem_de_sombra.tscn")
+const CENA_DA_MOLA := preload("res://scenes/engenhocas/mola_portatil.tscn")
+const CENA_DO_BONECO := preload("res://scenes/engenhocas/boneco_de_cera.tscn")
 const CAMADA_DAS_PLATAFORMAS := 2
 const ALCANCE_DA_PREVISAO := 4.0   ## metros do raio para baixo que prevê o pouso (G-028)
 
@@ -82,7 +84,8 @@ func _physics_process(delta: float) -> void:
 		_pular_e_bater_asas(delta)
 		velocity.y -= Ajustes.GRAVIDADE * delta
 		if planando:
-			velocity.y = maxf(velocity.y, -Ajustes.VELOCIDADE_DE_PLANAR)
+			var eolo := Ajustes.PLANAR_DE_EOLO if Partida.bencaos.tem(Bencaos.Deus.EOLO) else 1.0
+			velocity.y = maxf(velocity.y, -Ajustes.VELOCIDADE_DE_PLANAR * eolo)
 		if _vento_para_cima > 0.0 and not caido:
 			velocity.y = minf(velocity.y + _vento_para_cima * delta, maxf(velocity.y, Ajustes.VELOCIDADE_MAXIMA_NA_CORRENTE))
 	_vento_para_cima = 0.0
@@ -127,12 +130,12 @@ func inimigo_encostou() -> void:
 
 ## Uma corrente de vento empurra para cima neste quadro (aceleração em m/s²).
 func subir_no_vento(aceleracao: float) -> void:
-	_vento_para_cima += aceleracao
+	_vento_para_cima += aceleracao * (Ajustes.CORRENTE_COM_EOLO if Partida.bencaos.tem(Bencaos.Deus.EOLO) else 1.0)
 
 
 ## Uma rajada (ou a ventania) arrasta para o lado neste quadro (m/s; negativo = esquerda).
 func soprar(velocidade: float) -> void:
-	_vento_lateral += velocidade
+	_vento_lateral += velocidade * (Ajustes.VENTO_CONTRA_COM_EOLO if Partida.bencaos.tem(Bencaos.Deus.EOLO) else 1.0)
 
 
 ## A luz do olhar do Sol acertou Ícaro fora da sombra: um golpe que o poder escudo não segura.
@@ -294,6 +297,19 @@ func _usar_engenhoca(espaco: int) -> void:
 			var luz := LuzESombra.da_cena(self)
 			escudo.posicionar(luz.rumo_ao_sol() if luz != null else Vector3.UP)
 			Sons.tocar("escudo_de_bronze")
+		Engenhocas.Tipo.MOLA:
+			Partida.engenhocas.usar(espaco)
+			var mola: Node3D = CENA_DA_MOLA.instantiate()
+			get_parent().add_child(mola)
+			# No chão, a mola nasce embaixo dos pés; no ar, um pouco abaixo, para Ícaro cair nela.
+			mola.global_position = global_position - Vector3(0.0, 0.05 if _no_chao else 1.0, 0.0)
+			Sons.tocar("mola")
+		Engenhocas.Tipo.BONECO_DE_CERA:
+			Partida.engenhocas.usar(espaco)
+			var boneco: Node3D = CENA_DO_BONECO.instantiate()
+			get_parent().add_child(boneco)
+			boneco.global_position = global_position
+			Sons.tocar("boneco_de_cera")
 	Partida.engenhoca_usada.emit(espaco)
 
 
@@ -330,9 +346,10 @@ func _velocidade_do_dash() -> float:
 
 
 func _velocidade_lateral() -> float:
+	var sandalias := Ajustes.SANDALIAS_DE_HERMES if Partida.bencaos.tem(Bencaos.Deus.SANDALIAS_DE_HERMES) else 1.0
 	if Partida.poderes.ativo() == Poderes.Tipo.VELOCIDADE:
-		return Ajustes.VELOCIDADE_LATERAL * Ajustes.MULTIPLICADOR_DE_VELOCIDADE
-	return Ajustes.VELOCIDADE_LATERAL
+		return Ajustes.VELOCIDADE_LATERAL * Ajustes.MULTIPLICADOR_DE_VELOCIDADE * sandalias
+	return Ajustes.VELOCIDADE_LATERAL * sandalias
 
 
 ## Pulo com o Espaço (G-027): sai do chão com o salto cheio; soltar cedo corta a subida.

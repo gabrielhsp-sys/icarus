@@ -65,6 +65,19 @@ func _desenhar(tipo: Engenhocas.Tipo, c: Vector2, escala: float) -> void:
 			draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 32, COR_DO_CONTORNO, 3.0)
 			draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 32, Color(0.6, 0.38, 0.12), 3.0)
 			draw_circle(Vector2.ZERO, 9.0, Color(1.0, 0.82, 0.45))
+		Engenhocas.Tipo.MOLA:
+			draw_rect(Rect2(-30, -34, 60, 10), Color(0.55, 0.34, 0.18))
+			var zigue := PackedVector2Array()
+			for k in 7:
+				zigue.append(Vector2(-18.0 if k % 2 else 18.0, -22.0 + k * 7.0))
+			draw_polyline(zigue, COR_DO_BRONZE, 6.0)
+			draw_rect(Rect2(-22, 24, 44, 9), Color(0.55, 0.34, 0.18))
+		Engenhocas.Tipo.BONECO_DE_CERA:
+			var cera := Color(0.98, 0.86, 0.6)
+			draw_colored_polygon(PackedVector2Array([Vector2(-18, 32), Vector2(18, 32), Vector2(9, -6), Vector2(-9, -6)]), cera)
+			draw_circle(Vector2(0, -18), 13.0, cera)
+			draw_arc(Vector2(0, -18), 13.0, 0.0, TAU, 16, COR_DO_CONTORNO, 2.0)
+			draw_line(Vector2(0, -31), Vector2(0, -38), COR_DO_CONTORNO, 3.0)
 	draw_set_transform(Vector2.ZERO)
 
 

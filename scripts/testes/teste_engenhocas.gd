@@ -55,3 +55,14 @@ func teste_pronta_diz_se_da_para_usar_sem_gastar() -> void:
 	verdadeiro(engenhocas.pronta(Engenhocas.Q), "perguntar não gasta")
 	engenhocas.usar(Engenhocas.Q)
 	verdadeiro(not engenhocas.pronta(Engenhocas.Q), "recarregando")
+
+
+func teste_existem_a_mola_portatil_e_o_boneco_de_cera() -> void:
+	# G-028: engenhocas novas, achadas em baús como as outras.
+	var engenhocas := Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
+	var faltando := engenhocas.faltando()
+	verdadeiro(Engenhocas.Tipo.MOLA in faltando and Engenhocas.Tipo.BONECO_DE_CERA in faltando, "no sorteio do baú")
+	igual(engenhocas.receber(Engenhocas.Tipo.MOLA), Engenhocas.Q, "a mola no Q")
+	igual(engenhocas.receber(Engenhocas.Tipo.BONECO_DE_CERA), Engenhocas.E, "o boneco no E")
+	igual(engenhocas.usar(Engenhocas.Q), Engenhocas.Tipo.MOLA, "usa a mola")
+	verdadeiro(not engenhocas.pronta(Engenhocas.Q), "e ela recarrega")

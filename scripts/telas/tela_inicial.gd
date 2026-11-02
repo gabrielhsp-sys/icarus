@@ -23,6 +23,18 @@ func _ready() -> void:
 	_jogar.pressed.connect(func() -> void: Telas.trocar_para(Telas.JOGO))
 	_jogar.grab_focus()
 	_sair.text = Textos.SAIR
+	# G-028: as relíquias de Dédalo guardadas, embaixo do recorde.
+	var linha := HBoxContainer.new()
+	linha.name = "Reliquias"
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	linha.add_theme_constant_override("separation", 14)
+	$Centro/Linhas.add_child(linha)
+	var rotulo := Label.new()
+	rotulo.text = Textos.RELIQUIAS_NA_TELA_INICIAL % Partida.reliquias.quantas()
+	rotulo.add_theme_font_size_override("font_size", 34)
+	rotulo.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+	linha.add_child(rotulo)
+	linha.add_child(ReliquiasNoHud.new())
 	_sair.pressed.connect(perguntar_se_sai)
 	_montar_pergunta()
 	_frase.text = Textos.sortear(Textos.TELA_INICIAL)

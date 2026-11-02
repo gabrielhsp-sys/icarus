@@ -17,7 +17,24 @@ var _score_mostrado := -1
 @onready var _bencaos: Label = $Margem/Linhas/Bencaos
 
 
+var _dracmas: Label
+
+
 func _ready() -> void:
+	# G-028: relíquias guardadas e dracmas da partida, embaixo das penas.
+	var linha := HBoxContainer.new()
+	linha.name = "Tesouro"
+	linha.add_theme_constant_override("separation", 18)
+	$Margem/Linhas.add_child(linha)
+	$Margem/Linhas.move_child(linha, $Margem/Linhas/Vida.get_index() + 1)
+	var reliquias := ReliquiasNoHud.new()
+	reliquias.name = "Reliquias"
+	linha.add_child(reliquias)
+	_dracmas = Label.new()
+	_dracmas.name = "Dracmas"
+	_dracmas.add_theme_font_size_override("font_size", 34)
+	_dracmas.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	linha.add_child(_dracmas)
 	_faixa.modulate.a = 0.0
 	_aviso.modulate.a = 0.0
 	_recorde.visible = Ajustes.RECORDE and Partida.recorde.melhor_score > 0
@@ -35,6 +52,7 @@ func _process(delta: float) -> void:
 		_score_mostrado = score
 		_score.text = Textos.SCORE_NO_HUD % score
 	_score.scale = _score.scale.lerp(Vector2.ONE, 1.0 - exp(-12.0 * delta))
+	_dracmas.text = Textos.DRACMAS_NO_HUD % Partida.dracmas
 	var nomes := PackedStringArray()
 	for deus in Partida.bencaos.escolhidas():
 		nomes.append(Textos.DEUSES[deus])

@@ -71,7 +71,13 @@ const BAUS_EM_CRETA := 2                 ## baús sorteados entre os lugares de 
 const RECARGA_DAS_ENGENHOCAS := {
 	Engenhocas.Tipo.GANCHO: 5.0,
 	Engenhocas.Tipo.ESCUDO_DE_BRONZE: 12.0,
+	Engenhocas.Tipo.MOLA: 9.0,
+	Engenhocas.Tipo.BONECO_DE_CERA: 14.0,
 }
+const DURACAO_DA_MOLA := 4.0             ## G-028: segundos da plataforma pula-pula portátil
+const LARGURA_DA_MOLA := 1.6
+const DURACAO_DO_BONECO := 5.0           ## G-028: segundos em que o boneco de cera atrai os inimigos
+const ALCANCE_DO_BONECO := 16.0          ## inimigos a até isto do boneco miram nele
 const ALCANCE_DO_GANCHO := 9.0           ## metros até a plataforma acima mais próxima na direção do mouse
 const ABERTURA_DO_GANCHO := 50.0         ## graus para cada lado da direção do mouse
 const TEMPO_DO_GANCHO := 0.35            ## segundos do puxão
@@ -140,6 +146,14 @@ const TEMPO_DO_RENASCIMENTO_DA_FENIX := 1.5
 
 # --- Bênçãos do Olimpo (docs/REWORK.md): um altar no meio de Creta, 1 entre 3 ------------
 const BENCAOS_NO_ALTAR := 3
+## G-028: peso de cada raridade no sorteio (comum, rara, épica): a comum sai 6 vezes mais que a épica.
+const PESO_DA_RARIDADE := {Bencaos.Raridade.COMUM: 6.0, Bencaos.Raridade.RARA: 3.0, Bencaos.Raridade.EPICA: 1.0}
+const SANDALIAS_DE_HERMES := 1.2          ## anda esta vez mais rápido
+const PENAS_A_MAIS_DE_ATENA := 1          ## Pena de Atena: uma pena a mais (e repõe)
+const CARRETEIS_DA_MARE := 1              ## Maré de Poseidon: um carretel a mais
+const PLANAR_DE_EOLO := 0.6               ## Éolo: cai planando a esta fração da velocidade
+const VENTO_CONTRA_COM_EOLO := 0.4        ## Éolo: rajadas e ventania empurram só isto
+const CORRENTE_COM_EOLO := 1.4            ## Éolo: correntes de vento empurram mais
 const DASH_DE_HERMES := 1.7              ## Hermes: o dash vai esta vez mais longe
 const SALTOS_DO_RAIO_DE_ZEUS := 3        ## Zeus: quantos inimigos a mais o raio alcança, um depois do outro
 const ALCANCE_DO_RAIO_DE_ZEUS := 7.0     ## metros entre um inimigo e o próximo
@@ -148,6 +162,28 @@ const OLHARES_BLOQUEADOS_POR_ATENA := 1
 const DURACAO_DA_NUVEM_DE_POSEIDON := 5.0     ## Poseidon: segundos da nuvem de sombra depois de um golpe
 const LARGURA_DA_NUVEM_DE_POSEIDON := 3.0
 const ALTURA_DA_NUVEM_DE_POSEIDON := 2.2      ## metros acima do meio do corpo de Ícaro, na direção do Sol
+
+# --- Eventos e loja de Hermes (G-028) ---------------------------------------------------
+const LOJAS_POR_PARTIDA := 2              ## em fases diferentes, da Cidade ao Céu
+const CHANCE_DE_BAU_POR_FASE := 0.6       ## Cidade … Céu (Creta tem os seus baús)
+const CHANCE_DE_VENTANIA_POR_FASE := 0.5  ## Cidade, Subida e Nuvens
+const CHANCE_DE_TEMPESTADE := 0.8         ## no Céu
+## Preço da bênção na loja, por raridade (comum, rara, épica), e dos outros itens, em dracmas.
+const PRECO_DA_BENCAO := {Bencaos.Raridade.COMUM: 8, Bencaos.Raridade.RARA: 12, Bencaos.Raridade.EPICA: 18}
+const PRECO_DA_ENGENHOCA := 10
+const PRECO_DAS_PENAS := 6
+const PENAS_NA_LOJA := 2
+## Ventania: ao passar pela entrada do pedaço, vento para um lado (anunciado).
+const TEMPO_DO_AVISO_DA_VENTANIA := 1.5
+const DURACAO_DA_VENTANIA := 8.0
+const FORCA_DA_VENTANIA := 2.5            ## m/s de arrasto
+## Tempestade de Zeus (Céu): raios anunciados em pontos marcados perto de Ícaro.
+const INTERVALO_DOS_RAIOS := 2.0
+const TEMPO_DO_AVISO_DO_RAIO := 1.2
+const LARGURA_DO_RAIO := 1.4              ## metros: Ícaro dentro desta faixa leva o golpe
+const ESPALHAMENTO_DOS_RAIOS := 3.0       ## metros para os lados de Ícaro onde o raio é marcado
+## Relíquias (G-028): a da Subida é um desafio: chegar ao alto sem levar golpe.
+const ALTURA_DO_DESAFIO := 20.0
 
 # --- Luz e Sombra: o Sol e o olhar do Sol (G-026, docs/REWORK.md) --------------------
 ## Segundos calmos entre um olhar e o próximo, por fase (Creta … Céu): fica mais frequente.

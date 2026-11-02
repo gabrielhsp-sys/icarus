@@ -28,6 +28,12 @@ func arrancar() -> void:
 
 ## Uma pena solta: repõe uma, até o máximo. Sem penas Ícaro já caiu, e ela não conta.
 ## Devolve se repôs.
+## Pena de Atena (G-028): uma pena a mais no máximo, já reposta.
+func aumentar_maximo(quantas: int) -> void:
+	maximo += quantas
+	_atual = mini(_atual + quantas, maximo)
+
+
 func repor() -> bool:
 	if _atual == 0 or _atual == maximo:
 		return false

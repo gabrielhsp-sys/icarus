@@ -5,6 +5,7 @@ extends Area3D
 
 var _direcao := Vector3.UP
 var _vida := 0.0
+var _atingidos: Array = []   ## Flecha de Ártemis (G-028): a flecha atravessa, cada inimigo uma vez
 
 
 func lancar(saida: Vector3, direcao: Vector3) -> void:
@@ -27,11 +28,13 @@ func _physics_process(delta: float) -> void:
 
 
 func _ao_tocar(area: Area3D) -> void:
-	if area.is_in_group(Inimigo.GRUPO):
+	if area.is_in_group(Inimigo.GRUPO) and not area in _atingidos:
+		_atingidos.append(area)
 		if Partida.bencaos.tem(Bencaos.Deus.ZEUS):
 			_raio_de_zeus(area)
 		area.atingido(_direcao)
-		queue_free()
+		if not Partida.bencaos.tem(Bencaos.Deus.FLECHA_DE_ARTEMIS):
+			queue_free()
 
 
 ## Zeus: o raio pula do inimigo atingido para o mais próximo, e daí para o próximo, até

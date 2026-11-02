@@ -18,6 +18,7 @@ const ARQUIVO_DE_RECORDE := "user://recorde_fumaca.cfg"
 const ARQUIVO_DO_TUTORIAL := "user://tutorial_fumaca.cfg"
 const ARQUIVO_DAS_OPCOES := "user://opcoes_fumaca.cfg"
 const ARQUIVO_DAS_ESCOLHAS := "user://escolhas_fumaca.cfg"
+const ARQUIVO_DAS_RELIQUIAS := "user://reliquias_fumaca.cfg"
 
 
 func _initialize() -> void:
@@ -34,6 +35,8 @@ func _rodar() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
 	partida.usar_arquivo_de_recorde(ARQUIVO_DE_RECORDE)
 	partida.usar_arquivo_de_tutorial(ARQUIVO_DO_TUTORIAL)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_RELIQUIAS))
+	partida.usar_arquivo_de_reliquias(ARQUIVO_DAS_RELIQUIAS)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
 	root.get_node("Sons").usar_arquivo_de_opcoes(ARQUIVO_DAS_OPCOES)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_ESCOLHAS))
@@ -353,6 +356,7 @@ func _rodar() -> void:
 	partida.repor_pena()
 
 	await _fases_altas(jogo, icaro, partida)
+	await _reliquias_e_eventos(jogo, icaro, partida)
 
 	# Menu de teste (F1, só em build de debug): abre pausando, dá engenhoca, repõe penas, força o olhar.
 	var menu: Node = jogo.get_node_or_null("MenuDeTeste")
@@ -515,6 +519,7 @@ func _rodar() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DO_TUTORIAL))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_RELIQUIAS))
 	print("\n%s" % ("fumaça ok" if _falhas == 0 else "%d etapa(s) falharam" % _falhas))
 	quit(0 if _falhas == 0 else 1)
 
@@ -696,6 +701,134 @@ func _inimigos_das_fases_altas(jogo: Node, icaro: Node3D, partida: Node, piso: N
 	comum.queue_free()
 	piso.queue_free()
 	_tirar_inimigos_sorteados(jogo)
+	await _em_pe(jogo, icaro)
+
+
+## G-028: relíquias, loja de Hermes, eventos, engenhocas e bênçãos novas.
+func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
+	_tirar_inimigos_sorteados(jogo)
+	partida.bencaos = Bencaos.new()   # as bênçãos sorteadas no altar mudariam o vento e as flechas
+	var piso := await _em_pe(jogo, icaro)
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	while partida.repor_pena():
+		pass
+	# Relíquia no fim do caminho lateral: pegar guarda no arquivo e aparece no HUD.
+	confere(jogo.get_node_or_null("Hud/Margem/Linhas/Tesouro/Reliquias") != null and jogo.get_node_or_null("Hud/Margem/Linhas/Tesouro/Dracmas") != null,
+		"o HUD mostra as relíquias e as dracmas")
+	var reliquia: Node3D = load("res://scenes/itens/reliquia.tscn").instantiate()
+	reliquia.id = "cidade"
+	jogo.add_child(reliquia)
+	reliquia.global_position = icaro.global_position
+	await _esperar(func() -> bool: return partida.reliquias.tem("cidade"), 1.0)
+	confere(partida.reliquias.tem("cidade") and Reliquias.ler(ARQUIVO_DAS_RELIQUIAS).tem("cidade"), "pegar a relíquia guarda no arquivo (entre partidas)")
+	# Desafio da Subida: um golpe no caminho parte a relíquia.
+	var selada: Node3D = load("res://scenes/itens/reliquia.tscn").instantiate()
+	selada.id = "subida"
+	selada.desafio = [icaro.global_position.y - 1.0, icaro.global_position.y + 20.0]
+	jogo.add_child(selada)
+	selada.global_position = icaro.global_position + Vector3(0.0, 20.0, 0.0)
+	await physics_frame
+	await physics_frame
+	confere(selada.estado_do_desafio == "em_curso", "o desafio começa ao passar da altura dele")
+	icaro.inimigo_encostou()
+	await physics_frame
+	confere(not is_instance_valid(selada) or selada.is_queued_for_deletion(), "um golpe no desafio parte a relíquia")
+	confere(not partida.reliquias.tem("subida"), "e ela não fica guardada")
+	piso.queue_free()
+	piso = await _em_pe(jogo, icaro)
+	# Loja de Hermes: a banca abre a loja; comprar gasta dracmas e entrega.
+	partida.ganhar_dracmas(30)
+	var banca: Node3D = load("res://scenes/itens/banca_de_hermes.tscn").instantiate()
+	jogo.add_child(banca)
+	banca.global_position = icaro.global_position
+	await _esperar(func() -> bool: return paused, 1.0)
+	var tela: Node = get_first_node_in_group("loja_na_tela")
+	confere(tela != null and tela.aberta() and paused, "encostar na banca abre a loja de Hermes e pausa")
+	var dracmas_antes: int = partida.dracmas
+	var indice_das_penas: int = tela.loja.oferta.size() - 1
+	icaro.inimigo_encostou()
+	var penas_antes: int = partida.penas.atual()
+	confere(tela.comprar(indice_das_penas) == LojaDeHermes.Resultado.COMPRADO and partida.dracmas == dracmas_antes - Ajustes.PRECO_DAS_PENAS,
+		"comprar as penas gasta %d dracmas" % Ajustes.PRECO_DAS_PENAS)
+	confere(partida.penas.atual() > penas_antes and tela.comprar(indice_das_penas) == LojaDeHermes.Resultado.VENDIDO, "repõe as penas e não vende de novo")
+	tela.fechar()
+	confere(not paused and not tela.aberta(), "sair da loja continua o jogo")
+	banca.queue_free()
+	piso.queue_free()
+	piso = await _em_pe(jogo, icaro)
+	# Ventania: avisa e arrasta.
+	var ventania: Node3D = load("res://scenes/eventos/ventania.tscn").instantiate()
+	ventania.lado = -1.0
+	jogo.add_child(ventania)
+	ventania.global_position = Vector3(0.0, icaro.global_position.y - 1.0, 0.0)
+	await physics_frame
+	await physics_frame
+	confere(ventania.estado == "aviso", "a ventania avisa antes de soprar")
+	var x_antes: float = icaro.global_position.x
+	await _esperar(func() -> bool: return ventania.estado == "soprando", Ajustes.TEMPO_DO_AVISO_DA_VENTANIA + 0.5)
+	await create_timer(1.0).timeout
+	confere(icaro.global_position.x < x_antes - 0.5, "a ventania arrasta Ícaro (%.1f m)" % (icaro.global_position.x - x_antes))
+	ventania.queue_free()
+	piso.queue_free()
+	piso = await _em_pe(jogo, icaro)
+	# Tempestade de Zeus: o raio marcado cai depois do aviso e acerta quem está embaixo.
+	var tempestade: Node3D = load("res://scenes/eventos/tempestade.tscn").instantiate()
+	jogo.add_child(tempestade)
+	tempestade.global_position = Vector3(0.0, icaro.global_position.y + 100.0, 0.0)   # fora da faixa: sem raios sorteados
+	await physics_frame
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	penas_antes = partida.penas.atual()
+	for filho in jogo.get_children():   # pisos de etapas anteriores, acima de Ícaro, fariam sombra no raio
+		if filho.has_method("segura") and filho.global_position.y > icaro.global_position.y:
+			filho.queue_free()
+	await physics_frame
+	tempestade.marcar(icaro.global_position.x)
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DO_RAIO * 0.5).timeout
+	confere(partida.penas.atual() == penas_antes and tempestade.marcas() == 1, "o raio fica marcado (aviso) antes de cair")
+	await _esperar(func() -> bool: return partida.penas.atual() < penas_antes, Ajustes.TEMPO_DO_AVISO_DO_RAIO)
+	confere(partida.penas.atual() < penas_antes, "o raio cai no ponto marcado e acerta Ícaro")
+	tempestade.queue_free()
+	if is_instance_valid(piso):
+		piso.queue_free()
+	piso = await _em_pe(jogo, icaro)
+	# Engenhocas novas: mola portátil (pula-pula embaixo dos pés) e boneco de cera (isca).
+	partida.engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
+	partida.engenhocas.receber(Engenhocas.Tipo.MOLA)
+	partida.engenhocas.receber(Engenhocas.Tipo.BONECO_DE_CERA)
+	var guarda: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
+	jogo.add_child(guarda)
+	guarda.global_position = icaro.global_position + Vector3(8.0, 0.0, 0.0)
+	await _apertar("engenhoca_e")
+	await physics_frame
+	confere(_contar(jogo, "res://scripts/engenhocas/boneco_de_cera.gd") == 1 and guarda._isca() != null, "E deixa o boneco de cera, e o guarda mira nele")
+	guarda.queue_free()
+	piso.queue_free()
+	await _apertar("engenhoca_q")
+	await _esperar(func() -> bool: return icaro.velocity.y > Ajustes.VELOCIDADE_DO_SALTO * 1.3, 2.0)
+	confere(_contar(jogo, "res://scripts/engenhocas/mola_portatil.gd") == 1 and icaro.velocity.y > Ajustes.VELOCIDADE_DO_SALTO * 1.3,
+		"Q põe a mola portátil, que lança Ícaro (%.1f m/s)" % icaro.velocity.y)
+	# Bênçãos novas.
+	var maximo: int = partida.penas.maximo
+	var carreteis: int = partida.fio.carreteis()
+	jogo.aplicar_bencao(Bencaos.Deus.PENA_DE_ATENA)
+	jogo.aplicar_bencao(Bencaos.Deus.MARE_DE_POSEIDON)
+	confere(partida.penas.maximo == maximo + 1 and partida.fio.carreteis() == carreteis + 1, "Pena de Atena dá uma pena e Maré de Poseidon um carretel")
+	jogo.aplicar_bencao(Bencaos.Deus.FLECHA_DE_ARTEMIS)
+	var primeiro := _novo_voador(jogo, "espirito_de_fogo", Vector3(icaro.global_position.x + 3.0, icaro.global_position.y + 8.0, 0.0))
+	var segundo := _novo_voador(jogo, "espirito_de_fogo", Vector3(icaro.global_position.x + 6.0, icaro.global_position.y + 8.0, 0.0))
+	await physics_frame
+	var flecha: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
+	jogo.add_child(flecha)
+	flecha.lancar(primeiro.centro() - Vector3(2.0, 0.0, 0.0), Vector3.RIGHT)
+	await create_timer(0.4).timeout
+	confere(is_instance_valid(primeiro) and is_instance_valid(segundo) and primeiro.vida.restante() == 1 and segundo.vida.restante() == 1,
+		"Flecha de Ártemis: a flecha atravessa e acerta os dois")
+	primeiro.queue_free()
+	segundo.queue_free()
+	partida.bencaos = Bencaos.new()
+	partida.engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
+	partida.penas = Penas.new(Ajustes.PENAS_NO_COMECO)
+	partida.fio = FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 	await _em_pe(jogo, icaro)
 
 

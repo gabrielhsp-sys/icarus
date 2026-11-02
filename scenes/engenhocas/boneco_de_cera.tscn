@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/engenhocas/boneco_de_cera.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/subida/boneco_de_cera.glb" id="2_modelo"]
+
+[node name="BonecoDeCera" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Visual" parent="." instance=ExtResource("2_modelo")]

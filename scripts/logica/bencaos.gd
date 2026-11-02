@@ -1,18 +1,26 @@
 class_name Bencaos
 extends RefCounted
 ## As bênçãos do Olimpo da partida (docs/REWORK.md): o altar oferece algumas, sem repetir e sem
-## as que Ícaro já tem; a escolhida dura até o fim da partida.
+## as que Ícaro já tem; a escolhida dura até o fim da partida. Desde G-028, 10 bênçãos: as 5 da
+## etapa 1, Éolo e uma variação de Hermes, Ártemis, Atena e Poseidon. A raridade pesa no sorteio
+## (Ajustes.PESO_DA_RARIDADE): a comum sai mais que a rara, que sai mais que a épica. O enum se
+## chama Deus por história; cada valor é uma bênção (o deus que a dá está em Textos.DEUSES).
 
-enum Deus { HERMES, ZEUS, ARTEMIS, ATENA, POSEIDON }
+enum Deus { HERMES, ZEUS, ARTEMIS, ATENA, POSEIDON, EOLO, SANDALIAS_DE_HERMES, FLECHA_DE_ARTEMIS,
+	PENA_DE_ATENA, MARE_DE_POSEIDON }
 enum Raridade { COMUM, RARA, EPICA }
 
-## Raridade de cada bênção: por enquanto só um dado, sem efeito diferente.
 const RARIDADE := {
 	Deus.HERMES: Raridade.COMUM,
 	Deus.ARTEMIS: Raridade.COMUM,
+	Deus.SANDALIAS_DE_HERMES: Raridade.COMUM,
+	Deus.MARE_DE_POSEIDON: Raridade.COMUM,
 	Deus.POSEIDON: Raridade.RARA,
 	Deus.ZEUS: Raridade.RARA,
+	Deus.EOLO: Raridade.RARA,
+	Deus.FLECHA_DE_ARTEMIS: Raridade.RARA,
 	Deus.ATENA: Raridade.EPICA,
+	Deus.PENA_DE_ATENA: Raridade.EPICA,
 }
 
 var _escolhidas: Array = []
@@ -26,8 +34,21 @@ func sortear_oferta(sorteio: RandomNumberGenerator, quantas: int) -> Array:
 			livres.append(deus)
 	var oferta := []
 	while oferta.size() < quantas and not livres.is_empty():
-		oferta.append(livres.pop_at(sorteio.randi_range(0, livres.size() - 1)))
+		oferta.append(livres.pop_at(_sortear_com_peso(sorteio, livres)))
 	return oferta
+
+
+## Índice de uma bênção da lista, com o peso da raridade.
+static func _sortear_com_peso(sorteio: RandomNumberGenerator, lista: Array) -> int:
+	var total := 0.0
+	for deus in lista:
+		total += Ajustes.PESO_DA_RARIDADE[RARIDADE[deus]]
+	var x := sorteio.randf() * total
+	for i in lista.size():
+		x -= Ajustes.PESO_DA_RARIDADE[RARIDADE[lista[i]]]
+		if x <= 0.0:
+			return i
+	return lista.size() - 1
 
 
 func escolher(deus: Deus) -> void:

@@ -26,22 +26,34 @@ extends RefCounted
 ##                  [{"y", "altura", "lado", "fase"}, ...] (G-028), o lado sorteado
 ##   "baus": [{"x", "y", "fase"}, ...]: Ajustes.BAUS_EM_CRETA baús, em pedaços diferentes de
 ##                  Creta, sorteados entre os lugares de baú dos pedaços
-##   "altares": [{"x", "y", "fase"}]: um altar de bênçãos na entrada do pedaço do meio de Creta
+##   "reliquias": [{"id", "x", "y", "fase", "desafio"}]: na Cidade, Subida e Nuvens, cada relíquia
+##                  que não está em `guardadas` vem num pedaço especial (Pedacos.RELIQUIAS), no
+##                  lugar de um pedaço sorteado (nunca o primeiro); "desafio" = [y do começo, y do
+##                  fim] para subir sem levar golpe, ou [] (G-028)
+##   eventos (Eventos.sortear, G-028), na entrada do pedaço sorteado: "altares" e "lojas" ({"x",
+##                  "y", "fase"}), baús somados a "baus", "ventanias" ({"y", "lado", "fase"}) e
+##                  "tempestades" ({"y", "altura", "fase"})
 ##   "altura": altura do céu
-static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
+static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int, guardadas := []) -> Dictionary:
 	var sequencia := []
 	var listas := {}
 	for nome in ["plataformas", "inimigos", "itens", "penas", "colunas", "espinhos", "ventos", "rajadas"]:
 		listas[nome] = [] as Array[Dictionary]
+	listas["reliquias"] = [] as Array[Dictionary]
 	var lugares_de_bau: Array[Dictionary] = []
 	var base := 0.0
 	for fase in Pedacos.FASES.size():
 		var nomes := []
 		var anterior := -1
+		var lugar_da_reliquia := -1
+		if Pedacos.RELIQUIAS.has(fase) and not Reliquias.TODAS[fase - 1] in guardadas:
+			lugar_da_reliquia = sorteio.randi_range(1, pedacos_por_fase - 1)
 		for i in pedacos_por_fase:
 			var escolhido := _sortear_sem_repetir(sorteio, Pedacos.FASES[fase].size(), anterior)
 			anterior = escolhido
 			var pedaco: Dictionary = Pedacos.FASES[fase][escolhido]
+			if i == lugar_da_reliquia:
+				pedaco = Pedacos.RELIQUIAS[fase]
 			nomes.append(pedaco["nome"])
 			var lado := -1.0 if sorteio.randf() < Ajustes.CHANCE_DE_ESPELHAR_O_PEDACO else 1.0
 			var metade := (fase + 0.5) * pedacos_por_fase * Pedacos.ALTURA
@@ -52,16 +64,43 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dic
 			base += Pedacos.ALTURA
 		sequencia.append(nomes)
 	listas["plataformas"].append({"tipo": "fixa", "x": 0.0, "y": base, "fase": Pedacos.FASES.size() - 1, "largura": 3.0})
-	for nome in ["inimigos", "itens", "penas", "espinhos", "ventos", "rajadas"]:
+	var eventos := _eventos(sorteio, pedacos_por_fase)
+	for nome in eventos:
+		listas[nome] = eventos[nome]
+	for nome in ["plataformas", "inimigos", "itens", "penas", "espinhos", "ventos", "rajadas"]:
 		listas[nome].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
 	var baus: Array[Dictionary] = []
 	while baus.size() < Ajustes.BAUS_EM_CRETA and not lugares_de_bau.is_empty():
 		baus.append(lugares_de_bau.pop_at(sorteio.randi_range(0, lugares_de_bau.size() - 1)))
 	baus.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
+	baus.append_array(listas["baus_de_evento"])
+	listas.erase("baus_de_evento")
 	var resultado := listas.duplicate()
-	resultado.merge({"sequencia": sequencia, "baus": baus, "altura": base,
-		"altares": [{"x": 0.0, "y": floorf(pedacos_por_fase / 2.0) * Pedacos.ALTURA, "fase": 0}]})
+	resultado.merge({"sequencia": sequencia, "baus": baus, "altura": base})
 	return resultado
+
+
+## Os eventos da partida (Eventos.sortear) na entrada dos pedaços sorteados, por lista.
+static func _eventos(sorteio: RandomNumberGenerator, pedacos_por_fase: int) -> Dictionary:
+	var listas := {"altares": [] as Array[Dictionary], "lojas": [] as Array[Dictionary], "baus_de_evento": [] as Array[Dictionary],
+		"ventanias": [] as Array[Dictionary], "tempestades": [] as Array[Dictionary]}
+	for evento in Eventos.sortear(sorteio, pedacos_por_fase):
+		var y: float = (evento["fase"] * pedacos_por_fase + evento["pedaco"]) * Pedacos.ALTURA
+		var fase: int = evento["fase"]
+		match evento["tipo"]:
+			"altar":
+				listas["altares"].append({"x": 0.0, "y": y, "fase": fase})
+			"loja":
+				listas["lojas"].append({"x": 0.0, "y": y, "fase": fase})
+			"bau":
+				listas["baus_de_evento"].append({"x": 0.0, "y": y, "fase": fase})
+			"ventania":
+				listas["ventanias"].append({"y": y, "lado": -1.0 if sorteio.randf() < 0.5 else 1.0, "fase": fase})
+			"tempestade":
+				listas["tempestades"].append({"y": y, "altura": Pedacos.ALTURA, "fase": fase})
+	for nome in listas:
+		listas[nome].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
+	return listas
 
 
 ## Põe nas listas o que um pedaço sorteado traz, já espelhado (`lado`) e na altura (`base`).
@@ -88,6 +127,13 @@ static func _por_pedaco(sorteio: RandomNumberGenerator, pedaco: Dictionary, fase
 		listas["inimigos"].append({"tipo": _tipo_do_lugar(sorteio, lugar[0], fase, y >= metade),
 			"x": lugar[1] * lado, "y": y, "fase": fase,
 			"elite": sorteio.randf() < TiposDeInimigo.chance_de_elite(fase)})
+	if pedaco.has("reliquia"):
+		var id: String = Reliquias.TODAS[fase - 1]
+		listas["reliquias"].append({"id": id, "x": pedaco["reliquia"][0] * lado, "y": base + pedaco["reliquia"][1], "fase": fase,
+			"desafio": [base + pedaco["desafio"][0], base + pedaco["desafio"][1]] if pedaco.has("desafio") else []})
+		for p in pedaco.get("lateral", []):
+			listas["plataformas"].append({"tipo": p[0], "x": p[1] * lado, "y": base + p[2], "fase": fase,
+				"largura": Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE[fase]})
 	var lugares_de_poder: Array = pedaco["itens"]
 	if not lugares_de_poder.is_empty() and sorteio.randf() < Ajustes.CHANCE_DE_PODER_NO_PEDACO:
 		var item: Array = lugares_de_poder[sorteio.randi_range(0, lugares_de_poder.size() - 1)]

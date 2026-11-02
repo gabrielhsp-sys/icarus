@@ -22,6 +22,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# A Pena de Atena (G-028) aumenta o máximo durante a partida.
+	while _escala.size() < Partida.penas.maximo:
+		_escala.append(0.2)
+		custom_minimum_size.x = ESPACO * _escala.size() + 20.0
 	for i in _escala.size():
 		_escala[i] = lerpf(_escala[i], 1.0, 1.0 - exp(-10.0 * delta))
 	for pena in _caindo:
