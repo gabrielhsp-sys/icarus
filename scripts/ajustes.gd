@@ -42,6 +42,21 @@ const MULTIPLICADOR_DO_PULO_ALTO := 1.3  ## poder "pulo alto": salto mais alto
 const MULTIPLICADOR_DO_PULA_PULA := 1.7  ## a plataforma pula-pula dá um impulso maior
 const TEMPO_PARA_QUEBRAR := 0.4          ## plataforma instável: tempo entre ser pisada e quebrar
 const AMPLITUDE_DA_PLATAFORMA_MOVEL := 2.5  ## quanto a plataforma móvel anda para cada lado
+## G-028. A desmoronável e a nuvem aguentam o bastante para correr e decolar da borda (a regra de
+## alcance conta assim): não ponha menos que uns 0,6 s.
+const TEMPO_PARA_DESMORONAR := 1.0       ## coluna que desmorona: treme isto depois de pisada e cai
+const TEMPO_DA_NUVEM := 0.9              ## nuvem: desbota isto depois de pisada e some
+const TEMPO_PARA_A_NUVEM_VOLTAR := 4.0
+## Corrente de vento (Subida): empurra para cima enquanto Ícaro está nela.
+const LARGURA_DA_CORRENTE := 2.0
+const FORCA_DA_CORRENTE := 26.0          ## m/s² para cima (a gravidade é 12)
+const VELOCIDADE_MAXIMA_NA_CORRENTE := 7.0
+## Rajada lateral (Nuvens): calma, aviso, sopro, e de novo.
+const INTERVALO_DA_RAJADA := 4.0
+const TEMPO_DO_AVISO_DA_RAJADA := 1.2
+const TEMPO_DO_SOPRO_DA_RAJADA := 1.5
+const FORCA_DA_RAJADA := 4.0             ## m/s para o lado no auge do sopro (Ícaro anda a 5)
+const ACELERACAO_DA_RAJADA := 10.0       ## m/s² com que o arrasto cresce e some
 
 # --- Penas: a vida de Ícaro (G-026, docs/REWORK.md) ------------------------------------
 const PENAS_NO_COMECO := 5               ## cada golpe arranca uma; sem nenhuma, a partida acaba

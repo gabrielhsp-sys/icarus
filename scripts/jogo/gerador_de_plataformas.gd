@@ -9,7 +9,12 @@ const CENAS := {
 	"movel": preload("res://scenes/plataformas/plataforma_movel.tscn"),
 	"instavel": preload("res://scenes/plataformas/plataforma_instavel.tscn"),
 	"pula_pula": preload("res://scenes/plataformas/plataforma_pula_pula.tscn"),
+	"desmoronavel": preload("res://scenes/plataformas/plataforma_desmoronavel.tscn"),
+	"nuvem": preload("res://scenes/plataformas/plataforma_nuvem.tscn"),
 }
+const CENA_DOS_ESPINHOS := preload("res://scenes/obstaculos/espinhos.tscn")
+const CENA_DA_CORRENTE := preload("res://scenes/obstaculos/corrente_de_vento.tscn")
+const CENA_DA_RAJADA := preload("res://scenes/obstaculos/rajada_lateral.tscn")
 const CENA_DO_INIMIGO := preload("res://scenes/inimigos/inimigo.tscn")
 const CENA_DO_ITEM := preload("res://scenes/itens/item_de_poder.tscn")
 const CENA_DA_PENA := preload("res://scenes/itens/pena_solta.tscn")
@@ -22,7 +27,8 @@ const COLUNA_ATRAS := -0.6   ## z da coluna: atrás de Ícaro, que passa na fren
 
 var _sorteio := RandomNumberGenerator.new()
 var _fases: Dictionary
-var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0, "baus": 0, "altares": 0}
+var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0, "baus": 0, "altares": 0,
+	"espinhos": 0, "ventos": 0, "rajadas": 0}
 
 
 func _ready() -> void:
@@ -58,7 +64,7 @@ func plataforma_segura_acima(altura_minima: float) -> Plataforma:
 	var melhor: Plataforma = null
 	for filho in get_children():
 		var plataforma := filho as Plataforma
-		if plataforma == null or plataforma is PlataformaInstavel or plataforma.global_position.y < altura_minima:
+		if plataforma == null or not plataforma.segura() or plataforma.global_position.y < altura_minima:
 			continue
 		if melhor == null or plataforma.global_position.y < melhor.global_position.y:
 			melhor = plataforma
@@ -70,7 +76,8 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 	var no: Node3D
 	match lista:
 		"plataformas":
-			no = CENAS.get(coisa["tipo"], CENAS["fixa"]).instantiate()
+			no = CENAS[coisa["tipo"]].instantiate()
+			no.largura = coisa.get("largura", Plataforma.LARGURA_DA_CENA)
 			if no is PlataformaMovel:
 				no.velocidade = Dificuldade.valor(
 					Ajustes.VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_COMECO, Ajustes.VELOCIDADE_DA_PLATAFORMA_MOVEL_NO_FIM, fator)
@@ -90,6 +97,19 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 			no = CENA_DA_PENA.instantiate()
 		"altares":
 			no = CENA_DO_ALTAR.instantiate()
+		"espinhos":
+			no = CENA_DOS_ESPINHOS.instantiate()
+			no.largura = coisa["largura"]
+		"ventos":
+			no = CENA_DA_CORRENTE.instantiate()
+			no.altura = coisa["altura"]
+		"rajadas":
+			no = CENA_DA_RAJADA.instantiate()
+			no.altura = coisa["altura"]
+			no.lado = coisa["lado"]
+			no.position = Vector3(0.0, coisa["y"], 0.0)
+			add_child(no)
+			return
 		"colunas":
 			no = CENA_DA_COLUNA.instantiate()
 			no.position = Vector3(coisa["x"] + Ajustes.LADO_DO_SOL * Ajustes.DESLOCAMENTO_DA_COLUNA, coisa["y"], COLUNA_ATRAS)

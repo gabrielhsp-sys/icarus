@@ -352,6 +352,8 @@ func _rodar() -> void:
 	confere(_contar(jogo, "res://scripts/cenario/nuvem_de_sombra.gd") > 0, "Poseidon: o golpe chama uma nuvem de sombra")
 	partida.repor_pena()
 
+	await _fases_altas(jogo, icaro, partida)
+
 	# Menu de teste (F1, só em build de debug): abre pausando, dá engenhoca, repõe penas, força o olhar.
 	var menu: Node = jogo.get_node_or_null("MenuDeTeste")
 	confere(menu != null and OS.is_debug_build(), "o menu de teste existe na build de debug")
@@ -515,6 +517,87 @@ func _rodar() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DO_TUTORIAL))
 	print("\n%s" % ("fumaça ok" if _falhas == 0 else "%d etapa(s) falharam" % _falhas))
 	quit(0 if _falhas == 0 else 1)
+
+
+## Põe Ícaro em pé numa plataforma fixa nova, parado, e devolve a plataforma.
+func _em_pe(jogo: Node, icaro: Node3D) -> Node3D:
+	var piso: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(piso)
+	piso.global_position = Vector3(0.0, icaro.global_position.y - 0.6, 0.0)
+	icaro.global_position.x = 0.0
+	icaro.velocity = Vector3.ZERO
+	await _esperar(func() -> bool: return icaro.is_on_floor(), 2.0)
+	return piso
+
+
+## G-028: as plataformas, os obstáculos e os inimigos das fases altas.
+func _fases_altas(jogo: Node, icaro: Node3D, partida: Node) -> void:
+	_tirar_inimigos_sorteados(jogo)
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	while partida.repor_pena():
+		pass
+	# Coluna que desmorona, na largura da Cidade: aguenta Ícaro um instante e cai.
+	var coluna: Node3D = load("res://scenes/plataformas/plataforma_desmoronavel.tscn").instantiate()
+	coluna.largura = Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE[1]
+	jogo.add_child(coluna)
+	coluna.global_position = icaro.global_position - Vector3(0.0, 0.6, 0.0)
+	icaro.velocity = Vector3.ZERO
+	await _esperar(func() -> bool: return icaro.is_on_floor(), 2.0)
+	confere(is_equal_approx(coluna.get_node("Colisao").shape.size.x, Ajustes.LARGURA_DAS_PLATAFORMAS_POR_FASE[1]) and icaro.is_on_floor(),
+		"a coluna que desmorona tem a largura da Cidade e segura Ícaro")
+	await create_timer(Ajustes.TEMPO_PARA_DESMORONAR * 0.5).timeout
+	confere(is_instance_valid(coluna) and not coluna.get_node("Colisao").disabled, "a coluna ainda segura logo depois de pisada")
+	await _esperar(func() -> bool: return not is_instance_valid(coluna) or coluna.get_node("Colisao").disabled, Ajustes.TEMPO_PARA_DESMORONAR + 0.5)
+	confere(not is_instance_valid(coluna) or coluna.get_node("Colisao").disabled, "depois de um tempo, a coluna desmorona")
+	# Nuvem que some e volta.
+	var piso := await _em_pe(jogo, icaro)
+	piso.queue_free()
+	var nuvem: Node3D = load("res://scenes/plataformas/plataforma_nuvem.tscn").instantiate()
+	jogo.add_child(nuvem)
+	nuvem.global_position = icaro.global_position - Vector3(0.0, 0.05, 0.0)
+	await _esperar(func() -> bool: return icaro.is_on_floor(), 2.0)
+	await _esperar(func() -> bool: return nuvem.get_node("Colisao").disabled, Ajustes.TEMPO_DA_NUVEM + 0.5)
+	confere(nuvem.get_node("Colisao").disabled and not nuvem.get_node("FazSombra").ligada, "a nuvem pisada some (sem chão e sem sombra)")
+	await _esperar(func() -> bool: return not nuvem.get_node("Colisao").disabled, Ajustes.TEMPO_PARA_A_NUVEM_VOLTAR + 0.5)
+	confere(not nuvem.get_node("Colisao").disabled and nuvem.get_node("FazSombra").ligada, "e volta depois de %.0f s" % Ajustes.TEMPO_PARA_A_NUVEM_VOLTAR)
+	nuvem.queue_free()
+	# Espinhos de bronze: encostar é um golpe.
+	piso = await _em_pe(jogo, icaro)
+	var penas_antes: int = partida.penas.atual()
+	var espinhos: Node3D = load("res://scenes/obstaculos/espinhos.tscn").instantiate()
+	jogo.add_child(espinhos)
+	espinhos.global_position = icaro.global_position
+	await _esperar(func() -> bool: return partida.penas.atual() < penas_antes, 1.0)
+	confere(partida.penas.atual() == penas_antes - 1, "encostar nos espinhos de bronze arranca uma pena")
+	espinhos.queue_free()
+	partida.repor_pena()
+	piso.queue_free()
+	# Corrente de vento: empurra para cima.
+	piso = await _em_pe(jogo, icaro)
+	var corrente: Node3D = load("res://scenes/obstaculos/corrente_de_vento.tscn").instantiate()
+	jogo.add_child(corrente)
+	corrente.global_position = icaro.global_position - Vector3(0.0, 0.5, 0.0)
+	piso.queue_free()
+	await create_timer(0.4).timeout
+	confere(icaro.velocity.y > 2.0, "a corrente de vento empurra Ícaro para cima (%.1f m/s)" % icaro.velocity.y)
+	corrente.queue_free()
+	# Rajada lateral: anunciada, depois arrasta para o lado quem está na faixa.
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	piso = await _em_pe(jogo, icaro)
+	var rajada: Node3D = load("res://scenes/obstaculos/rajada_lateral.tscn").instantiate()
+	rajada.lado = 1.0
+	jogo.add_child(rajada)
+	rajada.global_position = Vector3(0.0, icaro.global_position.y - 0.5, 0.0)
+	rajada.ciclo.forcar()
+	await physics_frame
+	confere(not rajada.soprando() and rajada.get_node("Riscos").emitting, "a rajada avisa antes (riscos de vento) sem empurrar")
+	var x_antes: float = icaro.global_position.x
+	await _esperar(func() -> bool: return rajada.soprando(), Ajustes.TEMPO_DO_AVISO_DA_RAJADA + 0.3)
+	await create_timer(0.8).timeout
+	confere(icaro.global_position.x > x_antes + 0.5, "a rajada arrasta Ícaro para o lado (%.1f m)" % (icaro.global_position.x - x_antes))
+	rajada.queue_free()
+	piso.queue_free()
+	await _em_pe(jogo, icaro)
 
 
 func confere(condicao: bool, descricao: String) -> void:

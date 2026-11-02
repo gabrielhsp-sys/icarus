@@ -18,6 +18,10 @@ func _quando_pisada() -> void:
 	_quebrar()
 
 
+func segura() -> bool:
+	return false
+
+
 func _process(_delta: float) -> void:
 	if _tremendo:
 		$Visual.position.x = randf_range(-Ajustes.TREMIDA_DA_INSTAVEL, Ajustes.TREMIDA_DA_INSTAVEL)

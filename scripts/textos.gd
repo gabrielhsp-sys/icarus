@@ -112,6 +112,13 @@ const GALERIA_FONTE := "%s · %s"   ## autor · licença do candidato
 const GALERIA_SEM_FONTE := "?"
 ## Quando toca cada som (a galeria mostra ao lado do nome da ação).
 const QUANDO_TOCA := {
+	"coluna_rachando": "Ícaro pisa na coluna que desmorona (ela racha)",
+	"coluna_desmoronando": "a coluna que desmorona cai",
+	"nuvem_sumindo": "Ícaro pisa na nuvem que some",
+	"espinhos": "Ícaro encosta nos espinhos de bronze",
+	"corrente_de_vento": "Ícaro entra numa corrente de vento que sobe",
+	"rajada_aviso": "o aviso da rajada lateral (vento crescendo)",
+	"rajada": "a rajada lateral sopra",
 	"pulo": "Ícaro pula (Espaço) ou o pula-pula lança",
 	"pouso": "Ícaro pousa numa plataforma",
 	"passo": "cada passo andando na plataforma",

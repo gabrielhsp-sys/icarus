@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/obstaculos/rajada_lateral.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="risco"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 0.8)
+
+[sub_resource type="QuadMesh" id="risco_malha"]
+material = SubResource("risco")
+size = Vector2(1.4, 0.05)
+
+[node name="RajadaLateral" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Riscos" type="CPUParticles3D" parent="."]
+amount = 40
+lifetime = 1.8
+mesh = SubResource("risco_malha")
+emission_shape = 3
+emission_box_extents = Vector3(0.2, 1.5, 0.4)
+direction = Vector3(1, 0, 0)
+spread = 3.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 13.0
+initial_velocity_max = 16.0
+color = Color(1, 1, 1, 0.8)

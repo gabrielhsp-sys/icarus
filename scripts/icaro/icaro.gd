@@ -35,6 +35,9 @@ var _andando := false
 var _desde_o_passo := 0.0
 var _tempo := 0.0
 var _mola: Tween
+var _vento_para_cima := 0.0   ## aceleração das correntes de vento neste quadro (G-028)
+var _vento_lateral := 0.0     ## velocidade para o lado que as rajadas pedem neste quadro
+var _deriva := 0.0            ## arrasto lateral do vento, que cresce e some aos poucos
 
 @onready var _visual: ModeloDoIcaro = $Visual
 @onready var _saida_da_flecha: Marker3D = $SaidaDaFlecha
@@ -80,6 +83,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= Ajustes.GRAVIDADE * delta
 		if planando:
 			velocity.y = maxf(velocity.y, -Ajustes.VELOCIDADE_DE_PLANAR)
+		if _vento_para_cima > 0.0 and not caido:
+			velocity.y = minf(velocity.y + _vento_para_cima * delta, maxf(velocity.y, Ajustes.VELOCIDADE_MAXIMA_NA_CORRENTE))
+	_vento_para_cima = 0.0
+	_deriva = move_toward(_deriva, _vento_lateral, Ajustes.ACELERACAO_DA_RAJADA * delta)
+	_vento_lateral = 0.0
 	velocity.z = 0.0
 	# Logo depois do dano, as plataformas não seguram Ícaro: o empurrão leva ele para baixo.
 	set_collision_mask_value(CAMADA_DAS_PLATAFORMAS, contato.pode_quicar() and not caido)
@@ -90,6 +98,7 @@ func _physics_process(delta: float) -> void:
 		_pousar()
 	_no_chao = no_chao
 	_animar()
+	position.x += _deriva * delta
 	position.x = clampf(position.x, -Ajustes.LIMITE_LATERAL, Ajustes.LIMITE_LATERAL)
 	position.z = 0.0
 
@@ -114,6 +123,16 @@ func inimigo_encostou() -> void:
 			_perder_pena()
 		Contato.Resultado.ABSORVIDO_PELO_ESCUDO:
 			Sons.tocar("poder")
+
+
+## Uma corrente de vento empurra para cima neste quadro (aceleração em m/s²).
+func subir_no_vento(aceleracao: float) -> void:
+	_vento_para_cima += aceleracao
+
+
+## Uma rajada (ou a ventania) arrasta para o lado neste quadro (m/s; negativo = esquerda).
+func soprar(velocidade: float) -> void:
+	_vento_lateral += velocidade
 
 
 ## A luz do olhar do Sol acertou Ícaro fora da sombra: um golpe que o poder escudo não segura.
@@ -288,7 +307,7 @@ func _alvo_do_gancho() -> Plataforma:
 	var melhor_distancia := Ajustes.ALCANCE_DO_GANCHO
 	for no in get_tree().get_nodes_in_group(FazSombra.GRUPO):
 		var plataforma := no.get_parent() as Plataforma
-		if plataforma == null or plataforma is PlataformaInstavel or not (no as FazSombra).ligada:
+		if plataforma == null or not plataforma.segura() or not (no as FazSombra).ligada:
 			continue
 		var ate := plataforma.global_position - centro()
 		if ate.y < 0.3 or ate.length() > melhor_distancia:
@@ -334,7 +353,7 @@ func _pousar() -> void:
 		var plataforma := get_slide_collision(i).get_collider() as Plataforma
 		if plataforma != null:
 			plataforma.ao_ser_pisada(global_position)
-			if not plataforma is PlataformaInstavel:
+			if plataforma.segura():
 				_ultima_segura = plataforma
 			pula_pula = maxf(pula_pula, plataforma.multiplicador_do_salto())
 	if pula_pula > 1.0:
