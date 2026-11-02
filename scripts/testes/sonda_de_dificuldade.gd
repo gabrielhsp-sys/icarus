@@ -4,8 +4,10 @@ extends SceneTree
 ## física (como quem pula bem: 0,25 s no chão, espera a móvel). Não substitui jogar: só mostra a
 ## direção. Dois robôs:
 ##   ingenuo  pula bem, mas não atira, não usa a sombra e não foge;
-##   sombra   igual, mas no aviso do olhar do Sol vai para a sombra na plataforma em que está (se
-##            houver) e atira no inimigo mais perto.
+##   so_sombra    igual ao ingênuo, mas no aviso do olhar do Sol vai para a sombra na plataforma em
+##                que está (se houver);
+##   sombra       usa a sombra e ainda atira no inimigo mais perto (mira perfeita, sem tempo de
+##                reação: bem melhor que gente).
 ## Uso (não faz parte dos testes; leva uns 2 a 3 min por partida):
 ##   godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd -- ingenuo 1 2 3
 ## Imprime, por partida: altura alcançada, fase, tempo e de onde vieram os golpes. Não grava nada
@@ -81,7 +83,7 @@ func _uma_partida(partida: Node, semente: int) -> Dictionary:
 			break
 		# No chão: o tempo de pousar e pular, mais a espera da móvel; o robô da sombra se esconde.
 		var parado := NO_CHAO + (ESPERA_DA_MOVEL if para["tipo"] == "movel" else 0.0)
-		while parado > 0.0 or (_robo == "sombra" and luz.olhar.estado() != OlharDoSol.Estado.CALMO and _escondido(icaro, luz, de)):
+		while parado > 0.0 or (_robo in ["sombra", "so_sombra"] and luz.olhar.estado() != OlharDoSol.Estado.CALMO and _escondido(icaro, luz, de)):
 			var delta := await _quadro(jogo, icaro)
 			tempo += delta
 			parado -= delta

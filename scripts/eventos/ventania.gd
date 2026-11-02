@@ -24,7 +24,12 @@ func _physics_process(delta: float) -> void:
 	_riscos.global_position = Vector3(-lado * 12.0, _icaro.global_position.y + 1.0, 0.6)
 	match estado:
 		"esperando":
-			if _icaro.global_position.y >= global_position.y:
+			# Só ao passar por ela: começando a fase pelo menu de teste, as ventanias de baixo
+			# ficaram para trás e somem sem soprar.
+			var acima := _icaro.global_position.y - global_position.y
+			if acima > Ajustes.ALTURA_PARA_A_VENTANIA:
+				queue_free()
+			elif acima >= 0.0:
 				comecar()
 		"aviso":
 			_tempo -= delta

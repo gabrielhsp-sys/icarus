@@ -187,6 +187,7 @@ const PENAS_NA_LOJA := 2
 const TEMPO_DO_AVISO_DA_VENTANIA := 1.5
 const DURACAO_DA_VENTANIA := 8.0
 const FORCA_DA_VENTANIA := 2.5            ## m/s de arrasto
+const ALTURA_PARA_A_VENTANIA := 10.0      ## Ícaro passou mais que isto acima dela sem disparar: ela some
 ## Tempestade de Zeus (Céu): raios anunciados em pontos marcados perto de Ícaro.
 const INTERVALO_DOS_RAIOS := 2.0
 const TEMPO_DO_AVISO_DO_RAIO := 1.2

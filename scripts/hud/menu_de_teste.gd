@@ -269,7 +269,9 @@ func _botao(onde: Container, texto: String, acao: Callable) -> Button:
 	botao.text = texto
 	botao.add_theme_font_size_override("font_size", 22)
 	botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	botao.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Nas colunas, texto longo vira "…"; nas linhas de botões curtos (fases, elite), não corta.
+	if onde is VBoxContainer:
+		botao.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	botao.tooltip_text = texto
 	botao.pressed.connect(func() -> void:
 		Sons.tocar("clique")
