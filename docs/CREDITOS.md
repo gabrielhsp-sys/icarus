@@ -13,6 +13,9 @@ novo só entra com uma linha aqui.
 | baú | `assets/models/creta/bau.glb` (+ `bau_colormap.png`) | Kenney, [Mini Dungeon](https://kenney.nl/assets/mini-dungeon), `chest.glb` | CC0 1.0; 0,8 m de altura, origem na base, nó raiz `bau`, animações `open`, `close`, `open-close` |
 | coluna grega (dórica) | `assets/models/creta/coluna.glb` | gerada por script no Blender (provisória) | do projeto. A coluna pronta do Mini Dungeon (0,5 × 1,1 m) teria 1,8 m de largura com 4 m de altura |
 | altar grego | `assets/models/creta/altar.glb` | gerado por script no Blender (provisório) | do projeto. O `altar-stone` do Graveyard Kit parecia um túmulo |
+| inimigos das fases altas (G-028): harpia, grifo, espírito de fogo, fênix; torre do guarda | `assets/models/subida/{harpia,grifo,espirito_de_fogo,fenix,torre}.glb` | gerados por script no Blender (provisórios, 200 a 830 triângulos) | do projeto. Asas em nós próprios (`Asa_Esq`, `Asa_Dir`, origem no ombro), batidas por código; frente em +X. Roteiro fora do repositório: `C:\Users\bonaz\Dev\tests\icarus-subida-modelos\modelos.py` |
+| plataformas e obstáculos novos (G-028): coluna que desmorona, nuvem, espinhos de bronze, mola portátil | `assets/models/subida/{plataforma_desmoronavel,nuvem,espinhos,mola_portatil}.glb` | gerados por script no Blender (provisórios) | do projeto. Topo das plataformas em y = 0, 3 m de largura (o jogo encolhe pela fase) |
+| banca de Hermes, boneco de cera, relíquias (compasso, esquadro, pena de bronze) | `assets/models/subida/{banca_de_hermes,boneco_de_cera,reliquia_*}.glb` | gerados por script no Blender (provisórios) | do projeto |
 | efeitos sonoros (candidatos da galeria, tabela abaixo) | `assets/audio/sons/<ação>/*.ogg` | autores do Freesound (tabela abaixo) | CC0 1.0 ou CC-BY 4.0, conferida na página de cada som |
 
 ## Efeitos sonoros
