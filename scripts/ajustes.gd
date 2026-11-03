@@ -14,6 +14,8 @@ extends RefCounted
 ##   4. INTERVALO_DO_OLHAR_POR_FASE    de quanto em quanto tempo o Sol olha, por fase
 ##   5. CHANCE_DE_ELITE_POR_FASE, VIDA_DA_ELITE  quanto a elite aparece e aguenta
 ##   6. LARGURA_DAS_PLATAFORMAS_POR_FASE        tamanho das plataformas (os pedaços conferem o alcance)
+## G-029, se os guardas ficarem difíceis demais: ANTECIPACAO_DA_MIRA, VELOCIDADE_DA_FLECHA_INIMIGA e
+## RECARGA_DO_GUARDA (o efeito em docs/REWORK.md, Sonda do guarda).
 ## Para ver a direção de um ajuste: scripts/testes/sonda_de_dificuldade.gd (ARQUITETURA.md).
 
 # --- Ícaro -----------------------------------------------------------------------------
@@ -127,15 +129,16 @@ const DRACMAS_POR_INIMIGO := {
 ## esta vez mais dracmas. A chance de cada inimigo sair de elite, por fase (Creta … Céu).
 const VIDA_DA_ELITE := 1.5
 const DRACMAS_DA_ELITE := 3
-const DRACMAS_SOLTAS_POR_PEDACO := 2       ## G-029: dracmas em lugares arriscados do pedaço (perto de guarda, sobre espinhos, em plataforma que some)
-const VALOR_DA_DRACMA_SOLTA := 2
-const ALTURA_DA_DRACMA_SOLTA := 1.0        ## metros acima do lugar arriscado
 const CHANCE_DE_ELITE_POR_FASE := [0.0, 0.08, 0.12, 0.16, 0.2]
 const ESCALA_DA_ELITE := 1.2               ## a elite é um pouco maior, além da borda dourada
+const DRACMAS_SOLTAS_POR_PEDACO := 2       ## G-029: dracmas em lugares arriscados do pedaço (perto de guarda, sobre espinhos, em plataforma que some)
+const VALOR_DA_DRACMA_SOLTA := 2           ## dracmas que cada uma dá
+const ALTURA_DA_DRACMA_SOLTA := 1.0        ## metros acima do lugar arriscado
+const LADO_DA_DRACMA_SOLTA := 0.8          ## metros do guarda, para um lado sorteado
 ## Guarda em torre (Cidade): atira de mais longe.
 const ALCANCE_DO_GUARDA_EM_TORRE := 26.0
 const ALTURA_DA_TORRE := 7.1               ## do alto (onde o guarda fica) até a base; sólida para as flechas (G-029)
-const LARGURA_DA_TORRE := 1.3
+const LARGURA_DA_TORRE := 1.3              ## a do fuste da torre
 ## Voadores: todo ataque é anunciado (a linha vermelha) por este tempo antes de acertar.
 const TEMPO_DO_AVISO_DOS_VOADORES := 0.6
 const RECARGA_DOS_VOADORES := 1.8          ## segundos entre um ataque e o próximo aviso

@@ -166,7 +166,7 @@ static func _por_pedaco(sorteio: RandomNumberGenerator, pedaco: Dictionary, fase
 static func _lugares_arriscados(sorteio: RandomNumberGenerator, pedaco: Dictionary, guardas_no_chao: Array) -> Array:
 	var lista := []
 	for guarda in guardas_no_chao:
-		lista.append([guarda[1] + (0.8 if sorteio.randf() < 0.5 else -0.8), guarda[2]])
+		lista.append([guarda[1] + Ajustes.LADO_DA_DRACMA_SOLTA * (1.0 if sorteio.randf() < 0.5 else -1.0), guarda[2]])
 	for espinho in pedaco.get("espinhos", []):
 		lista.append([espinho[0], espinho[1]])
 	for p in pedaco["plataformas"]:
