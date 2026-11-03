@@ -249,3 +249,40 @@ func teste_obstaculos_das_fases_altas_ficam_na_sua_fase() -> void:
 		verdadeiro(not lista.is_empty(), "há %s" % lista_e_fase[0])
 		for coisa in lista:
 			igual(coisa["fase"], lista_e_fase[1], "%s %s" % [lista_e_fase[0], coisa])
+
+
+## G-029: dracmas também em lugares arriscados dos pedaços: perto de um guarda, sobre espinhos ou em
+## cima de plataforma que some.
+func teste_ha_dracmas_em_lugares_arriscados_em_toda_fase() -> void:
+	for semente in 5:
+		var fases := _montar(semente)
+		var por_fase := {}
+		for dracma: Dictionary in fases["dracmas"]:
+			por_fase[dracma["fase"]] = por_fase.get(dracma["fase"], 0) + 1
+			verdadeiro(_perto_de_um_risco(dracma, fases), "dracma %s" % dracma)
+		for fase in Pedacos.FASES.size():
+			verdadeiro(por_fase.get(fase, 0) > 0, "semente %d: dracmas na fase %d" % [semente, fase])
+
+
+func _perto_de_um_risco(dracma: Dictionary, fases: Dictionary) -> bool:
+	var perto := func(coisa: Dictionary, metros: float) -> bool:
+		return Vector2(coisa["x"] - dracma["x"], coisa["y"] - dracma["y"]).length() <= metros
+	for inimigo: Dictionary in fases["inimigos"]:
+		if String(inimigo["tipo"]).begins_with("guarda") and perto.call(inimigo, 2.0):
+			return true
+	for espinho: Dictionary in fases["espinhos"]:
+		if perto.call(espinho, 2.0):
+			return true
+	for plataforma: Dictionary in fases["plataformas"]:
+		if plataforma["tipo"] in ["instavel", "desmoronavel", "nuvem"] and perto.call(plataforma, 2.0):
+			return true
+	return false
+
+
+func teste_dracmas_saem_de_baixo_para_cima_e_na_quantidade_certa() -> void:
+	var fases := _montar(3)
+	var anterior := -1.0
+	for dracma: Dictionary in fases["dracmas"]:
+		verdadeiro(dracma["y"] >= anterior, "ordem")
+		anterior = dracma["y"]
+	verdadeiro(fases["dracmas"].size() <= 9 * Pedacos.FASES.size() * Ajustes.DRACMAS_SOLTAS_POR_PEDACO, "no máximo por pedaço")

@@ -872,6 +872,14 @@ func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
 func _combate(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	await _flechas_param_no_solido(jogo, icaro, partida)
 	await _guarda_ve_e_acerta(jogo, icaro, partida)
+	# Dracma num lugar arriscado (G-029): encostar dá dracmas e ela some.
+	var dracmas_antes: int = partida.dracmas
+	var dracma: Node3D = load("res://scenes/itens/dracma_solta.tscn").instantiate()
+	jogo.add_child(dracma)
+	dracma.global_position = icaro.global_position + Vector3(0.0, 0.8, 0.0)
+	await _esperar(func() -> bool: return partida.dracmas > dracmas_antes, 1.0)
+	await process_frame
+	confere(partida.dracmas == dracmas_antes + Ajustes.VALOR_DA_DRACMA_SOLTA and not is_instance_valid(dracma), "pegar a dracma solta dá %d dracmas" % Ajustes.VALOR_DA_DRACMA_SOLTA)
 
 
 func _guarda_em(jogo: Node, posicao: Vector3, tipo := "guarda") -> Node3D:

@@ -20,6 +20,8 @@ extends RefCounted
 ##                  lugares dele, com Ajustes.CHANCE_DE_PODER_NO_PEDACO (G-026)
 ##   "penas": [{"x", "y", "fase"}, ...]; cada lugar de pena solta recebe uma pena com
 ##                  Ajustes.CHANCE_DE_PENA_SOLTA
+##   "dracmas": [{"x", "y", "fase"}, ...] (G-029): até Ajustes.DRACMAS_SOLTAS_POR_PEDACO por pedaço,
+##                  em lugares arriscados sorteados (_lugares_arriscados)
 ##   "colunas": [{"x", "y", "fase"}, ...]: x e y do topo da plataforma onde a coluna fica (o
 ##                  gerador põe a coluna na ponta do lado do Sol)
 ##   "espinhos", "ventos": [{"x", "y", "largura" ou "altura", "fase"}, ...]; "rajadas":
@@ -37,7 +39,7 @@ extends RefCounted
 static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int, guardadas := []) -> Dictionary:
 	var sequencia := []
 	var listas := {}
-	for nome in ["plataformas", "inimigos", "itens", "penas", "colunas", "espinhos", "ventos", "rajadas"]:
+	for nome in ["plataformas", "inimigos", "itens", "penas", "dracmas", "colunas", "espinhos", "ventos", "rajadas"]:
 		listas[nome] = [] as Array[Dictionary]
 	listas["reliquias"] = [] as Array[Dictionary]
 	var lugares_de_bau: Array[Dictionary] = []
@@ -67,7 +69,7 @@ static func montar(sorteio: RandomNumberGenerator, pedacos_por_fase: int, guarda
 	var eventos := _eventos(sorteio, pedacos_por_fase)
 	for nome in eventos:
 		listas[nome] = eventos[nome]
-	for nome in ["plataformas", "inimigos", "itens", "penas", "espinhos", "ventos", "rajadas"]:
+	for nome in ["plataformas", "inimigos", "itens", "penas", "dracmas", "espinhos", "ventos", "rajadas"]:
 		listas[nome].sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["y"] < b["y"])
 	var baus: Array[Dictionary] = []
 	while baus.size() < Ajustes.BAUS_EM_CRETA and not lugares_de_bau.is_empty():
@@ -121,9 +123,12 @@ static func _por_pedaco(sorteio: RandomNumberGenerator, pedaco: Dictionary, fase
 		lugares.append(["voo", lugar[0], lugar[1]])
 	var faixa: Array = Ajustes.INIMIGOS_POR_PEDACO[fase]
 	var quantos := mini(sorteio.randi_range(faixa[0], faixa[1]), lugares.size())
+	var guardas_no_chao := []
 	for n in quantos:
 		var lugar: Array = lugares.pop_at(sorteio.randi_range(0, lugares.size() - 1))
 		var y: float = base + lugar[2]
+		if lugar[0] == "chao":
+			guardas_no_chao.append(lugar)
 		listas["inimigos"].append({"tipo": _tipo_do_lugar(sorteio, lugar[0], fase, y >= metade),
 			"x": lugar[1] * lado, "y": y, "fase": fase,
 			"elite": sorteio.randf() < TiposDeInimigo.chance_de_elite(fase)})
@@ -146,10 +151,28 @@ static func _por_pedaco(sorteio: RandomNumberGenerator, pedaco: Dictionary, fase
 			listas["penas"].append({"x": lugar[0] * lado, "y": base + lugar[1], "fase": fase})
 	for espinho in pedaco.get("espinhos", []):
 		listas["espinhos"].append({"x": espinho[0] * lado, "y": base + espinho[1], "largura": espinho[2], "fase": fase})
+	var arriscados := _lugares_arriscados(sorteio, pedaco, guardas_no_chao)
+	for n in mini(Ajustes.DRACMAS_SOLTAS_POR_PEDACO, arriscados.size()):
+		var lugar: Array = arriscados.pop_at(sorteio.randi_range(0, arriscados.size() - 1))
+		listas["dracmas"].append({"x": lugar[0] * lado, "y": base + lugar[1] + Ajustes.ALTURA_DA_DRACMA_SOLTA, "fase": fase})
 	for vento in pedaco.get("ventos", []):
 		listas["ventos"].append({"x": vento[0] * lado, "y": base + vento[1], "altura": vento[2], "fase": fase})
 	for rajada in pedaco.get("rajadas", []):
 		listas["rajadas"].append({"y": base + rajada[0], "altura": rajada[1], "lado": -1.0 if sorteio.randf() < 0.5 else 1.0, "fase": fase})
+
+
+## Onde a dracma tem risco (G-029), [x, y] no pedaço: ao lado de um guarda que ficou no pedaço, sobre
+## os espinhos e em cima das plataformas que somem. O caminho nunca depende delas.
+static func _lugares_arriscados(sorteio: RandomNumberGenerator, pedaco: Dictionary, guardas_no_chao: Array) -> Array:
+	var lista := []
+	for guarda in guardas_no_chao:
+		lista.append([guarda[1] + (0.8 if sorteio.randf() < 0.5 else -0.8), guarda[2]])
+	for espinho in pedaco.get("espinhos", []):
+		lista.append([espinho[0], espinho[1]])
+	for p in pedaco["plataformas"]:
+		if p[0] in ["instavel", "desmoronavel", "nuvem"]:
+			lista.append([p[1], p[2]])
+	return lista
 
 
 ## O inimigo de um lugar (G-028, tabela de REWORK.md): no chão, guarda (em Creta, com escudo na

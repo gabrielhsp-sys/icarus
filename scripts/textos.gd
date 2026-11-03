@@ -176,7 +176,7 @@ const QUANDO_TOCA := {
 	"fenix_derrubado": "a fênix cai de vez",
 	"fenix_cinzas": "a fênix vira brasa (vai renascer)",
 	"fenix_renasce": "a fênix renasce",
-	"dracmas": "Ícaro ganha dracmas (inimigo derrubado)",
+	"dracmas": "Ícaro ganha dracmas (inimigo derrubado ou dracma solta)",
 	"coluna_rachando": "Ícaro pisa na coluna que desmorona (ela racha)",
 	"coluna_desmoronando": "a coluna que desmorona cai",
 	"nuvem_sumindo": "Ícaro pisa na nuvem que some",

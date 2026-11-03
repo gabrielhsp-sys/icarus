@@ -32,6 +32,7 @@ const CENAS_DOS_INIMIGOS := {
 }
 const CENA_DO_ITEM := preload("res://scenes/itens/item_de_poder.tscn")
 const CENA_DA_PENA := preload("res://scenes/itens/pena_solta.tscn")
+const CENA_DA_DRACMA := preload("res://scenes/itens/dracma_solta.tscn")
 const CENA_DA_COLUNA := preload("res://scenes/cenario/coluna.tscn")
 const CENA_DO_BAU := preload("res://scenes/itens/bau.tscn")
 const CENA_DO_ALTAR := preload("res://scenes/itens/altar.tscn")
@@ -43,7 +44,7 @@ var _sorteio := RandomNumberGenerator.new()
 var _fases: Dictionary
 ## Semente fixa da partida (a sonda de dificuldade usa); negativa = sorteada.
 var semente := -1
-var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "colunas": 0, "baus": 0, "altares": 0,
+var _proximos := {"plataformas": 0, "inimigos": 0, "itens": 0, "penas": 0, "dracmas": 0, "colunas": 0, "baus": 0, "altares": 0,
 	"espinhos": 0, "ventos": 0, "rajadas": 0, "reliquias": 0, "lojas": 0, "ventanias": 0, "tempestades": 0}
 
 
@@ -111,6 +112,8 @@ func _criar(lista: String, coisa: Dictionary) -> void:
 			no.tipo = tipos[_sorteio.randi_range(0, tipos.size() - 1)]
 		"penas":
 			no = CENA_DA_PENA.instantiate()
+		"dracmas":
+			no = CENA_DA_DRACMA.instantiate()
 		"altares":
 			no = CENA_DO_ALTAR.instantiate()
 		"espinhos":

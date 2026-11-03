@@ -127,6 +127,9 @@ const DRACMAS_POR_INIMIGO := {
 ## esta vez mais dracmas. A chance de cada inimigo sair de elite, por fase (Creta … Céu).
 const VIDA_DA_ELITE := 1.5
 const DRACMAS_DA_ELITE := 3
+const DRACMAS_SOLTAS_POR_PEDACO := 2       ## G-029: dracmas em lugares arriscados do pedaço (perto de guarda, sobre espinhos, em plataforma que some)
+const VALOR_DA_DRACMA_SOLTA := 2
+const ALTURA_DA_DRACMA_SOLTA := 1.0        ## metros acima do lugar arriscado
 const CHANCE_DE_ELITE_POR_FASE := [0.0, 0.08, 0.12, 0.16, 0.2]
 const ESCALA_DA_ELITE := 1.2               ## a elite é um pouco maior, além da borda dourada
 ## Guarda em torre (Cidade): atira de mais longe.
