@@ -67,7 +67,7 @@ func comprar(indice: int) -> LojaDeHermes.Resultado:
 			for i in item["quantas"]:
 				Partida.repor_pena()
 	_atualizar()
-	_sair.grab_focus()   # o botão do item, que tinha o foco, foi refeito
+	_focar_o_proximo()
 	return resultado
 
 
@@ -88,6 +88,16 @@ func _atualizar() -> void:
 		elif Partida.dracmas < item["preco"]:
 			botao.text += Textos.LOJA_SEM_DRACMAS
 			botao.disabled = true
+
+
+## O botão que tinha o foco foi refeito: vai para o próximo item à venda, para comprar de novo com o
+## teclado; sem nenhum, para "Sair".
+func _focar_o_proximo() -> void:
+	for filho in _itens.get_children():
+		if not filho.is_queued_for_deletion() and not filho.disabled:
+			filho.grab_focus()
+			return
+	_sair.grab_focus()
 
 
 func _montar() -> void:
