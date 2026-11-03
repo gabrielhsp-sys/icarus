@@ -2,7 +2,7 @@ class_name Guarda
 extends Area3D
 ## Guarda de Minos (Creta, docs/REWORK.md): arqueiro parado numa plataforma. Atira quando tem
 ## linha de visão até Ícaro e Ícaro está na luz; na sombra não o enxerga (o mesmo teste de
-## sombra do olhar do Sol, LuzESombra.na_sombra). Antes de cada disparo a mira aparece como uma
+## sombra, com o limite de G-029, LuzESombra.esconde_dos_inimigos). Antes de cada disparo a mira aparece como uma
 ## linha vermelha (regras da mira em MiraDoGuarda). Encostar nele não dá golpe: o perigo é a
 ## flecha. Vida em VidaDoInimigo (números em Ajustes): o guarda com escudo bloqueia a flecha que vem
 ## de frente; pisca a cada flechada e mostra a barrinha de vida.
@@ -187,13 +187,13 @@ func _piscar(delta: float) -> void:
 	_visual.visible = _piscando <= 0.0 or fmod(_piscando, 0.1) < 0.05
 
 
-## A linha vermelha da mira, do arco até o peito de Ícaro, cada vez mais forte até o disparo.
+## A linha vermelha da mira, do arco até onde a flecha vai, cada vez mais forte até o disparo.
 func _mostrar_mira() -> void:
 	_mira.visible = mira.estado == MiraDoGuarda.Estado.MIRANDO and Ajustes.MIRA_ANUNCIADA
 	if not _mira.visible:
 		return
 	var de := global_position + OLHO
-	var ate := _alvo()
+	var ate := _para_onde_atirar(de)   # o aviso mostra o caminho de verdade da flecha
 	var comprimento := de.distance_to(ate)
 	_mira.global_position = (de + ate) / 2.0
 	_mira.global_basis = Basis(Quaternion(Vector3.UP, (ate - de).normalized())).scaled(Vector3(1.0, comprimento, 1.0))

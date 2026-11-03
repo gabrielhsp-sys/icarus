@@ -5,7 +5,8 @@ extends SceneTree
 ##   - por que o guarda não vê: lugares vistos e não vistos, com o motivo;
 ##   - parado na luz: tempo até ver, tempo até acertar, taxa de acerto;
 ##   - se mexendo, flechas que acertaram por flechas atiradas: `andando` só anda, virando a cada
-##     1,2 s; `pulando` anda e pula sem parar; `desviando` anda e pula logo depois do disparo.
+##     1,2 s; `pulando` anda e pula sem parar; `desviando` anda e, vendo a linha vermelha, pula
+##     uns 0,3 s antes do disparo (como quem reage ao aviso).
 ## Não substitui jogar. Uso (não faz parte dos testes; uns minutos):
 ##   godot --headless --path . --script res://scripts/testes/sonda_do_guarda.gd -- 1 2 3
 ## Não grava nada (usa arquivos próprios de recorde, tutorial e relíquias, apagados no fim).
@@ -19,7 +20,7 @@ const ALTURA_POR_PERTO := 6.0
 const LIMITE_DO_CASO := 5.0          ## segundos de jogo esperando o acerto, parado
 const TEMPO_MEXENDO := 8.0           ## segundos de jogo de cada caso se mexendo
 const VIRADA_ANDANDO := 1.2
-const REACAO_DO_DESVIO := 0.12       ## depois do disparo, quando o robô vira
+const REACAO_DO_DESVIO := 0.3        ## antes do disparo, quando o robô pula
 const VAI_E_VEM := 3.0               ## metros para cada lado, se mexendo
 const LUGARES_PARADO_POR_GUARDA := 3
 const ARQUIVOS := ["user://sonda_recorde.cfg", "user://sonda_tutorial.cfg", "user://sonda_reliquias.cfg"]
@@ -33,6 +34,8 @@ var _acertar := []
 var _parado_casos := 0
 var _parado_acertos := 0
 var _mexendo := {"andando": [0, 0], "pulando": [0, 0], "desviando": [0, 0]}   ## [atiradas, acertaram]
+var _mexendo_ver := {"andando": [], "pulando": [], "desviando": []}
+var _mexendo_acertar := {"andando": [], "pulando": [], "desviando": []}
 var _golpes := 0
 
 
@@ -78,13 +81,13 @@ func _uma_semente(semente: int) -> void:
 	for inimigo: Dictionary in plataformas._fases["inimigos"]:
 		if inimigo["fase"] > 1 or not String(inimigo["tipo"]).begins_with("guarda"):
 			continue
-		await _um_guarda(jogo, plataformas, icaro, luz, inimigo, lugares)
+		await _um_guarda(plataformas, icaro, luz, inimigo, lugares)
 	partida.encerrar()
 	jogo.queue_free()
 	await process_frame
 
 
-func _um_guarda(jogo: Node, plataformas: Node, icaro: Node3D, luz: Node, inimigo: Dictionary, lugares: Array) -> void:
+func _um_guarda(plataformas: Node, icaro: Node3D, luz: Node, inimigo: Dictionary, lugares: Array) -> void:
 	# Sobe a câmera até o pedaço do guarda, para o gerador criar as plataformas e as colunas.
 	var onde := Vector3(inimigo["x"], inimigo["y"], 0.0)
 	icaro.global_position = onde + Vector3(0.0, 0.3, 0.0)
@@ -101,23 +104,23 @@ func _um_guarda(jogo: Node, plataformas: Node, icaro: Node3D, luz: Node, inimigo
 			continue
 		var meia: float = p.get("largura", 3.0) / 2.0 - 0.3
 		for x: float in [p["x"] - meia, p["x"], p["x"] + meia]:
-			var spot := Vector3(x, p["y"], 0.0)
-			if spot.distance_to(onde) > VISTA_EM_METROS or absf(x - onde.x) < 0.5:
+			var lugar := Vector3(x, p["y"], 0.0)
+			if lugar.distance_to(onde) > VISTA_EM_METROS or absf(x - onde.x) < 0.5:
 				continue
-			icaro.global_position = spot
+			icaro.global_position = lugar
 			await physics_frame
 			var motivo := _por_que_nao_ve(guarda, icaro, luz, onde)
 			if motivo == "":
 				_vistos += 1
-				bons.append(spot)
+				bons.append(lugar)
 			else:
 				_motivos[motivo] = _motivos.get(motivo, 0) + 1
 				if _exemplos.size() < 12 and motivo != "na sombra" and p["y"] == onde.y:
-					_exemplos.append("guarda em (%.1f, %.1f), Ícaro em (%.1f, %.1f): %s" % [onde.x, onde.y, spot.x, spot.y, motivo])
+					_exemplos.append("guarda em (%.1f, %.1f), Ícaro em (%.1f, %.1f): %s" % [onde.x, onde.y, lugar.x, lugar.y, motivo])
 	bons.shuffle()
-	for spot: Vector3 in bons.slice(0, LUGARES_PARADO_POR_GUARDA):
+	for lugar: Vector3 in bons.slice(0, LUGARES_PARADO_POR_GUARDA):
 		guarda = await _trocar_guarda(plataformas, guarda, inimigo, onde)
-		await _parado(guarda, icaro, spot)
+		await _parado(guarda, icaro, lugar)
 	if not bons.is_empty():
 		for robo in _mexendo:
 			guarda = await _trocar_guarda(plataformas, guarda, inimigo, onde)
@@ -157,7 +160,8 @@ func _por_que_nao_ve(guarda: Node3D, icaro: Node3D, luz: Node, onde: Vector3) ->
 	var alvo: Vector3 = icaro.peito()
 	if olho.distance_to(alvo) > guarda._alcance():
 		return "fora do alcance"
-	if luz.esconde_dos_inimigos(icaro.centro()):
+	var escondido: bool = luz.esconde_dos_inimigos(icaro.centro()) if luz.has_method("esconde_dos_inimigos") else luz.na_sombra(icaro.centro())
+	if escondido:
 		return "na sombra (na tela: %s)" % _como_parece(icaro, luz)
 	if guarda.enxerga():
 		return ""
@@ -188,9 +192,9 @@ func _como_parece(icaro: Node3D, luz: Node) -> String:
 	return "%s, %s" % [fundo, dono]
 
 
-func _parado(guarda: Node3D, icaro: Node3D, spot: Vector3) -> void:
+func _parado(guarda: Node3D, icaro: Node3D, lugar: Vector3) -> void:
 	_cuidar(icaro)
-	icaro.global_position = spot
+	icaro.global_position = lugar
 	var golpes := _golpes
 	var t := 0.0
 	var viu := -1.0
@@ -225,13 +229,22 @@ func _se_mexendo(plataformas: Node, guarda: Node3D, icaro: Node3D, base: Vector3
 	var x := base.x
 	var altura := 0.0
 	var subindo := 0.0
+	var viu := -1.0
+	var acertou := -1.0
 	while t < TEMPO_MEXENDO:
 		await physics_frame
 		t += DELTA
 		_cuidar(icaro)
-		if robo == "desviando" and atiradas[0] > ja_atirou:
+		if viu < 0.0 and guarda.estado == guarda.Estado.MIRANDO:
+			viu = t
+		if acertou < 0.0 and _golpes > golpes:
+			acertou = t
+		var falta: float = (1.0 - guarda.mira.progresso()) * Ajustes.TEMPO_DE_MIRA
+		if robo == "desviando" and guarda.estado == guarda.Estado.MIRANDO and falta <= REACAO_DO_DESVIO and atiradas[0] == ja_atirou:
+			ja_atirou += 1
+			pulo_em = t
+		if ja_atirou < atiradas[0]:
 			ja_atirou = atiradas[0]
-			pulo_em = t + REACAO_DO_DESVIO
 		if t >= proxima_virada:
 			sentido = -sentido
 			proxima_virada = t + VIRADA_ANDANDO
@@ -253,6 +266,10 @@ func _se_mexendo(plataformas: Node, guarda: Node3D, icaro: Node3D, base: Vector3
 	plataformas.child_entered_tree.disconnect(conta)
 	_mexendo[robo][0] += atiradas[0]
 	_mexendo[robo][1] += _golpes - golpes
+	if viu >= 0.0:
+		_mexendo_ver[robo].append(viu)
+	if acertou >= 0.0:
+		_mexendo_acertar[robo].append(acertou)
 
 
 ## Sem invulnerabilidade: cada flecha que acerta conta. As telas que pausam não abrem (_limpar).
@@ -286,4 +303,4 @@ func _imprimir(sementes: Array) -> void:
 		print("[sonda]   ex.: %s" % exemplo)
 	print("[sonda] parado na luz: ver %s; acertar %s; taxa %d de %d" % [_faixa(_ver), _faixa(_acertar), _parado_acertos, _parado_casos])
 	for robo in _mexendo:
-		print("[sonda] %s: %d flechas, %d acertaram" % [robo, _mexendo[robo][0], _mexendo[robo][1]])
+		print("[sonda] %s: ver %s; primeiro acerto %s; %d flechas, %d acertaram" % [robo, _faixa(_mexendo_ver[robo]), _faixa(_mexendo_acertar[robo]), _mexendo[robo][0], _mexendo[robo][1]])
