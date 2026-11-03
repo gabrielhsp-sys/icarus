@@ -22,12 +22,13 @@ const CENA_DA_TORRE := preload("res://assets/models/subida/torre.glb")
 var tipo := ""
 var elite := false
 
-var mira := MiraDoGuarda.new(Ajustes.TEMPO_DE_MIRA, Ajustes.RECARGA_DO_GUARDA, Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER)
+var mira := MiraDoGuarda.new(Ajustes.TEMPO_DE_MIRA, Ajustes.RECARGA_DO_GUARDA, Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER, Ajustes.TRAVA_DA_MIRA)
 var vida: VidaDoInimigo
 var _icaro: Icaro
 var _luz: LuzESombra
 var _virado := 1.0
 var _piscando := 0.0
+var _ponto_travado: Variant = null   ## para onde a flecha vai, depois que a mira trava (G-029)
 
 @onready var _visual: Node3D = $Visual
 @onready var _animacao: AnimationPlayer = $Visual/Modelo/AnimationPlayer
@@ -78,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	if _icaro == null or _luz == null or not Partida.em_andamento:
 		return
 	_girar(delta)
+	_travar_a_mira()
 	var antes := mira.estado
 	if mira.passo(delta, enxerga()):
 		_atirar()
@@ -156,11 +158,26 @@ func _alvo() -> Vector3:
 	return isca.global_position + Vector3(0.0, 0.9, 0.0) if isca != null else _icaro.peito()
 
 
-## O boneco de cera fica parado; Ícaro, a flecha mira onde ele vai estar (G-029).
+## Guarda o ponto quando a mira trava e esquece quando ela volta a seguir.
+func _travar_a_mira() -> void:
+	if not mira.travada():
+		_ponto_travado = null
+	elif _ponto_travado == null:
+		_ponto_travado = _ponto_previsto(global_position + OLHO)
+
+
+## Depois de travada, a flecha vai ao ponto guardado.
 func _para_onde_atirar(saida: Vector3) -> Vector3:
+	return _ponto_travado if _ponto_travado != null else _ponto_previsto(saida)
+
+
+## O boneco de cera fica parado; Ícaro, a flecha mira onde ele vai estar (G-029), contando também o
+## que falta da trava.
+func _ponto_previsto(saida: Vector3) -> Vector3:
 	if _isca() != null:
 		return _alvo()
-	return MiraDoGuarda.ponto_previsto(saida, _alvo(), _icaro.velocity, Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA, Ajustes.ANTECIPACAO_DA_MIRA)
+	var adiante := _alvo() + _icaro.velocity * Ajustes.TRAVA_DA_MIRA * Ajustes.ANTECIPACAO_DA_MIRA
+	return MiraDoGuarda.ponto_previsto(saida, adiante, _icaro.velocity, Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA, Ajustes.ANTECIPACAO_DA_MIRA)
 
 
 func _material_dourado() -> StandardMaterial3D:

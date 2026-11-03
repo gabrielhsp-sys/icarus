@@ -111,6 +111,7 @@ const GIRO_DO_GUARDA_COM_ESCUDO := 3.0  ## rad/s: vira devagar (meia volta em 1 
 const ANGULO_DO_ESCUDO := 45.0           ## graus acima da horizontal até onde o escudo bloqueia; de mais alto, passa
 const TEMPO_DO_PISCAR_DO_INIMIGO := 0.3  ## o inimigo pisca a cada flechada
 const ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS := 6.0  ## G-029: só o que faz sombra a até isto, no caminho até o Sol, esconde Ícaro dos inimigos
+const TRAVA_DA_MIRA := 0.2                 ## G-029: nos últimos segundos do aviso, a linha vermelha para de seguir Ícaro; é a hora de sair da frente
 const ANTECIPACAO_DA_MIRA := 0.6          ## G-029: 1 = a flecha vai onde Ícaro vai estar se seguir como está; 0 = onde ele está
 const VELOCIDADE_DA_FLECHA_INIMIGA := 20.0
 const DURACAO_DA_FLECHA_INIMIGA := 2.0

@@ -79,3 +79,19 @@ func teste_a_antecipacao_parcial_deixa_uma_folga_para_escapar() -> void:
 
 func teste_ninguem_parado_a_mira_e_o_proprio_alvo() -> void:
 	igual(MiraDoGuarda.ponto_previsto(Vector3.ZERO, Vector3(3.0, 1.0, 0.0), Vector3.ZERO, 20.0, 1.0), Vector3(3.0, 1.0, 0.0), "parado")
+
+
+## G-029: a mira trava um instante antes do disparo: a linha para de seguir e dá para sair da frente.
+func teste_a_mira_trava_um_instante_antes_do_disparo() -> void:
+	var mira := MiraDoGuarda.new(0.6, 2.0, 0.4, 0.0, 0.2)
+	mira.passo(Q, true)   # começa a mirar
+	igual(mira.travada(), false, "acabou de começar")
+	for i in 3:
+		mira.passo(Q, true)
+	igual(mira.travada(), false, "0,3 s de mira: ainda segue")
+	mira.passo(Q, true)
+	igual(mira.travada(), true, "0,4 s de mira: faltam 0,2 s, travou")
+
+
+func teste_sem_mirar_nao_ha_trava() -> void:
+	igual(_nova().travada(), false, "vigiando")
