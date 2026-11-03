@@ -96,28 +96,29 @@ const ALTURA_DO_ESCUDO_DE_BRONZE := 2.4  ## metros acima dos pés de Ícaro
 const LARGURA_DO_ESCUDO_DE_BRONZE := 1.8
 
 # --- Guardas de Minos (Creta): arqueiros parados que só veem Ícaro na luz ------------------
-## Meta (G-027): parado na luz, à vista de um guarda, Ícaro leva uma flechada em uns 2 a 3 s;
-## quem se mexe ou usa a sombra escapa. Inimigos por altura: tabela em docs/REWORK.md.
-const ALCANCE_DO_GUARDA := 14.0          ## metros: mais longe que isto, o guarda não enxerga
-const TEMPO_DE_MIRA := 1.6               ## segundos vendo Ícaro, com a linha vermelha, antes do disparo
+## Meta (G-029): parado na luz, à vista de um guarda, Ícaro leva uma flechada em uns 1 s; quem se
+## mexe ou usa a sombra escapa (scripts/testes/sonda_do_guarda.gd mede). Inimigos por altura: tabela em docs/REWORK.md.
+const ALCANCE_DO_GUARDA := 20.0          ## metros: mais longe que isto, o guarda não enxerga
+const TEMPO_PARA_VER := 0.15             ## G-029: segundos vendo Ícaro na luz até começar a mirar
+const TEMPO_DE_MIRA := 0.6               ## segundos vendo Ícaro, com a linha vermelha, antes do disparo
 const MEMORIA_DA_MIRA := 0.4             ## sem ver Ícaro por menos que isto, a mira só pausa; por mais, cancela
-const RECARGA_DO_GUARDA := 2.2           ## segundos entre um disparo e a próxima mira
+const RECARGA_DO_GUARDA := 1.2           ## segundos entre um disparo e a próxima mira
 const ALTURA_DA_MIRA_DO_GUARDA := 1.15   ## metros acima dos pés de Ícaro (o peito) aonde o guarda mira
 const FOLGA_DA_FLECHA_INIMIGA := 0.12    ## a visão do guarda conta esta espessura da flecha (não raspa em quina)
-const FLECHAS_DO_GUARDA := 1             ## flechas de Ícaro para derrubar
-const FLECHAS_DO_GUARDA_COM_ESCUDO := 2  ## e o escudo bloqueia a que vem de frente
 const GIRO_DO_GUARDA_COM_ESCUDO := 3.0  ## rad/s: vira devagar (meia volta em 1 s); passar por ele e atirar logo acerta as costas
 const ANGULO_DO_ESCUDO := 45.0           ## graus acima da horizontal até onde o escudo bloqueia; de mais alto, passa
 const TEMPO_DO_PISCAR_DO_INIMIGO := 0.3  ## o inimigo pisca a cada flechada
-const VELOCIDADE_DA_FLECHA_INIMIGA := 13.0
+const ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS := 6.0  ## G-029: só o que faz sombra a até isto, no caminho até o Sol, esconde Ícaro dos inimigos
+const ANTECIPACAO_DA_MIRA := 0.6          ## G-029: 1 = a flecha vai onde Ícaro vai estar se seguir como está; 0 = onde ele está
+const VELOCIDADE_DA_FLECHA_INIMIGA := 20.0
 const DURACAO_DA_FLECHA_INIMIGA := 2.0
 
 # --- Inimigos de cada fase (G-028, tabela em docs/REWORK.md) -------------------------------
 const FLECHAS_POR_INIMIGO := {
-	"guarda": 1, "guarda_com_escudo": 2, "guarda_em_torre": 2, "harpia": 3, "grifo": 4,
-	"espirito_de_fogo": 2, "fenix": 4,
+	"guarda": 2, "guarda_com_escudo": 3, "guarda_em_torre": 3, "harpia": 4, "grifo": 5,
+	"espirito_de_fogo": 3, "fenix": 5,
 }
-const RENASCIMENTO_DA_FENIX := 2         ## a fênix renasce uma vez, com estas flechas de vida
+const RENASCIMENTO_DA_FENIX := 3         ## a fênix renasce uma vez, com estas flechas de vida
 const DRACMAS_POR_INIMIGO := {
 	"guarda": 1, "guarda_com_escudo": 2, "guarda_em_torre": 2, "harpia": 3, "grifo": 4,
 	"espirito_de_fogo": 2, "fenix": 5,
@@ -129,31 +130,31 @@ const DRACMAS_DA_ELITE := 3
 const CHANCE_DE_ELITE_POR_FASE := [0.0, 0.08, 0.12, 0.16, 0.2]
 const ESCALA_DA_ELITE := 1.2               ## a elite é um pouco maior, além da borda dourada
 ## Guarda em torre (Cidade): atira de mais longe.
-const ALCANCE_DO_GUARDA_EM_TORRE := 20.0
+const ALCANCE_DO_GUARDA_EM_TORRE := 26.0
 const ALTURA_DA_TORRE := 7.1               ## do alto (onde o guarda fica) até a base; sólida para as flechas (G-029)
 const LARGURA_DA_TORRE := 1.3
 ## Voadores: todo ataque é anunciado (a linha vermelha) por este tempo antes de acertar.
-const TEMPO_DO_AVISO_DOS_VOADORES := 0.9
-const RECARGA_DOS_VOADORES := 2.6          ## segundos entre um ataque e o próximo aviso
-const ALCANCE_DOS_VOADORES := 12.0
+const TEMPO_DO_AVISO_DOS_VOADORES := 0.6
+const RECARGA_DOS_VOADORES := 1.8          ## segundos entre um ataque e o próximo aviso
+const ALCANCE_DOS_VOADORES := 16.0
 const VELOCIDADE_DE_VOLTA_DOS_VOADORES := 3.0
 const BATIDA_DAS_ASAS_DOS_VOADORES := 9.0  ## rad/s do bater de asas (dobra atacando)
 ## Harpia (Subida): só ataca na luz; mergulha reto até o ponto marcado.
-const ALCANCE_DA_HARPIA := 11.0
+const ALCANCE_DA_HARPIA := 16.0
 const VELOCIDADE_DO_MERGULHO := 13.0
 const TEMPO_MAXIMO_DO_MERGULHO := 1.3
 ## Grifo (Nuvens): investe na horizontal quando Ícaro entra na faixa de altura dele.
 const FAIXA_DO_GRIFO := 2.2                ## metros acima e abaixo do grifo
-const ALCANCE_DO_GRIFO := 20.0
-const TEMPO_DO_AVISO_DO_GRIFO := 1.1
+const ALCANCE_DO_GRIFO := 24.0
+const TEMPO_DO_AVISO_DO_GRIFO := 0.6
 const VELOCIDADE_DA_INVESTIDA := 15.0
 ## Espírito de fogo (Céu): mais forte na luz (mais rápido e cospe bola de fogo).
-const ALCANCE_DO_ESPIRITO := 13.0
+const ALCANCE_DO_ESPIRITO := 18.0
 const VELOCIDADE_DO_ESPIRITO_NA_LUZ := 2.2
 const VELOCIDADE_DO_ESPIRITO_NA_SOMBRA := 0.7
 const VELOCIDADE_DA_BOLA_DE_FOGO := 8.0
 ## Fênix (Céu): mergulha como a harpia, na luz ou na sombra; renasce em brasa.
-const ALCANCE_DA_FENIX := 12.0
+const ALCANCE_DA_FENIX := 16.0
 const TEMPO_DO_RENASCIMENTO_DA_FENIX := 1.5
 
 # --- Bênçãos do Olimpo (docs/REWORK.md): um altar no meio de Creta, 1 entre 3 ------------

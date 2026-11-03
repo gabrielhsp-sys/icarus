@@ -4,6 +4,7 @@ extends RefCounted
 ## avisa); depois de `tempo_de_mira` segundos vendo, atira e recarrega. Um piscar sem ver Ícaro
 ## (menos que `memoria`) só pausa a mira; sumir por mais tempo cancela. Antes (etapa 1) qualquer
 ## quadro sem ver recomeçava a mira, e com Ícaro passando pela sombra o guarda quase nunca atirava.
+## Desde G-029, começar a mirar pede `tempo_para_ver` segundos seguidos vendo.
 
 enum Estado { VIGIANDO, MIRANDO, RECARREGANDO }
 
@@ -11,12 +12,15 @@ var estado := Estado.VIGIANDO
 var _tempo_de_mira: float
 var _recarga: float
 var _memoria: float
+var _tempo_para_ver: float
+var _vendo := 0.0
 var _mirado := 0.0
 var _sem_ver := 0.0
 var _recarregando := 0.0
 
 
-func _init(tempo_de_mira: float, recarga: float, memoria: float) -> void:
+func _init(tempo_de_mira: float, recarga: float, memoria: float, tempo_para_ver := 0.0) -> void:
+	_tempo_para_ver = tempo_para_ver
 	_tempo_de_mira = tempo_de_mira
 	_recarga = recarga
 	_memoria = memoria
@@ -26,8 +30,10 @@ func _init(tempo_de_mira: float, recarga: float, memoria: float) -> void:
 func passo(delta: float, ve: bool) -> bool:
 	match estado:
 		Estado.VIGIANDO:
-			if ve:
+			_vendo = _vendo + delta if ve else 0.0
+			if ve and _vendo >= _tempo_para_ver - 0.0001:
 				estado = Estado.MIRANDO
+				_vendo = 0.0
 				_mirado = 0.0
 				_sem_ver = 0.0
 		Estado.MIRANDO:
@@ -52,3 +58,10 @@ func passo(delta: float, ve: bool) -> bool:
 ## Quanto da mira já passou, de 0 a 1 (a linha vermelha fica mais forte).
 func progresso() -> float:
 	return clampf(_mirado / _tempo_de_mira, 0.0, 1.0) if estado == Estado.MIRANDO else 0.0
+
+
+## Para onde atirar (G-029): onde o alvo vai estar quando a flecha chegar, se seguir como está.
+## `antecipacao` de 0 (o ponto atual) a 1 (o caminho previsto inteiro).
+static func ponto_previsto(saida: Vector3, alvo: Vector3, velocidade_do_alvo: Vector3, velocidade_da_flecha: float, antecipacao: float) -> Vector3:
+	var voo := saida.distance_to(alvo) / velocidade_da_flecha
+	return alvo + velocidade_do_alvo * voo * antecipacao

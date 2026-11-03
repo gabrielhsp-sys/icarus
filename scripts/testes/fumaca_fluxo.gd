@@ -13,7 +13,7 @@ var partida: Node
 var telas: Node
 
 
-const LIMITE_DE_TEMPO := 120.0
+const LIMITE_DE_TEMPO := 180.0
 const ARQUIVO_DE_RECORDE := "user://recorde_fumaca.cfg"
 const ARQUIVO_DO_TUTORIAL := "user://tutorial_fumaca.cfg"
 const ARQUIVO_DAS_OPCOES := "user://opcoes_fumaca.cfg"
@@ -300,9 +300,14 @@ func _rodar() -> void:
 	jogo.add_child(no_guarda)
 	no_guarda.lancar(guarda.global_position + Vector3(-2.0, 0.9, 0.0), Vector3.RIGHT)
 	await create_timer(0.4).timeout
-	confere(not is_instance_valid(guarda), "a flecha de Ícaro mata o guarda")
+	confere(is_instance_valid(guarda) and guarda.vida.restante() == 1, "a primeira flecha de Ícaro fere o guarda")
+	var de_novo: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
+	jogo.add_child(de_novo)
+	de_novo.lancar(guarda.global_position + Vector3(-2.0, 0.9, 0.0), Vector3.RIGHT)
+	await create_timer(0.4).timeout
+	confere(not is_instance_valid(guarda), "a segunda derruba o guarda")
 
-	# Guarda com escudo (G-027): bloqueia a flecha de frente; por trás, aguenta 2, com barrinha.
+	# Guarda com escudo (G-027): bloqueia a flecha de frente; por trás, aguenta 3, com barrinha.
 	_tirar_inimigos_sorteados(jogo)
 	var blindado: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
 	blindado.com_escudo = true
@@ -313,15 +318,16 @@ func _rodar() -> void:
 	confere(blindado.get_node("Barra").visible and blindado.get_node("Visual/Escudo").visible, "o guarda com escudo mostra o escudo e a barrinha de vida")
 	await create_timer(1.0).timeout   # o guarda com escudo gira devagar até ficar de frente para Ícaro
 	blindado.atingido(Vector3.RIGHT)   # Ícaro à esquerda, o guarda virado para ele: de frente
-	confere(blindado.vida.restante() == 2, "o escudo bloqueia a flecha que vem de frente")
+	confere(blindado.vida.restante() == 3, "o escudo bloqueia a flecha que vem de frente")
 	blindado.atingido(Vector3.LEFT)    # por trás
-	confere(is_instance_valid(blindado) and blindado.vida.restante() == 1 and blindado.get_node("Barra/Cheio").scale.x < 0.6,
+	confere(is_instance_valid(blindado) and blindado.vida.restante() == 2 and blindado.get_node("Barra/Cheio").scale.x < 0.7,
 		"por trás, a flecha tira vida e a barrinha diminui")
 	await physics_frame
 	confere(not blindado.get_node("Visual").visible or blindado._piscando > 0.0, "o guarda pisca com a flechada")
 	blindado.atingido(Vector3.LEFT)
+	blindado.atingido(Vector3.LEFT)
 	await physics_frame
-	confere(not is_instance_valid(blindado), "a segunda flecha por trás derruba o guarda com escudo")
+	confere(not is_instance_valid(blindado), "a terceira flecha por trás derruba o guarda com escudo")
 	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
 	partida.repor_pena()
 
@@ -363,6 +369,7 @@ func _rodar() -> void:
 
 	await _fases_altas(jogo, icaro, partida)
 	await _reliquias_e_eventos(jogo, icaro, partida)
+	await _combate(jogo, icaro, partida)
 
 	# Menu de teste (F1, só em build de debug): abre pausando, dá engenhoca, repõe penas, força o olhar.
 	var menu: Node = jogo.get_node_or_null("MenuDeTeste")
@@ -673,10 +680,10 @@ func _inimigos_das_fases_altas(jogo: Node, icaro: Node3D, partida: Node, piso: N
 	piso.queue_free()
 	piso = await _em_pe(jogo, icaro)   # o golpe empurrou Ícaro para baixo do piso
 	var dracmas_antes: int = partida.dracmas
-	await _flechar(harpia, 2)
-	confere(is_instance_valid(harpia) and harpia.vida.restante() == 1 and harpia._barra.visible, "a harpia aguenta 3 flechas e mostra a barrinha")
+	await _flechar(harpia, 3)
+	confere(is_instance_valid(harpia) and harpia.vida.restante() == 1 and harpia._barra.visible, "a harpia aguenta 4 flechas e mostra a barrinha")
 	await _flechar(harpia, 1)
-	confere(not is_instance_valid(harpia) and partida.dracmas > dracmas_antes, "a 3ª flecha derruba a harpia e dá dracmas (%d)" % (partida.dracmas - dracmas_antes))
+	confere(not is_instance_valid(harpia) and partida.dracmas > dracmas_antes, "a 4ª flecha derruba a harpia e dá dracmas (%d)" % (partida.dracmas - dracmas_antes))
 	# Elite: borda dourada, aguenta mais, mais dracmas.
 	var elite := _novo_voador(jogo, "harpia", icaro.global_position + Vector3(-6.0, 6.0, 0.0), true)
 	await physics_frame
@@ -696,35 +703,35 @@ func _inimigos_das_fases_altas(jogo: Node, icaro: Node3D, partida: Node, piso: N
 	confere(partida.penas.atual() < penas_antes, "a investida do grifo acerta Ícaro na faixa")
 	piso.queue_free()
 	piso = await _em_pe(jogo, icaro)
-	await _flechar(grifo, 4)
-	confere(not is_instance_valid(grifo), "o grifo cai com 4 flechas")
+	await _flechar(grifo, 5)
+	confere(not is_instance_valid(grifo), "o grifo cai com 5 flechas")
 	# Espírito de fogo: na luz, carrega (aviso) e cospe bola de fogo.
 	var espirito := _novo_voador(jogo, "espirito_de_fogo", icaro.global_position + Vector3(6.0, 3.0, 0.0))
 	await _esperar(func() -> bool: return _contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + 1.0)
 	confere(_contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, "na luz, o espírito de fogo cospe uma bola de fogo depois do aviso")
-	await _flechar(espirito, 2)
-	confere(not is_instance_valid(espirito), "o espírito de fogo cai com 2 flechas")
-	# Fênix: 4 flechas, vira brasa e renasce uma vez com 2.
+	await _flechar(espirito, 3)
+	confere(not is_instance_valid(espirito), "o espírito de fogo cai com 3 flechas")
+	# Fênix: 5 flechas, vira brasa e renasce uma vez com 3.
 	var fenix := _novo_voador(jogo, "fenix", icaro.global_position + Vector3(-7.0, 7.0, 0.0))
 	await physics_frame
-	await _flechar(fenix, 4)
-	confere(is_instance_valid(fenix) and fenix.renascendo(), "a 4ª flecha não derruba a fênix: ela vira brasa")
+	await _flechar(fenix, 5)
+	confere(is_instance_valid(fenix) and fenix.renascendo(), "a 5ª flecha não derruba a fênix: ela vira brasa")
 	await _esperar(func() -> bool: return not fenix.renascendo(), Ajustes.TEMPO_DO_RENASCIMENTO_DA_FENIX + 0.5)
-	confere(is_instance_valid(fenix) and fenix.vida.restante() == 2, "a fênix renasce com 2")
-	await _flechar(fenix, 2)
-	confere(not is_instance_valid(fenix), "e cai de vez com mais 2")
+	confere(is_instance_valid(fenix) and fenix.vida.restante() == 3, "a fênix renasce com 3")
+	await _flechar(fenix, 3)
+	confere(not is_instance_valid(fenix), "e cai de vez com mais 3")
 	# Guarda em torre: atira de mais longe que o guarda comum.
 	var torre: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
 	torre.tipo = "guarda_em_torre"
 	jogo.add_child(torre)
-	torre.global_position = icaro.global_position + Vector3(17.0, 0.0, 0.0)
+	torre.global_position = icaro.global_position + Vector3(23.0, 0.0, 0.0)
 	var comum: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
 	jogo.add_child(comum)
-	comum.global_position = icaro.global_position + Vector3(-17.0, 0.0, 0.0)
+	comum.global_position = icaro.global_position + Vector3(-23.0, 0.0, 0.0)
 	await physics_frame
 	await physics_frame
-	confere(torre.get_node_or_null("Torre") != null and torre.enxerga() and not comum.enxerga() and torre.vida.restante() == 2,
-		"o guarda em torre (2 flechas) enxerga a 17 m; o comum, não")
+	confere(torre.get_node_or_null("Torre") != null and torre.enxerga() and not comum.enxerga() and torre.vida.restante() == 3,
+		"o guarda em torre (3 flechas) enxerga a 23 m; o comum, não")
 	torre.queue_free()
 	comum.queue_free()
 	piso.queue_free()
@@ -850,7 +857,7 @@ func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	jogo.add_child(flecha)
 	flecha.lancar(primeiro.centro() - Vector3(2.0, 0.0, 0.0), Vector3.RIGHT)
 	await create_timer(0.4).timeout
-	confere(is_instance_valid(primeiro) and is_instance_valid(segundo) and primeiro.vida.restante() == 1 and segundo.vida.restante() == 1,
+	confere(is_instance_valid(primeiro) and is_instance_valid(segundo) and primeiro.vida.restante() == 2 and segundo.vida.restante() == 2,
 		"Flecha de Ártemis: a flecha atravessa e acerta os dois")
 	primeiro.queue_free()
 	segundo.queue_free()
@@ -864,6 +871,7 @@ func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
 ## G-029: o combate. Flechas param no que é sólido.
 func _combate(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	await _flechas_param_no_solido(jogo, icaro, partida)
+	await _guarda_ve_e_acerta(jogo, icaro, partida)
 
 
 func _guarda_em(jogo: Node, posicao: Vector3, tipo := "guarda") -> Node3D:
@@ -938,6 +946,61 @@ func _flechas_param_no_solido(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	if is_instance_valid(atras_da_torre):
 		atras_da_torre.queue_free()
 	await physics_frame
+
+
+## Ícaro parado à vista, com o guarda a 6 m: vê em até 0,2 s, acerta em uns 1 s. A sombra de algo
+## perto esconde; a de uma plataforma lá em cima, não (era o que deixava o guarda cego).
+func _guarda_ve_e_acerta(jogo: Node, icaro: Node3D, partida: Node) -> void:
+	var luz: Node = jogo.get_node("LuzESombra")
+	_tirar_inimigos_sorteados(jogo)
+	icaro.set_physics_process(false)
+	icaro.velocity = Vector3.ZERO
+	# Longe de tudo, para o lado: só a plataforma do teste fica no caminho até o Sol.
+	var de_onde_veio: Vector3 = icaro.global_position
+	var lugar := de_onde_veio + Vector3(70.0, 0.0, 0.0)
+	icaro.global_position = lugar
+	var centro: Vector3 = lugar + Vector3(0.0, 0.8, 0.0)
+	var longe: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(longe)
+	longe.global_position = centro + luz.rumo_ao_sol() * 12.0
+	var guarda := _guarda_em(jogo, lugar + Vector3(6.0, 0.0, 0.0))
+	await physics_frame
+	await physics_frame
+	confere(luz.icaro_na_sombra() and guarda.enxerga(), "a sombra de uma plataforma a 12 m não esconde Ícaro do guarda")
+	longe.queue_free()
+	await physics_frame
+	var perto: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(perto)
+	perto.global_position = centro + luz.rumo_ao_sol() * 2.5
+	await physics_frame
+	await physics_frame
+	confere(not guarda.enxerga(), "a sombra de algo perto esconde Ícaro do guarda")
+	guarda.queue_free()
+	perto.queue_free()
+	await physics_frame
+	while partida.repor_pena():
+		pass
+	var penas: int = partida.penas.atual()
+	var outro := _guarda_em(jogo, lugar + Vector3(6.0, 0.0, 0.0))
+	var inicio := Time.get_ticks_msec()
+	var viu := -1.0
+	var acertou := -1.0
+	while Time.get_ticks_msec() - inicio < 2500 and acertou < 0.0:
+		await physics_frame
+		var agora := (Time.get_ticks_msec() - inicio) / 1000.0
+		if viu < 0.0 and outro.estado == outro.Estado.MIRANDO:
+			viu = agora
+		if partida.penas.atual() < penas:
+			acertou = agora
+	confere(viu >= 0.0 and viu <= 0.25, "na luz, o guarda vê Ícaro em até 0,2 s (%.2f s)" % viu)
+	confere(acertou >= 0.6 and acertou <= 1.3, "parado na luz, Ícaro leva a flechada em uns 1 s (%.2f s)" % acertou)
+	outro.queue_free()
+	icaro.global_position = de_onde_veio
+	icaro.velocity = Vector3.ZERO
+	icaro.set_physics_process(true)
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
+	while partida.repor_pena():
+		pass
 
 
 ## Compra tudo, seguido, apertando o botão de cada item (G-029): a lista é refeita a cada compra, e

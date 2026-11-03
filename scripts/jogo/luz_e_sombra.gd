@@ -54,6 +54,13 @@ func na_sombra(ponto: Vector3) -> bool:
 	return Sombra.na_sombra(ponto, rumo_ao_sol(), FazSombra.caixas(get_tree()))
 
 
+## O que esconde um ponto dos inimigos (G-029): a sombra de algo perto. A de uma plataforma lá em
+## cima, às vezes fora da tela, não: com as plataformas empilhadas, quase tudo perto de um guarda
+## estaria na sombra, e ele ficaria cego com Ícaro bem na frente.
+func esconde_dos_inimigos(ponto: Vector3) -> bool:
+	return Sombra.escondido(ponto, rumo_ao_sol(), FazSombra.caixas(get_tree()), Ajustes.ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS)
+
+
 func icaro_na_sombra() -> bool:
 	return icaro != null and na_sombra(icaro.centro())
 

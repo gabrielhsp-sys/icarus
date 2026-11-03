@@ -44,3 +44,14 @@ func teste_a_visao_do_guarda_conta_a_espessura_da_flecha() -> void:
 	var icaro := Vector3(-4.0, 21.3, 0.0)
 	verdadeiro(not Sombra.visao_bloqueada(olho, icaro, [plataforma]), "raio fino passa")
 	verdadeiro(Sombra.visao_bloqueada(olho, icaro, [plataforma], 0.12), "com a espessura da flecha, não passa")
+
+
+## G-029: o que está longe (fora da tela, às vezes) não esconde Ícaro dos inimigos. O raio até o
+## Sol é sem limite e, com as plataformas empilhadas, quase tudo virava sombra perto dos guardas.
+func teste_o_que_esta_perto_esconde_dos_inimigos() -> void:
+	verdadeiro(Sombra.escondido(Vector3(0.5, 0.0, 0.0), PARA_CIMA, [plataforma], 6.0), "plataforma 2 m acima")
+
+
+func teste_o_que_esta_longe_nao_esconde_dos_inimigos() -> void:
+	verdadeiro(not Sombra.escondido(Vector3(0.5, -12.0, 0.0), PARA_CIMA, [plataforma], 6.0), "plataforma 14 m acima")
+	verdadeiro(Sombra.na_sombra(Vector3(0.5, -12.0, 0.0), PARA_CIMA, [plataforma]), "para o olhar do Sol, continua na sombra")

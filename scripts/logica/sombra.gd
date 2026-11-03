@@ -13,6 +13,16 @@ static func na_sombra(ponto: Vector3, rumo_ao_sol: Vector3, caixas: Array) -> bo
 	return false
 
 
+## O que esconde Ícaro dos inimigos (G-029): só o que faz sombra a até `alcance` metros, no caminho
+## até o Sol. O olhar do Sol continua usando na_sombra, sem limite.
+static func escondido(ponto: Vector3, rumo_ao_sol: Vector3, caixas: Array, alcance: float) -> bool:
+	var ate := ponto + rumo_ao_sol * alcance
+	for caixa: AABB in caixas:
+		if caixa.intersects_segment(ponto, ate) != null:
+			return true
+	return false
+
+
 ## Linha de visão (guardas): alguma caixa corta o segmento entre os dois pontos? `folga` engrossa
 ## as caixas no plano do jogo (x e y): a flecha do guarda tem espessura, e um raio fino passava
 ## raspando a quina de uma plataforma em que a flecha batia (G-027).

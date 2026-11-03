@@ -40,7 +40,7 @@ func _ready() -> void:
 	add_to_group(Inimigo.GRUPO)
 	ninho = global_position
 	vida = TiposDeInimigo.vida(tipo, elite)
-	ataque = MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA)
+	ataque = MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER)
 	if elite:
 		_visual.scale *= Ajustes.ESCALA_DA_ELITE
 		EstiloToon.aplicar(_visual, COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO * 2.5)
@@ -214,7 +214,7 @@ func _cor_do_estouro() -> Color:
 func _comecar_renascimento() -> void:
 	_renascendo = Ajustes.TEMPO_DO_RENASCIMENTO_DA_FENIX
 	atacando = false
-	ataque = MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA)
+	ataque = MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER)
 	_visual.visible = false
 	_linha.visible = false
 	remove_from_group(Inimigo.GRUPO)

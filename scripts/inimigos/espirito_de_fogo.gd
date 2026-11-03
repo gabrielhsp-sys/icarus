@@ -1,6 +1,6 @@
 class_name EspiritoDeFogo
 extends InimigoVoador
-## Espírito de fogo (Céu, G-028): 2 flechas, mais forte na luz. Flutua na direção de Ícaro, mais
+## Espírito de fogo (Céu, G-028): mais forte na luz. Flutua na direção de Ícaro, mais
 ## rápido com ele na luz; só na luz ele carrega (aviso: a linha e o brilho) e cospe uma bola de
 ## fogo. Na sombra, só se arrasta devagar.
 
@@ -12,7 +12,7 @@ func _ve() -> bool:
 
 
 func _na_luz() -> bool:
-	return not _luz.na_sombra(_icaro.centro())
+	return not _luz.esconde_dos_inimigos(_icaro.centro())
 
 
 func _alcance() -> float:

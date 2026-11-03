@@ -4,8 +4,8 @@ extends Area3D
 ## linha de visão até Ícaro e Ícaro está na luz; na sombra não o enxerga (o mesmo teste de
 ## sombra do olhar do Sol, LuzESombra.na_sombra). Antes de cada disparo a mira aparece como uma
 ## linha vermelha (regras da mira em MiraDoGuarda). Encostar nele não dá golpe: o perigo é a
-## flecha. Vida em VidaDoInimigo (G-027): o guarda cai com 1 flecha; o guarda com escudo, com 2,
-## e o escudo bloqueia a que vem de frente; pisca a cada flechada e mostra a barrinha de vida.
+## flecha. Vida em VidaDoInimigo (números em Ajustes): o guarda com escudo bloqueia a flecha que vem
+## de frente; pisca a cada flechada e mostra a barrinha de vida.
 ## Desde G-028: o guarda em torre (Cidade) fica no alto de uma torre na borda e atira de mais
 ## longe; qualquer guarda pode sair de elite (borda dourada, maior, aguenta mais); derrubado, dá
 ## dracmas; o boneco de cera (Alvo) atrai a mira.
@@ -22,7 +22,7 @@ const CENA_DA_TORRE := preload("res://assets/models/subida/torre.glb")
 var tipo := ""
 var elite := false
 
-var mira := MiraDoGuarda.new(Ajustes.TEMPO_DE_MIRA, Ajustes.RECARGA_DO_GUARDA, Ajustes.MEMORIA_DA_MIRA)
+var mira := MiraDoGuarda.new(Ajustes.TEMPO_DE_MIRA, Ajustes.RECARGA_DO_GUARDA, Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER)
 var vida: VidaDoInimigo
 var _icaro: Icaro
 var _luz: LuzESombra
@@ -111,7 +111,7 @@ func enxerga() -> bool:
 	var alvo := _alvo()
 	if olho.distance_to(alvo) > _alcance():
 		return false
-	if _isca() == null and (_icaro.caido or _luz.na_sombra(_icaro.centro())):
+	if _isca() == null and (_icaro.caido or _luz.esconde_dos_inimigos(_icaro.centro())):
 		return false
 	if Solido.no_caminho(get_world_3d(), olho, alvo) != null:   # a torre não faz sombra, mas para a flecha
 		return false
@@ -156,6 +156,13 @@ func _alvo() -> Vector3:
 	return isca.global_position + Vector3(0.0, 0.9, 0.0) if isca != null else _icaro.peito()
 
 
+## O boneco de cera fica parado; Ícaro, a flecha mira onde ele vai estar (G-029).
+func _para_onde_atirar(saida: Vector3) -> Vector3:
+	if _isca() != null:
+		return _alvo()
+	return MiraDoGuarda.ponto_previsto(saida, _alvo(), _icaro.velocity, Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA, Ajustes.ANTECIPACAO_DA_MIRA)
+
+
 func _material_dourado() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -167,7 +174,7 @@ func _atirar() -> void:
 	var saida := global_position + OLHO
 	var flecha: FlechaInimiga = CENA_DA_FLECHA.instantiate()
 	get_parent().add_child(flecha)
-	flecha.lancar(saida, (_alvo() - saida).normalized())
+	flecha.lancar(saida, (_para_onde_atirar(saida) - saida).normalized())
 	Sons.tocar("flecha_inimiga")
 	_animacao.play("holding-right-shoot", 0.05)
 

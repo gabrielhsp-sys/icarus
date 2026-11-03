@@ -274,7 +274,11 @@ Números *inicial, ajustar jogando*; onde esta seção difere da tabela acima, v
 - **Vida** (flechas para derrubar): guarda 2; com escudo 3; em torre 3; harpia 4; grifo 5; espírito
   de fogo 3; fênix 5, que renasce com 3. Elite: metade a mais.
 - **Visão:** ver Ícaro na luz e na linha de visão em até 0,2 s, com alcance maior. A sombra continua
-  escondendo.
+  escondendo, mas dos inimigos só esconde a de algo perto (até
+  `ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS`); o olhar do Sol continua contando qualquer sombra. Proposta
+  da sessão de 2026-11-02, a confirmar por Gabriel: com o raio sem limite, 74% dos lugares perto dos
+  guardas contavam como sombra, inclusive a de plataformas fora da tela, e o guarda ficava cego com
+  Ícaro bem na frente.
 - **Ataque:** aviso de uns 0,6 s, com a linha vermelha. Flecha mais rápida, mirando onde Ícaro vai
   estar. Parado na luz à vista de um guarda, leva uma flechada em uns 1 s; se mexendo ou na sombra,
   dá para escapar.

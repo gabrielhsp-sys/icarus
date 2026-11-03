@@ -1,6 +1,6 @@
 class_name Fenix
 extends Harpia
-## Fênix (Céu, G-028): 4 flechas e renasce uma vez com 2 (VidaDoInimigo). Mergulha como a
+## Fênix (Céu, G-028): renasce uma vez (VidaDoInimigo). Mergulha como a
 ## harpia, com aviso, mas vê Ícaro na luz ou na sombra.
 
 

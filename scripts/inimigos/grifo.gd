@@ -1,6 +1,6 @@
 class_name Grifo
 extends InimigoVoador
-## Grifo (Nuvens, G-028): 4 flechas. Patrulha de um lado para o outro perto do ninho. Quando
+## Grifo (Nuvens, G-028). Patrulha de um lado para o outro perto do ninho. Quando
 ## Ícaro entra na faixa de altura dele, empina e marca a faixa inteira com a linha vermelha
 ## (aviso); depois investe na horizontal até a outra borda, onde fica o ninho novo.
 
