@@ -2,12 +2,28 @@ extends SceneTree
 ## Teste de fumaça do jogo inteiro, sem janela. Não é teste de regra (esses são os
 ## teste_*.gd): ele joga pelas cenas de verdade e confere se cada etapa acontece.
 ##   flatpak run org.godotengine.Godot --headless --path . --script res://scripts/testes/fumaca_fluxo.gd
-## Sai com código 0 se tudo passar e 1 se alguma etapa falhar.
+## Sai com código 0 se tudo passar e 1 se alguma etapa falhar ou se acontecer um erro de script no
+## caminho (G-029), mesmo que as etapas passem: o Godot só imprime o erro e segue. Para testar mais
+## rápido, só as etapas de combate: acrescente "-- combate" ao comando.
 ##
 ## Aqui não se usam os tipos Icaro, Inimigo etc.: citá-los compilaria esses scripts antes
 ## de os autoloads existirem.
 
+## Conta os erros que o Godot imprime (de script e do motor) enquanto as etapas rodam.
+class ContadorDeErros extends Logger:
+	var erros: Array[String] = []
+	var _trava := Mutex.new()
+
+	func _log_error(_funcao: String, arquivo: String, linha: int, codigo: String, motivo: String, _editor: bool, tipo: int, _pilha: Array[ScriptBacktrace]) -> void:
+		if tipo != ERROR_TYPE_SCRIPT and tipo != ERROR_TYPE_ERROR:
+			return
+		_trava.lock()
+		erros.append("%s:%d %s" % [arquivo, linha, motivo if motivo != "" else codigo])
+		_trava.unlock()
+
+
 var _falhas := 0
+var _erros := ContadorDeErros.new()
 # Os autoloads são lidos pela árvore: este script é compilado antes de eles existirem.
 var partida: Node
 var telas: Node
@@ -22,6 +38,7 @@ const ARQUIVO_DAS_RELIQUIAS := "user://reliquias_fumaca.cfg"
 
 
 func _initialize() -> void:
+	OS.add_logger(_erros)
 	create_timer(LIMITE_DE_TEMPO).timeout.connect(func() -> void:
 		print("FALHOU  o teste passou de %d s (etapa travada ou erro de script)" % LIMITE_DE_TEMPO)
 		quit(1))
@@ -73,8 +90,7 @@ func _rodar() -> void:
 	_tirar_inimigos_sorteados(jogo)
 	if "combate" in OS.get_cmdline_user_args():   # só as etapas de combate, para testar mais rápido
 		await _combate(jogo, icaro, partida)
-		print("\n%s" % ("fumaça ok" if _falhas == 0 else "%d etapa(s) falharam" % _falhas))
-		quit(0 if _falhas == 0 else 1)
+		_terminar()
 		return
 	var tutorial: Node = jogo.get_node("Hud/Tutorial")
 	confere(tutorial.licao_atual == "andar" and tutorial.mostrando(), "o tutorial começa ensinando a andar (A e D)")
@@ -555,8 +571,15 @@ func _rodar() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DO_TUTORIAL))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_RELIQUIAS))
-	print("\n%s" % ("fumaça ok" if _falhas == 0 else "%d etapa(s) falharam" % _falhas))
-	quit(0 if _falhas == 0 else 1)
+	_terminar()
+
+
+func _terminar() -> void:
+	for erro in _erros.erros:
+		print("FALHOU  erro durante as etapas: %s" % erro)
+	var ok := _falhas == 0 and _erros.erros.is_empty()
+	print("\n%s" % ("fumaça ok" if ok else "%d etapa(s) falharam, %d erro(s) de script" % [_falhas, _erros.erros.size()]))
+	quit(0 if ok else 1)
 
 
 ## Põe Ícaro em pé numa plataforma fixa nova, parado, e devolve a plataforma.
