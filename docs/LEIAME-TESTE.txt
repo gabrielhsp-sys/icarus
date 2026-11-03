@@ -1,0 +1,24 @@
+ICARUS, versão de teste (o número da versão aparece no canto da tela inicial)
+
+Como abrir
+Descompacte tudo numa pasta e abra Icarus.exe.
+O Windows pode mostrar "O Windows protegeu o computador", porque o .exe não
+tem assinatura. Clique em "Mais informações" e depois em "Executar assim mesmo".
+
+Controles
+A e D: andar
+Espaço: pular (segure para ir mais alto). No ar: aperte para bater as asas,
+segure para planar
+Shift: dash
+Mouse: mirar. Clique: atirar
+Q e E: usar as engenhocas
+Esc: pausar
+
+O que observar para o feedback
+Diga a versão do canto da tela inicial e conte:
+- até onde chegou, e em quantas tentativas;
+- se os inimigos parecem difíceis demais, justos ou fáceis demais;
+- se dá para perceber a linha vermelha antes da flecha e escapar dela;
+- se alguma vez morreu sem entender por quê;
+- se dá para ver onde tem sombra quando o Sol vai olhar;
+- qualquer travamento, som estranho ou coisa fora do lugar (print ajuda).

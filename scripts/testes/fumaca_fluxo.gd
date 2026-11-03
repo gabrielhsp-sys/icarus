@@ -60,6 +60,8 @@ func _rodar() -> void:
 	root.get_node("Sons").carregar_candidatos(ARQUIVO_DAS_ESCOLHAS)
 	change_scene_to_file(telas.TELA_INICIAL)
 	confere(await _esperar_cena("TelaInicial"), "o jogo abre na tela inicial")
+	var versao: Label = current_scene.get_node_or_null("Versao")
+	confere(versao != null and versao.visible and versao.text.begins_with("teste "), "a tela inicial mostra a versão do teste, para o feedback dos amigos")
 	var musica: AudioStreamPlayer = root.get_node("Sons/Musica")
 	var musica_adiantada := 60.0
 	if Ajustes.MUSICA:

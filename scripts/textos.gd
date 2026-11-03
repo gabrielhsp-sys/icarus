@@ -33,6 +33,7 @@ const FRASE_FINAL := "Quem voa perto demais do sol aprende o caminho de volta."
 const NOVO_RECORDE := "Novo recorde!"
 const MARCA_DO_RECORDE := "Recorde"
 const MARCA_DA_ANTERIOR := "Última partida"
+const VERSAO := "teste 2026-11-02"   ## canto da tela inicial; mude a cada .exe novo para os amigos (G-029)
 const JOGAR := "Jogar"
 const SAIR := "Sair"
 const SAIR_DO_JOGO := "Sair do jogo?"

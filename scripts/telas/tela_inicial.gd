@@ -37,6 +37,7 @@ func _ready() -> void:
 	linha.add_child(ReliquiasNoHud.new())
 	_sair.pressed.connect(perguntar_se_sai)
 	_montar_pergunta()
+	_montar_versao()
 	_frase.text = Textos.sortear(Textos.TELA_INICIAL)
 	_frase.visible = _frase.text != ""
 	var recorde := Partida.recorde
@@ -74,6 +75,19 @@ func ficar() -> void:
 
 func sair() -> void:
 	get_tree().quit()
+
+
+## A versão no canto (G-029), para quem testa dizer de qual versão é o feedback.
+func _montar_versao() -> void:
+	var versao := Label.new()
+	versao.name = "Versao"
+	versao.text = Textos.VERSAO
+	versao.add_theme_font_size_override("font_size", 28)
+	versao.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	versao.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	versao.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	versao.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(versao)
 
 
 ## "Sair do jogo?" no mesmo painel de cerâmica da pausa, por cima de tudo.
