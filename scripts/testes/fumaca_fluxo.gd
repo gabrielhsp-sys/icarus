@@ -965,6 +965,22 @@ func _flechas_param_no_solido(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	confere(not is_instance_valid(inimiga), "a flecha do inimigo para na coluna")
 	coluna.queue_free()
 	await physics_frame
+	# Plataforma: a flecha do inimigo e a bola de fogo do espírito param nela, indo para cima.
+	var teto: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
+	jogo.add_child(teto)
+	teto.global_position = lugar
+	await physics_frame
+	var na_plataforma: Node3D = load("res://scenes/inimigos/flecha_inimiga.tscn").instantiate()
+	jogo.add_child(na_plataforma)
+	na_plataforma.lancar(lugar + Vector3(-0.5, -1.5, 0.0), Vector3.UP)
+	var bola: Node3D = load("res://scenes/inimigos/bola_de_fogo.tscn").instantiate()
+	jogo.add_child(bola)
+	bola.velocidade = Ajustes.VELOCIDADE_DA_BOLA_DE_FOGO
+	bola.lancar(lugar + Vector3(0.5, -1.5, 0.0), Vector3.UP)
+	await create_timer(0.5).timeout
+	confere(not is_instance_valid(na_plataforma) and not is_instance_valid(bola), "a flecha do inimigo e a bola de fogo param na plataforma")
+	teto.queue_free()
+	await physics_frame
 	# Torre: o guarda fica no alto; a flecha que bate no corpo dela para ali.
 	lugar += Vector3(0.0, 10.0, 0.0)
 	var na_torre := _guarda_em(jogo, lugar, "guarda_em_torre")
@@ -1015,12 +1031,13 @@ func _guarda_ve_e_acerta(jogo: Node, icaro: Node3D, partida: Node) -> void:
 		pass
 	var penas: int = partida.penas.atual()
 	var outro := _guarda_em(jogo, lugar + Vector3(6.0, 0.0, 0.0))
-	var inicio := Time.get_ticks_msec()
+	# Conta quadros de física, não o relógio: o resultado não depende da carga da máquina.
+	var agora := 0.0
 	var viu := -1.0
 	var acertou := -1.0
-	while Time.get_ticks_msec() - inicio < 2500 and acertou < 0.0:
+	while agora < 2.5 and acertou < 0.0:
 		await physics_frame
-		var agora := (Time.get_ticks_msec() - inicio) / 1000.0
+		agora += 1.0 / Engine.physics_ticks_per_second
 		if viu < 0.0 and outro.estado == outro.Estado.MIRANDO:
 			viu = agora
 		if partida.penas.atual() < penas:
