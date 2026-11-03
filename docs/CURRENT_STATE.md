@@ -9,7 +9,11 @@ Atualizado em: 2026-11-02
   pedaços sorteados, chefe Sol, dois finais, bênçãos, relíquias, Oficina, Conquistas e tutorial em
   Creta. O que o rework substituiu das decisões do grupo está em G-025 de
   [`DECISIONS.md`](DECISIONS.md); o histórico do grupo fica em [`GROUP-DECISIONS.md`](GROUP-DECISIONS.md)
-- etapa atual: **etapa 2, a subida completa (G-028)**, na branch local `rework/subida-completa`
+- etapa atual: **build de teste para os amigos (G-029)**, na branch local `rework/teste-amigos` (a
+  partir de `rework/subida-completa`; sem push): loja sem travar, flechas param no sólido, inimigos
+  mais difíceis, dracmas em lugares arriscados, `.exe` de Windows. Próxima: os amigos jogarem e
+  Gabriel confirmar a regra da sombra contra inimigos e a trava da mira (`REWORK.md`, Teste com amigos)
+- etapa anterior: **etapa 2, a subida completa (G-028)**, na branch local `rework/subida-completa`
   (a partir de `rework/creta-ajustes`; sem push). G-027 em `rework/creta-ajustes`, etapa 1 em
   `rework/fatia-creta`, etapa 0 em `rework/fundacao`. Próxima: Gabriel jogar, ajustar a
   dificuldade e escolher os sons novos na galeria; depois a etapa 3 (chefe Sol e finais)
@@ -130,6 +134,21 @@ etapas do rework:
 - a fonte Lilita One (OFL) e o estilo toon com contorno
 
 ## Validação — TÉCNICO (verificado)
+
+Em 2026-11-02, build de teste (G-029, branch `rework/teste-amigos`, commit `8b24112`), um Godot de
+cada vez, depois de o notebook travar e desligar com duas sondas em paralelo:
+
+- `--headless --path . --quit`: código 0, só com o aviso de áudio ao fechar já aceito
+- `rodar_testes.gd`: 188 testes de regra, 0 falhas, código 0
+- `fumaca_fluxo.gd`: "fumaça ok", 159 etapas, código 0
+- `sonda_do_guarda.gd`, sementes 1 a 3, antes e depois: tabela em `REWORK.md`, Sonda do guarda
+- `.exe` exportado (118 MB, `.zip` de 45 MB em `C:\Users\bonaz\Dev\builds\icarus\`), aberto com um robô
+  temporário e controles de verdade: build de release; versão no canto; música tocando (pico de
+  -31,2 dB no barramento); F1 não abre; 3 compras seguidas na loja, sem travar; 0 erros de script ou
+  do motor
+- **Não provado:** o robô subiu só até 38 m numa rodada e 97 m noutra, porque empaca, e Creta vai até
+  180 m. Terminar Creta no `.exe` e ouvir o som de verdade ficam para quem jogar. A sonda não
+  substitui jogar
 
 Em 2026-11-02, etapa 2 (G-028, branch `rework/subida-completa`):
 

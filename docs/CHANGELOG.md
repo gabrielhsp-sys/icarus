@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-11-02 — build de teste para os amigos (G-029)
+
+Branch local `rework/teste-amigos` (a partir de `rework/subida-completa`), sem push.
+
+- **loja travava — causa:** comprar refazia a lista apagando os botões com `free()` no meio do sinal
+  do próprio botão ("Attempted to free a locked object"); a função abortava com a lista pela metade
+  e o debugger parava ali. Agora `queue_free`. Teste de compra repetida pelos botões na fumaça. As
+  outras telas não apagam botão assim: 43 botões apertados pelo sinal (F1, galeria, altar, pausa), 0 erros
+- **flechas param no que é sólido** (`scripts/cenario/solido.gd`): plataformas, colunas e torres, as
+  de Ícaro e as dos inimigos. Antes de andar, cada flecha olha o caminho com um raio
+- **guarda cego — causa:** o teste de sombra é um raio sem limite até o Sol e, com as plataformas
+  empilhadas, 74% dos lugares perto de um guarda contavam como sombra, inclusive a de plataformas
+  fora da tela (o guarda ficava cego com Ícaro a 1 m). Dos inimigos, agora só esconde a sombra de algo
+  a até `ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS`; o olhar do Sol não mudou. **PENDENTE (Gabriel)** confirmar
+- **inimigos mais difíceis:** ver em até 0,2 s, aviso de 0,6 s, alcance maior, flecha mais rápida e
+  adiantada (a linha vermelha mostra esse caminho), recarga menor, vida nova (guarda 2 a fênix 5,
+  elite com metade a mais). Sonda nova: `scripts/testes/sonda_do_guarda.gd`; números em `REWORK.md`
+- **trava da mira:** a linha vermelha para de seguir Ícaro 0,2 s antes do disparo, para dar para sair
+  da frente (`TRAVA_DA_MIRA`). Anda e pula: de 81% para 41% das flechas. **PENDENTE (Gabriel)** confirmar
+- **dracmas em lugares arriscados** dos pedaços: perto de guarda, sobre espinhos, em plataforma que some
+- **teste de fumaça** falha com erro de script ou do motor durante as etapas (contador ligado ao log do
+  Godot), provado forçando um erro. `-- combate` roda só as etapas de combate
+- **`.import` de `bau_colormap` e `guarda_colormap`** como o Godot do Windows gera: o ruído acabou
+- **`.exe` de teste:** preset Windows Desktop (`export_presets.cfg`), versão no canto da tela inicial,
+  `docs/LEIAME-TESTE.txt` para o `.zip`. Templates oficiais 4.7.2 instalados (só Windows x86_64).
+  `.exe` e `.zip` fora do repositório, em `C:\Users\bonaz\Dev\builds\icarus\`
+
 ## 2026-11-02 — rework, etapa 2: a subida completa (G-028)
 
 Branch local `rework/subida-completa` (a partir de `rework/creta-ajustes`), sem push.

@@ -274,14 +274,21 @@ Números *inicial, ajustar jogando*; onde esta seção difere da tabela acima, v
 - **Vida** (flechas para derrubar): guarda 2; com escudo 3; em torre 3; harpia 4; grifo 5; espírito
   de fogo 3; fênix 5, que renasce com 3. Elite: metade a mais.
 - **Visão:** ver Ícaro na luz e na linha de visão em até 0,2 s, com alcance maior. A sombra continua
-  escondendo, mas dos inimigos só esconde a de algo perto (até
-  `ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS`); o olhar do Sol continua contando qualquer sombra. Proposta
-  da sessão de 2026-11-02, a confirmar por Gabriel: com o raio sem limite, 74% dos lugares perto dos
-  guardas contavam como sombra, inclusive a de plataformas fora da tela, e o guarda ficava cego com
-  Ícaro bem na frente.
-- **Ataque:** aviso de uns 0,6 s, com a linha vermelha. Flecha mais rápida, mirando onde Ícaro vai
-  estar. Parado na luz à vista de um guarda, leva uma flechada em uns 1 s; se mexendo ou na sombra,
-  dá para escapar.
+  escondendo.
+- **PENDENTE (Gabriel), o limite da sombra contra inimigos:** no `.exe` de teste, dos inimigos só
+  esconde a sombra de algo perto (até `ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS`); o olhar do Sol continua
+  contando qualquer sombra. É proposta da sessão de 2026-11-02, porque com o raio sem limite 74% dos
+  lugares perto dos guardas contavam como sombra, inclusive a de plataformas fora da tela, e o guarda
+  ficava cego com Ícaro bem na frente. Gabriel decide se fica; com um número bem alto, volta como era.
+- **Ataque:** aviso de uns 0,6 s, com a linha vermelha até onde a flecha vai. Flecha mais rápida,
+  mirando onde Ícaro vai estar (`ANTECIPACAO_DA_MIRA` deixa uma folga para escapar). Recarga menor,
+  para o guarda não ficar parado depois de atirar. Parado na luz à vista de um guarda, leva uma
+  flechada em uns 1 s; se mexendo ou na sombra, dá para escapar.
+- **PENDENTE (Gabriel), a trava da mira:** no `.exe` de teste, nos últimos `TRAVA_DA_MIRA` segundos
+  do aviso a linha vermelha para de seguir Ícaro, e a flecha vai aonde ela apontou: é a hora de sair
+  da frente. É proposta da sessão de 2026-11-02, porque sem ela quem se mexia ainda levava de 81% a
+  95% das flechas (Sonda do guarda). Gabriel decide se fica; com `TRAVA_DA_MIRA = 0`, a linha segue
+  até o disparo.
 - **Dracmas** também em lugares arriscados dos pedaços, não só de inimigos.
 - **Build de teste:** um `.exe` de Windows, em release, sem o menu F1, com a versão no canto da tela
   inicial, para os amigos dizerem de qual versão é o feedback.
@@ -562,6 +569,46 @@ por fase ficou parecido em todas. Subindo, cresce a fração de plataformas que 
 
 Números *inicial, ajustar jogando*: o tempo no chão e o custo por inimigo são estimativa, não
 medida de jogador. O altar de Creta fica na entrada do 4º pedaço (90 m).
+
+### Sonda do guarda (G-029)
+
+Medida de 2026-11-02 com `scripts/testes/sonda_do_guarda.gd` (sementes 1 a 3, plataformas a até 12 m
+dos guardas de Creta e da Cidade, sem olhar do Sol; 733 lugares antes, 764 depois, porque as dracmas
+soltas mudam o sorteio). Antes é o commit `eb2943b`, com a mesma sonda. Só mostra a direção; a
+dificuldade se confirma jogando.
+
+| Medida | Antes | Depois |
+|---|---|---|
+| lugares em que o guarda vê Ícaro | 119 (16%) | 213 (28%) |
+| lugares em que a sombra esconde | 545 (74%) | 390 (51%) |
+| lugares com a linha de visão cortada | 69 (9%) | 161 (21%) |
+| parado na luz: começa a mirar | 0,02 s | 0,14 s |
+| parado na luz: leva a flechada | 1,99 s | 0,95 s |
+| parado na luz: taxa de acerto | 100 de 106 (94%) | 155 de 155 (100%) |
+| só anda, virando a cada 1,2 s: primeiro acerto | 2,36 s | 2,09 s |
+| só anda: flechas que acertam | 18 de 22 (82%) | 59 de 74 (80%) |
+| anda e pula sem parar: primeiro acerto | 3,42 s | 3,30 s |
+| anda e pula sem parar: flechas que acertam | 11 de 15 (73%) | 26 de 63 (41%) |
+| anda e pula ao ver a linha, 0,3 s antes do disparo: primeiro acerto | 3,55 s | 2,57 s |
+| anda e pula ao ver a linha: flechas que acertam | 14 de 16 (88%) | 49 de 68 (72%) |
+
+Se mexendo, o guarda começa a mirar depois de 0,5 a 1,8 s, em média: o robô sai e volta da linha de
+visão. Os guardas atiram de 3 a 4 vezes mais flechas que antes, e por isso a mesma taxa dói mais.
+
+O que mexe na taxa, com Ícaro se mexendo (`andando` e `pulando`, mesmas sementes, sem contar parado,
+que continuou em 100%):
+
+| Flecha | Antecipação | Trava | Só anda | Anda e pula |
+|---|---|---|---|---|
+| 20 m/s | 0,6 | sem | 81 de 85 (95%) | 38 de 47 (81%) |
+| 18 m/s | 0,4 | sem | 92 de 107 (86%) | 45 de 63 (71%) |
+| 20 m/s | 0,6 | 0,2 s | 59 de 74 (80%) | 26 de 63 (41%) |
+
+Leitura: a trava é o que abre a saída; andar no mesmo nível ainda leva 4 de cada 5 flechas, e pular
+escapa de mais da metade. Se ficar difícil demais, mexa primeiro em `TRAVA_DA_MIRA`, depois em
+`ANTECIPACAO_DA_MIRA` e `VELOCIDADE_DA_FLECHA_INIMIGA`. A sonda de dificuldade também mostra a
+direção, medida antes da trava: o robô `so_sombra`, sementes 1 e 2, foi de 499 e 405 m (G-028) para
+361 e 213 m.
 
 ### Dificuldade (G-028)
 

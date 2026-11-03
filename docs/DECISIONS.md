@@ -254,3 +254,5 @@ amigos jogarem e darem feedback. Detalhe em
 | G-027 e G-028, vida dos inimigos (guarda 1 a fênix 4) | **SUBSTITUÍDA (G-029)** | tabela nova em `REWORK.md` |
 | G-027, tempo de mira do guarda e flecha reta no ponto atual | **SUBSTITUÍDA (G-029)** | aviso mais curto; a flecha mira onde Ícaro vai estar |
 | G-028, todo ataque inimigo é anunciado | vale | o aviso encurta, a linha vermelha continua |
+| G-026, "guardas não veem Ícaro na sombra" | vale; **PENDENTE (Gabriel)** o limite proposto | no `.exe` de teste, só esconde dos inimigos a sombra de algo perto; o olhar do Sol continua contando qualquer sombra (`REWORK.md`, Teste com amigos) |
+| G-029, aviso de ataque com a linha vermelha | vale; **PENDENTE (Gabriel)** a trava proposta | no `.exe` de teste, a linha para de seguir Ícaro 0,2 s antes do disparo (`REWORK.md`, Teste com amigos) |

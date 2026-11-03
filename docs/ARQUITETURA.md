@@ -35,6 +35,7 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/efeitos/marca_de_altura.tscn` | linha no cenário na altura do recorde ou da partida anterior | `scripts/efeitos/marca_de_altura.gd` |
 | `scenes/efeitos/vinheta.tscn` | vinheta nas bordas e flash vermelho de dano | `scripts/efeitos/vinheta.gd` |
 | `scenes/itens/pena_solta.tscn` | pena solta: repõe uma pena | `scripts/itens/pena_solta.gd` |
+| `scenes/itens/dracma_solta.tscn` | dracma em lugar arriscado (G-029) | `scripts/itens/dracma_solta.gd` |
 | `scenes/itens/bau.tscn` | baú de Dédalo: dá uma engenhoca | `scripts/itens/bau.gd` |
 | `scenes/itens/altar.tscn` | altar: abre a escolha de bênção | `scripts/itens/altar.gd` |
 | `scenes/inimigos/guarda.tscn` | guarda de Minos (arqueiro parado, só vê na luz) | `scripts/inimigos/guarda.gd` |
@@ -66,6 +67,15 @@ invisível que só projeta sombra, na camada 11, que vai de z = 1 até atrás do
 Então a sombra que aparece no fundo só pode vir dessas caixas, e o teste de sombra
 (`Sombra.na_sombra`, um raio rumo ao Sol) usa exatamente as mesmas caixas. Coisa nova que faz
 sombra: `FazSombra.anexar(no, centro, tamanho)`. As malhas visíveis não projetam sombra.
+
+Duas ressalvas medidas em 2026-11-02 (G-029). O fundo fica 2 m atrás do plano do jogo e a câmera é em
+perspectiva: em 1 de cada 9 lugares em sombra perto dos guardas, o fundo atrás de Ícaro mostrava luz.
+E os inimigos usam `LuzESombra.esconde_dos_inimigos` (só o que faz sombra a até
+`ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS`), não o raio sem limite do olhar do Sol.
+
+O que para flecha é `Solido` (`scripts/cenario/solido.gd`): as plataformas (camada 2) e os corpos da
+camada 6, "solidos", em que Ícaro não colide (coluna e torre). Coisa nova que para flecha:
+`Solido.anexar(no, centro, tamanho)`.
 
 A câmera (`scripts/jogo/camera_da_subida.gd`), o gerador de plataformas
 (`scripts/jogo/gerador_de_plataformas.gd`, que põe as fases sorteadas por `Fases.montar`) e o clima da subida
@@ -134,6 +144,35 @@ godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd 
 Os números são de um robô, não de gente: o robô não erra pulo, não usa asas nem dash, não pega
 poderes de propósito e não foge de mergulho. A dificuldade-alvo (céu entre a 3ª e a 5ª partida de
 quem joga bem) só se confirma jogando.
+
+### Sonda do guarda (G-029)
+
+`scripts/testes/sonda_do_guarda.gd` não faz parte dos testes: nos pedaços de verdade de Creta e da
+Cidade, sem olhar do Sol, mede por que o guarda não vê Ícaro em cada lugar por perto, o tempo até ver e
+até acertar, com Ícaro parado e se mexendo (`andando`, `pulando` e `desviando`, que pula ao ver a linha
+vermelha), e a taxa de acerto. Leva uns 7 min com 3 sementes. Rode uma instância do Godot de cada vez:
+duas sondas em paralelo coincidiram com o notebook travar e desligar (2026-11-02):
+
+```bash
+godot --headless --path . --script res://scripts/testes/sonda_do_guarda.gd -- 1 2 3
+```
+
+## Como gerar um `.exe` novo
+
+Precisa dos templates oficiais da mesma versão do Godot em
+`%APPDATA%\Godot\export_templates\4.7.2.stable` (só os de Windows x86_64 bastam). No Windows:
+
+1. mude `VERSAO` em `scripts/textos.gd` (aparece no canto da tela inicial);
+2. rode a validação (`CLAUDE.md`, Comandos);
+3. exporte para fora do repositório (a pasta precisa existir):
+   ```bash
+   godot --headless --path . --export-release "Windows Desktop" C:/Users/bonaz/Dev/builds/icarus/Icarus.exe
+   ```
+4. monte o `.zip` com o `Icarus.exe` e o `docs/LEIAME-TESTE.txt`, renomeado para `LEIAME.txt`.
+
+O preset (`export_presets.cfg`) faz build de release, um `.exe` só (PCK embutido), sem janela de
+console, e deixa `scripts/testes/` de fora. O menu F1 só existe em build de debug. O `.exe` não tem
+assinatura.
 
 ## Onde mudar os números
 
