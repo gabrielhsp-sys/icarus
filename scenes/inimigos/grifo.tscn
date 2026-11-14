@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/inimigos/grifo.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/models/subida/grifo.glb" id="2_modelo"]
+[ext_resource type="PackedScene" path="res://assets/models/grecia/grifo.glb" id="2_modelo"]
 
 [sub_resource type="SphereShape3D" id="forma"]
 radius = 0.85

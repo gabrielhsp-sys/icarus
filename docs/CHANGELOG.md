@@ -29,6 +29,19 @@ Branch local `rework/teste-amigos`, sem push. Um bloco por commit.
   `VELOCIDADE_DO_ESPIRITO_NA_SOMBRA`; `..._NA_LUZ` virou `VELOCIDADE_DO_ESPIRITO` (mesmo valor).
   Nada foi compensado (G-034). Padrões adotados: G-037 a G-042. Testes: 201 (sombra com limite,
   cobertura, relógio, olhar chamado pelo chefe); fumaça com 162 etapas, as de sombra reescritas
+- **visual Grécia estilizada (G-031, propostas G-043 a G-045):** paleta única em
+  `scripts/paleta.gd`; céu em degradê por altura e paisagem em camadas num shader só
+  (`ceu_por_altura.gdshader`, no lugar dos cinco `paisagem_*`); luz, névoa e tonemap novos: o
+  "quase branco" das fases altas caiu de até 31% da tela para 0,1% (medido nas prints antes e
+  depois); sombra do toon azulada, contorno mais grosso nos personagens, sombra simples do mundo.
+  **27 modelos próprios** em `assets/models/grecia/` (Blender 5.2 em background, todos validados) no
+  lugar dos 23 provisórios; guarda com elmo de hoplita; medalhão de cerâmica nos itens de poder;
+  cenário 3D de enfeite atrás do jogo. **Interface numa linguagem só:** tema de cerâmica montado
+  por código (`tema_do_jogo.gd`), Cinzel e Alegreya Sans (OFL) no lugar da Lilita One, 6 tamanhos de
+  fonte (eram 22), HUD reordenado (penas primeiro, altura em metros), avisos em fila no alto,
+  tutorial no rodapé, cartas com largura fixa, loja com nome e preço na primeira linha, "menos
+  clarões" e "menos tremor" na pausa. Ferramenta nova: `scripts/testes/captura_de_telas.gd`.
+  Auditoria de interface feita e achados corrigidos (créditos e pose do Ícaro ficam para o bloco 5)
 
 ## 2026-11-02 — build de teste para os amigos (G-029)
 

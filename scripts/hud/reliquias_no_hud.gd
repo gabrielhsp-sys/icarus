@@ -3,9 +3,9 @@ extends Control
 ## As 3 relíquias de Dédalo (G-028): um losango por relíquia, dourado se ela está guardada,
 ## vazio se não. Fica no HUD da partida e no menu inicial. Pulsa quando uma é achada.
 
-const COR_DO_OURO := Color(1.0, 0.8, 0.3)
-const COR_VAZIA := Color(0.1, 0.06, 0.05, 0.5)
-const COR_DO_CONTORNO := Color(0.13, 0.05, 0.16)
+const COR_DO_OURO := Paleta.DOURADO
+const COR_VAZIA := Color(Paleta.FIGURA_NEGRA, 0.5)
+const COR_DO_CONTORNO := Paleta.FIGURA_NEGRA
 
 var _pulso := 0.0
 

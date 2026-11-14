@@ -168,6 +168,13 @@ func definir_volume(barramento: String, volume: float) -> void:
 	opcoes.salvar(_caminho_das_opcoes)
 
 
+## Acessibilidade (menu de pausa): menos clarões e menos tremor; guarda no arquivo das opções.
+func definir_acessibilidade(menos_claroes: bool, menos_tremor: bool) -> void:
+	opcoes.menos_claroes = menos_claroes
+	opcoes.menos_tremor = menos_tremor
+	opcoes.salvar(_caminho_das_opcoes)
+
+
 func _aplicar_volumes() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BARRAMENTO_DA_MUSICA), Opcoes.em_decibeis(opcoes.musica))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BARRAMENTO_DOS_EFEITOS), Opcoes.em_decibeis(opcoes.efeitos))

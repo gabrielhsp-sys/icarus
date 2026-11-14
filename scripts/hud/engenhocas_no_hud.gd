@@ -5,10 +5,10 @@ extends Control
 
 const LADO := 104.0
 const ESPACO := 18.0
-const COR_DO_CONTORNO := Color(0.13, 0.05, 0.16)
-const COR_DO_FUNDO := Color(0.13, 0.05, 0.16, 0.55)
-const COR_DA_TECLA := Color(0.78, 0.38, 0.18)   ## terracota
-const COR_DO_BRONZE := Color(0.85, 0.58, 0.24)
+const COR_DO_CONTORNO := Paleta.FIGURA_NEGRA
+const COR_DO_FUNDO := Color(Paleta.FIGURA_NEGRA, 0.7)
+const COR_DA_TECLA := Paleta.TERRACOTA
+const COR_DO_BRONZE := Paleta.BRONZE
 const TECLAS := ["Q", "E"]
 
 var _pulso: Array[float] = [0.0, 0.0]
@@ -31,24 +31,28 @@ func _draw() -> void:
 		var canto := Vector2(espaco * (LADO + ESPACO), 16.0)
 		var caixa := Rect2(canto, Vector2(LADO, LADO))
 		var tipo := Partida.engenhocas.no_espaco(espaco)
+		# Espaço vazio não aparece (G-031): antes eram dois quadrados escuros desde o primeiro
+		# segundo, antes de o jogador saber o que é engenhoca.
+		if tipo == Engenhocas.Tipo.NENHUMA:
+			continue
 		draw_rect(caixa, COR_DO_FUNDO)
 		var centro := caixa.get_center()
 		if tipo != Engenhocas.Tipo.NENHUMA:
 			_desenhar(tipo, centro, 1.0 + _pulso[espaco] * 0.3)
 			var fracao := Partida.engenhocas.fracao_da_recarga(espaco)
 			if fracao > 0.0:
-				_setor(centro, LADO * 0.47, fracao, Color(0.05, 0.02, 0.08, 0.7))
+				_setor(centro, LADO * 0.47, fracao, Color(Paleta.FIGURA_NEGRA, 0.75))
 				var segundos := "%d" % ceili(Partida.engenhocas.recarga_restante(espaco))
-				draw_string_outline(fonte, centro + Vector2(-40, 14), segundos, HORIZONTAL_ALIGNMENT_CENTER, 80, 40, 8, COR_DO_CONTORNO)
-				draw_string(fonte, centro + Vector2(-40, 14), segundos, HORIZONTAL_ALIGNMENT_CENTER, 80, 40, Color.WHITE)
+				draw_string_outline(fonte, centro + Vector2(-40, 14), segundos, HORIZONTAL_ALIGNMENT_CENTER, 80, TemaDoJogo.DESTAQUE, 8, COR_DO_CONTORNO)
+				draw_string(fonte, centro + Vector2(-40, 14), segundos, HORIZONTAL_ALIGNMENT_CENTER, 80, TemaDoJogo.DESTAQUE, Paleta.CREME)
 		draw_rect(caixa, COR_DO_CONTORNO, false, 4.0)
 		if _pulso[espaco] > 0.0:
-			draw_rect(caixa.grow(6.0 * _pulso[espaco]), Color(1.0, 0.85, 0.4, _pulso[espaco]), false, 4.0)
+			draw_rect(caixa.grow(6.0 * _pulso[espaco]), Color(Paleta.DOURADO_CLARO, _pulso[espaco]), false, 4.0)
 		# A tecla, num canto, como uma tecla de cerâmica.
 		var tecla := Rect2(canto + Vector2(-10, -14), Vector2(38, 38))
 		draw_rect(tecla, COR_DA_TECLA)
 		draw_rect(tecla, COR_DO_CONTORNO, false, 3.0)
-		draw_string(fonte, tecla.position + Vector2(0, 29), TECLAS[espaco], HORIZONTAL_ALIGNMENT_CENTER, 38, 30, COR_DO_CONTORNO)
+		draw_string(fonte, tecla.position + Vector2(0, 29), TECLAS[espaco], HORIZONTAL_ALIGNMENT_CENTER, 38, TemaDoJogo.LEGENDA, COR_DO_CONTORNO)
 
 
 func _desenhar(tipo: Engenhocas.Tipo, c: Vector2, escala: float) -> void:
@@ -63,17 +67,17 @@ func _desenhar(tipo: Engenhocas.Tipo, c: Vector2, escala: float) -> void:
 		Engenhocas.Tipo.ESCUDO_DE_BRONZE:
 			draw_circle(Vector2.ZERO, 34.0, COR_DO_BRONZE)
 			draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 32, COR_DO_CONTORNO, 3.0)
-			draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 32, Color(0.6, 0.38, 0.12), 3.0)
-			draw_circle(Vector2.ZERO, 9.0, Color(1.0, 0.82, 0.45))
+			draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 32, Paleta.BRONZE_ESCURO, 3.0)
+			draw_circle(Vector2.ZERO, 9.0, Paleta.DOURADO_CLARO)
 		Engenhocas.Tipo.MOLA:
-			draw_rect(Rect2(-30, -34, 60, 10), Color(0.55, 0.34, 0.18))
+			draw_rect(Rect2(-30, -34, 60, 10), Paleta.TERRACOTA_ESCURA)
 			var zigue := PackedVector2Array()
 			for k in 7:
 				zigue.append(Vector2(-18.0 if k % 2 else 18.0, -22.0 + k * 7.0))
 			draw_polyline(zigue, COR_DO_BRONZE, 6.0)
-			draw_rect(Rect2(-22, 24, 44, 9), Color(0.55, 0.34, 0.18))
+			draw_rect(Rect2(-22, 24, 44, 9), Paleta.TERRACOTA_ESCURA)
 		Engenhocas.Tipo.BONECO_DE_CERA:
-			var cera := Color(0.98, 0.86, 0.6)
+			var cera := Paleta.CREME
 			draw_colored_polygon(PackedVector2Array([Vector2(-18, 32), Vector2(18, 32), Vector2(9, -6), Vector2(-9, -6)]), cera)
 			draw_circle(Vector2(0, -18), 13.0, cera)
 			draw_arc(Vector2(0, -18), 13.0, 0.0, TAU, 16, COR_DO_CONTORNO, 2.0)

@@ -6,10 +6,12 @@ extends CanvasLayer
 signal escolhida(deus: Bencaos.Deus)
 
 const GRUPO := "escolha_de_bencao"
+const LADO_DA_CARTA := Vector2(440, 520)
+## A linha por dentro da borda da carta: nenhuma na comum, azul na rara, dourada na épica.
 const COR_DA_RARIDADE := {
 	Bencaos.Raridade.COMUM: Color(0, 0, 0, 0),
-	Bencaos.Raridade.RARA: PainelDeCeramica.CREME,
-	Bencaos.Raridade.EPICA: Color(1.0, 0.82, 0.3),
+	Bencaos.Raridade.RARA: Paleta.MARMORE,
+	Bencaos.Raridade.EPICA: Paleta.DOURADO_CLARO,
 }
 
 var _oferta: Array = []
@@ -75,7 +77,7 @@ func _montar() -> void:
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_raiz)
 	var escuro := ColorRect.new()
-	escuro.color = Color(0.06, 0.03, 0.08, 0.72)
+	escuro.color = Color(Paleta.FIGURA_NEGRA, 0.78)
 	escuro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raiz.add_child(escuro)
 	var linhas := VBoxContainer.new()
@@ -83,20 +85,25 @@ func _montar() -> void:
 	linhas.alignment = BoxContainer.ALIGNMENT_CENTER
 	linhas.add_theme_constant_override("separation", 36)
 	_raiz.add_child(linhas)
-	linhas.add_child(_rotulo(Textos.TITULO_DO_ALTAR, 72, PainelDeCeramica.CREME, 16))
+	var titulo := _rotulo(Textos.TITULO_DO_ALTAR, TemaDoJogo.SUBTITULO, Paleta.DOURADO_CLARO, 12)
+	titulo.add_theme_font_override("font", TemaDoJogo.fonte_de_titulo())
+	linhas.add_child(titulo)
 	var fileira := HBoxContainer.new()
 	fileira.alignment = BoxContainer.ALIGNMENT_CENTER
 	fileira.add_theme_constant_override("separation", 48)
 	linhas.add_child(fileira)
 	for i in _oferta.size():
 		fileira.add_child(_carta(i, _oferta[i]))
-	linhas.add_child(_rotulo(Textos.DICA_DO_ALTAR, 34, Color(1, 1, 1, 0.85), 8))
+	linhas.add_child(_rotulo(Textos.DICA_DO_ALTAR, TemaDoJogo.TEXTO, Paleta.CREME, 8))
 
 
 func _carta(indice: int, deus: Bencaos.Deus) -> Control:
 	var carta := PainelDeCeramica.new()
 	carta.cor_de_dentro = COR_DA_RARIDADE[Bencaos.RARIDADE[deus]]
-	carta.custom_minimum_size = Vector2(400, 470)
+	# Largura e altura fixas (G-031): antes a carta de nome curto ficava estreita e as de nome
+	# longo, largas, com o texto do efeito quebrando diferente em cada uma.
+	carta.custom_minimum_size = LADO_DA_CARTA
+	carta.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	carta.mouse_filter = Control.MOUSE_FILTER_STOP
 	carta.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	carta.resized.connect(func() -> void: carta.pivot_offset = carta.size / 2.0)
@@ -108,12 +115,28 @@ func _carta(indice: int, deus: Bencaos.Deus) -> Control:
 	dentro.add_theme_constant_override("separation", 14)
 	dentro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	carta.add_child(dentro)
-	dentro.add_child(_rotulo(str(indice + 1), 40, PainelDeCeramica.PRETO, 0))
-	dentro.add_child(_rotulo(Textos.DEUSES[deus], 76, PainelDeCeramica.PRETO, 0))
-	dentro.add_child(_rotulo(Textos.RARIDADES[Bencaos.RARIDADE[deus]], 30, PainelDeCeramica.CREME, 0))
-	var efeito := _rotulo(Textos.EFEITOS_DAS_BENCAOS[deus], 36, PainelDeCeramica.PRETO, 0)
+	dentro.add_child(_rotulo(str(indice + 1), TemaDoJogo.DESTAQUE, PainelDeCeramica.PRETO, 0))
+	var nome := _rotulo(Textos.DEUSES[deus], TemaDoJogo.SUBTITULO, PainelDeCeramica.PRETO, 0)
+	nome.add_theme_font_override("font", TemaDoJogo.fonte_de_titulo())
+	nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nome.custom_minimum_size = Vector2(LADO_DA_CARTA.x - 80.0, 0)
+	dentro.add_child(nome)
+	# A raridade numa etiqueta preta, com a cor da raridade (creme sobre terracota media 2,73:1).
+	var etiqueta := PanelContainer.new()
+	etiqueta.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	etiqueta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var caixa := StyleBoxFlat.new()
+	caixa.bg_color = PainelDeCeramica.PRETO
+	caixa.content_margin_left = 18.0
+	caixa.content_margin_right = 18.0
+	caixa.content_margin_top = 2.0
+	caixa.content_margin_bottom = 4.0
+	etiqueta.add_theme_stylebox_override("panel", caixa)
+	etiqueta.add_child(_rotulo(Textos.RARIDADES[Bencaos.RARIDADE[deus]], TemaDoJogo.LEGENDA, Paleta.RARIDADE[Bencaos.RARIDADE[deus]], 0))
+	dentro.add_child(etiqueta)
+	var efeito := _rotulo(Textos.EFEITOS_DAS_BENCAOS[deus], TemaDoJogo.TEXTO, PainelDeCeramica.PRETO, 0)
 	efeito.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	efeito.custom_minimum_size = Vector2(320, 0)
+	efeito.custom_minimum_size = Vector2(LADO_DA_CARTA.x - 80.0, 0)
 	dentro.add_child(efeito)
 	_cartas.append(carta)
 	return carta

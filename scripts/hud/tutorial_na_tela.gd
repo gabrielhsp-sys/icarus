@@ -8,6 +8,8 @@ extends Control
 
 const LICOES_DO_COMECO := ["andar", "pular", "atirar", "pausar"]
 
+const MARGEM_DO_RODAPE := 44.0   ## do painel até a borda de baixo da tela
+
 var licao_atual := ""
 var _fila: Array[String] = []
 var _painel: PainelDeCeramica
@@ -127,19 +129,18 @@ func _mostrar(licao: String) -> void:
 	var rotulo := Label.new()
 	rotulo.text = frase
 	rotulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	rotulo.add_theme_font_size_override("font_size", 40)
-	rotulo.add_theme_color_override("font_color", PainelDeCeramica.PRETO)
-	rotulo.add_theme_constant_override("outline_size", 0)   # o contorno do tema borra o preto
+	rotulo.theme_type_variation = &"Tinta"   # preto sobre terracota, sem contorno
+	rotulo.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
 	linha.add_child(rotulo)
 	add_child(_painel)
 	_painel.reset_size()
-	# No alto, abaixo da faixa do nome do cenário: Ícaro fica no meio e embaixo da tela.
-	_painel.position = Vector2((size.x - _painel.size.x) / 2.0, 290.0)
-	_painel.pivot_offset = _painel.size / 2.0
-	_painel.scale = Vector2(0.6, 0.6)
+	# No rodapé, ao centro (G-031): o meio e o alto da tela ficam livres para as plataformas para
+	# onde Ícaro pula. Até G-029 ficava no alto, por cima do caminho.
+	var destino := Vector2((size.x - _painel.size.x) / 2.0, size.y - _painel.size.y - MARGEM_DO_RODAPE)
+	_painel.position = destino + Vector2(0.0, 30.0)
 	_painel.modulate.a = 0.0
 	var entrada := _painel.create_tween().set_parallel()
-	entrada.tween_property(_painel, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	entrada.tween_property(_painel, "position", destino, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	entrada.tween_property(_painel, "modulate:a", 1.0, 0.2)
 	Sons.tocar("tutorial")
 
@@ -151,7 +152,7 @@ func _esconder() -> void:
 	if painel != null:
 		var saida := painel.create_tween().set_parallel()
 		saida.tween_property(painel, "modulate:a", 0.0, 0.25)
-		saida.tween_property(painel, "position:y", painel.position.y - 40.0, 0.25)
+		saida.tween_property(painel, "position:y", painel.position.y + 30.0, 0.25)
 		saida.chain().tween_callback(painel.queue_free)
 	if not _fila.is_empty():
 		_mostrar(_fila.pop_front())

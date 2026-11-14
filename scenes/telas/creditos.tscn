@@ -44,13 +44,13 @@ grow_horizontal = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
 theme_override_constants/outline_size = 20
-theme_override_font_sizes/font_size = 96
+theme_override_font_sizes/font_size = 76
 text = "Seu score: 0"
 horizontal_alignment = 1
 
 [node name="Recorde" type="Label" parent="Topo"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 42
 text = "Recorde"
 horizontal_alignment = 1
 
@@ -72,13 +72,13 @@ theme_override_constants/separation = 26
 
 [node name="Titulo" type="Label" parent="Janela/Rolo"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 84
+theme_override_font_sizes/font_size = 76
 text = "Créditos"
 horizontal_alignment = 1
 
 [node name="Equipe" type="Label" parent="Janela/Rolo"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 42
 text = "Modelos 3D
 Danilo e Luiz
 
@@ -95,7 +95,7 @@ horizontal_alignment = 1
 [node name="Notas" type="Label" parent="Janela/Rolo"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.7, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 text = "Fonte Lilita One, de Juan Montoreano
 SIL Open Font License 1.1 (assets/fonts/OFL.txt)
 
@@ -117,6 +117,6 @@ offset_right = 230.0
 offset_bottom = -54.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 56
 text = "Voltar ao início"
 script = ExtResource("2_botao")

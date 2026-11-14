@@ -1,13 +1,14 @@
 class_name PainelDeCeramica
 extends MarginContainer
 ## Painel no estilo da cerâmica grega de figuras negras: fundo terracota, borda preta e uma
-## faixa de meandro (a "grega") em cima e embaixo. Usado no tutorial e nas cartas do altar.
+## faixa de meandro (a "grega") em cima e embaixo. É o painel de toda a interface (G-031):
+## tutorial, cartas do altar, loja, pausa, fim de partida, Oficina e Conquistas. Cores de Paleta.
 ## O conteúdo vai como filho; as margens deixam espaço para as faixas.
 
-const TERRACOTA := Color(0.80, 0.42, 0.20)
-const TERRACOTA_ESCURA := Color(0.66, 0.31, 0.13)
-const PRETO := Color(0.09, 0.05, 0.04)
-const CREME := Color(0.96, 0.86, 0.66)
+const TERRACOTA := Paleta.TERRACOTA
+const TERRACOTA_ESCURA := Paleta.TERRACOTA_ESCURA
+const PRETO := Paleta.FIGURA_NEGRA
+const CREME := Paleta.CREME
 const FAIXA := 22.0   ## altura da faixa de meandro
 
 ## Cor de uma linha fina por dentro da borda (raridade das cartas); transparente = sem linha.
@@ -26,7 +27,7 @@ func _draw() -> void:
 	var caixa := Rect2(Vector2.ZERO, size)
 	draw_rect(caixa, TERRACOTA)
 	# Brilho do verniz: uma faixa mais clara no alto.
-	draw_rect(Rect2(6, 6, size.x - 12, size.y * 0.35), Color(1, 1, 1, 0.06))
+	draw_rect(Rect2(6, 6, size.x - 12, size.y * 0.35), Color(Paleta.CREME, 0.08))
 	draw_rect(Rect2(Vector2(0, size.y - 8), Vector2(size.x, 8)), TERRACOTA_ESCURA)
 	_meandro(Rect2(10, 10, size.x - 20, FAIXA))
 	_meandro(Rect2(10, size.y - 10 - FAIXA, size.x - 20, FAIXA))

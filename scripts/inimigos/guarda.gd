@@ -15,7 +15,11 @@ const COR_DO_ESTOURO := Color(0.75, 0.15, 0.12)
 const COR_DO_BRONZE := Color(1.0, 0.75, 0.35, 0.95)
 const OLHO := Vector3(0.0, 1.35, 0.0)
 const Estado := MiraDoGuarda.Estado
-const CENA_DA_TORRE := preload("res://assets/models/subida/torre.glb")
+const CENA_DA_TORRE := preload("res://assets/models/grecia/torre.glb")
+const CENA_DO_ELMO := preload("res://assets/models/grecia/elmo.glb")
+## O elmo no espaço do modelo do guarda (Kenney, cabeçudo): a frente do modelo é +Z e a do elmo, +X.
+const ELMO_NO_MODELO := Vector3(0.0, 1.28, 0.02)
+const ESCALA_DO_ELMO := 1.9
 
 @export var com_escudo := false
 ## "guarda", "guarda_com_escudo" ou "guarda_em_torre" (G-028); vazio = pelo com_escudo.
@@ -51,14 +55,33 @@ func _ready() -> void:
 		add_child(torre)
 		EstiloToon.aplicar(torre)
 		Solido.anexar(self, Vector2(0.0, -Ajustes.ALTURA_DA_TORRE / 2.0), Vector2(Ajustes.LARGURA_DA_TORRE, Ajustes.ALTURA_DA_TORRE))
+	_vestir()
+	EstiloToon.aplicar(_barra)
 	if elite:
 		_visual.scale *= Ajustes.ESCALA_DA_ELITE
-		EstiloToon.aplicar(_visual, InimigoVoador.COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO * 2.5)
+		EstiloToon.aplicar(_visual, InimigoVoador.COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO_DOS_PERSONAGENS * 1.8)
 		(_cheio as MeshInstance3D).material_override = _material_dourado()
 	else:
-		EstiloToon.aplicar(_visual)
+		EstiloToon.personagem(_visual)
 	_animacao.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 	_animacao.play("idle")
+
+
+## O guarda é o boneco do Mini Dungeon (Kenney, CC0) vestido de hoplita (G-031): um elmo
+## coríntio com crista, preso ao osso da cabeça para acompanhar as animações.
+func _vestir() -> void:
+	var modelo := _visual.get_node("Modelo") as Node3D
+	var esqueletos := modelo.find_children("*", "Skeleton3D", true, false)
+	if esqueletos.is_empty():
+		return
+	var esqueleto := esqueletos[0] as Skeleton3D
+	var preso := BoneAttachment3D.new()
+	preso.name = "Elmo"
+	esqueleto.add_child(preso)
+	preso.bone_name = "head"
+	var elmo: Node3D = CENA_DO_ELMO.instantiate()
+	preso.add_child(elmo)
+	elmo.global_transform = modelo.global_transform * Transform3D(Basis(Vector3.UP, -PI / 2.0) * Basis.from_scale(Vector3.ONE * ESCALA_DO_ELMO), ELMO_NO_MODELO)
 
 
 ## Estado da mira (o teste de fumaça e a sonda olham isto).

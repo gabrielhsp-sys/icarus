@@ -6,6 +6,7 @@
 radius = 0.3
 
 [sub_resource type="StandardMaterial3D" id="fogo"]
+resource_name = "brasa"
 shading_mode = 0
 albedo_color = Color(1, 0.55, 0.12, 1)
 
@@ -17,6 +18,7 @@ radial_segments = 8
 rings = 5
 
 [sub_resource type="StandardMaterial3D" id="miolo"]
+resource_name = "dourado_claro"
 shading_mode = 0
 albedo_color = Color(1, 0.95, 0.55, 1)
 

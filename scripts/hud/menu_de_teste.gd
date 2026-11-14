@@ -41,7 +41,7 @@ func _ready() -> void:
 	_painel.visible = false
 	_medidas = Label.new()
 	_medidas.position = Vector2(860, 12)
-	_medidas.add_theme_font_size_override("font_size", 32)
+	_medidas.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
 	_medidas.visible = false
 	add_child(_medidas)
 
@@ -188,7 +188,7 @@ func _montar() -> void:
 	_painel.offset_top = MARGEM
 	_painel.offset_bottom = -MARGEM
 	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(0.09, 0.05, 0.04, 0.92)
+	fundo.bg_color = Color(Paleta.FIGURA_NEGRA, 0.94)
 	fundo.border_color = PainelDeCeramica.TERRACOTA
 	fundo.set_border_width_all(4)
 	fundo.set_content_margin_all(20)
@@ -203,7 +203,7 @@ func _montar() -> void:
 	_painel.add_child(linhas)
 	var titulo := Label.new()
 	titulo.text = Textos.MENU_DE_TESTE
-	titulo.add_theme_font_size_override("font_size", 36)
+	titulo.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
 	titulo.add_theme_color_override("font_color", PainelDeCeramica.CREME)
 	linhas.add_child(titulo)
 	var rolagem := ScrollContainer.new()
@@ -266,15 +266,15 @@ func _coluna(onde: Container) -> VBoxContainer:
 func _secao(onde: Container, texto: String) -> void:
 	var rotulo := Label.new()
 	rotulo.text = texto
-	rotulo.add_theme_font_size_override("font_size", 24)
-	rotulo.add_theme_color_override("font_color", PainelDeCeramica.TERRACOTA.lightened(0.35))
+	rotulo.add_theme_font_size_override("font_size", TemaDoJogo.LEGENDA)
+	rotulo.add_theme_color_override("font_color", Paleta.TERRACOTA_CLARA)
 	onde.add_child(rotulo)
 
 
 func _botao(onde: Container, texto: String, acao: Callable) -> Button:
 	var botao := Button.new()
 	botao.text = texto
-	botao.add_theme_font_size_override("font_size", 22)
+	botao.theme_type_variation = &"BotaoPequeno"
 	botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# Nas colunas, texto longo vira "…"; nas linhas de botões curtos (fases, elite), não corta.
 	if onde is VBoxContainer:

@@ -206,7 +206,9 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | Camada | Liga/desliga em `ajustes.gd` | Onde fica |
 |---|---|---|
 | toon shading e contorno nos objetos 3D | `TOON_E_CONTORNO` | `scripts/efeitos/estilo_toon.gd`, `assets/shaders/toon.gdshader`, `assets/shaders/contorno.gdshader` |
-| paleta por cenário (fundo provisório, luz, névoa, saturação) | `PALETA_POR_CENARIO` | `scripts/efeitos/ambiente_da_subida.gd`, `scripts/fundo/fundo.gd` |
+| luz, luz ambiente, névoa e partículas que mudam com a altura (cores em `scripts/paleta.gd`) | `PALETA_POR_CENARIO` | `scripts/efeitos/ambiente_da_subida.gd` |
+| sombra simples do mundo (um mapa só, ortogonal) | `SOMBRAS_DO_MUNDO` | `scripts/efeitos/ambiente_da_subida.gd` |
+| cenário 3D de enfeite atrás do jogo | `CENARIO_DE_FUNDO` | `scripts/jogo/cenario_de_fundo.gd` |
 | sol mais quente e forte na subida | `LUZ_ESQUENTA_NA_SUBIDA` | `scripts/efeitos/ambiente_da_subida.gd` |
 | bloom perto do céu | `BLOOM_PERTO_DO_CEU` | `scripts/efeitos/ambiente_da_subida.gd` |
 | vinheta | `VINHETA` | `scenes/efeitos/vinheta.tscn`, `assets/shaders/vinheta.gdshader` |
@@ -220,19 +222,19 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | "boing" do pula-pula | `BOING_DO_PULA_PULA` | `scripts/plataformas/plataforma_pula_pula.gd` |
 | instável treme e se parte em pedaços | `INSTAVEL_TREME_E_QUEBRA` | `scripts/plataformas/plataforma_instavel.gd` |
 | câmera que antecipa a subida | `ANTECIPACAO_DA_CAMERA` | `scripts/jogo/camera_da_subida.gd` |
-| tremor de tela (dano e quebra) | `TREMOR_DE_TELA`; mais fraco: `REDUZIR_TREMOR_DE_TELA` | `scripts/jogo/camera_da_subida.gd`, `Efeitos.tremer()` |
+| tremor de tela (dano e quebra) | `TREMOR_DE_TELA`; mais fraco: "Menos tremor de tela" no menu de pausa (ou `REDUZIR_TREMOR_DE_TELA`) | `scripts/jogo/camera_da_subida.gd`, `Efeitos.tremer()` |
 | campo de visão maior no impulso | `FOV_NO_IMPULSO` | `scripts/jogo/camera_da_subida.gd` |
 | rastro na flecha | `RASTRO_NA_FLECHA` | nó `Rastro` de `scenes/flecha/flecha.tscn` |
 | hit stop no acerto | `HIT_STOP` | `Efeitos.hit_stop()` |
 | inimigo estoura em partículas | `ESTOURO_DO_INIMIGO` | `scripts/inimigos/inimigo.gd` |
-| flash vermelho no dano | `FLASH_DE_DANO`; mais fraco: `REDUZIR_FLASHES` | `scripts/efeitos/vinheta.gd` |
+| flash vermelho no dano | `FLASH_DE_DANO`; mais fraco: "Menos clarões" no menu de pausa (ou `REDUZIR_FLASHES`) | `scripts/efeitos/vinheta.gd` |
 | "+1" flutuando ao repor uma pena | `NUMERO_FLUTUANTE` | `Efeitos.numero_flutuante()` |
 | raios de luz no fundo de luz e sombra | `RAIOS_DE_LUZ` (força em `FORCA_DOS_RAIOS_DE_LUZ`) | `assets/shaders/luz_e_sombra.gdshader` |
 | tela dourada no aviso do Sol | `AVISO_DOURADO` | `assets/shaders/aviso_do_sol.gdshader` |
 | clarão e bloom na explosão do Sol (só no chefe) | `CLARAO_DA_EXPLOSAO`, `BLOOM_NA_EXPLOSAO` | `scripts/chefe/luz_e_sombra.gd` |
 | sol sobre Ícaro quando ele está exposto | `ICONE_DE_EXPOSTO` | nó `Exposto` de `scenes/icaro/icaro.tscn` |
-| mira anunciada do guarda | `MIRA_ANUNCIADA` | `scripts/inimigos/guarda.gd` |
-| paisagem de Creta e parallax | `PAISAGEM_DE_CRETA`, `PARALLAX_DO_FUNDO` | `assets/shaders/paisagem_de_creta.gdshader` |
+| aviso de ataque (linha, faixa do grifo, trava visível) | `MIRA_ANUNCIADA` | `scripts/logica/linha_de_aviso.gd`, `scripts/efeitos/aviso_de_ataque.gd` |
+| parallax das camadas do fundo | `PARALLAX_DO_FUNDO` | `assets/shaders/ceu_por_altura.gdshader` |
 | tutorial (refazer: `REFAZER_TUTORIAL`) | `TUTORIAL` | `scripts/hud/tutorial_na_tela.gd` |
 | rastro do dash, penugem das asas | `RASTRO_DO_DASH`, `PENUGEM_DAS_ASAS` | `Efeitos.rastro_do_dash()`, `Efeitos.bater_de_asas()` |
 | linha do fio e do gancho, zigue-zague do raio de Zeus | `LINHA_DO_FIO`, `RAIO_DE_ZEUS_VISIVEL` | `Efeitos.fio_de_ariadne()`, `Efeitos.raio()` |
@@ -265,11 +267,20 @@ durar `DURACAO_DA_CUTSCENE_FINAL / CAMERA_LENTA_NA_CUTSCENE` segundos reais, mai
   entrada de cada cenário, perto do sol, frase final, HUD, créditos, texto da tela preta). Edite
   ali. `FRASES = false` tira as frases do mito; o texto da tela preta tem o próprio liga/desliga,
   `TEXTO_NA_TELA_PRETA`.
-- **Fonte:** Lilita One, de Juan Montoreano, licença SIL Open Font License 1.1
-  (`assets/fonts/LilitaOne-Regular.ttf` e `assets/fonts/OFL.txt`). Veio do repositório
-  `google/fonts` (pasta `ofl/lilitaone`, commit `b9f4a43`). Está nos créditos.
-- **Tema da interface:** `assets/interface/tema.tres` (fonte, botões, barra). É o tema padrão do
-  projeto; mude pelo editor do Godot.
+- **Cores:** todas em **`scripts/paleta.gd`** (G-031): terracota, mármore, azul do Egeu, dourado e
+  os tons de apoio; o céu por altura; as cores da interface. Os modelos seguem a paleta pelo NOME
+  do material (`"marmore"`, `"bronze"`…): `EstiloToon` pinta pelo nome, a cor não fica no `.glb`.
+- **Fontes:** Cinzel (títulos e botões) e Alegreya Sans (texto), as duas SIL Open Font License 1.1
+  (`assets/fonts/`, com os dois `*-OFL.txt`), do repositório `google/fonts` (pastas `ofl/cinzel` e
+  `ofl/alegreyasans`, commit `3dd7884`). A Lilita One saiu com o estilo cartum.
+- **Tema da interface:** montado por código em `scripts/interface/tema_do_jogo.gd`, a partir da
+  Paleta, e fundido no tema padrão do motor pelo autoload `Telas` (assim vale também nos
+  `CanvasLayer`). Só há seis tamanhos de fonte: `LEGENDA` 28, `TEXTO` 34, `DESTAQUE` 42,
+  `SUBTITULO` 56, `TITULO` 76 e `GIGANTE` 128. Painéis: `scripts/interface/painel_de_ceramica.gd`.
+  Variações de tipo: `Titulo`, `Tinta`, `TintaDeTitulo`, `BotaoPequeno`.
+- **Onde cada coisa aparece na tela:** em cima à esquerda, penas, carretel, relíquias, dracmas,
+  altura, bênçãos e poder; em cima ao centro, a faixa da fase e os avisos, um de cada vez; embaixo
+  à esquerda, as engenhocas (só as que Ícaro tem); no rodapé, o tutorial. O meio fica livre.
 
 ## Onde fica o recorde
 
@@ -300,11 +311,14 @@ A origem do modelo tem de ficar onde a forma provisória estava: **nos pés** de
 das plataformas. A colisão (nó `Colisao`) continua a mesma; se o modelo novo tiver outro tamanho,
 ajuste também a forma dela.
 
-As formas provisórias são `.glb` low poly feitos por script no Blender, em
-`assets/models/_provisorio/`: as quatro plataformas (`plataforma_fixa.glb`, `plataforma_movel.glb`,
-`plataforma_instavel.glb`, `plataforma_pula_pula.glb`), o inimigo genérico
-(`inimigo_provisorio.glb`) e a flecha (`flecha_provisoria.glb`). O Ícaro provisório
-(`icaro_provisorio.glb`) continua na pasta, mas nenhuma cena o usa mais.
+Desde G-031 os modelos do jogo ficam em `assets/models/grecia/` (27 `.glb` low poly feitos por
+script no Blender para o projeto: plataformas, inimigos, itens, cenário e o elmo do guarda), mais
+`assets/models/icaro.glb` (Guilherme Falcucci) e, em `assets/models/creta/`, o guarda e o baú da
+Kenney (CC0). O roteiro que os gera fica fora do repositório (`docs/CREDITOS.md`). Um modelo novo
+segue a paleta se os materiais dele tiverem o nome de uma cor de `Paleta.MATERIAIS`. Para tirar
+fotos do jogo sem mão humana e comparar antes e depois:
+`godot --path . --resolution 1280x720 --script res://scripts/testes/captura_de_telas.gd -- fases <pasta>`
+(modos `linha`, `fases`, `interface`, `medir` e `troca`; uma instância do Godot de cada vez).
 
 ### O modelo de Ícaro
 
@@ -342,20 +356,18 @@ pulo de pose) e `teste_olhos_do_icaro.gd` (os dois olhos com as faces para fora)
 e dependem de mais três nomes: o nó `Modelo/AnimationPlayer` da cena do modelo, a peça `Braço_Dir`
 e a malha `Olhos`. Um modelo novo sem esses nomes quebra só esses testes, não o jogo.
 
-### A cor provisória do fundo por um PNG
+### O fundo: um shader só, por altura
 
-Salve cada fundo (PNG, 1920×1080, G-022) em `assets/textures/` com exatamente este nome:
-
-| Cenário | Arquivo |
-|---|---|
-| Terra (Creta) | `fundo_1_terra_creta.png` |
-| Cidade | `fundo_2_cidade.png` |
-| Subida para o céu | `fundo_3_subida_para_o_ceu.png` |
-| Nuvens | `fundo_4_nuvens.png` |
-| Céu | `fundo_5_ceu.png` |
-
-O jogo usa o PNG quando ele existe e, quando não, um degradê provisório com a paleta do cenário
-(`FUNDO_EM_CIMA` e `FUNDO_EMBAIXO` em `ajustes.gd`). Não precisa mudar código.
+Desde G-031 não há mais um fundo por fase nem os cinco nomes de PNG (que nunca chegaram a existir).
+O fundo é um shader, `assets/shaders/ceu_por_altura.gdshader`, posto por `scripts/fundo/fundo.gd`:
+o céu é um degradê que muda com a altura (cinco paradas de cor em `Paleta.CEU_NO_ALTO`,
+`CEU_NO_MEIO` e `CEU_NO_HORIZONTE`, uma no meio de cada fase) e as camadas da paisagem ficam presas
+ao mundo, cada uma com o seu parallax: o chão de Creta, o mar Egeu com ilhas, as montanhas, o flanco
+do Olimpo com terraços de templos, o mar de nuvens e as nuvens de perto. Para mudar uma cor, mexa em
+`scripts/paleta.gd`; para mudar uma camada, no shader. A tela inicial usa o mesmo fundo, parado
+(`altura_fixa`). Atrás do plano do jogo há ainda o cenário 3D de enfeite,
+`scripts/jogo/cenario_de_fundo.gd` (rochedos com oliveiras, ciprestes, colunas, templos e nuvens):
+não colide, não tem contorno e não projeta sombra; desliga com `CENARIO_DE_FUNDO`.
 
 ### Os sons: galeria, candidatos e som próprio
 

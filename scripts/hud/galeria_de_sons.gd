@@ -37,7 +37,7 @@ func _montar() -> void:
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(raiz)
 	var sombra := ColorRect.new()
-	sombra.color = Color(0.05, 0.02, 0.01, 0.7)
+	sombra.color = Color(Paleta.FIGURA_NEGRA, 0.72)
 	sombra.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(sombra)
 	var painel := PainelDeCeramica.new()
@@ -52,12 +52,12 @@ func _montar() -> void:
 	painel.add_child(coluna)
 	var topo := HBoxContainer.new()
 	coluna.add_child(topo)
-	var titulo := _rotulo(Textos.GALERIA, 52)
+	var titulo := _rotulo(Textos.GALERIA, TemaDoJogo.SUBTITULO)
 	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(titulo)
 	var fechar_ := _botao(topo, Textos.GALERIA_FECHAR, fechar)
 	fechar_.custom_minimum_size = Vector2(260, 64)
-	var dica := _rotulo(Textos.GALERIA_DICA, 26)
+	var dica := _rotulo(Textos.GALERIA_DICA, TemaDoJogo.LEGENDA)
 	dica.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	coluna.add_child(dica)
 	var rolagem := ScrollContainer.new()
@@ -82,18 +82,18 @@ func _preencher() -> void:
 		var nome := VBoxContainer.new()
 		nome.custom_minimum_size = Vector2(430, 0)
 		linha.add_child(nome)
-		nome.add_child(_rotulo(acao, 32))
-		var quando := _rotulo(Textos.QUANDO_TOCA.get(acao, ""), 22)
+		nome.add_child(_rotulo(acao, TemaDoJogo.TEXTO))
+		var quando := _rotulo(Textos.QUANDO_TOCA.get(acao, ""), TemaDoJogo.LEGENDA)
 		quando.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		quando.custom_minimum_size = Vector2(430, 0)
 		nome.add_child(quando)
 		if not Sons.catalogo.escolhida(acao) and not Sons.catalogo.candidatos(acao).is_empty():
-			var padrao := _rotulo(Textos.GALERIA_PADRAO, 20)
+			var padrao := _rotulo(Textos.GALERIA_PADRAO, TemaDoJogo.LEGENDA)
 			padrao.modulate.a = 0.7
 			nome.add_child(padrao)
 		var candidatos := Sons.catalogo.candidatos(acao)
 		if candidatos.is_empty():
-			linha.add_child(_rotulo(Textos.GALERIA_SEM_CANDIDATOS, 26))
+			linha.add_child(_rotulo(Textos.GALERIA_SEM_CANDIDATOS, TemaDoJogo.LEGENDA))
 		for i in candidatos.size():
 			linha.add_child(_candidato(acao, candidatos[i], i + 1))
 
@@ -112,7 +112,7 @@ func _candidato(acao: String, arquivo: String, numero: int) -> Control:
 		_preencher())
 	escolher.custom_minimum_size = Vector2(150, 56)
 	escolher.disabled = escolhido
-	var fonte := _rotulo(Textos.GALERIA_FONTE % [_fontes.get_value(arquivo, "autor", Textos.GALERIA_SEM_FONTE), _fontes.get_value(arquivo, "licenca", Textos.GALERIA_SEM_FONTE)], 18)
+	var fonte := _rotulo(Textos.GALERIA_FONTE % [_fontes.get_value(arquivo, "autor", Textos.GALERIA_SEM_FONTE), _fontes.get_value(arquivo, "licenca", Textos.GALERIA_SEM_FONTE)], TemaDoJogo.LEGENDA)
 	fonte.clip_text = true
 	fonte.custom_minimum_size = Vector2(300, 0)
 	caixa.add_child(fonte)
@@ -132,7 +132,7 @@ func _botao(onde: Container, texto: String, acao: Callable) -> Button:
 	var botao := Button.new()
 	botao.set_script(BOTAO_VIVO)
 	botao.text = texto
-	botao.add_theme_font_size_override("font_size", 26)
+	botao.theme_type_variation = &"BotaoPequeno"
 	botao.pressed.connect(acao)
 	onde.add_child(botao)
 	return botao

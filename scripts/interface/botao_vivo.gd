@@ -1,5 +1,6 @@
 extends Button
-## Botão que responde ao mouse e ao foco: cresce um pouco e inclina (Ajustes.BOTOES_VIVOS).
+## Botão que responde ao mouse e ao foco: cresce um pouco, sem inclinar nem quicar (G-031: o
+## bounce era do cartum; a cerâmica é sóbria). Ajustes.BOTOES_VIVOS.
 ## O som "clique" toca ao apertar (em silêncio sem arquivo).
 
 
@@ -16,7 +17,5 @@ func _ready() -> void:
 func _realcar(sim: bool) -> void:
 	if not Ajustes.BOTOES_VIVOS:
 		return
-	var animacao := create_tween().set_parallel()
-	animacao.tween_property(self, "scale", Vector2(1.08, 1.08) if sim else Vector2.ONE, 0.18) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	animacao.tween_property(self, "rotation", deg_to_rad(-2.0) if sim else 0.0, 0.18)
+	create_tween().tween_property(self, "scale", Vector2(1.04, 1.04) if sim else Vector2.ONE, 0.12) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

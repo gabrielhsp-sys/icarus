@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/plataformas/plataforma_instavel.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/models/_provisorio/plataforma_instavel.glb" id="2_modelo"]
+[ext_resource type="PackedScene" path="res://assets/models/grecia/plataforma_instavel.glb" id="2_modelo"]
 
 [sub_resource type="BoxShape3D" id="forma"]
 size = Vector3(3, 0.4, 1.5)

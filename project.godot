@@ -29,7 +29,6 @@ window/stretch/mode="canvas_items"
 
 [gui]
 
-theme/custom="res://assets/interface/tema.tres"
 
 [input]
 

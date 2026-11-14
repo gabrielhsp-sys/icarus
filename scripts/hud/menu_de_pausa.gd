@@ -11,6 +11,8 @@ var _raiz: Control
 var _continuar: Button
 var _musica: HSlider
 var _efeitos: HSlider
+var _menos_claroes: CheckButton
+var _menos_tremor: CheckButton
 
 
 func _ready() -> void:
@@ -38,6 +40,8 @@ func aberto() -> bool:
 func abrir() -> void:
 	_musica.set_value_no_signal(Sons.opcoes.musica)
 	_efeitos.set_value_no_signal(Sons.opcoes.efeitos)
+	_menos_claroes.set_pressed_no_signal(Sons.opcoes.menos_claroes)
+	_menos_tremor.set_pressed_no_signal(Sons.opcoes.menos_tremor)
 	_raiz.visible = true
 	get_tree().paused = true
 	_continuar.grab_focus()
@@ -65,7 +69,7 @@ func _montar() -> void:
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_raiz)
 	var sombra := ColorRect.new()
-	sombra.color = Color(0.05, 0.02, 0.01, 0.55)
+	sombra.color = Color(Paleta.FIGURA_NEGRA, 0.72)
 	sombra.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raiz.add_child(sombra)
 	var centro := CenterContainer.new()
@@ -76,15 +80,17 @@ func _montar() -> void:
 	var linhas := VBoxContainer.new()
 	linhas.add_theme_constant_override("separation", 18)
 	painel.add_child(linhas)
-	var titulo := _rotulo(Textos.PAUSA, 64)
+	var titulo := _rotulo(Textos.PAUSA, TemaDoJogo.SUBTITULO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	linhas.add_child(titulo)
 	_continuar = _botao(linhas, Textos.PAUSA_CONTINUAR, continuar)
 	_musica = _volume(linhas, Textos.PAUSA_MUSICA, Sons.BARRAMENTO_DA_MUSICA)
 	_efeitos = _volume(linhas, Textos.PAUSA_EFEITOS, Sons.BARRAMENTO_DOS_EFEITOS)
+	_menos_claroes = _caixa_de_marcar(linhas, Textos.PAUSA_MENOS_CLAROES)
+	_menos_tremor = _caixa_de_marcar(linhas, Textos.PAUSA_MENOS_TREMOR)
 	_botao(linhas, Textos.PAUSA_REFAZER_TUTORIAL, refazer_tutorial)
 	_botao(linhas, Textos.PAUSA_MENU_INICIAL, voltar_ao_menu_inicial)
-	var dica := _rotulo(Textos.PAUSA_DICA, 28)
+	var dica := _rotulo(Textos.PAUSA_DICA, TemaDoJogo.LEGENDA)
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	linhas.add_child(dica)
 
@@ -92,9 +98,8 @@ func _montar() -> void:
 func _rotulo(texto: String, tamanho: int) -> Label:
 	var rotulo := Label.new()
 	rotulo.text = texto
+	rotulo.theme_type_variation = &"TintaDeTitulo" if tamanho >= TemaDoJogo.SUBTITULO else &"Tinta"
 	rotulo.add_theme_font_size_override("font_size", tamanho)
-	rotulo.add_theme_color_override("font_color", PainelDeCeramica.PRETO)
-	rotulo.add_theme_constant_override("outline_size", 0)   # o contorno do tema borra o preto
 	return rotulo
 
 
@@ -103,10 +108,22 @@ func _botao(onde: Container, texto: String, acao: Callable) -> Button:
 	botao.set_script(BOTAO_VIVO)
 	botao.text = texto
 	botao.custom_minimum_size = Vector2(560, 84)
-	botao.add_theme_font_size_override("font_size", 40)
+	botao.add_theme_font_size_override("font_size", TemaDoJogo.DESTAQUE)
 	botao.pressed.connect(acao)
 	onde.add_child(botao)
 	return botao
+
+
+## Uma opção de ligar e desligar (acessibilidade, G-031): guarda na hora.
+func _caixa_de_marcar(onde: Container, texto: String) -> CheckButton:
+	var caixa := CheckButton.new()
+	caixa.text = texto
+	caixa.theme_type_variation = &"BotaoPequeno"
+	caixa.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
+	caixa.toggled.connect(func(_ligado: bool) -> void:
+		Sons.definir_acessibilidade(_menos_claroes.button_pressed, _menos_tremor.button_pressed))
+	onde.add_child(caixa)
+	return caixa
 
 
 ## Uma linha com o nome e a barra de volume (0 a 1); mexer na barra muda e guarda o volume.
@@ -114,7 +131,7 @@ func _volume(onde: Container, texto: String, barramento: String) -> HSlider:
 	var linha := HBoxContainer.new()
 	linha.add_theme_constant_override("separation", 20)
 	onde.add_child(linha)
-	var rotulo := _rotulo(texto, 36)
+	var rotulo := _rotulo(texto, TemaDoJogo.TEXTO)
 	rotulo.custom_minimum_size = Vector2(160, 0)
 	linha.add_child(rotulo)
 	var barra := HSlider.new()

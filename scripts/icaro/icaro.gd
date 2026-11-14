@@ -49,7 +49,7 @@ var _deriva := 0.0            ## arrasto lateral do vento, que cresce e some aos
 
 
 func _ready() -> void:
-	EstiloToon.aplicar(_visual)
+	EstiloToon.personagem(_visual)
 	_aura.material_override = _aura.material_override.duplicate()
 
 

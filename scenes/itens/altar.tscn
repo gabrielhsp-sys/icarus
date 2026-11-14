@@ -1,12 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/itens/altar.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/models/creta/altar.glb" id="2_modelo"]
+[ext_resource type="PackedScene" path="res://assets/models/grecia/altar.glb" id="2_modelo"]
 
 [sub_resource type="BoxShape3D" id="forma"]
 size = Vector3(1.6, 2.0, 1.4)
 
 [sub_resource type="StandardMaterial3D" id="fogo"]
+resource_name = "brasa"
 shading_mode = 0
 albedo_color = Color(1, 0.72, 0.2, 1)
 

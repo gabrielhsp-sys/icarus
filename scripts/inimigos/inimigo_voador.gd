@@ -41,9 +41,9 @@ func _ready() -> void:
 	ataque = MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER)
 	if elite:
 		_visual.scale *= Ajustes.ESCALA_DA_ELITE
-		EstiloToon.aplicar(_visual, COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO * 2.5)
+		EstiloToon.aplicar(_visual, COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO_DOS_PERSONAGENS * 1.8)
 	else:
-		EstiloToon.aplicar(_visual)
+		EstiloToon.personagem(_visual)
 	for nome in ["Asa_Esq", "Asa_Dir"]:
 		var asa := _visual.find_child(nome, true, false) as Node3D
 		if asa != null:

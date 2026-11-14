@@ -505,8 +505,14 @@ func _rodar() -> void:
 	confere(not is_instance_valid(instavel), "a plataforma instável quebra depois de pisada")
 
 	partida.placar.registrar_altura(Ajustes.ALTURA_DO_CEU * 0.3)
-	await create_timer(Ajustes.TEMPO_DO_FADE_DO_FUNDO + 0.2).timeout
-	confere(jogo.get_node("Fundo/Cenario2").modulate.a > 0.99, "o fundo troca para o 2º cenário com fade")
+	await physics_frame
+	await physics_frame
+	# G-031: um fundo só, que muda com a altura da câmera (antes, um por fase, com fade na troca).
+	var ceu: ShaderMaterial = jogo.get_node("Fundo/Ceu").material
+	var camera_do_jogo: Node3D = jogo.get_node("Camera")
+	confere(absf(float(ceu.get_shader_parameter("subida")) - maxf(0.0, camera_do_jogo.position.y - Ajustes.CAMERA_ACIMA_DE_ICARO)) < 0.5,
+		"o céu do fundo acompanha a altura da câmera (%.0f m)" % camera_do_jogo.position.y)
+	confere(get_first_node_in_group("icaro") != null and jogo.get_node_or_null("CenarioDeFundo") != null, "o cenário de fundo em 3D existe e é só enfeite")
 
 	# Com o reinício desligado, Ícaro pode estar caindo há tempo e muito rápido: zera a
 	# velocidade para o primeiro quadro depois do teleporte não descer abaixo do céu.

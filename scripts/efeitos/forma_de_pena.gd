@@ -9,8 +9,8 @@ const CONTORNO := [
 	Vector2(-0.15, 0.46), Vector2(-0.1, 0.33), Vector2(-0.14, 0.26), Vector2(-0.07, 0.12),
 	Vector2(-0.02, 0.04),
 ]
-const COR_DA_PENA := Color(1.0, 0.96, 0.86)
-const COR_DA_HASTE := Color(0.78, 0.55, 0.25)
+const COR_DA_PENA := Paleta.CREME
+const COR_DA_HASTE := Paleta.BRONZE
 
 static var _malhas := {}
 

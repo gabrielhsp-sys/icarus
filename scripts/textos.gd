@@ -39,9 +39,9 @@ const SAIR := "Sair"
 const SAIR_DO_JOGO := "Sair do jogo?"
 const FICAR := "Ficar"
 const VOLTAR_AO_INICIO := "Voltar ao início"
-const RECORDE_NA_TELA_INICIAL := "Recorde: %d  ·  %d m"
-const SCORE_NO_HUD := "Score: %d"
-const RECORDE_NO_HUD := "Recorde: %d  ·  %d m"
+const RECORDE_NA_TELA_INICIAL := "Recorde: %d m"
+const ALTURA_NO_HUD := "%d m"
+const RECORDE_NO_HUD := "Recorde: %d m"
 const SEU_SCORE := "Seu score: %d"
 const RECORDE_NOS_CREDITOS := "Recorde: %d"
 const PODER_NO_HUD := "%s: %d s"
@@ -128,15 +128,18 @@ const VENTANIA := "Ventania!"
 static func item_da_loja(item: Dictionary) -> String:
 	match item["tipo"]:
 		"bencao":
-			return "%s (%s): %s  —  %d dracmas" % [DEUSES[item["deus"]], RARIDADES[Bencaos.RARIDADE[item["deus"]]],
-				EFEITOS_DAS_BENCAOS[item["deus"]], item["preco"]]
+			# Nome, raridade e preço na primeira linha; o efeito embaixo (G-031: antes era uma frase só).
+			return "%s (%s)  ·  %d dracmas\n%s" % [DEUSES[item["deus"]], RARIDADES[Bencaos.RARIDADE[item["deus"]]],
+				item["preco"], EFEITOS_DAS_BENCAOS[item["deus"]]]
 		"engenhoca":
-			return "%s  —  %d dracmas" % [LICAO_DA_ENGENHOCA[item["engenhoca"]], item["preco"]]
-	return "%d penas  —  %d dracmas" % [item["quantas"], item["preco"]]
+			return "%s  ·  %d dracmas" % [LICAO_DA_ENGENHOCA[item["engenhoca"]], item["preco"]]
+	return "%d penas  ·  %d dracmas" % [item["quantas"], item["preco"]]
 const PAUSA := "Pausa"
 const PAUSA_CONTINUAR := "Continuar"
 const PAUSA_MUSICA := "Música"
 const PAUSA_EFEITOS := "Efeitos"
+const PAUSA_MENOS_CLAROES := "Menos clarões"
+const PAUSA_MENOS_TREMOR := "Menos tremor de tela"
 const PAUSA_REFAZER_TUTORIAL := "Refazer o tutorial"
 const PAUSA_MENU_INICIAL := "Voltar ao menu inicial"
 const PAUSA_DICA := "Esc também continua"
@@ -239,6 +242,7 @@ const MENU_DE_TESTE_MOSTRAR_MEDIDAS := ["Mostrar altura e FPS", "Esconder altura
 const MENU_DE_TESTE_MEDIDAS := "%.0f m · %d FPS"
 const MENU_DE_TESTE_GALERIA := "Galeria de sons"
 const BENCAOS_NO_HUD := "Bênçãos: %s"
+const BENCAO_GANHA := "Bênção: %s"
 const TITULO_DO_ALTAR := "Os deuses oferecem uma bênção"
 const DICA_DO_ALTAR := "Clique numa carta ou aperte 1, 2 ou 3"
 

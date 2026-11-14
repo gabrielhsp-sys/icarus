@@ -3,8 +3,13 @@ extends SceneTree
 ## cena pelas mesmas funções do menu de teste (F1) e grava PNGs. Serve para comparar o visual
 ## antes e depois e para medir, no jogo de verdade, a linha do aviso de ataque (G-032).
 ##   godot --path . --resolution 1280x720 --script res://scripts/testes/captura_de_telas.gd -- <modo> <pasta>
-## Modos: linha (aviso do guarda na horizontal, diagonal e vertical, e a faixa do grifo; imprime
-## as pontas desenhadas contra as esperadas). Outros modos são acrescentados em _MODOS.
+## Modos:
+##   linha   aviso do guarda na horizontal, diagonal e vertical, a harpia e a faixa do grifo;
+##           imprime as pontas desenhadas contra as esperadas;
+##   fases   as 5 fases, embaixo, no meio e no topo de cada uma, com os inimigos sorteados;
+##   interface  tela inicial, começo com tutorial, HUD cheio, pausa, loja, altar, F1 e queda;
+##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
+##           quase brancos de cada um (para comparar o estouro de branco antes e depois).
 ## Usa arquivos próprios de recorde, tutorial, relíquias e opções (apagados no fim) e deixa o
 ## áudio mudo só nesta execução. Rode uma instância do Godot de cada vez.
 ##
@@ -50,6 +55,16 @@ func _rodar() -> void:
 	match modo:
 		"linha":
 			await _linha()
+		"fases":
+			await _fases()
+		"interface":
+			await _interface()
+		"medir":
+			_medir_a_pasta()
+		"troca":   # abre o jogo duas vezes seguidas: serve para ver erros do motor na troca de cena
+			for i in 2:
+				var jogo := await _abrir_o_jogo()
+				await _ir_para(jogo, 30.0 + 200.0 * i)
 		_:
 			print("[captura] modo desconhecido: %s" % modo)
 			_falhas += 1
@@ -69,7 +84,34 @@ func _foto(nome: String) -> void:
 	var imagem := root.get_texture().get_image()
 	var caminho := _pasta.path_join(nome + ".png")
 	imagem.save_png(caminho)
-	print("[captura] %s" % caminho)
+	print("[captura] %s | %s" % [caminho, _brilho(imagem)])
+
+
+## Brilho médio (0 a 1) e fração de pixels quase brancos (os três canais acima de 0,92), numa
+## amostra de 1 pixel a cada 8.
+func _brilho(imagem: Image) -> String:
+	var soma := 0.0
+	var brancos := 0
+	var total := 0
+	for y in range(0, imagem.get_height(), 8):
+		for x in range(0, imagem.get_width(), 8):
+			var cor := imagem.get_pixel(x, y)
+			soma += cor.get_luminance()
+			if cor.r > 0.92 and cor.g > 0.92 and cor.b > 0.92:
+				brancos += 1
+			total += 1
+	return "brilho médio %.2f, quase branco %.1f%%" % [soma / total, 100.0 * brancos / total]
+
+
+func _medir_a_pasta() -> void:
+	var nomes := Array(DirAccess.get_files_at(_pasta))
+	nomes.sort()
+	for nome: String in nomes:
+		if not nome.ends_with(".png") or nome.begins_with("_"):
+			continue
+		var imagem := Image.load_from_file(_pasta.path_join(nome))
+		if imagem != null:
+			print("[medir] %-44s %s" % [nome, _brilho(imagem)])
 
 
 func _esperar(condicao: Callable, limite := 8.0) -> bool:
@@ -82,13 +124,26 @@ func _esperar(condicao: Callable, limite := 8.0) -> bool:
 
 
 func _abrir_o_jogo() -> Node:
+	var anterior := current_scene.get_instance_id() if current_scene != null else 0
 	change_scene_to_file(telas.JOGO)
-	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "Jogo")
+	await _esperar(func() -> bool: return current_scene != null and current_scene.get_instance_id() != anterior and current_scene.name == "Jogo")
 	var jogo := current_scene
 	jogo.reiniciar_ao_cair = false
 	partida.invencivel = true
+	paused = false
 	await create_timer(0.6).timeout
 	return jogo
+
+
+## Fecha o que pausa o jogo no meio de uma captura: a escolha de bênção do altar e a loja.
+func _fechar_o_que_pausa(jogo: Node) -> void:
+	var escolha: Node = jogo.get_node_or_null("EscolhaDeBencao")
+	if escolha != null and escolha.esta_aberta():
+		escolha.escolher(0)
+	var loja: Node = get_first_node_in_group("loja_na_tela")
+	if loja != null and loja.aberta():
+		loja.fechar()
+	paused = false
 
 
 ## Arena limpa: sem os inimigos sorteados e só com a plataforma do começo.
@@ -188,3 +243,92 @@ func _linha() -> void:
 	else:
 		print("[linha] grifo: não avisou")
 		_falhas += 1
+
+
+# --- modo fases ----------------------------------------------------------------------------
+
+## Leva Ícaro e a câmera para perto de `altura` e o põe em pé na plataforma segura mais próxima.
+func _ir_para(jogo: Node, altura: float) -> void:
+	var icaro: Node3D = jogo.get_node("Icaro")
+	var camera: Node3D = jogo.get_node("Camera")
+	icaro.set_physics_process(false)
+	icaro.velocity = Vector3.ZERO
+	icaro.position = Vector3(0.0, altura, 0.0)
+	camera.position.y = altura + Ajustes.CAMERA_ACIMA_DE_ICARO
+	partida.registrar_altura(altura)
+	await create_timer(0.5).timeout
+	var melhor: Node3D = null
+	for plataforma in jogo.get_node("Plataformas").get_children():
+		if plataforma is Node3D and plataforma.has_method("segura") and plataforma.segura():
+			if melhor == null or absf(plataforma.global_position.y - altura) < absf(melhor.global_position.y - altura):
+				melhor = plataforma
+	if melhor != null:
+		icaro.position = melhor.global_position + Vector3(0.0, 0.05, 0.0)
+	icaro.set_physics_process(true)
+	for i in 13:
+		await create_timer(0.1).timeout
+		_fechar_o_que_pausa(jogo)
+	await create_timer(0.25).timeout
+
+
+func _fases() -> void:
+	var nomes := ["creta", "cidade", "subida", "nuvens", "ceu"]
+	var altura_da_fase: float = Ajustes.PEDACOS_POR_FASE * Pedacos.ALTURA
+	for fase in nomes.size():
+		partida.fase_inicial = fase
+		var jogo := await _abrir_o_jogo()
+		var base := fase * altura_da_fase
+		var paradas := [["1_baixo", base + 14.0], ["2_meio", base + altura_da_fase * 0.5], ["3_topo", base + altura_da_fase - 16.0]]
+		for parada: Array in paradas:
+			await _ir_para(jogo, parada[1])
+			await _foto("F%d_%s_%s" % [fase + 1, nomes[fase], parada[0]])
+
+
+# --- modo interface ------------------------------------------------------------------------
+
+func _interface() -> void:
+	change_scene_to_file(telas.TELA_INICIAL)
+	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "TelaInicial")
+	await create_timer(1.0).timeout
+	await _foto("I01_tela_inicial")
+	current_scene.perguntar_se_sai()
+	await create_timer(0.3).timeout
+	await _foto("I02_sair_do_jogo")
+	current_scene.ficar()
+	var jogo := await _abrir_o_jogo()
+	await create_timer(1.6).timeout
+	await _foto("I03_inicio_faixa_e_tutorial")
+	# HUD cheio: engenhocas, bênçãos, dracmas, poder e um aviso.
+	var menu: Node = jogo.get_node("MenuDeTeste")
+	partida.engenhocas.receber(Engenhocas.Tipo.GANCHO)
+	partida.engenhoca_recebida.emit(Engenhocas.Tipo.GANCHO, 0)
+	partida.engenhocas.receber(Engenhocas.Tipo.MOLA)
+	partida.engenhoca_recebida.emit(Engenhocas.Tipo.MOLA, 1)
+	for deus in [Bencaos.Deus.HERMES, Bencaos.Deus.ZEUS, Bencaos.Deus.EOLO]:
+		jogo.aplicar_bencao(deus)
+	partida.ganhar_dracmas(12)
+	partida.poderes.ativar(Poderes.Tipo.VELOCIDADE)
+	partida.arrancar_pena()
+	jogo.get_node("Hud").avisar("Novo recorde!")
+	await create_timer(1.4).timeout
+	await _foto("I04_hud_completo")
+	jogo.get_node("MenuDePausa").abrir()
+	await create_timer(0.4).timeout
+	await _foto("I05_pausa")
+	jogo.get_node("MenuDePausa").continuar()
+	menu.alternar()
+	menu.abrir_loja()
+	await create_timer(0.4).timeout
+	await _foto("I06_loja_de_hermes")
+	_fechar_o_que_pausa(jogo)
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = 7
+	jogo.get_node("EscolhaDeBencao").oferecer([Bencaos.Deus.SANDALIAS_DE_HERMES, Bencaos.Deus.ATENA, Bencaos.Deus.POSEIDON])
+	await create_timer(0.6).timeout
+	await _foto("I07_escolha_de_bencao")
+	_fechar_o_que_pausa(jogo)
+	menu.alternar()
+	await create_timer(0.4).timeout
+	await _foto("I08_menu_de_teste_f1")
+	menu.alternar()
+	paused = false

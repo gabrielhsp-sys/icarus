@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/engenhocas/escudo_de_bronze.gd" id="1_script"]
 
 [sub_resource type="StandardMaterial3D" id="bronze"]
+resource_name = "bronze"
 albedo_color = Color(0.82, 0.55, 0.22, 1)
 
 [sub_resource type="CylinderMesh" id="disco"]

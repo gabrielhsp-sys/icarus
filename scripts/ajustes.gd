@@ -276,30 +276,38 @@ const DURACAO_DA_CUTSCENE_FINAL := 6.0   ## G-019; tempo de jogo: com a câmera 
 # =======================================================================================
 
 # --- Acessibilidade ---------------------------------------------------------------------
+## Quem joga liga "menos clarões" e "menos tremor" no menu de pausa (guardado em user://opcoes.cfg);
+## estas duas forçam para todo mundo.
 const REDUZIR_TREMOR_DE_TELA := false    ## true = tremor bem mais fraco
 const REDUZIR_FLASHES := false           ## true = sem clarões fortes (dano, sol na cutscene)
 const FATOR_DO_TREMOR_REDUZIDO := 0.3    ## multiplica o tremor quando REDUZIR_TREMOR_DE_TELA
 const FATOR_DOS_FLASHES_REDUZIDOS := 0.3  ## multiplica os clarões quando REDUZIR_FLASHES
 
-# --- Identidade visual ------------------------------------------------------------------
-const TOON_E_CONTORNO := true            ## sombreamento em faixas + contorno escuro nos objetos 3D
+# --- Identidade visual (G-031: Grécia estilizada; as CORES ficam em scripts/paleta.gd) ---
+const TOON_E_CONTORNO := true            ## sombreamento em faixas + contorno de nanquim nos objetos 3D
 const FAIXAS_DE_SOMBRA := 3.0
-const SOMBRA_MINIMA := 0.42              ## brilho da faixa mais escura (0 = preto, 1 = sem sombra)
-const BORDA_DE_LUZ := 0.22               ## luz na borda dos objetos (rim), para separar do fundo
-const ESPESSURA_DO_CONTORNO := 0.035     ## metros
-const COR_DO_CONTORNO := Color(0.13, 0.05, 0.16)
-const PALETA_POR_CENARIO := true         ## fundo em degradê, luz, névoa, saturação e contraste mudam por cenário
-const LUZ_ESQUENTA_NA_SUBIDA := true     ## o sol fica mais quente e forte perto do céu
+const SOMBRA_MINIMA := 0.6               ## brilho da faixa mais escura (0 = preto, 1 = sem sombra); a cor dela é Paleta.SOMBRA_DO_TOON
+const BORDA_DE_LUZ := 0.16               ## luz na borda dos objetos (rim), para separar do fundo
+const ESPESSURA_DO_CONTORNO := 0.03      ## metros, no cenário (plataformas, colunas, itens)
+const ESPESSURA_DO_CONTORNO_DOS_PERSONAGENS := 0.05   ## metros, em Ícaro e nos inimigos
+const PALETA_POR_CENARIO := true         ## luz, luz ambiente, névoa e partículas mudam com a altura (Paleta)
+const LUZ_ESQUENTA_NA_SUBIDA := true     ## o sol fica mais forte perto do céu
 const ENERGIA_DA_LUZ_NO_CHAO := 1.0
-const ENERGIA_DA_LUZ_NO_CEU := 1.7
+const ENERGIA_DA_LUZ_NO_CEU := 1.15      ## até G-029 era 1,7: somado ao bloom, estourava o branco no Céu
+const ENERGIA_DA_LUZ_AMBIENTE := 0.55
+const BRANCO_DO_TONEMAP := 1.6           ## tonemap Filmic: o que passar disto vira branco; segura os claros
+const SATURACAO := 1.08
+const CONTRASTE := 1.04
+const SOMBRAS_DO_MUNDO := true           ## a luz do mundo projeta sombra simples (um mapa só, ortogonal): Ícaro e inimigos nas plataformas
+const OPACIDADE_DAS_SOMBRAS_DO_MUNDO := 0.55
 const BLOOM_PERTO_DO_CEU := true
-const BLOOM_COMECA_EM := 0.6             ## fração da subida (0 a 1) em que o brilho começa
-const BLOOM_NO_CEU := 1.2
+const BLOOM_COMECA_EM := 0.7             ## fração da subida (0 a 1) em que o brilho começa
+const BLOOM_NO_CEU := 0.35               ## até G-029 era 1,2
+const LIMIAR_DO_BLOOM := 1.0             ## só o que é mais claro que isto brilha
 const VINHETA := true
-const FORCA_DA_VINHETA := 0.35
+const FORCA_DA_VINHETA := 0.3
 const PARTICULAS_AMBIENTE := true        ## poeira, pó e nuvenzinhas ao fundo, sem colisão
-const PAISAGEM_DE_CRETA := true          ## céu de amanhecer e paisagem em camadas no fundo de Creta (sem o PNG)
-const PAISAGENS_DAS_FASES := true        ## G-028: Cidade, Subida, Nuvens e Céu com paisagem e céu próprios (sem o PNG)
+const CENARIO_DE_FUNDO := true           ## ilhas de ruína, templos, oliveiras e nuvens em 3D atrás do plano do jogo (só enfeite)
 const PARALLAX_DO_FUNDO := true          ## as camadas da paisagem descem em ritmos diferentes quando a câmera sobe
 ## Os 8 seguintes e ICONE_DE_EXPOSTO são da batalha do chefe (G-030); na subida não fazem nada.
 const RAIOS_DE_LUZ := true               ## faixas de luz na direção do Sol, no fundo de luz e sombra
@@ -311,20 +319,8 @@ const BRILHO_DA_LUZ_NA_EXPLOSAO := 2.5   ## a luz do fundo passa do branco (HDR)
 const BLOOM_NA_EXPLOSAO := true
 const BLOOM_DA_EXPLOSAO := 1.4           ## brilho (glow) somado no auge da explosão
 const TRAUMA_NA_EXPLOSAO := 0.3
-const QUANTIDADE_DE_PARTICULAS_AMBIENTE := 40
-
-## Paleta de cada cenário, na ordem: Terra (Creta), Cidade, Subida para o céu, Nuvens, Céu.
-## Fundo provisório em degradê (em cima / embaixo), luz, névoa, partículas e saturação.
-const FUNDO_EM_CIMA := [Color(0.35, 0.75, 1.0), Color(0.55, 0.6, 0.95), Color(0.3, 0.55, 1.0), Color(0.5, 0.72, 1.0), Color(0.22, 0.4, 0.95)]
-const FUNDO_EMBAIXO := [Color(1.0, 0.85, 0.55), Color(1.0, 0.7, 0.55), Color(0.75, 0.9, 1.0), Color(1.0, 1.0, 1.0), Color(1.0, 0.72, 0.28)]
-const COR_DA_LUZ := [Color(1.0, 0.96, 0.88), Color(1.0, 0.9, 0.8), Color(1.0, 0.92, 0.75), Color(1.0, 0.88, 0.65), Color(1.0, 0.75, 0.45)]
-const COR_DA_NEVOA := [Color(1.0, 0.85, 0.6), Color(0.85, 0.75, 0.9), Color(0.7, 0.85, 1.0), Color(1.0, 1.0, 1.0), Color(1.0, 0.85, 0.5)]
-const COR_DAS_PARTICULAS := [Color(0.85, 0.65, 0.35, 0.5), Color(0.9, 0.85, 0.8, 0.45), Color(1.0, 1.0, 1.0, 0.5), Color(1.0, 1.0, 1.0, 0.7), Color(1.0, 0.9, 0.5, 0.6)]
-const SATURACAO := [1.15, 1.1, 1.15, 1.05, 1.25]
-const CONTRASTE := [1.05, 1.1, 1.0, 0.95, 1.1]
-## Cor lisa de cada fundo quando PALETA_POR_CENARIO = false (o fundo do protótipo base).
-const CORES_SEM_PALETA := [Color(0.85, 0.65, 0.35), Color(0.6, 0.62, 0.7), Color(0.45, 0.7, 0.95), Color(0.8, 0.9, 1.0), Color(0.35, 0.55, 1.0)]
-const DENSIDADE_DA_NEVOA := 0.005
+const QUANTIDADE_DE_PARTICULAS_AMBIENTE := 26
+const DENSIDADE_DA_NEVOA := 0.006
 
 # --- Game feel: Ícaro -------------------------------------------------------------------
 const SQUASH_E_STRETCH := true

@@ -42,7 +42,7 @@ func _draw() -> void:
 		_:
 			var caixa := Rect2(Vector2(4, 8), size - Vector2(8, 12))
 			draw_rect(caixa, preto)
-			draw_rect(Rect2(caixa.position + Vector2(6, 6), caixa.size - Vector2(12, 16)), Color(1, 1, 1, 0.06))
+			draw_rect(Rect2(caixa.position + Vector2(6, 6), caixa.size - Vector2(12, 16)), Color(Paleta.CREME, 0.08))
 			var fonte := get_theme_default_font()
-			var tamanho := 40 if tecla.length() <= 1 else 30
+			var tamanho := TemaDoJogo.DESTAQUE if tecla.length() <= 1 else TemaDoJogo.LEGENDA
 			draw_string(fonte, Vector2(0, c.y + tamanho * 0.36), tecla, HORIZONTAL_ALIGNMENT_CENTER, size.x, tamanho, terracota)

@@ -6,9 +6,9 @@ extends Area3D
 ## subir do começo ao fim sem levar golpe; um golpe no caminho quebra o selo de vez nesta partida.
 
 const MODELOS := {
-	"cidade": preload("res://assets/models/subida/reliquia_compasso.glb"),
-	"subida": preload("res://assets/models/subida/reliquia_esquadro.glb"),
-	"nuvens": preload("res://assets/models/subida/reliquia_pena_de_bronze.glb"),
+	"cidade": preload("res://assets/models/grecia/reliquia_compasso.glb"),
+	"subida": preload("res://assets/models/grecia/reliquia_esquadro.glb"),
+	"nuvens": preload("res://assets/models/grecia/reliquia_pena_de_bronze.glb"),
 }
 const COR := Color(1.0, 0.82, 0.3)
 

@@ -13,6 +13,7 @@ var _trocando := false
 
 
 func _ready() -> void:
+	TemaDoJogo.aplicar()
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_preto.color = Color.BLACK
@@ -23,7 +24,7 @@ func _ready() -> void:
 	_texto.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_texto.add_theme_font_size_override("font_size", 72)
+	_texto.add_theme_font_size_override("font_size", TemaDoJogo.TITULO)
 	_texto.modulate.a = 0.0
 	_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_texto)

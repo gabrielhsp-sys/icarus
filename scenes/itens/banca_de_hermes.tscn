@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/itens/banca_de_hermes.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/models/subida/banca_de_hermes.glb" id="2_modelo"]
+[ext_resource type="PackedScene" path="res://assets/models/grecia/banca_de_hermes.glb" id="2_modelo"]
 
 [sub_resource type="BoxShape3D" id="forma"]
 size = Vector3(2.6, 2.0, 1.5)

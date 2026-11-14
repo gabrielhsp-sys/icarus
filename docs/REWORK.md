@@ -391,8 +391,11 @@ O visual é matéria de Computação Gráfica; a lista das técnicas usadas entr
 
 - **Grécia estilizada — DECIDIDO (Gabriel), G-031:** low-poly com paleta de mito grego (terracota,
   mármore, azul do Egeu, dourado). Substitui o "low poly cartoon" de G-021, que vira histórico;
-- céu que muda com a altura;
-- fundos em camadas com parallax;
+- céu que muda com a altura, em degradê contínuo: mar Egeu embaixo, azul no meio, dourado perto do
+  Sol (proposta G-043);
+- fundos em camadas com parallax (um shader só) e cenário 3D de enfeite atrás do jogo;
+- paleta numa fonte única, `scripts/paleta.gd`, para o mundo e a interface; contorno de nanquim nos
+  personagens, inclusive no Ícaro; interface de cerâmica com seis tamanhos de fonte;
 - shaders de distorção, coroa do Sol, raios de luz e névoa;
 - pós-processamento: bloom, vinheta, aberração cromática no dano;
 - clipes novos do Ícaro: dash, planar, bater asas, dano, derrota.
@@ -426,17 +429,26 @@ continuam na lista (proposta G-041).
 | teste de visibilidade por raio contra caixas alinhadas (ray–AABB, método dos slabs) | `scripts/logica/sombra.gd` | etapa 1 |
 | bloom em HDR na explosão do Sol (cores acima de 1 no glow do `Environment`) | `scripts/chefe/luz_e_sombra.gd`, `scripts/efeitos/ambiente_da_subida.gd` (só no chefe, G-030) | etapa 1 |
 | efeito de tela em shader (aviso dourado e clarão) | `assets/shaders/aviso_do_sol.gdshader` | etapa 1 |
-| paisagem procedural em camadas com parallax, ruído de valor e fBm, perspectiva atmosférica, céu que muda com a altura | `assets/shaders/paisagem_de_creta.gdshader` | etapa 1 |
+| paisagem procedural em camadas com parallax, ruído de valor e fBm, perspectiva atmosférica, céu que muda com a altura | `assets/shaders/ceu_por_altura.gdshader` (desde G-031, um shader só) | etapa 1 |
 | billboard no shader de vértice (o sol sobre Ícaro) | `assets/shaders/icone_do_sol.gdshader` | etapa 1 |
 | malha gerada por código: triangulação de polígono (a pena) | `scripts/efeitos/forma_de_pena.gd` | etapa 1 |
 | interface desenhada por código (meandro grego, figuras negras) | `scripts/interface/painel_de_ceramica.gd`, `scripts/interface/tecla_de_ceramica.gd` | etapa 1 |
-| silhuetas procedurais repetidas com `fract` e sorteio por bloco (casas, templos, arcos de aqueduto) | `assets/shaders/paisagem_da_cidade.gdshader` | etapa 2 (G-028) |
-| ruído "ridged" (1 − \|ruído\|) para bordas de rocha afiadas, em camadas de parallax | `assets/shaders/paisagem_da_subida.gdshader` | etapa 2 (G-028) |
-| nuvens volumétricas falsas: fBm 2D com distorção de domínio e borda iluminada pela diferença na direção da luz | `assets/shaders/paisagem_das_nuvens.gdshader` | etapa 2 (G-028) |
-| distorção de calor (deslocamento de UV por ondas) e raios radiais por faixas angulares | `assets/shaders/paisagem_do_ceu.gdshader` | etapa 2 (G-028) |
-| céu que vai do amanhecer (Creta) ao meio-dia ofuscante (Céu), um shader por fase com a subida da fase como parâmetro | `scripts/fundo/fundo.gd` | etapa 2 (G-028) |
+| silhuetas procedurais repetidas com `fract` e sorteio por bloco (casas, templos, arcos de aqueduto) | `assets/shaders/ceu_por_altura.gdshader` (desde G-031, um shader só) | etapa 2 (G-028) |
+| ruído "ridged" (1 − \|ruído\|) para bordas de rocha afiadas, em camadas de parallax | `assets/shaders/ceu_por_altura.gdshader` (desde G-031, um shader só) | etapa 2 (G-028) |
+| nuvens volumétricas falsas: fBm 2D com distorção de domínio e borda iluminada pela diferença na direção da luz | `assets/shaders/ceu_por_altura.gdshader` (desde G-031, um shader só) | etapa 2 (G-028) |
+| distorção de calor (deslocamento de UV por ondas) e raios radiais por faixas angulares | `assets/shaders/ceu_por_altura.gdshader` (desde G-031, um shader só) | etapa 2 (G-028) |
+| céu que vai do amanhecer (Creta) ao meio-dia ofuscante (Céu), desde G-031 um shader só, com a altura como parâmetro e cinco paradas de cor | `scripts/fundo/fundo.gd` | etapa 2 (G-028) |
 | contorno por casca invertida com cor e espessura por objeto (borda dourada da elite) | `scripts/efeitos/estilo_toon.gd` | etapa 2 (G-028) |
 | partículas orientadas (riscos de vento) como aviso visual de rajada e corrente | `scenes/obstaculos/` | etapa 2 (G-028) |
+| transformação por base montada à mão (colunas = direção × comprimento e perpendicular × largura), no lugar de rotação seguida de escala | `scripts/logica/linha_de_aviso.gd` | reta final (G-032) |
+| desenho por distância (SDF) em shader: traços que correm, faixa com setas, anel do alvo, medalhão dos itens | `assets/shaders/aviso_de_ataque.gdshader`, `assets/shaders/medalhao.gdshader` | reta final (G-031, G-032) |
+| céu em degradê contínuo por altura com paradas de cor; camadas presas ao mundo com parallax; ruído 2D e fBm para nuvens | `assets/shaders/ceu_por_altura.gdshader` | reta final (G-031) |
+| tonemap Filmic com ponto de branco, bloom com limiar, luz ambiente colorida, névoa por altura | `scripts/efeitos/ambiente_da_subida.gd` | reta final (G-031) |
+| sombra do toon colorida (multiplica por um tom em vez de escurecer para o cinza) | `assets/shaders/toon.gdshader` | reta final (G-031) |
+| sombra em tempo real da luz do mundo (um shadow map ortogonal) | `scripts/efeitos/ambiente_da_subida.gd` | reta final (G-031) |
+| material por nome: a cor do modelo vem de uma paleta única, não do arquivo | `scripts/efeitos/estilo_toon.gd`, `scripts/paleta.gd` | reta final (G-031) |
+| perspectiva atmosférica em 3D (cor do cenário de fundo misturada com a névoa pela distância) | `scripts/jogo/cenario_de_fundo.gd` | reta final (G-031) |
+| acessório preso a um osso do esqueleto (`BoneAttachment3D`): o elmo do guarda | `scripts/inimigos/guarda.gd` | reta final (G-031) |
 
 ## Áudio
 

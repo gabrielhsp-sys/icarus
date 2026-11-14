@@ -6,8 +6,8 @@ extends Control
 const TAMANHO := 64.0                 ## comprimento de cada pena, em pixels
 const ESPACO := 46.0
 const INCLINACAO := -0.45             ## radianos
-const COR_DO_CONTORNO := Color(0.13, 0.05, 0.16)
-const COR_DA_FALTA := Color(0.13, 0.05, 0.16, 0.35)
+const COR_DO_CONTORNO := Paleta.FIGURA_NEGRA
+const COR_DA_FALTA := Color(Paleta.FIGURA_NEGRA, 0.4)
 
 var _escala: Array[float] = []
 var _caindo: Array[Dictionary] = []   ## {"x", "y", "giro", "vy", "alfa"}

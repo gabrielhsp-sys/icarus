@@ -105,7 +105,7 @@ func _montar() -> void:
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_raiz)
 	var sombra := ColorRect.new()
-	sombra.color = Color(0.05, 0.02, 0.01, 0.55)
+	sombra.color = Color(Paleta.FIGURA_NEGRA, 0.72)
 	sombra.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raiz.add_child(sombra)
 	var centro := CenterContainer.new()
@@ -116,9 +116,9 @@ func _montar() -> void:
 	var linhas := VBoxContainer.new()
 	linhas.add_theme_constant_override("separation", 16)
 	painel.add_child(linhas)
-	var titulo := _rotulo(Textos.LOJA_TITULO, 56)
+	var titulo := _rotulo(Textos.LOJA_TITULO, TemaDoJogo.SUBTITULO)
 	linhas.add_child(titulo)
-	_dracmas = _rotulo("", 34)
+	_dracmas = _rotulo("", TemaDoJogo.TEXTO)
 	linhas.add_child(_dracmas)
 	_itens = VBoxContainer.new()
 	_itens.add_theme_constant_override("separation", 10)
@@ -132,9 +132,8 @@ func _rotulo(texto: String, tamanho: int) -> Label:
 	var rotulo := Label.new()
 	rotulo.text = texto
 	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rotulo.theme_type_variation = &"TintaDeTitulo" if tamanho >= TemaDoJogo.SUBTITULO else &"Tinta"
 	rotulo.add_theme_font_size_override("font_size", tamanho)
-	rotulo.add_theme_color_override("font_color", PainelDeCeramica.PRETO)
-	rotulo.add_theme_constant_override("outline_size", 0)
 	return rotulo
 
 
@@ -142,7 +141,9 @@ func _botao(onde: Container, texto: String, acao: Callable) -> Button:
 	var botao := Button.new()
 	botao.set_script(BOTAO_VIVO)
 	botao.text = texto
-	botao.add_theme_font_size_override("font_size", 30)
+	botao.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
+	botao.add_theme_font_override("font", TemaDoJogo.FONTE_DE_TEXTO)   # frases: a fonte de texto lê melhor que as capitais
+	botao.custom_minimum_size = Vector2(760, 0)
 	botao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	botao.pressed.connect(func() -> void: acao.call())
 	onde.add_child(botao)

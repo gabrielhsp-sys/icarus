@@ -19,7 +19,7 @@ func _ready() -> void:
 	add_to_group(GRUPO)
 	_sentido = 1.0 if randf() < 0.5 else -1.0
 	_tempo = randf() * TAU
-	EstiloToon.aplicar(_visual)
+	EstiloToon.personagem(_visual)
 
 
 func _physics_process(delta: float) -> void:

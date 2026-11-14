@@ -9,7 +9,7 @@ signal trauma_somado(quantidade: float)  ## a câmera escuta e treme
 signal fov_extra_somado(graus: float)    ## a câmera escuta e abre o campo de visão
 signal flash_de_dano_pedido              ## a vinheta escuta e pisca vermelho
 
-const FONTE := preload("res://assets/fonts/LilitaOne-Regular.ttf")
+const FONTE := TemaDoJogo.FONTE_DE_TEXTO
 
 var _malha_do_estouro: QuadMesh
 var _malha_do_estilhaco: BoxMesh
@@ -25,11 +25,12 @@ func _ready() -> void:
 	_malha_do_estilhaco.material = _material_de_particula(false)
 
 
-## Tremor de tela por "trauma" (0 a 1). Com REDUZIR_TREMOR_DE_TELA, bem mais fraco.
+## Tremor de tela por "trauma" (0 a 1). Com "menos tremor" (menu de pausa) ou
+## REDUZIR_TREMOR_DE_TELA, bem mais fraco.
 func tremer(trauma: float) -> void:
 	if not Ajustes.TREMOR_DE_TELA:
 		return
-	if Ajustes.REDUZIR_TREMOR_DE_TELA:
+	if Ajustes.REDUZIR_TREMOR_DE_TELA or Sons.opcoes.menos_tremor:
 		trauma *= Ajustes.FATOR_DO_TREMOR_REDUZIDO
 	trauma_somado.emit(trauma)
 
@@ -53,9 +54,9 @@ func hit_stop() -> void:
 	Engine.time_scale = 1.0
 
 
-## Intensidade de um clarão, já reduzida se REDUZIR_FLASHES estiver ligado.
+## Intensidade de um clarão, já reduzida com "menos clarões" (menu de pausa) ou REDUZIR_FLASHES.
 func forca_do_flash(forca: float) -> float:
-	return forca * Ajustes.FATOR_DOS_FLASHES_REDUZIDOS if Ajustes.REDUZIR_FLASHES else forca
+	return forca * Ajustes.FATOR_DOS_FLASHES_REDUZIDOS if Ajustes.REDUZIR_FLASHES or Sons.opcoes.menos_claroes else forca
 
 
 ## Estouro de partículas coloridas (inimigo atingido, item coletado, marca superada).
@@ -262,10 +263,10 @@ func numero_flutuante(posicao: Vector3, texto: String, cor: Color) -> void:
 	var rotulo := Label3D.new()
 	rotulo.text = texto
 	rotulo.font = FONTE
-	rotulo.font_size = 96
+	rotulo.font_size = TemaDoJogo.TITULO
 	rotulo.pixel_size = 0.006
 	rotulo.modulate = cor
-	rotulo.outline_modulate = Ajustes.COR_DO_CONTORNO
+	rotulo.outline_modulate = Paleta.CONTORNO
 	rotulo.outline_size = 18
 	rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	rotulo.no_depth_test = true

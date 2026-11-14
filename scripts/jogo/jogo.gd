@@ -5,8 +5,8 @@ extends Node3D
 ## marcas de altura, faixa de cenário, aviso de recorde e frase perto do sol.
 
 const CENA_DA_MARCA := preload("res://scenes/efeitos/marca_de_altura.tscn")
-const COR_DA_MARCA_DO_RECORDE := Color(1.0, 0.85, 0.2, 0.8)
-const COR_DA_MARCA_ANTERIOR := Color(0.75, 0.9, 1.0, 0.7)
+const COR_DA_MARCA_DO_RECORDE := Color(Paleta.DOURADO, 0.8)
+const COR_DA_MARCA_ANTERIOR := Color(Paleta.EGEU_CLARO, 0.7)
 
 ## Com false, cair não reinicia a partida. Serve ao teste de fumaça, que confere as
 ## mecânicas sem depender de Ícaro acertar as plataformas sorteadas.
@@ -17,6 +17,7 @@ var _marcas: Marcas
 var _nos_das_marcas := {}
 var _recorde_de_score: Marcas
 var _perto_do_sol_avisado := false
+var _cenario_de_fundo := CenarioDeFundo.new()
 
 @onready var _icaro: Icaro = $Icaro
 @onready var _camera: Camera3D = $Camera
@@ -30,6 +31,8 @@ var _perto_do_sol_avisado := false
 func _ready() -> void:
 	Partida.nova_partida()
 	Sons.tocar_musica()
+	_cenario_de_fundo.name = "CenarioDeFundo"
+	add_child(_cenario_de_fundo)
 	if Partida.fase_inicial > 0:
 		# Menu de teste: começa na entrada da fase pedida.
 		var base := Partida.fase_inicial * Ajustes.PEDACOS_POR_FASE * Pedacos.ALTURA
@@ -67,9 +70,9 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	var borda_de_baixo: float = _camera.borda_de_baixo()
 	_plataformas.atualizar(_camera.position.y, borda_de_baixo)
+	_cenario_de_fundo.atualizar(_camera.position.y, borda_de_baixo)
 	var altura := Partida.placar.altura_maxima()
 	var cenario := Cenarios.indice(altura, Ajustes.ALTURA_DO_CEU)
-	_fundo.mostrar(cenario)
 	_fundo.acompanhar(_camera.position.y - Ajustes.CAMERA_ACIMA_DE_ICARO)
 	_ambiente.atualizar(altura)
 	if cenario != _cenario:
@@ -113,7 +116,7 @@ func aplicar_bencao(deus: Bencaos.Deus) -> void:
 	elif deus == Bencaos.Deus.MARE_DE_POSEIDON:
 		Partida.fio.ganhar(Ajustes.CARRETEIS_DA_MARE)
 	Partida.bencao_escolhida.emit(deus)
-	_hud.avisar(Textos.DEUSES[deus])
+	_hud.avisar(Textos.BENCAO_GANHA % Textos.DEUSES[deus])
 
 
 ## Queda para fora da tela: com carretel, o fio de Ariadne puxa Ícaro de volta para a última

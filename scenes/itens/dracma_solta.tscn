@@ -6,6 +6,7 @@
 radius = 0.6
 
 [sub_resource type="StandardMaterial3D" id="ouro"]
+resource_name = "dourado"
 shading_mode = 0
 albedo_color = Color(1, 0.8, 0.25, 1)
 

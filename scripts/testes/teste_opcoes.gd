@@ -38,3 +38,21 @@ func teste_volume_lido_fora_de_0_a_1_fica_no_limite() -> void:
 	quase_igual(lidas.musica, 1.0, "música acima de 1")
 	quase_igual(lidas.efeitos, 0.0, "efeitos abaixo de 0")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))
+
+
+func teste_sem_arquivo_clarao_e_tremor_ficam_inteiros() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))
+	var opcoes := Opcoes.ler(ARQUIVO)
+	verdadeiro(not opcoes.menos_claroes and not opcoes.menos_tremor, "nada reduzido")
+
+
+func teste_menos_claroes_e_menos_tremor_ficam_guardados() -> void:
+	# Acessibilidade (G-031): quem liga no menu de pausa não precisa ligar de novo na próxima partida.
+	var opcoes := Opcoes.new()
+	opcoes.menos_claroes = true
+	igual(opcoes.salvar(ARQUIVO), OK, "salvou")
+	var lidas := Opcoes.ler(ARQUIVO)
+	verdadeiro(lidas.menos_claroes, "menos clarões lido")
+	verdadeiro(not lidas.menos_tremor, "menos tremor continua desligado")
+	quase_igual(lidas.musica, 1.0, "os volumes não mudam")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))

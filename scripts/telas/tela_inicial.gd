@@ -31,10 +31,11 @@ func _ready() -> void:
 	$Centro/Linhas.add_child(linha)
 	var rotulo := Label.new()
 	rotulo.text = Textos.RELIQUIAS_NA_TELA_INICIAL % Partida.reliquias.quantas()
-	rotulo.add_theme_font_size_override("font_size", 34)
-	rotulo.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4))
+	rotulo.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
+	rotulo.add_theme_color_override("font_color", Paleta.DOURADO_CLARO)
 	linha.add_child(rotulo)
 	linha.add_child(ReliquiasNoHud.new())
+	linha.visible = Partida.reliquias.quantas() > 0   # antes de achar a primeira, o jogador nem sabe o que é
 	_sair.pressed.connect(perguntar_se_sai)
 	_montar_pergunta()
 	_montar_versao()
@@ -42,8 +43,8 @@ func _ready() -> void:
 	_frase.visible = _frase.text != ""
 	var recorde := Partida.recorde
 	_recorde.visible = Ajustes.RECORDE and recorde.melhor_score > 0
-	_recorde.text = Textos.RECORDE_NA_TELA_INICIAL % [recorde.melhor_score, roundi(recorde.melhor_altura)]
-	EstiloToon.aplicar(_modelo)
+	_recorde.text = Textos.RECORDE_NA_TELA_INICIAL % roundi(recorde.melhor_altura)
+	EstiloToon.personagem(_modelo)
 	if Ajustes.TELA_INICIAL_ANIMADA:
 		_modelo.tocar(AnimacaoDoIcaro.SUBINDO)
 	Sons.tocar_musica()
@@ -82,7 +83,7 @@ func _montar_versao() -> void:
 	var versao := Label.new()
 	versao.name = "Versao"
 	versao.text = Textos.VERSAO
-	versao.add_theme_font_size_override("font_size", 28)
+	versao.add_theme_font_size_override("font_size", TemaDoJogo.LEGENDA)
 	versao.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	versao.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
 	versao.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -97,7 +98,7 @@ func _montar_pergunta() -> void:
 	_pergunta.visible = false
 	add_child(_pergunta)
 	var sombra := ColorRect.new()
-	sombra.color = Color(0.05, 0.02, 0.01, 0.55)
+	sombra.color = Color(Paleta.FIGURA_NEGRA, 0.72)
 	sombra.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pergunta.add_child(sombra)
 	var centro := CenterContainer.new()
@@ -111,9 +112,7 @@ func _montar_pergunta() -> void:
 	var titulo := Label.new()
 	titulo.text = Textos.SAIR_DO_JOGO
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 56)
-	titulo.add_theme_color_override("font_color", PainelDeCeramica.PRETO)
-	titulo.add_theme_constant_override("outline_size", 0)
+	titulo.theme_type_variation = &"TintaDeTitulo"
 	linhas.add_child(titulo)
 	var botoes := HBoxContainer.new()
 	botoes.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -128,7 +127,7 @@ func _botao(onde: Container, texto: String, acao: Callable) -> Button:
 	botao.set_script(BOTAO_VIVO)
 	botao.text = texto
 	botao.custom_minimum_size = Vector2(260, 84)
-	botao.add_theme_font_size_override("font_size", 40)
+	botao.add_theme_font_size_override("font_size", TemaDoJogo.DESTAQUE)
 	botao.pressed.connect(acao)
 	onde.add_child(botao)
 	return botao
@@ -138,9 +137,6 @@ func _process(delta: float) -> void:
 	if not Ajustes.TELA_INICIAL_ANIMADA:
 		return
 	_tempo += delta
-	_titulo.pivot_offset = _titulo.size / 2.0
-	_titulo.rotation = sin(_tempo * 1.3) * 0.04
-	_titulo.scale = Vector2.ONE * (1.0 + sin(_tempo * 2.6) * 0.03)
 	_modelo.position.y = sin(_tempo * 2.0) * 0.25
 	_modelo.rotation.y = sin(_tempo * 0.8) * 0.6
 	_modelo.rotation.z = sin(_tempo * 2.0 + 0.6) * 0.08

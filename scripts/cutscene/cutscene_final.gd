@@ -16,7 +16,7 @@ extends Node3D
 
 
 func _ready() -> void:
-	EstiloToon.aplicar(_modelo)
+	EstiloToon.personagem(_modelo)
 	_modelo.tocar(AnimacaoDoIcaro.CAINDO)
 	Engine.time_scale = Ajustes.CAMERA_LENTA_NA_CUTSCENE
 	Sons.tocar("asas")
