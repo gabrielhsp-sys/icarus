@@ -23,6 +23,8 @@ const RARIDADE := {
 	Deus.PENA_DE_ATENA: Raridade.EPICA,
 }
 
+## Sorte (Oficina de Dédalo): multiplica o peso das raras e das épicas no sorteio; 1 = sem sorte a mais.
+var sorte := 1.0
 var _escolhidas: Array = []
 
 
@@ -34,21 +36,26 @@ func sortear_oferta(sorteio: RandomNumberGenerator, quantas: int) -> Array:
 			livres.append(deus)
 	var oferta := []
 	while oferta.size() < quantas and not livres.is_empty():
-		oferta.append(livres.pop_at(_sortear_com_peso(sorteio, livres)))
+		oferta.append(livres.pop_at(_sortear_com_peso(sorteio, livres, sorte)))
 	return oferta
 
 
 ## Índice de uma bênção da lista, com o peso da raridade.
-static func _sortear_com_peso(sorteio: RandomNumberGenerator, lista: Array) -> int:
+static func _sortear_com_peso(sorteio: RandomNumberGenerator, lista: Array, sorte_ := 1.0) -> int:
 	var total := 0.0
 	for deus in lista:
-		total += Ajustes.PESO_DA_RARIDADE[RARIDADE[deus]]
+		total += _peso(deus, sorte_)
 	var x := sorteio.randf() * total
 	for i in lista.size():
-		x -= Ajustes.PESO_DA_RARIDADE[RARIDADE[lista[i]]]
+		x -= _peso(lista[i], sorte_)
 		if x <= 0.0:
 			return i
 	return lista.size() - 1
+
+
+static func _peso(deus: Deus, sorte_: float) -> float:
+	var peso: float = Ajustes.PESO_DA_RARIDADE[RARIDADE[deus]]
+	return peso if RARIDADE[deus] == Raridade.COMUM else peso * sorte_
 
 
 func escolher(deus: Deus) -> void:
