@@ -20,7 +20,23 @@ var _ficar: Button
 
 func _ready() -> void:
 	_jogar.text = Textos.JOGAR
-	_jogar.pressed.connect(func() -> void: Telas.trocar_para(Telas.JOGO))
+	_jogar.pressed.connect(jogar)
+	# Fora da partida (docs/REWORK.md): a Oficina de Dédalo e as Conquistas, entre Jogar e Sair.
+	var fora := HBoxContainer.new()
+	fora.name = "Fora"
+	fora.alignment = BoxContainer.ALIGNMENT_CENTER
+	fora.add_theme_constant_override("separation", 16)
+	$Centro/Linhas.add_child(fora)
+	$Centro/Linhas.move_child(fora, _sair.get_index())
+	for par: Array in [[Textos.TELA_INICIAL_OFICINA, Telas.OFICINA], [Textos.TELA_INICIAL_CONQUISTAS, Telas.CONQUISTAS]]:
+		var botao := Button.new()
+		botao.set_script(BOTAO_VIVO)
+		botao.name = "Oficina" if par[1] == Telas.OFICINA else "Conquistas"
+		botao.text = par[0]
+		botao.custom_minimum_size = Vector2(250, 72)
+		botao.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
+		botao.pressed.connect(Telas.trocar_para.bind(par[1]))
+		fora.add_child(botao)
 	_jogar.grab_focus()
 	_sair.text = Textos.SAIR
 	# G-028: as relíquias de Dédalo guardadas, embaixo do recorde.
@@ -46,7 +62,10 @@ func _ready() -> void:
 	_recorde.text = Textos.RECORDE_NA_TELA_INICIAL % roundi(recorde.melhor_altura)
 	EstiloToon.personagem(_modelo)
 	if Ajustes.TELA_INICIAL_ANIMADA:
-		_modelo.tocar(AnimacaoDoIcaro.SUBINDO)
+		# Parado, de braços baixos: nos clipes de voo (Subindo, Caindo, Planar) os braços são as asas
+		# e ficam na horizontal (−46° a −72°; −64° é o repouso), o que na tela inicial lia como
+		# pose de T (achado da auditoria de interface).
+		_modelo.tocar(AnimacaoDoIcaro.PARADO)
 	Sons.tocar_musica()
 
 
@@ -58,6 +77,11 @@ func _unhandled_input(evento: InputEvent) -> void:
 		ficar()
 	else:
 		perguntar_se_sai()
+
+
+## "Jogar": na primeira vez (e depois de refazer o tutorial), a abertura; depois, direto ao jogo.
+func jogar() -> void:
+	Telas.trocar_para(Telas.ABERTURA if Partida.tutorial.precisa_ensinar("abertura") else Telas.JOGO)
 
 
 func pergunta_aberta() -> bool:

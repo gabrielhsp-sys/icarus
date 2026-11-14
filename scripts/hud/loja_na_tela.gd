@@ -53,6 +53,7 @@ func comprar(indice: int) -> LojaDeHermes.Resultado:
 		return resultado
 	var item: Dictionary = loja.oferta[indice]
 	Partida.gastar_dracmas(item["preco"])
+	Partida.comprou_na_loja()
 	Sons.tocar("compra")
 	match item["tipo"]:
 		"bencao":

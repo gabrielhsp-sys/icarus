@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/chefe/batalha_do_sol.gd" id="1_batalha"]
+[ext_resource type="Script" path="res://scripts/jogo/camera_da_subida.gd" id="2_camera"]
+[ext_resource type="PackedScene" path="res://scenes/fundo/fundo.tscn" id="4_fundo"]
+[ext_resource type="PackedScene" path="res://scenes/icaro/icaro.tscn" id="5_icaro"]
+[ext_resource type="PackedScene" path="res://scenes/hud/hud.tscn" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/efeitos/ambiente_da_subida.gd" id="7_ambiente"]
+[ext_resource type="PackedScene" path="res://scenes/efeitos/vinheta.tscn" id="8_vinheta"]
+[ext_resource type="PackedScene" path="res://scenes/chefe/luz_e_sombra.tscn" id="9_luz"]
+[ext_resource type="Script" path="res://scripts/chefe/sol.gd" id="10_sol"]
+[ext_resource type="Script" path="res://scripts/chefe/ataques_do_sol.gd" id="11_ataques"]
+[ext_resource type="Script" path="res://scripts/chefe/fogo_que_sobe.gd" id="12_fogo"]
+[ext_resource type="Script" path="res://scripts/hud/menu_de_teste.gd" id="13_menu"]
+[ext_resource type="Script" path="res://scripts/hud/menu_de_pausa.gd" id="20_pausa"]
+
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 3
+background_canvas_max_layer = -1
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.95, 0.9, 1)
+ambient_light_energy = 0.3
+glow_enabled = true
+glow_intensity = 0.0
+glow_bloom = 0.15
+glow_hdr_threshold = 0.9
+fog_enabled = true
+fog_light_color = Color(1, 0.85, 0.6, 1)
+fog_density = 0.005
+fog_sky_affect = 0.0
+adjustment_enabled = true
+
+[node name="BatalhaDoSol" type="Node3D"]
+script = ExtResource("1_batalha")
+
+[node name="Ambiente" type="WorldEnvironment" parent="." node_paths=PackedStringArray("sol")]
+environment = SubResource("ambiente")
+script = ExtResource("7_ambiente")
+sol = NodePath("../Luz")
+
+[node name="Luz" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 10, 0)
+light_cull_mask = 4294966271
+
+[node name="Fundo" parent="." instance=ExtResource("4_fundo")]
+
+[node name="Plataformas" type="Node3D" parent="."]
+
+[node name="Sol" type="Area3D" parent="."]
+script = ExtResource("10_sol")
+
+[node name="Ataques" type="Node3D" parent="."]
+script = ExtResource("11_ataques")
+
+[node name="Fogo" type="MeshInstance3D" parent="."]
+script = ExtResource("12_fogo")
+
+[node name="Icaro" parent="." instance=ExtResource("5_icaro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("alvo")]
+current = true
+script = ExtResource("2_camera")
+alvo = NodePath("../Icaro")
+
+[node name="LuzESombra" parent="." node_paths=PackedStringArray("icaro", "camera", "ambiente") instance=ExtResource("9_luz")]
+icaro = NodePath("../Icaro")
+camera = NodePath("../Camera")
+ambiente = NodePath("../Ambiente")
+
+[node name="Vinheta" parent="." instance=ExtResource("8_vinheta")]
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]
+
+[node name="BarraDoSol" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Centro" type="MarginContainer" parent="BarraDoSol"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 520
+theme_override_constants/margin_right = 520
+theme_override_constants/margin_bottom = 28
+
+[node name="Linhas" type="VBoxContainer" parent="BarraDoSol/Centro"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Nome" type="Label" parent="BarraDoSol/Centro/Linhas"]
+layout_mode = 2
+theme_type_variation = &"Titulo"
+theme_override_font_sizes/font_size = 42
+text = "O Sol"
+horizontal_alignment = 1
+
+[node name="Vida" type="ProgressBar" parent="BarraDoSol/Centro/Linhas"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_filter = 2
+max_value = 40.0
+value = 40.0
+show_percentage = false
+
+[node name="MenuDeTeste" type="CanvasLayer" parent="." node_paths=PackedStringArray("jogo")]
+script = ExtResource("13_menu")
+jogo = NodePath("..")
+
+[node name="MenuDePausa" type="CanvasLayer" parent="."]
+script = ExtResource("20_pausa")

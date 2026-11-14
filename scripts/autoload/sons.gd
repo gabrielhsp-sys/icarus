@@ -24,7 +24,11 @@ const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano
 	"fenix_aviso", "fenix_ataque", "fenix_derrubado", "fenix_cinzas", "fenix_renasce", "dracmas",
 	# G-028: relíquias, loja, eventos e engenhocas novas
 	"reliquia", "desafio_vencido", "desafio_perdido", "loja", "compra", "ventania_aviso", "ventania",
-	"raio_aviso", "trovao", "mola", "boneco_de_cera"]
+	"raio_aviso", "trovao", "mola", "boneco_de_cera",
+	# bloco 5 (G-051): chefe Sol e conquistas; o 1º candidato reaproveita um som que já está no
+	# repositório, até Gabriel escolher outro na galeria
+	"sol_ferido", "sol_vencido", "supernova", "chefe_fogo", "chefe_lanca_aviso", "chefe_lanca",
+	"chefe_chuva_aviso", "chefe_chuva", "chefe_feixe_aviso", "chefe_feixe", "chefe_orbe", "conquista"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 const BARRAMENTO_DA_MUSICA := "Musica"

@@ -11,6 +11,8 @@ const LICOES_DO_COMECO := ["andar", "pular", "atirar", "pausar"]
 const MARGEM_DO_RODAPE := 44.0   ## do painel até a borda de baixo da tela
 
 var licao_atual := ""
+## A batalha do chefe sobe o painel para não cobrir a barra de vida do Sol.
+var margem_do_rodape := MARGEM_DO_RODAPE
 var _fila: Array[String] = []
 var _painel: PainelDeCeramica
 var _tempo := 0.0
@@ -136,7 +138,7 @@ func _mostrar(licao: String) -> void:
 	_painel.reset_size()
 	# No rodapé, ao centro (G-031): o meio e o alto da tela ficam livres para as plataformas para
 	# onde Ícaro pula. Até G-029 ficava no alto, por cima do caminho.
-	var destino := Vector2((size.x - _painel.size.x) / 2.0, size.y - _painel.size.y - MARGEM_DO_RODAPE)
+	var destino := Vector2((size.x - _painel.size.x) / 2.0, size.y - _painel.size.y - margem_do_rodape)
 	_painel.position = destino + Vector2(0.0, 30.0)
 	_painel.modulate.a = 0.0
 	var entrada := _painel.create_tween().set_parallel()

@@ -42,6 +42,9 @@ func _ready() -> void:
 	_recorde.add_theme_color_override("font_color", Paleta.TEXTO_APAGADO)
 	_score.add_theme_color_override("font_color", Paleta.DOURADO_CLARO)
 	linha.add_child(_dracmas)
+	Partida.conquista_ganha.connect(func(id: String) -> void:
+		avisar(Textos.CONQUISTA_GANHA % Conquistas.de(id)["nome"])
+		Sons.tocar("conquista"))
 	_faixa.modulate.a = 0.0
 	_aviso.modulate.a = 0.0
 	_recorde.visible = Ajustes.RECORDE and Partida.recorde.melhor_score > 0

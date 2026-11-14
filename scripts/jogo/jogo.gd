@@ -1,6 +1,7 @@
 extends Node3D
-## Cena principal do jogo: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o fim:
-## cair é tela preta e reinício (G-020); chegar ao céu leva à cutscene final (G-006, G-019).
+## Cena principal do jogo, a subida: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o
+## fim: sem penas, ou caindo sem carretel, a partida acaba e vem a tela de fim de partida
+## (docs/REWORK.md, "Fora da partida"); chegar ao céu leva à batalha do chefe Sol, na mesma partida.
 ## Também cuida da apresentação provisória que depende da partida inteira: clima da subida,
 ## marcas de altura, faixa de cenário, aviso de recorde e frase perto do sol.
 
@@ -83,8 +84,7 @@ func _physics_process(_delta: float) -> void:
 	_apresentar_marcas(altura)
 	if altura >= Ajustes.ALTURA_DO_CEU:
 		_acabou = true
-		Partida.encerrar()
-		Telas.trocar_para(Telas.CUTSCENE_FINAL)
+		Telas.trocar_para(Telas.CHEFE)
 	elif reiniciar_ao_cair and not _icaro.sendo_puxado and _icaro.position.y < borda_de_baixo - Ajustes.MARGEM_DA_QUEDA:
 		if not _icaro.caido and _salvar_pelo_fio(borda_de_baixo):
 			return
@@ -95,28 +95,13 @@ func _physics_process(_delta: float) -> void:
 				return
 		_acabou = true
 		Partida.encerrar()
-		var texto := Textos.tela_preta(altura, Partida.recorde.melhor_altura, Partida.ultima_altura_foi_recorde)
-		Telas.reiniciar_partida(texto)
+		Telas.trocar_para(Telas.FIM_DE_PARTIDA)
 
 
-## Ícaro ganha a bênção (no altar ou pelo menu de teste). A maioria vale pela consulta a
-## Partida.bencaos; Atena guarda um bloqueio para o olhar do Sol do chefe (G-030, G-038).
+## Ícaro ganha a bênção (no altar ou pelo menu de teste): a regra é de Partida; aqui só o aviso.
 func aplicar_bencao(deus: Bencaos.Deus) -> void:
-	if Partida.bencaos.tem(deus):
-		return
-	Partida.bencaos.escolher(deus)
-	if deus == Bencaos.Deus.ATENA:
-		Partida.bloqueios_de_atena += Ajustes.OLHARES_BLOQUEADOS_POR_ATENA
-		var luz := LuzESombra.da_cena(self)
-		if luz != null:
-			luz.olhar.bloqueios_de_atena = Partida.bloqueios_de_atena
-	elif deus == Bencaos.Deus.PENA_DE_ATENA:
-		Partida.penas.aumentar_maximo(Ajustes.PENAS_A_MAIS_DE_ATENA)
-		Partida.pena_reposta.emit()
-	elif deus == Bencaos.Deus.MARE_DE_POSEIDON:
-		Partida.fio.ganhar(Ajustes.CARRETEIS_DA_MARE)
-	Partida.bencao_escolhida.emit(deus)
-	_hud.avisar(Textos.BENCAO_GANHA % Textos.DEUSES[deus])
+	if Partida.aplicar_bencao(deus):
+		_hud.avisar(Textos.BENCAO_GANHA % Textos.DEUSES[deus])
 
 
 ## Queda para fora da tela: com carretel, o fio de Ariadne puxa Ícaro de volta para a última

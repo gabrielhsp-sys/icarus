@@ -352,8 +352,8 @@ func _velocidade_do_dash() -> float:
 func _velocidade_lateral() -> float:
 	var sandalias := Ajustes.SANDALIAS_DE_HERMES if Partida.bencaos.tem(Bencaos.Deus.SANDALIAS_DE_HERMES) else 1.0
 	if Partida.poderes.ativo() == Poderes.Tipo.VELOCIDADE:
-		return Ajustes.VELOCIDADE_LATERAL * Ajustes.MULTIPLICADOR_DE_VELOCIDADE * sandalias
-	return Ajustes.VELOCIDADE_LATERAL * sandalias
+		return Ajustes.VELOCIDADE_LATERAL * Ajustes.MULTIPLICADOR_DE_VELOCIDADE * sandalias * Partida.oficina.multiplicador_da_velocidade()
+	return Ajustes.VELOCIDADE_LATERAL * sandalias * Partida.oficina.multiplicador_da_velocidade()
 
 
 ## Pulo com o Espaço (G-027): sai do chão com o salto cheio; soltar cedo corta a subida.
@@ -389,15 +389,17 @@ func _pousar() -> void:
 	_amassar(0.5)
 
 
+## O poder "pulo alto" e a melhoria de pulo da Oficina (1 sem os dois).
 func _multiplicador_do_poder() -> float:
-	return Ajustes.MULTIPLICADOR_DO_PULO_ALTO if Partida.poderes.ativo() == Poderes.Tipo.PULO_ALTO else 1.0
+	var poder := Ajustes.MULTIPLICADOR_DO_PULO_ALTO if Partida.poderes.ativo() == Poderes.Tipo.PULO_ALTO else 1.0
+	return poder * Partida.oficina.multiplicador_do_pulo()
 
 
 func _atirar() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
-	_espera_do_tiro = Ajustes.INTERVALO_ENTRE_FLECHAS
+	_espera_do_tiro = Ajustes.INTERVALO_ENTRE_FLECHAS * Partida.oficina.multiplicador_do_intervalo_das_flechas()
 	var saida := _saida_da_flecha.global_position
 	var direcao := _direcao_do_cursor(camera, saida)
 	var direcoes := [direcao]

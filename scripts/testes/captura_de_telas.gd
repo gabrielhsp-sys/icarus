@@ -8,6 +8,8 @@ extends SceneTree
 ##           imprime as pontas desenhadas contra as esperadas;
 ##   fases   as 5 fases, embaixo, no meio e no topo de cada uma, com os inimigos sorteados;
 ##   interface  tela inicial, começo com tutorial, HUD cheio, pausa, loja, altar, F1 e queda;
+##   chefe   a batalha do chefe Sol (arena, cada ataque, olhar, subida com fogo, alto, supernova),
+##           a abertura, os dois finais e as telas fora da partida (fim, Oficina, Conquistas);
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
 ##           quase brancos de cada um (para comparar o estouro de branco antes e depois).
 ## Usa arquivos próprios de recorde, tutorial, relíquias e opções (apagados no fim) e deixa o
@@ -16,7 +18,7 @@ extends SceneTree
 ## Como a fumaça, não cita os tipos do jogo: este script é compilado antes dos autoloads.
 
 const ARQUIVOS := ["user://captura_recorde.cfg", "user://captura_tutorial.cfg", "user://captura_reliquias.cfg",
-	"user://captura_opcoes.cfg", "user://captura_escolhas.cfg"]
+	"user://captura_opcoes.cfg", "user://captura_escolhas.cfg", "user://captura_oficina.cfg", "user://captura_conquistas.cfg"]
 const LIMITE_DE_TEMPO := 240.0
 const CENA_DO_GUARDA := "res://scenes/inimigos/guarda.tscn"
 const CENA_DO_GRIFO := "res://scenes/inimigos/grifo.tscn"
@@ -51,6 +53,8 @@ func _rodar() -> void:
 	partida.usar_arquivo_de_reliquias(ARQUIVOS[2])
 	root.get_node("Sons").usar_arquivo_de_opcoes(ARQUIVOS[3])
 	root.get_node("Sons").carregar_candidatos(ARQUIVOS[4])
+	partida.usar_arquivo_da_oficina(ARQUIVOS[5])
+	partida.usar_arquivo_das_conquistas(ARQUIVOS[6])
 	AudioServer.set_bus_mute(0, true)
 	match modo:
 		"linha":
@@ -59,6 +63,8 @@ func _rodar() -> void:
 			await _fases()
 		"interface":
 			await _interface()
+		"chefe":
+			await _chefe()
 		"medir":
 			_medir_a_pasta()
 		"troca":   # abre o jogo duas vezes seguidas: serve para ver erros do motor na troca de cena
@@ -332,3 +338,94 @@ func _interface() -> void:
 	await _foto("I08_menu_de_teste_f1")
 	menu.alternar()
 	paused = false
+
+
+# --- chefe Sol, abertura, finais e telas fora da partida (bloco 5) --------------------------
+
+func _trocar(cena: String, nome: String) -> Node:
+	var anterior := current_scene.get_instance_id() if current_scene != null else 0
+	telas.trocar_para(cena)
+	await _esperar(func() -> bool: return current_scene != null and current_scene.get_instance_id() != anterior \
+		and current_scene.name == nome and not telas.trocando(), 10.0)
+	return current_scene
+
+
+func _chefe() -> void:
+	# a abertura, um quadro de cada vez
+	var abertura := await _trocar(telas.ABERTURA, "Abertura")
+	for i in 3:
+		await create_timer(1.6 if i == 0 else Ajustes.TEMPO_DE_CADA_QUADRO_DA_ABERTURA + 0.7).timeout
+		await _foto("C0%d_abertura_quadro_%d" % [i + 1, i + 1])
+	abertura.set_process(false)
+	# a batalha: a arena parada, cada ataque anunciado e a meio caminho
+	partida.nova_partida()
+	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true
+	batalha.chefe._ate_o_ataque = 999.0
+	await create_timer(1.2).timeout
+	await _foto("C04_arena")
+	var ataques: Node = batalha.get_node("Ataques")
+	var n := 5
+	for ataque in ["lancas", "chuva", "feixes", "orbes"]:
+		ataques.comecar(ataque)
+		await create_timer(0.5).timeout
+		await _foto("C%02d_ataque_%s_aviso" % [n, ataque])
+		await create_timer(0.9).timeout
+		await _foto("C%02d_ataque_%s" % [n + 1, ataque])
+		ataques.parar()
+		await create_timer(0.6).timeout
+		n += 2
+	batalha.get_node("LuzESombra").olhar_agora()
+	batalha.get_node("Sol").olhar(true)
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DO_OLHAR * 0.6).timeout
+	await _foto("C13_olhar_do_sol_aviso")
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DO_OLHAR * 0.5).timeout
+	await _foto("C14_olhar_do_sol")
+	await create_timer(1.5).timeout
+	# a subida com o fogo
+	var sol: Node = batalha.get_node("Sol")
+	while batalha.chefe.ato == 0:   # ARENA
+		sol.atingido()
+	batalha.chefe._ate_o_ataque = 999.0
+	var icaro: Node3D = batalha.get_node("Icaro")
+	icaro.velocity = Vector3.ZERO
+	icaro.global_position = Vector3(-5.0, 2.0 * 2.8 + 0.4, 0.0)
+	await create_timer(2.5).timeout
+	await _foto("C15_subida_com_fogo")
+	# o alto e a supernova (sem relíquias)
+	batalha.pular_para_o_fim()
+	batalha.chefe._ate_o_ataque = 999.0
+	await create_timer(1.2).timeout
+	await _foto("C16_alto")
+	sol.atingido()
+	await create_timer(Ajustes.TEMPO_DA_SUPERNOVA * 0.7).timeout
+	await _foto("C17_supernova")
+	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "CutsceneFinal", 10.0)
+	await create_timer(2.0).timeout
+	await _foto("C18_final_verdadeiro_queda")
+	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "Creditos", 20.0)
+	await create_timer(4.0).timeout
+	await _foto("C19_creditos")
+	# o final secreto
+	partida.reliquias_para_teste = 3
+	var voo := await _trocar("res://scenes/cutscene/voo_livre.tscn", "VooLivre")
+	await create_timer(1.5).timeout
+	await _foto("C20_final_secreto_frase")
+	await create_timer(Ajustes.TEMPO_DA_FRASE_FINAL + 6.0).timeout
+	await _foto("C21_final_secreto_creditos")
+	voo._mostrar_voltar()
+	# fora da partida
+	partida.encerrar()
+	await _trocar(telas.FIM_DE_PARTIDA, "FimDePartida")
+	await create_timer(1.0).timeout
+	await _foto("C22_fim_de_partida")
+	await _trocar(telas.OFICINA, "Oficina")
+	await create_timer(1.0).timeout
+	await _foto("C23_oficina")
+	await _trocar(telas.CONQUISTAS, "Conquistas")
+	await create_timer(1.0).timeout
+	await _foto("C24_conquistas")
+	await _trocar(telas.TELA_INICIAL, "TelaInicial")
+	await create_timer(1.5).timeout
+	await _foto("C25_tela_inicial")

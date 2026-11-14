@@ -217,6 +217,34 @@ const ALTURA_DA_COLUNA := 4.0             ## coluna grega de Creta, em cima de u
 const LARGURA_DA_COLUNA := 0.7
 const DESLOCAMENTO_DA_COLUNA := 1.0       ## do centro da plataforma para o lado do Sol
 
+# --- Chefe Sol (docs/REWORK.md, "Chefe Sol"; regras em scripts/logica/chefe_sol.gd) --------
+## Números iniciais, para ajustar jogando (a dificuldade está adiada, G-034).
+const VIDA_DO_SOL := 40                   ## flechas para vencer
+const FRACAO_DA_ARENA := 0.6              ## com esta fração da vida, a arena acaba e começa a subida com o fogo
+const INTERVALO_DOS_ATAQUES_DO_SOL := 3.2 ## segundos entre um ataque e o próximo
+const ALTURA_DO_SOL_NA_ARENA := 8.5       ## metros acima do chão da arena
+const TEMPO_DO_AVISO_DAS_LANCAS := 0.9    ## a linha das lanças (com a trava da mira nos últimos TRAVA_DA_MIRA)
+const LANCAS_NO_LEQUE := 3
+const ABERTURA_DO_LEQUE := 14.0           ## graus entre uma lança e a próxima
+const VELOCIDADE_DA_LANCA_DE_LUZ := 16.0
+const DURACAO_DA_LANCA_DE_LUZ := 3.0
+const COLUNAS_DA_CHUVA := 3               ## a primeira cai onde Ícaro está
+const TEMPO_DO_AVISO_DA_CHUVA := 1.1
+const LARGURA_DA_COLUNA_DE_LUZ := 1.5
+const FEIXES_RADIAIS := 5
+const ABERTURA_DOS_FEIXES := 24.0         ## graus entre um feixe e o próximo
+const TEMPO_DO_AVISO_DOS_FEIXES := 1.2
+const DURACAO_DOS_FEIXES := 0.6
+const LARGURA_DO_FEIXE := 0.9
+const ORBES_POR_ATAQUE := 2
+const TEMPO_DO_AVISO_DO_ORBE := 0.8       ## o orbe nasce crescendo, parado: é o aviso
+const DURACAO_DO_ORBE := 5.0
+const VELOCIDADE_DO_ORBE := 2.4
+const VELOCIDADE_DO_FOGO := 1.2           ## m/s com que o fogo da subida sobe
+const IMPULSO_DO_FOGO := 11.0             ## quem encosta no fogo é lançado para cima a esta velocidade
+const TEMPO_DA_SUPERNOVA := 3.0           ## o Sol cresce e explode em luz total
+const TEMPO_DO_RESPIRO_ANTES_DO_FINAL := 1.6
+
 # --- Golpe: inimigo que encosta, flecha inimiga, raio de Zeus, luz do chefe (G-018, G-026, G-030)
 const TEMPO_INVULNERAVEL := 1.5          ## Ícaro fica piscando
 const EMPURRAO_PARA_BAIXO := 9.0         ## velocidade para baixo logo depois do dano
@@ -415,3 +443,4 @@ const CAMERA_ACOMPANHA_A_QUEDA := true
 const SUAVIDADE_DA_CAMERA_DA_CUTSCENE := 2.5
 const SOL_CRESCE_NA_CUTSCENE := true
 const TEMPO_DA_FRASE_FINAL := 2.5
+const TEMPO_DE_CADA_QUADRO_DA_ABERTURA := 3.2   ## segundos de cada um dos 3 quadros da abertura (G-049)

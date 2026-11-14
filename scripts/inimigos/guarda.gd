@@ -152,6 +152,7 @@ func atingido(direcao := Vector3.ZERO) -> void:
 			Sons.tocar("guarda")
 			var dracmas := TiposDeInimigo.dracmas(tipo, elite)
 			Partida.ganhar_dracmas(dracmas)
+			Partida.inimigo_derrubado()
 			Sons.tocar("dracmas")
 			Efeitos.numero_flutuante(global_position + OLHO + Vector3(0.0, 0.6, 0.0), "+%d" % dracmas, InimigoVoador.COR_DO_OURO)
 			if Ajustes.ESTOURO_DO_INIMIGO:

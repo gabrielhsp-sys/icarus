@@ -97,11 +97,32 @@ func ir_para_a_fase(fase: int) -> void:
 	Telas.trocar_para(Telas.JOGO)
 
 
+## Recomeça direto na batalha do chefe Sol (docs/REWORK.md, "Modo demo"), contando estas
+## relíquias na supernova (-1 = as guardadas de verdade): 0 leva ao final verdadeiro, 3 ao secreto.
+## Não mexe no arquivo das relíquias de quem joga.
+func ir_ao_chefe(reliquias := -1) -> void:
+	alternar()
+	Partida.encerrar()
+	Partida.nova_partida()
+	Partida.reliquias_para_teste = reliquias
+	Telas.trocar_para(Telas.CHEFE)
+
+
+## Na batalha: o Sol a um golpe da supernova.
+func sol_a_um_golpe() -> void:
+	alternar()
+	if jogo.has_method("pular_para_o_fim"):
+		jogo.pular_para_o_fim()
+
+
 ## Leva Ícaro à última plataforma da fase em que ele está.
 func ir_para_o_fim_da_fase() -> void:
 	var icaro: Icaro = jogo.get_node("Icaro")
 	var fase := Cenarios.indice(icaro.global_position.y, Ajustes.ALTURA_DO_CEU)
-	var fim: Dictionary = jogo.get_node("Plataformas").fim_da_fase(fase)
+	var plataformas := jogo.get_node("Plataformas")
+	if not plataformas.has_method("fim_da_fase"):
+		return
+	var fim: Dictionary = plataformas.fim_da_fase(fase)
 	if fim.is_empty():
 		return
 	alternar()
@@ -237,6 +258,11 @@ func _montar_colunas(esquerda: VBoxContainer, direita: VBoxContainer) -> void:
 	for fase in Cenarios.NOMES.size():
 		_botao(fases, str(fase + 1), ir_para_a_fase.bind(fase)).tooltip_text = Cenarios.NOMES[fase]
 	_botao(direita, Textos.MENU_DE_TESTE_FIM_DA_FASE, ir_para_o_fim_da_fase)
+	_secao(direita, Textos.MENU_DE_TESTE_CHEFE)
+	_botao(direita, Textos.MENU_DE_TESTE_IR_AO_CHEFE[0], ir_ao_chefe.bind(0))
+	_botao(direita, Textos.MENU_DE_TESTE_IR_AO_CHEFE[1], ir_ao_chefe.bind(3))
+	if jogo.has_method("pular_para_o_fim"):
+		_botao(direita, Textos.MENU_DE_TESTE_SOL_A_UM_GOLPE, sol_a_um_golpe)
 	_botao_invencivel = _botao(direita, Textos.MENU_DE_TESTE_INVENCIVEL[0], alternar_invencivel)
 	_botao_medidas = _botao(direita, Textos.MENU_DE_TESTE_MOSTRAR_MEDIDAS[0], alternar_medidas)
 	_secao(direita, Textos.MENU_DE_TESTE_SECOES[5])

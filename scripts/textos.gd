@@ -237,12 +237,61 @@ const MENU_DE_TESTE_EVENTOS := {"altar": "altar de bênção", "bau": "baú de D
 const MENU_DE_TESTE_INIMIGOS := {"guarda": "Guarda", "guarda_com_escudo": "Com escudo", "guarda_em_torre": "Em torre", "harpia": "Harpia",
 	"grifo": "Grifo", "espirito_de_fogo": "Espírito", "fenix": "Fênix"}
 const MENU_DE_TESTE_FIM_DA_FASE := "Pular para o fim da fase"
+const MENU_DE_TESTE_CHEFE := "Chefe Sol e finais"
+const MENU_DE_TESTE_IR_AO_CHEFE := ["Chefe sem relíquias (final verdadeiro)", "Chefe com as 3 relíquias (final secreto)"]
+const MENU_DE_TESTE_SOL_A_UM_GOLPE := "Sol a um golpe da supernova"
 const MENU_DE_TESTE_INVENCIVEL := ["Ficar invencível", "Deixar de ser invencível"]
 const MENU_DE_TESTE_MOSTRAR_MEDIDAS := ["Mostrar altura e FPS", "Esconder altura e FPS"]
 const MENU_DE_TESTE_MEDIDAS := "%.0f m · %d FPS"
 const MENU_DE_TESTE_GALERIA := "Galeria de sons"
 const BENCAOS_NO_HUD := "Bênçãos: %s"
 const BENCAO_GANHA := "Bênção: %s"
+# --- Chefe Sol e finais --------------------------------------------------------------------
+const NOME_DO_CHEFE := "O Sol"
+const FRASE_DO_CHEFE := "Ele te viu chegar."
+const ATOS_DO_CHEFE := {ChefeSol.Ato.ARENA: "O Sol", ChefeSol.Ato.SUBIDA: "O Sol: suba antes do fogo",
+	ChefeSol.Ato.ALTO: "O Sol", ChefeSol.Ato.SUPERNOVA: "Supernova", ChefeSol.Ato.EXAUSTO: "O Sol está exausto",
+	ChefeSol.Ato.VENCIDO: "O Sol foi vencido", ChefeSol.Ato.ICARO_CAIU: "O Sol"}
+const AVISO_DA_SUBIDA_DO_CHEFE := "O fogo sobe! Suba!"
+const AVISO_DO_ALTO_DO_CHEFE := "Lá no alto. Termine isto."
+const AVISO_DA_SUPERNOVA := "Supernova!"
+const AVISO_ICARO_CAI := "A cera derrete..."
+const AVISO_RELIQUIAS_PROTEGEM := "As relíquias de Dédalo te protegem. Agora!"
+# --- Abertura e final secreto (G-049, G-050) ------------------------------------------------
+const ABERTURA := [
+	"Creta. O rei Minos prendeu Dédalo e seu filho, Ícaro, no alto de uma torre.",
+	"Dédalo juntou penas com cera e fez dois pares de asas.",
+	"\"Nem perto do mar, nem perto do Sol, meu filho.\" E os dois saltaram.",
+]
+const ABERTURA_PULAR := "Espaço ou clique: pular"
+const FRASE_DO_FINAL_SECRETO := "Desta vez, a cera aguentou. Ícaro voa livre."
+# --- Fora da partida -----------------------------------------------------------------------
+const FIM_TITULO := "A cera não aguentou"
+const FIM_ALTURA := "Você chegou a %d m, em %s"
+const FIM_NO_CHEFE := "Você chegou ao Sol"
+const FIM_PENAS_DOURADAS := "+%d penas douradas  ·  você tem %d"
+const FIM_CONQUISTA := "Conquista: %s (+%d)"
+const FIM_JOGAR_DE_NOVO := "Jogar de novo"
+const OFICINA_TITULO := "Oficina de Dédalo"
+const OFICINA_FRASE := "\"Asas melhores, meu filho. Mas lembre: nem perto do Sol.\""
+const OFICINA_SALDO := "%d penas douradas"
+const OFICINA_PRECO := "%d penas douradas"
+const OFICINA_NO_MAXIMO := "no máximo"
+## id → [nome, efeito por nível]
+const MELHORIAS := {
+	"pulo": ["Asas mais fortes", "pulo 4% mais alto por nível"],
+	"velocidade": ["Sandálias leves", "anda 5% mais rápido por nível"],
+	"flechas": ["Arco de Dédalo", "atira 8% mais depressa por nível"],
+	"vida": ["Penas de reserva", "uma pena a mais no começo, por nível"],
+	"carretel": ["Carretel de Ariadne", "um carretel a mais no começo"],
+	"bencao_inicial": ["Oferenda", "começa com uma bênção comum"],
+	"sorte": ["Favor dos deuses", "bênçãos raras e épicas aparecem mais"],
+}
+const CONQUISTAS_TITULO := "Conquistas"
+const CONQUISTAS_CONTAGEM := "%d de %d"
+const CONQUISTA_GANHA := "Conquista: %s"
+const TELA_INICIAL_OFICINA := "Oficina"
+const TELA_INICIAL_CONQUISTAS := "Conquistas"
 const TITULO_DO_ALTAR := "Os deuses oferecem uma bênção"
 const DICA_DO_ALTAR := "Clique numa carta ou aperte 1, 2 ou 3"
 

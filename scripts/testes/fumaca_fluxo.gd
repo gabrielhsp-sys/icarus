@@ -29,12 +29,14 @@ var partida: Node
 var telas: Node
 
 
-const LIMITE_DE_TEMPO := 180.0
+const LIMITE_DE_TEMPO := 300.0
 const ARQUIVO_DE_RECORDE := "user://recorde_fumaca.cfg"
 const ARQUIVO_DO_TUTORIAL := "user://tutorial_fumaca.cfg"
 const ARQUIVO_DAS_OPCOES := "user://opcoes_fumaca.cfg"
 const ARQUIVO_DAS_ESCOLHAS := "user://escolhas_fumaca.cfg"
 const ARQUIVO_DAS_RELIQUIAS := "user://reliquias_fumaca.cfg"
+const ARQUIVO_DA_OFICINA := "user://oficina_fumaca.cfg"
+const ARQUIVO_DAS_CONQUISTAS := "user://conquistas_fumaca.cfg"
 
 
 func _initialize() -> void:
@@ -54,6 +56,10 @@ func _rodar() -> void:
 	partida.usar_arquivo_de_tutorial(ARQUIVO_DO_TUTORIAL)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_RELIQUIAS))
 	partida.usar_arquivo_de_reliquias(ARQUIVO_DAS_RELIQUIAS)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DA_OFICINA))
+	partida.usar_arquivo_da_oficina(ARQUIVO_DA_OFICINA)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_CONQUISTAS))
+	partida.usar_arquivo_das_conquistas(ARQUIVO_DAS_CONQUISTAS)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
 	root.get_node("Sons").usar_arquivo_de_opcoes(ARQUIVO_DAS_OPCOES)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_ESCOLHAS))
@@ -78,8 +84,14 @@ func _rodar() -> void:
 	confere(inicial.pergunta_aberta(), "o botão \"Sair\" também pergunta")
 	inicial.ficar()
 	confere(not inicial.pergunta_aberta(), "\"Ficar\" fecha a pergunta")
+	confere(current_scene.get_node_or_null("Centro/Linhas/Fora/Oficina") != null and current_scene.get_node_or_null("Centro/Linhas/Fora/Conquistas") != null,
+		"a tela inicial tem a Oficina e as Conquistas")
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
-	confere(await _esperar_cena("Jogo"), "\"Jogar\" abre a cena do jogo")
+	confere(await _esperar_cena("Abertura"), "na primeira vez, \"Jogar\" abre a abertura (G-049)")
+	await create_timer(1.0).timeout
+	current_scene.pular()
+	confere(await _esperar_cena("Jogo"), "pular a abertura abre a cena do jogo")
+	confere(not Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("abertura"), "a abertura fica guardada como vista")
 	if Ajustes.MUSICA:
 		confere(musica.playing and musica.get_playback_position() > musica_adiantada,
 			"a música continua no jogo, sem recomeçar")
@@ -518,12 +530,13 @@ func _rodar() -> void:
 	# velocidade para o primeiro quadro depois do teleporte não descer abaixo do céu.
 	icaro.velocity = Vector3.ZERO
 	icaro.position.y = Ajustes.ALTURA_DO_CEU + 5.0
-	var chegou := await _esperar_cena("CutsceneFinal")
-	confere(chegou, "chegar ao céu leva à cutscene final")
+	var chegou := await _esperar_cena("BatalhaDoSol")
+	confere(chegou, "chegar ao céu leva à batalha do chefe Sol")
 	if not chegou:
 		print("        estado: altura registrada %.1f m, Ícaro em y = %.1f, partida em andamento: %s, cena: %s"
 			% [partida.placar.altura_maxima(), icaro.position.y if is_instance_valid(icaro) else -1.0,
 			partida.em_andamento, current_scene.name])
+	await _batalha_ate_o_final_verdadeiro()
 	var duracao_da_cutscene := Ajustes.DURACAO_DA_CUTSCENE_FINAL / Ajustes.CAMERA_LENTA_NA_CUTSCENE \
 		+ Ajustes.TEMPO_DA_FRASE_FINAL + 4.0
 	confere(await _esperar_cena("Creditos", duracao_da_cutscene), "depois da cutscene vêm os créditos")
@@ -531,8 +544,12 @@ func _rodar() -> void:
 	var score_final: int = partida.placar.score()
 	confere(current_scene.get_node("Topo/Score").text.ends_with(str(score_final)), "os créditos mostram o score (%d)" % score_final)
 	confere(ArquivoDeRecorde.ler(ARQUIVO_DE_RECORDE).melhor_score == score_final, "o recorde foi salvo no arquivo")
+	var creditos := _texto_de(current_scene.get_node("Janela/Rolo"))
+	confere("Kenney" in creditos and "CC-BY" in creditos and "Guilherme Falcucci" in creditos,
+		"os créditos citam o Kenney, os sons CC-BY e o modelo de Ícaro")
 	current_scene.get_node("Voltar").pressed.emit()
 	confere(await _esperar_cena("TelaInicial"), "\"Voltar ao início\" leva à tela inicial")
+	await _oficina_e_conquistas()
 
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
 	confere(await _esperar_cena("Jogo"), "jogar de novo")
@@ -552,8 +569,11 @@ func _rodar() -> void:
 		icaro_novo.luz_acertou()
 	confere(icaro_novo.caido, "sem penas, Ícaro cai")
 	icaro_novo.position.y = -40.0
-	await create_timer(Ajustes.TEMPO_DA_TELA_PRETA_AO_CAIR * 2.0 + Ajustes.TEMPO_DO_TEXTO_NA_TELA_PRETA + 1.0).timeout
-	confere(current_scene != primeira_partida and current_scene.name == "Jogo", "cair leva à tela preta e a partida recomeça")
+	confere(await _esperar_cena("FimDePartida", 5.0), "cair sem carretel leva à tela de fim de partida")
+	var fim := current_scene
+	confere("penas douradas" in _texto_de(fim), "a tela de fim de partida mostra as penas douradas ganhas")
+	fim.jogar_de_novo.pressed.emit()
+	confere(await _esperar_cena("Jogo") and current_scene != primeira_partida, "\"Jogar de novo\" recomeça a partida")
 	confere(partida.placar != primeiro_placar, "a partida nova começa com um placar novo")
 
 	confere(current_scene.get_node_or_null("MarcaDeAltura") != null, "a partida nova mostra a marca do recorde")
@@ -568,6 +588,8 @@ func _rodar() -> void:
 	current_scene.get_node("MenuDePausa").voltar_ao_menu_inicial()
 	confere(await _esperar_cena("TelaInicial") and not paused, "o menu de pausa volta ao menu inicial")
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
+	confere(await _esperar_cena("Abertura"), "depois de refazer o tutorial, a abertura volta")
+	current_scene.pular()
 	await _esperar_cena("Jogo")
 	current_scene.get_node("MenuDeTeste").alternar()
 	await process_frame
@@ -578,13 +600,132 @@ func _rodar() -> void:
 	await create_timer(0.2).timeout
 	confere(await _esperar_cena("Jogo") and current_scene.get_node("Icaro").global_position.y > 2.0 * Ajustes.PEDACOS_POR_FASE * Pedacos.ALTURA - 1.0,
 		"o F1 vai direto para a 3ª fase (y %.0f m)" % current_scene.get_node("Icaro").global_position.y)
+	await _final_secreto_pelo_f1()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_ESCOLHAS))
 	root.get_node("Sons").carregar_candidatos("res://assets/audio/escolha_dos_sons.cfg")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DE_RECORDE))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DO_TUTORIAL))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_RELIQUIAS))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DA_OFICINA))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_CONQUISTAS))
 	_terminar()
+
+
+## A batalha do chefe Sol de ponta a ponta, sem relíquias: a flecha fere, a arena vira a subida
+## com o fogo, o alto, a supernova e o final verdadeiro (a cutscene da queda).
+func _batalha_ate_o_final_verdadeiro() -> void:
+	var batalha := current_scene
+	if batalha == null or batalha.name != "BatalhaDoSol":
+		return
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true   # os ataques acertam Ícaro parado; aqui se conferem os atos
+	confere(partida.em_andamento and partida.chegou_ao_chefe, "a partida continua na batalha do chefe")
+	confere(batalha.get_node_or_null("LuzESombra") != null, "Luz e Sombra existe na batalha do chefe (G-030)")
+	var sol: Node3D = batalha.get_node("Sol")
+	var barra: ProgressBar = batalha.get_node("BarraDoSol/Centro/Linhas/Vida")
+	var vida_antes: int = batalha.chefe.vida
+	sol.atingido()
+	confere(batalha.chefe.vida == vida_antes - 1 and is_equal_approx(barra.value, vida_antes - 1),
+		"a flecha fere o Sol e a barra de vida desce (%d → %d)" % [vida_antes, batalha.chefe.vida])
+	var ataques := {}
+	var fim_dos_ataques := Time.get_ticks_msec() + int((Ajustes.INTERVALO_DOS_ATAQUES_DO_SOL * 3.5) * 1000.0)
+	while Time.get_ticks_msec() < fim_dos_ataques:
+		await physics_frame
+		for filho in batalha.get_node("Ataques").get_children():
+			ataques[filho.get_class() + ":" + str(filho.name).left(6)] = true
+	confere(batalha.chefe._ultimo_ataque != "", "o Sol ataca sozinho na arena (último: %s; %d nós de ataque vistos)" % [batalha.chefe._ultimo_ataque, ataques.size()])
+	# parar no meio de um ataque (mudança de ato, supernova): nenhum aviso liberado é desenhado depois
+	var ataques_do_sol: Node = batalha.get_node("Ataques")
+	batalha.chefe._ate_o_ataque = 999.0
+	for ataque in ["lancas", "chuva", "feixes"]:
+		ataques_do_sol.comecar(ataque)
+	await create_timer(0.3).timeout
+	var erros_antes := _erros.erros.size()
+	ataques_do_sol.parar()
+	await create_timer(1.0).timeout
+	confere(not ataques_do_sol.em_andamento() and _erros.erros.size() == erros_antes,
+		"parar no meio dos ataques encerra todos, sem erro (%d erro(s) novo(s))" % (_erros.erros.size() - erros_antes))
+	while batalha.chefe.ato == ChefeSol.Ato.ARENA:
+		sol.atingido()
+	confere(batalha.chefe.ato == ChefeSol.Ato.SUBIDA, "com a vida na fração da arena, começa a subida com o fogo")
+	await create_timer(0.5).timeout
+	confere(batalha.get_node("Fogo").subindo, "o fogo sobe por baixo")
+	var antes: int = batalha.chefe.vida
+	sol.atingido()
+	confere(batalha.chefe.vida == antes, "na subida o Sol não leva dano")
+	var icaro: Node3D = batalha.get_node("Icaro")
+	icaro.velocity = Vector3.ZERO
+	icaro.global_position = Vector3(0.0, (ChefeSol.ALTURA_DA_SUBIDA + ChefeSol.DEGRAU_DA_SUBIDA) + 0.4, 0.0)
+	batalha.get_node("Camera").position.y = (ChefeSol.ALTURA_DA_SUBIDA + ChefeSol.DEGRAU_DA_SUBIDA) + Ajustes.CAMERA_ACIMA_DE_ICARO
+	await _esperar(func() -> bool: return batalha.chefe.ato == ChefeSol.Ato.ALTO, 3.0)
+	confere(batalha.chefe.ato == ChefeSol.Ato.ALTO, "pousar no alto começa o ato final")
+	while batalha.chefe.ato == ChefeSol.Ato.ALTO:
+		sol.atingido()
+	confere(batalha.chefe.ato == ChefeSol.Ato.SUPERNOVA and batalha.chefe.vida == 1, "a um golpe da vitória, o Sol solta a supernova")
+	partida.invencivel = false
+	var chegou := await _esperar_cena("CutsceneFinal", Ajustes.TEMPO_DA_SUPERNOVA + Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0)
+	confere(chegou and partida.final == Finais.Final.VERDADEIRO, "sem as 3 relíquias, Ícaro cai: final verdadeiro, a cutscene da queda")
+	confere(partida.penas_douradas_da_partida > 0 and Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("o_mito"),
+		"o final verdadeiro rende penas douradas (%d) e a conquista \"O mito\"" % partida.penas_douradas_da_partida)
+
+
+## Da tela inicial: a Oficina compra uma melhoria e guarda; as Conquistas mostram as ganhas.
+func _oficina_e_conquistas() -> void:
+	current_scene.get_node("Centro/Linhas/Fora/Oficina").pressed.emit()
+	confere(await _esperar_cena("Oficina"), "a tela inicial abre a Oficina de Dédalo")
+	var saldo: int = partida.oficina.penas_douradas
+	confere(current_scene.comprar("pulo") == Oficina.Resultado.COMPRADA and partida.oficina.penas_douradas < saldo,
+		"a Oficina compra uma melhoria com penas douradas (%d → %d)" % [saldo, partida.oficina.penas_douradas])
+	confere(Oficina.ler(ARQUIVO_DA_OFICINA).nivel("pulo") == 1, "a melhoria comprada fica guardada no arquivo")
+	current_scene._voltar()
+	confere(await _esperar_cena("TelaInicial"), "a Oficina volta à tela inicial")
+	current_scene.get_node("Centro/Linhas/Fora/Conquistas").pressed.emit()
+	confere(await _esperar_cena("Conquistas"), "a tela inicial abre as Conquistas")
+	confere(("%d de %d" % [partida.conquistas.quantas(), Conquistas.LISTA.size()]) in _texto_de(current_scene) and partida.conquistas.quantas() >= 2,
+		"as Conquistas mostram quantas foram ganhas (%d)" % partida.conquistas.quantas())
+	current_scene._voltar()
+	await _esperar_cena("TelaInicial")
+
+
+## O atalho do F1 leva ao chefe com as 3 relíquias (sem mexer no arquivo delas) e ao final secreto.
+func _final_secreto_pelo_f1() -> void:
+	var menu: Node = current_scene.get_node("MenuDeTeste")
+	menu.alternar()
+	await process_frame
+	menu.ir_ao_chefe(3)
+	confere(await _esperar_cena("BatalhaDoSol") and not paused, "o F1 leva direto à batalha do chefe")
+	confere(partida.reliquias_no_chefe() == 3 and Reliquias.ler(ARQUIVO_DAS_RELIQUIAS).quantas() == 0,
+		"o F1 conta as 3 relíquias sem mexer no arquivo delas")
+	var batalha := current_scene
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true
+	menu = batalha.get_node("MenuDeTeste")
+	menu.alternar()
+	await process_frame
+	menu.sol_a_um_golpe()
+	confere(not paused and batalha.chefe.ato == ChefeSol.Ato.ALTO and batalha.chefe.vida == 2, "F1: o Sol a um golpe da supernova")
+	partida.invencivel = false
+	batalha.get_node("Sol").atingido()
+	await _esperar(func() -> bool: return batalha.chefe.ato == ChefeSol.Ato.EXAUSTO, Ajustes.TEMPO_DA_SUPERNOVA + 1.5)
+	confere(batalha.chefe.ato == ChefeSol.Ato.EXAUSTO and not partida.penas.acabaram(), "com as 3 relíquias, Ícaro aguenta a supernova e o Sol fica exausto")
+	batalha.get_node("Sol").atingido()
+	confere(await _esperar_cena("VooLivre", Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0) and partida.final == Finais.Final.SECRETO,
+		"a flecha no Sol exausto vence: final secreto, Ícaro voa livre")
+	confere(Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("asas_de_ouro"), "o final secreto dá a conquista \"Asas de ouro\"")
+	await create_timer(1.0).timeout
+	confere("Kenney" in _texto_de(current_scene.get_node("Tela/Janela/Rolo")), "os créditos sobem no voo livre")
+	current_scene._mostrar_voltar()
+	current_scene.get_node("Tela/Voltar").pressed.emit()
+	confere(await _esperar_cena("TelaInicial"), "depois do voo livre, \"Voltar ao início\" (não há modo jogável depois)")
+
+
+## Todo o texto dos rótulos dentro de `no`, junto.
+func _texto_de(no: Node) -> String:
+	var partes := []
+	for rotulo in no.find_children("*", "Label", true, false):
+		partes.append((rotulo as Label).text)
+	return "\n".join(partes)
 
 
 func _terminar() -> void:

@@ -201,6 +201,7 @@ func _cair() -> void:
 		Efeitos.anel(centro(), COR_DO_OURO if elite else Color(1.0, 1.0, 1.0, 0.9), 2.4 if elite else 2.0)
 	var dracmas := TiposDeInimigo.dracmas(tipo, elite)
 	Partida.ganhar_dracmas(dracmas)
+	Partida.inimigo_derrubado()
 	Sons.tocar("dracmas")
 	Efeitos.numero_flutuante(centro() + Vector3(0.0, 0.6, 0.0), "+%d" % dracmas, COR_DO_OURO)
 	Efeitos.hit_stop()

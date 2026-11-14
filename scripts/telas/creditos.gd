@@ -1,7 +1,7 @@
 extends Control
-## Créditos e score do jogador, depois da cutscene final (G-019). "Voltar ao início"
-## leva à tela inicial. A equipe é a divisão de tarefas do grupo (G-013).
-## Os créditos rolam para cima (Ajustes.CREDITOS_ROLANDO).
+## Créditos e score do jogador, depois do final verdadeiro (a cutscene da queda). "Voltar ao
+## início" leva à tela inicial. O texto vem de CreditosDoJogo (quem fez, terceiros e os sons
+## CC-BY com atribuição). Os créditos rolam para cima (Ajustes.CREDITOS_ROLANDO).
 
 @onready var _score: Label = $Topo/Score
 @onready var _recorde: Label = $Topo/Recorde
@@ -14,6 +14,7 @@ func _ready() -> void:
 	_score.text = Textos.SEU_SCORE % Partida.placar.score()
 	_recorde.text = Textos.NOVO_RECORDE if Partida.ultima_foi_recorde else Textos.RECORDE_NOS_CREDITOS % Partida.recorde.melhor_score
 	_recorde.visible = Ajustes.RECORDE
+	CreditosDoJogo.montar(_rolo)
 	_voltar.text = Textos.VOLTAR_AO_INICIO
 	_voltar.pressed.connect(func() -> void: Telas.trocar_para(Telas.TELA_INICIAL))
 	_voltar.grab_focus()
