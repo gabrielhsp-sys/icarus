@@ -52,7 +52,7 @@ func teste_escudo_nao_tira_o_quique() -> void:
 
 
 func teste_o_golpe_de_luz_nao_e_absorvido_pelo_escudo_mas_respeita_a_invulnerabilidade() -> void:
-	# O poder escudo (G-017) protege de inimigos; contra a luz do Sol só a sombra protege.
+	# O poder escudo (G-017) protege de inimigos; contra o raio de Zeus e a luz do chefe Sol, não.
 	var contato := Contato.new(1.5)
 	var poderes := Poderes.new(DURACOES)
 	poderes.ativar(Poderes.Tipo.ESCUDO)
@@ -62,7 +62,7 @@ func teste_o_golpe_de_luz_nao_e_absorvido_pelo_escudo_mas_respeita_a_invulnerabi
 
 
 func teste_o_golpe_de_luz_nao_empurra_nem_tira_o_quique() -> void:
-	# Só o inimigo empurra Ícaro para baixo das plataformas (G-018); a luz só arranca a pena.
+	# Só o inimigo empurra Ícaro para baixo das plataformas (G-018); o raio e a luz só arrancam a pena.
 	var contato := Contato.new(1.5, 0.3)
 	contato.golpe_sem_escudo()
 	verdadeiro(contato.pode_quicar(), "depois da luz, continua quicando")

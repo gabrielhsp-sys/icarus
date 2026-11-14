@@ -75,8 +75,8 @@ const EFEITOS_DAS_BENCAOS := {
 	Bencaos.Deus.HERMES: "Dash bem maior.",
 	Bencaos.Deus.ZEUS: "A flecha solta um raio que pula entre os inimigos.",
 	Bencaos.Deus.ARTEMIS: "Uma flecha a mais em cada tiro.",
-	Bencaos.Deus.ATENA: "Bloqueia um olhar do Sol.",
-	Bencaos.Deus.POSEIDON: "Ao levar um golpe, uma nuvem de sombra te cobre.",
+	Bencaos.Deus.ATENA: "Bloqueia um olhar do Sol, lá no alto.",
+	Bencaos.Deus.POSEIDON: "Ao levar um golpe, uma nuvem te cobre: abrigo do raio e do Sol.",
 	Bencaos.Deus.EOLO: "Plana melhor; o vento a favor ajuda e o contra quase não empurra; correntes sobem mais.",
 	Bencaos.Deus.SANDALIAS_DE_HERMES: "Anda mais rápido.",
 	Bencaos.Deus.FLECHA_DE_ARTEMIS: "A flecha atravessa os inimigos.",
@@ -104,7 +104,7 @@ const LICOES := {
 }
 const LICAO_DA_ENGENHOCA := {
 	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma na mira",
-	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze: sombra portátil",
+	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze: abrigo do raio e do Sol",
 	Engenhocas.Tipo.MOLA: "Mola portátil: um pula-pula embaixo dos pés",
 	Engenhocas.Tipo.BONECO_DE_CERA: "Boneco de cera: os inimigos atacam ele",
 }

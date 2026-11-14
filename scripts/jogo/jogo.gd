@@ -24,7 +24,6 @@ var _perto_do_sol_avisado := false
 @onready var _fundo: CanvasLayer = $Fundo
 @onready var _ambiente: WorldEnvironment = $Ambiente
 @onready var _hud: CanvasLayer = $Hud
-@onready var _luz_e_sombra: LuzESombra = $LuzESombra
 @onready var _escolha_de_bencao: EscolhaDeBencao = $EscolhaDeBencao
 
 
@@ -75,7 +74,6 @@ func _physics_process(_delta: float) -> void:
 	_ambiente.atualizar(altura)
 	if cenario != _cenario:
 		_cenario = cenario
-		_luz_e_sombra.definir_fase(cenario)
 		_hud.mostrar_cenario(Cenarios.NOMES[cenario], Textos.sortear([Textos.CENARIOS[cenario]]))
 	if _acabou:
 		return
@@ -99,13 +97,16 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Ícaro ganha a bênção (no altar ou pelo menu de teste). A maioria vale pela consulta a
-## Partida.bencaos; Atena guarda um bloqueio no olhar do Sol.
+## Partida.bencaos; Atena guarda um bloqueio para o olhar do Sol do chefe (G-030, G-038).
 func aplicar_bencao(deus: Bencaos.Deus) -> void:
 	if Partida.bencaos.tem(deus):
 		return
 	Partida.bencaos.escolher(deus)
 	if deus == Bencaos.Deus.ATENA:
-		_luz_e_sombra.olhar.bloqueios_de_atena += Ajustes.OLHARES_BLOQUEADOS_POR_ATENA
+		Partida.bloqueios_de_atena += Ajustes.OLHARES_BLOQUEADOS_POR_ATENA
+		var luz := LuzESombra.da_cena(self)
+		if luz != null:
+			luz.olhar.bloqueios_de_atena = Partida.bloqueios_de_atena
 	elif deus == Bencaos.Deus.PENA_DE_ATENA:
 		Partida.penas.aumentar_maximo(Ajustes.PENAS_A_MAIS_DE_ATENA)
 		Partida.pena_reposta.emit()

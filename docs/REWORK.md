@@ -405,7 +405,10 @@ por renders de frente e de lado.
 
 ### Técnicas de CG usadas
 
-Lista viva para a apresentação; cada etapa acrescenta o que implementou.
+Lista viva para a apresentação; cada etapa acrescenta o que implementou. Desde G-030 as oito
+técnicas de Luz e Sombra (shadow map, geometria só-sombra, `light()` próprio, raios de luz,
+raio–caixa, bloom na explosão, shader do aviso, billboard do sol) aparecem só na batalha do chefe;
+continuam na lista (proposta G-041).
 
 | Técnica | Onde | Desde |
 |---|---|---|
@@ -416,12 +419,12 @@ Lista viva para a apresentação; cada etapa acrescenta o que implementou.
 | névoa de distância e ajuste de cor por fase | `scripts/efeitos/ambiente_da_subida.gd` | protótipo |
 | animação por quadros-chave exportada do Blender (glTF) | `assets/models/icaro.glb` | protótipo; pivôs refeitos na etapa 0; 5 clipes em G-027 |
 | mistura entre clipes de animação (cross-fade) | `scripts/icaro/modelo_do_icaro.gd` | etapa 0 |
-| sombra em tempo real: shadow map de luz direcional em projeção ortogonal | nó `LuzESombra/Sol` de `scenes/jogo/jogo.tscn` | etapa 1 |
-| geometria só-sombra (shadow proxy): caixas invisíveis que só projetam sombra, as mesmas do teste de sombra | `scripts/efeitos/faz_sombra.gd` | etapa 1 |
+| sombra em tempo real: shadow map de luz direcional em projeção ortogonal | nó `Sol` de `scenes/chefe/luz_e_sombra.tscn` (só no chefe, G-030) | etapa 1 |
+| geometria só-sombra (shadow proxy): caixas invisíveis que só projetam sombra, as mesmas do teste de sombra | `scripts/chefe/faz_sombra.gd` (só no chefe, G-030) | etapa 1 |
 | função de luz própria (`light()`) que ignora a normal e usa só a atenuação com sombra | `assets/shaders/luz_e_sombra.gdshader` | etapa 1 |
 | raios de luz (god rays) procedurais, faixas animadas na direção do Sol | `assets/shaders/luz_e_sombra.gdshader` | etapa 1 |
 | teste de visibilidade por raio contra caixas alinhadas (ray–AABB, método dos slabs) | `scripts/logica/sombra.gd` | etapa 1 |
-| bloom em HDR na explosão do Sol (cores acima de 1 no glow do `Environment`) | `scripts/jogo/luz_e_sombra.gd`, `scripts/efeitos/ambiente_da_subida.gd` | etapa 1 |
+| bloom em HDR na explosão do Sol (cores acima de 1 no glow do `Environment`) | `scripts/chefe/luz_e_sombra.gd`, `scripts/efeitos/ambiente_da_subida.gd` (só no chefe, G-030) | etapa 1 |
 | efeito de tela em shader (aviso dourado e clarão) | `assets/shaders/aviso_do_sol.gdshader` | etapa 1 |
 | paisagem procedural em camadas com parallax, ruído de valor e fBm, perspectiva atmosférica, céu que muda com a altura | `assets/shaders/paisagem_de_creta.gdshader` | etapa 1 |
 | billboard no shader de vértice (o sol sobre Ícaro) | `assets/shaders/icone_do_sol.gdshader` | etapa 1 |
@@ -662,7 +665,7 @@ O que mexer primeiro, nesta ordem, se ficar fácil (ao contrário, se ficar dif�
 2. `TEMPO_DO_AVISO_DOS_VOADORES` (0,9 s) e `TEMPO_DO_AVISO_DO_GRIFO` (1,1 s): menos aviso, menos
    tempo para atirar antes do golpe;
 3. `PENAS_NO_COMECO` (5) e `CHANCE_DE_PENA_SOLTA` (0,5): quantos golpes cabem numa partida;
-4. `INTERVALO_DO_OLHAR_POR_FASE`: pesa em quem não usa a sombra;
+4. ~~`INTERVALO_DO_OLHAR_POR_FASE`~~: saiu com G-030 (não há olhar na subida);
 5. `CHANCE_DE_ELITE_POR_FASE` e `VIDA_DA_ELITE`;
 6. `LARGURA_DAS_PLATAFORMAS_POR_FASE`: mexe no pulo; diminuir exige rodar `teste_pedacos.gd`
    (a regra de alcance foi conferida com estas larguras).

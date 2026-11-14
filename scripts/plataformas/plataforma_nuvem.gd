@@ -19,15 +19,14 @@ func _quando_pisada() -> void:
 	some.tween_property($Visual, "scale", Vector3($Visual.scale.x * 0.85, 0.6, 0.85), Ajustes.TEMPO_DA_NUVEM)
 	await some.finished
 	$Colisao.set_deferred("disabled", true)
-	$FazSombra.desligar()
+	$Cobertura.desligar()
 	$Visual.visible = false
 	Efeitos.poeira(global_position, Color(1.0, 1.0, 1.0, 0.8))
 	await get_tree().create_timer(Ajustes.TEMPO_PARA_A_NUVEM_VOLTAR).timeout
 	if not is_inside_tree():
 		return
 	$Colisao.set_deferred("disabled", false)
-	$FazSombra.ligada = true
-	$FazSombra.visible = true
+	$Cobertura.ligar()
 	$Visual.visible = true
 	$Visual.scale = Vector3($Visual.scale.x / 0.85, 1.0, 1.0)
 	_sumindo = false

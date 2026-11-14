@@ -3,7 +3,7 @@ extends RefCounted
 ## A mira do guarda de Minos (G-027). Vigiando, ao ver Ícaro começa a mirar (a linha vermelha
 ## avisa); depois de `tempo_de_mira` segundos vendo, atira e recarrega. Um piscar sem ver Ícaro
 ## (menos que `memoria`) só pausa a mira; sumir por mais tempo cancela. Antes (etapa 1) qualquer
-## quadro sem ver recomeçava a mira, e com Ícaro passando pela sombra o guarda quase nunca atirava.
+## quadro sem ver recomeçava a mira, e com Ícaro passando atrás de uma cobertura o guarda quase nunca atirava.
 ## Desde G-029, começar a mirar pede `tempo_para_ver` segundos seguidos vendo, e nos últimos
 ## `tempo_de_trava` segundos a mira trava (travada): é a hora de sair da frente.
 

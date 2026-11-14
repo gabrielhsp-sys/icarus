@@ -1,5 +1,5 @@
 extends CasoDeTeste
-## Olhar do Sol (docs/REWORK.md): calmo, aviso, explosão, e de novo. Tempos fixos nestes testes:
+## Olhar do Sol, ataque do chefe (docs/REWORK.md, G-030): calmo, aviso, explosão, e de novo. Tempos fixos nestes testes:
 ## 15 s calmo, 1,5 s de aviso, 1 s de explosão.
 
 const E := OlharDoSol.Estado
@@ -63,10 +63,19 @@ func teste_forcar_comeca_o_aviso_na_hora() -> void:
 	igual(olhar.estado(), OlharDoSol.Estado.EXPLOSAO, "explosão depois do aviso")
 
 
-
-func teste_o_olhar_fica_mais_frequente_a_cada_fase() -> void:
-	# REWORK.md (mecânica central e tabela de G-028). Os segundos são ajuste (Ajustes).
-	var intervalos: Array = Ajustes.INTERVALO_DO_OLHAR_POR_FASE
-	igual(intervalos.size(), 5, "um intervalo por fase")
-	for fase in range(1, 5):
-		verdadeiro(intervalos[fase] < intervalos[fase - 1], "fase %d (%.0f s) mais frequente que a %d (%.0f s)" % [fase, intervalos[fase], fase - 1, intervalos[fase - 1]])
+func teste_com_intervalo_infinito_so_olha_quando_o_chefe_chama() -> void:
+	# G-030: o olhar é um ataque do chefe; não se repete sozinho.
+	var olhar := OlharDoSol.new(INF, 1.5, 1.0)
+	olhar.avancar(600.0)
+	igual(olhar.estado(), E.CALMO, "10 minutos depois, calmo")
+	olhar.forcar()
+	igual(olhar.estado(), E.AVISO, "o chefe chamou")
+	olhar.avancar(1.6)
+	igual(olhar.exposto(true), OlharDoSol.Efeito.GOLPE, "na luz, na explosão")
+	olhar.avancar(1.0)
+	igual(olhar.estado(), E.CALMO, "acabou")
+	olhar.avancar(600.0)
+	igual(olhar.estado(), E.CALMO, "e não volta sozinho")
+	olhar.forcar()
+	olhar.avancar(1.6)
+	igual(olhar.exposto(true), OlharDoSol.Efeito.GOLPE, "o segundo olhar acerta de novo")

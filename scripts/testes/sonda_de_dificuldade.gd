@@ -1,17 +1,17 @@
 extends SceneTree
-## Sonda de dificuldade (G-028): um robô joga a partida de verdade (inimigos, olhar do Sol,
-## eventos e obstáculos ligados) seguindo o caminho de plataformas em arcos com o tempo de voo da
-## física (como quem pula bem: 0,25 s no chão, espera a móvel). Não substitui jogar: só mostra a
-## direção. Dois robôs:
-##   ingenuo  pula bem, mas não atira, não usa a sombra e não foge;
-##   so_sombra    igual ao ingênuo, mas no aviso do olhar do Sol vai para a sombra na plataforma em
-##                que está (se houver);
-##   sombra       usa a sombra e ainda atira no inimigo mais perto (mira perfeita, sem tempo de
-##                reação: bem melhor que gente).
+## Sonda de dificuldade (G-028): um robô joga a partida de verdade (inimigos, eventos e obstáculos
+## ligados) seguindo o caminho de plataformas em arcos com o tempo de voo da física (como quem
+## pula bem: 0,25 s no chão, espera a móvel). Não substitui jogar: só mostra a direção. Dois robôs:
+##   ingenuo   pula bem, mas não atira e não foge;
+##   atirador  igual, e ainda atira no inimigo mais perto (mira perfeita, sem tempo de reação: bem
+##             melhor que gente).
+## Até G-029 havia o olhar do Sol e três robôs (ingenuo, so_sombra e sombra: os dois últimos se
+## escondiam na sombra no aviso). Com G-030 a sombra saiu da subida: "so_sombra" vale como
+## "ingenuo" e "sombra" como "atirador", para repetir os mesmos comandos de antes.
 ## Uso (não faz parte dos testes; leva uns 2 a 3 min por partida):
 ##   godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd -- ingenuo 1 2 3
-## Imprime, por partida: altura alcançada, fase, tempo e de onde vieram os golpes. Não grava nada
-## (usa arquivos próprios de recorde, tutorial e relíquias, apagados no fim).
+## Imprime, por partida: altura alcançada, fase, tempo e quantos golpes. Não grava nada (usa
+## arquivos próprios de recorde, tutorial e relíquias, apagados no fim).
 
 const ACELERAR := 4.0
 const NO_CHAO := 0.25
@@ -26,6 +26,7 @@ var _tiro := 0.0
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	_robo = args[0] if args.size() > 0 else "ingenuo"
+	_robo = {"so_sombra": "ingenuo", "sombra": "atirador"}.get(_robo, _robo)
 	var sementes := []
 	for a in args.slice(1):
 		sementes.append(int(a))
@@ -63,11 +64,9 @@ func _uma_partida(partida: Node, semente: int) -> Dictionary:
 	current_scene = jogo
 	await process_frame
 	var icaro: Node3D = jogo.get_node("Icaro")
-	var luz: Node = jogo.get_node("LuzESombra")
 	icaro.set_physics_process(false)
 	var conta := func() -> void:
-		var causa := "sol" if luz.olhar.estado() == OlharDoSol.Estado.EXPLOSAO else "inimigo ou obstáculo"
-		_golpes[causa] = _golpes.get(causa, 0) + 1
+		_golpes["inimigo ou obstáculo"] = _golpes.get("inimigo ou obstáculo", 0) + 1
 	partida.pena_perdida.connect(conta)
 	var caminho: Array = jogo.get_node("Plataformas")._fases["plataformas"].filter(func(p: Dictionary) -> bool: return not p.get("lateral", false))
 	var alcance := Alcance.do_jogo()
@@ -81,9 +80,9 @@ func _uma_partida(partida: Node, semente: int) -> Dictionary:
 		if para["y"] >= Ajustes.ALTURA_DO_CEU - 0.01:
 			ceu = true   # para antes: entrar no céu troca a cena para a cutscene
 			break
-		# No chão: o tempo de pousar e pular, mais a espera da móvel; o robô da sombra se esconde.
+		# No chão: o tempo de pousar e pular, mais a espera da móvel.
 		var parado := NO_CHAO + (ESPERA_DA_MOVEL if para["tipo"] == "movel" else 0.0)
-		while parado > 0.0 or (_robo in ["sombra", "so_sombra"] and luz.olhar.estado() != OlharDoSol.Estado.CALMO and _escondido(icaro, luz, de)):
+		while parado > 0.0:
 			var delta := await _quadro(jogo, icaro)
 			tempo += delta
 			parado -= delta
@@ -109,7 +108,7 @@ func _uma_partida(partida: Node, semente: int) -> Dictionary:
 
 
 ## Um quadro de física: o contato de Ícaro (invulnerabilidade) anda, a altura conta, as telas que
-## pausam (altar, loja) se resolvem, e o robô da sombra atira. Devolve o delta.
+## pausam (altar, loja) se resolvem, e o robô atirador atira. Devolve o delta.
 func _quadro(jogo: Node, icaro: Node3D) -> float:
 	await physics_frame
 	var delta := 1.0 / 60.0
@@ -121,22 +120,11 @@ func _quadro(jogo: Node, icaro: Node3D) -> float:
 	var loja: Node = get_first_node_in_group("loja_na_tela")
 	if loja != null and loja.aberta():
 		loja.fechar()
-	if _robo == "sombra":
+	if _robo == "atirador":
 		_tiro -= delta
 		if _tiro <= 0.0:
 			_atirar(jogo, icaro)
 	return delta
-
-
-## Na plataforma `de`, há um ponto na sombra? Se houver, o robô vai para lá e devolve true.
-func _escondido(icaro: Node3D, luz: Node, de: Dictionary) -> bool:
-	var meia: float = de.get("largura", 3.0) / 2.0 - 0.3
-	for k in 9:
-		var x: float = de["x"] - meia + 2.0 * meia * k / 8.0
-		if luz.na_sombra(Vector3(x, de["y"] + 0.8, 0.0)):
-			icaro.global_position = Vector3(x, de["y"], 0.0)
-			return true
-	return false
 
 
 func _atirar(jogo: Node, icaro: Node3D) -> void:

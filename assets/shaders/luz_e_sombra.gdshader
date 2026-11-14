@@ -1,6 +1,6 @@
 // Fundo de luz e sombra: um plano atrás do jogo que mostra onde a luz do Sol bate e onde há
 // sombra, com raios de luz que correm na direção do Sol. A sombra vem do shadow map da luz
-// direcional (em tempo real), pelo ATTENUATION do light(): onde as caixas de FazSombra tapam o
+// direcional (em tempo real), pelo ATTENUATION do light(): onde as caixas de FazSombra (uma por cobertura, só no chefe) tapam o
 // Sol, o fundo escurece; onde não tapam, clareia. Só a luz do Sol alcança este plano (camada 11).
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, specular_disabled, ambient_light_disabled, fog_disabled;

@@ -19,7 +19,6 @@ var ataque: MiraDoGuarda
 var ninho: Vector3
 var atacando := false   ## no meio do golpe (mergulho, investida); depois volta ao ninho
 var _icaro: Icaro
-var _luz: LuzESombra
 var _encostado := false
 var _piscando := 0.0
 var _renascendo := 0.0
@@ -63,8 +62,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _icaro == null:
 		_icaro = get_tree().get_first_node_in_group("icaro") as Icaro
-		_luz = LuzESombra.da_cena(self)
-	if _icaro == null or _luz == null or not Partida.em_andamento:
+	if _icaro == null or not Partida.em_andamento:
 		return
 	var isca := Alvo.isca_perto(get_tree(), global_position, _alcance())
 	_ponto = isca.global_position + Vector3(0.0, 0.8, 0.0) if isca != null else _icaro.peito()
@@ -87,7 +85,7 @@ func _physics_process(delta: float) -> void:
 	_encostar()
 
 
-## Quem vê Ícaro: perto e, para a maioria, com ele na luz (cada tipo muda).
+## Quem vê Ícaro: perto (o grifo muda: só na faixa de altura dele).
 func _ve() -> bool:
 	return global_position.distance_to(_ponto) <= _alcance()
 

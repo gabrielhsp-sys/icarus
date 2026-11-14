@@ -1,7 +1,7 @@
 class_name Contato
 extends RefCounted
 ## O que acontece quando algo dá um golpe em Ícaro (G-018, G-026): um inimigo que encosta,
-## uma flecha inimiga, a luz do olhar do Sol. Guarda o tempo de invulnerabilidade (Ícaro
+## uma flecha inimiga, o raio de Zeus e, no chefe, a luz do Sol. Guarda o tempo de invulnerabilidade (Ícaro
 ## piscando) depois de um golpe; quem chama arranca a pena (Penas).
 
 enum Resultado { DANO, ABSORVIDO_PELO_ESCUDO, IGNORADO_INVULNERAVEL }
@@ -48,7 +48,7 @@ func inimigo_encostou(poderes: Poderes) -> Resultado:
 	return resultado
 
 
-## Um golpe que o poder escudo não segura (a luz do Sol): só a invulnerabilidade protege. Não
+## Um golpe que o poder escudo não segura (o raio de Zeus, a luz do chefe Sol): só a invulnerabilidade protege. Não
 ## empurra: Ícaro continua quicando nas plataformas.
 func golpe_sem_escudo() -> Resultado:
 	if invulneravel():

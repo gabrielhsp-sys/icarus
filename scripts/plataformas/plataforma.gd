@@ -21,11 +21,12 @@ var _atravessavel := false
 func _ready() -> void:
 	EstiloToon.aplicar(get_node_or_null("Visual"))
 	_aplicar_largura()
-	# A caixa de sombra tem o tamanho da colisão (a plataforma que Ícaro pisa).
+	# A cobertura tem o tamanho da colisão (a plataforma que Ícaro pisa): tapa a visão dos guardas,
+	# abriga do raio de Zeus e é onde o gancho se prende.
 	var colisao := get_node_or_null("Colisao") as CollisionShape3D
 	if colisao != null and colisao.shape is BoxShape3D:
 		var tamanho := (colisao.shape as BoxShape3D).size
-		FazSombra.anexar(self, Vector2(colisao.position.x, colisao.position.y), Vector2(tamanho.x, tamanho.y))
+		Cobertura.anexar(self, Vector2(colisao.position.x, colisao.position.y), Vector2(tamanho.x, tamanho.y))
 
 
 func _physics_process(_delta: float) -> void:

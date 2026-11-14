@@ -99,7 +99,7 @@ func teste_creta_tem_penas_soltas_na_altura_da_fase() -> void:
 
 
 func teste_colunas_ficam_em_cima_de_plataformas_so_em_creta_e_na_cidade() -> void:
-	# Menos sombra lá no alto (REWORK.md): colunas gregas só em Creta e na Cidade.
+	# Colunas gregas só em Creta e na Cidade (até G-029 eram "sombra lá embaixo"; desde G-030, cenário e cobertura).
 	var fases := _montar(17)
 	var topos := {}
 	for p in fases["plataformas"]:

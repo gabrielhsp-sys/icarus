@@ -1,14 +1,10 @@
 class_name Harpia
 extends InimigoVoador
-## Harpia (Subida, G-028). Só ataca Ícaro na luz (na sombra ela não o vê). Ao vê-lo,
-## grita e marca a linha do mergulho (aviso); depois mergulha reto até o ponto marcado e volta
-## devagar para o ninho. A fênix mergulha igual, mas sem olhar a luz.
+## Harpia (Subida, G-028). Ao ver Ícaro por perto, grita e marca a linha do mergulho (aviso);
+## depois mergulha reto até o ponto marcado e volta devagar para o ninho. A fênix mergulha igual.
+## Desde G-030 não depende de luz ("só ataca na luz" saiu com a sombra da subida).
 
 var _mergulho := 0.0
-
-
-func _ve() -> bool:
-	return global_position.distance_to(_ponto) <= _alcance() and not _luz.esconde_dos_inimigos(_icaro.centro())
 
 
 func _alcance() -> float:

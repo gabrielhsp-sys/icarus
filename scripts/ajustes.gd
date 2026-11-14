@@ -11,9 +11,10 @@ extends RefCounted
 ##   1. INIMIGOS_POR_PEDACO            quantos inimigos cada pedaço recebe, por fase
 ##   2. TEMPO_DO_AVISO_DOS_VOADORES, TEMPO_DO_AVISO_DO_GRIFO   quanto tempo para reagir
 ##   3. PENAS_NO_COMECO, CHANCE_DE_PENA_SOLTA   quantos golpes cabem numa partida
-##   4. INTERVALO_DO_OLHAR_POR_FASE    de quanto em quanto tempo o Sol olha, por fase
-##   5. CHANCE_DE_ELITE_POR_FASE, VIDA_DA_ELITE  quanto a elite aparece e aguenta
-##   6. LARGURA_DAS_PLATAFORMAS_POR_FASE        tamanho das plataformas (os pedaços conferem o alcance)
+##   4. CHANCE_DE_ELITE_POR_FASE, VIDA_DA_ELITE  quanto a elite aparece e aguenta
+##   5. LARGURA_DAS_PLATAFORMAS_POR_FASE        tamanho das plataformas (os pedaços conferem o alcance)
+## Até G-029 havia mais um botão, o intervalo do olhar do Sol por fase: saiu com G-030 (o olhar
+## só existe no chefe) e NÃO foi compensado: a dificuldade está adiada (G-034).
 ## G-029, se os guardas ficarem difíceis demais: ANTECIPACAO_DA_MIRA, VELOCIDADE_DA_FLECHA_INIMIGA e
 ## RECARGA_DO_GUARDA (o efeito em docs/REWORK.md, Sonda do guarda).
 ## Para ver a direção de um ajuste: scripts/testes/sonda_de_dificuldade.gd (ARQUITETURA.md).
@@ -93,15 +94,15 @@ const ALCANCE_DO_BONECO := 16.0          ## inimigos a até isto do boneco miram
 const ALCANCE_DO_GANCHO := 9.0           ## metros até a plataforma acima mais próxima na direção do mouse
 const ABERTURA_DO_GANCHO := 50.0         ## graus para cada lado da direção do mouse
 const TEMPO_DO_GANCHO := 0.35            ## segundos do puxão
-const DURACAO_DO_ESCUDO_DE_BRONZE := 4.0 ## segundos de sombra portátil sobre Ícaro
+const DURACAO_DO_ESCUDO_DE_BRONZE := 4.0 ## segundos de cobertura portátil sobre Ícaro (sombra, no chefe)
 const ALTURA_DO_ESCUDO_DE_BRONZE := 2.4  ## metros acima dos pés de Ícaro
 const LARGURA_DO_ESCUDO_DE_BRONZE := 1.8
 
-# --- Guardas de Minos (Creta): arqueiros parados que só veem Ícaro na luz ------------------
-## Meta (G-029): parado na luz, à vista de um guarda, Ícaro leva uma flechada em uns 1 s; quem se
-## mexe ou usa a sombra escapa (scripts/testes/sonda_do_guarda.gd mede). Inimigos por altura: tabela em docs/REWORK.md.
+# --- Guardas de Minos (Creta): arqueiros parados que atiram em quem está à vista --------------
+## Meta (G-029): parado à vista de um guarda, Ícaro leva uma flechada em uns 1 s; quem se mexe ou
+## põe uma cobertura no meio escapa (scripts/testes/sonda_do_guarda.gd mede). Inimigos por altura: tabela em docs/REWORK.md.
 const ALCANCE_DO_GUARDA := 20.0          ## metros: mais longe que isto, o guarda não enxerga
-const TEMPO_PARA_VER := 0.15             ## G-029: segundos vendo Ícaro na luz até começar a mirar
+const TEMPO_PARA_VER := 0.15             ## G-029: segundos vendo Ícaro até começar a mirar
 const TEMPO_DE_MIRA := 0.6               ## segundos vendo Ícaro, com a linha vermelha, antes do disparo
 const MEMORIA_DA_MIRA := 0.4             ## sem ver Ícaro por menos que isto, a mira só pausa; por mais, cancela
 const RECARGA_DO_GUARDA := 1.2           ## segundos entre um disparo e a próxima mira
@@ -110,7 +111,7 @@ const FOLGA_DA_FLECHA_INIMIGA := 0.12    ## a visão do guarda conta esta espess
 const GIRO_DO_GUARDA_COM_ESCUDO := 3.0  ## rad/s: vira devagar (meia volta em 1 s); passar por ele e atirar logo acerta as costas
 const ANGULO_DO_ESCUDO := 45.0           ## graus acima da horizontal até onde o escudo bloqueia; de mais alto, passa
 const TEMPO_DO_PISCAR_DO_INIMIGO := 0.3  ## o inimigo pisca a cada flechada
-const ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS := 6.0  ## G-029: só o que faz sombra a até isto, no caminho até o Sol, esconde Ícaro dos inimigos
+const ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS := 6.0  ## G-029, G-035: só o que faz sombra a até isto, no caminho até o Sol, protege Ícaro; desde G-030 o inimigo é o chefe Sol
 const TRAVA_DA_MIRA := 0.2                 ## G-029: nos últimos segundos do aviso, a linha vermelha para de seguir Ícaro; é a hora de sair da frente
 const ANTECIPACAO_DA_MIRA := 0.6          ## G-029: 1 = a flecha vai onde Ícaro vai estar se seguir como está; 0 = onde ele está
 const VELOCIDADE_DA_FLECHA_INIMIGA := 20.0
@@ -146,7 +147,7 @@ const RECARGA_DOS_VOADORES := 1.8          ## segundos entre um ataque e o próx
 const ALCANCE_DOS_VOADORES := 16.0
 const VELOCIDADE_DE_VOLTA_DOS_VOADORES := 3.0
 const BATIDA_DAS_ASAS_DOS_VOADORES := 9.0  ## rad/s do bater de asas (dobra atacando)
-## Harpia (Subida): só ataca na luz; mergulha reto até o ponto marcado.
+## Harpia (Subida): mergulha reto até o ponto marcado.
 const ALCANCE_DA_HARPIA := 16.0
 const VELOCIDADE_DO_MERGULHO := 13.0
 const TEMPO_MAXIMO_DO_MERGULHO := 1.3
@@ -155,12 +156,11 @@ const FAIXA_DO_GRIFO := 2.2                ## metros acima e abaixo do grifo
 const ALCANCE_DO_GRIFO := 24.0
 const TEMPO_DO_AVISO_DO_GRIFO := 0.6
 const VELOCIDADE_DA_INVESTIDA := 15.0
-## Espírito de fogo (Céu): mais forte na luz (mais rápido e cospe bola de fogo).
+## Espírito de fogo (Céu): persegue e cospe bola de fogo.
 const ALCANCE_DO_ESPIRITO := 18.0
-const VELOCIDADE_DO_ESPIRITO_NA_LUZ := 2.2
-const VELOCIDADE_DO_ESPIRITO_NA_SOMBRA := 0.7
+const VELOCIDADE_DO_ESPIRITO := 2.2      ## até G-029, a velocidade "na luz"; a "na sombra" (0,7) saiu com G-030
 const VELOCIDADE_DA_BOLA_DE_FOGO := 8.0
-## Fênix (Céu): mergulha como a harpia, na luz ou na sombra; renasce em brasa.
+## Fênix (Céu): mergulha como a harpia; renasce em brasa.
 const ALCANCE_DA_FENIX := 16.0
 const TEMPO_DO_RENASCIMENTO_DA_FENIX := 1.5
 
@@ -178,10 +178,10 @@ const DASH_DE_HERMES := 1.7              ## Hermes: o dash vai esta vez mais lon
 const SALTOS_DO_RAIO_DE_ZEUS := 3        ## Zeus: quantos inimigos a mais o raio alcança, um depois do outro
 const ALCANCE_DO_RAIO_DE_ZEUS := 7.0     ## metros entre um inimigo e o próximo
 const ABERTURA_DAS_FLECHAS_DE_ARTEMIS := 8.0  ## Ártemis: graus entre as duas flechas
-const OLHARES_BLOQUEADOS_POR_ATENA := 1
-const DURACAO_DA_NUVEM_DE_POSEIDON := 5.0     ## Poseidon: segundos da nuvem de sombra depois de um golpe
+const OLHARES_BLOQUEADOS_POR_ATENA := 1      ## Atena: olhares do Sol do chefe que ela bloqueia
+const DURACAO_DA_NUVEM_DE_POSEIDON := 5.0     ## Poseidon: segundos da nuvem depois de um golpe
 const LARGURA_DA_NUVEM_DE_POSEIDON := 3.0
-const ALTURA_DA_NUVEM_DE_POSEIDON := 2.2      ## metros acima do meio do corpo de Ícaro, na direção do Sol
+const ALTURA_DA_NUVEM_DE_POSEIDON := 2.2      ## metros acima do meio do corpo de Ícaro (no chefe, na direção do Sol)
 
 # --- Eventos e loja de Hermes (G-028) ---------------------------------------------------
 const LOJAS_POR_PARTIDA := 2              ## em fases diferentes, da Cidade ao Céu
@@ -206,19 +206,18 @@ const ESPALHAMENTO_DOS_RAIOS := 3.0       ## metros para os lados de Ícaro onde
 ## Relíquias (G-028): a da Subida é um desafio: chegar ao alto sem levar golpe.
 const ALTURA_DO_DESAFIO := 20.0
 
-# --- Luz e Sombra: o Sol e o olhar do Sol (G-026, docs/REWORK.md) --------------------
-## Segundos calmos entre um olhar e o próximo, por fase (Creta … Céu): fica mais frequente.
-const INTERVALO_DO_OLHAR_POR_FASE := [15.0, 12.0, 10.0, 8.0, 6.0]   ## G-028, tabela de REWORK.md
+# --- Luz e Sombra: só na batalha do chefe Sol (G-026, G-030, docs/REWORK.md) ---------
+## O olhar do Sol é um ataque do chefe: não há mais intervalo por fase.
 const TEMPO_DO_AVISO_DO_OLHAR := 1.5      ## tela dourada e som crescente antes da explosão
 const TEMPO_DA_EXPLOSAO_DO_OLHAR := 1.0   ## durante a explosão, Ícaro na luz direta perde uma pena (uma vez por olhar)
 const ANGULO_DO_SOL := 25.0               ## graus da vertical: 0 = luz bem de cima; as sombras caem inclinadas
-const LADO_DO_SOL := -1.0                 ## -1 = o Sol fica à esquerda (a sombra cai para a direita); 1 = à direita
+const LADO_DO_SOL := -1.0                 ## -1 = o Sol fica à esquerda (no chefe, a sombra cai para a direita); 1 = à direita. Também põe o sol das paisagens e a coluna e o baú nos pedaços
 const PROFUNDIDADE_DO_FUNDO_DE_SOMBRA := -2.0  ## z do fundo que mostra luz e sombra, atrás do plano do jogo
 const ALTURA_DA_COLUNA := 4.0             ## coluna grega de Creta, em cima de uma plataforma
 const LARGURA_DA_COLUNA := 0.7
 const DESLOCAMENTO_DA_COLUNA := 1.0       ## do centro da plataforma para o lado do Sol
 
-# --- Golpe: inimigo que encosta, flecha inimiga, luz do Sol (G-018, G-026) -------------
+# --- Golpe: inimigo que encosta, flecha inimiga, raio de Zeus, luz do chefe (G-018, G-026, G-030)
 const TEMPO_INVULNERAVEL := 1.5          ## Ícaro fica piscando
 const EMPURRAO_PARA_BAIXO := 9.0         ## velocidade para baixo logo depois do dano
 const TEMPO_SEM_QUIQUE_DEPOIS_DO_DANO := 0.3   ## Ícaro atravessa as plataformas, sem quicar
@@ -302,6 +301,7 @@ const PARTICULAS_AMBIENTE := true        ## poeira, pó e nuvenzinhas ao fundo, 
 const PAISAGEM_DE_CRETA := true          ## céu de amanhecer e paisagem em camadas no fundo de Creta (sem o PNG)
 const PAISAGENS_DAS_FASES := true        ## G-028: Cidade, Subida, Nuvens e Céu com paisagem e céu próprios (sem o PNG)
 const PARALLAX_DO_FUNDO := true          ## as camadas da paisagem descem em ritmos diferentes quando a câmera sobe
+## Os 8 seguintes e ICONE_DE_EXPOSTO são da batalha do chefe (G-030); na subida não fazem nada.
 const RAIOS_DE_LUZ := true               ## faixas de luz na direção do Sol, no fundo de luz e sombra
 const FORCA_DOS_RAIOS_DE_LUZ := 0.6      ## 0 = luz lisa
 const OPACIDADE_DA_LUZ_E_SOMBRA := 0.2   ## quanto o fundo de luz e sombra clareia (luz) ou escurece (sombra)

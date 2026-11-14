@@ -2,8 +2,8 @@ class_name Tempestade
 extends Node3D
 ## Tempestade de Zeus (evento do Céu, G-028): enquanto Ícaro está na faixa de altura dela, de
 ## tempos em tempos um raio é marcado num ponto perto dele (coluna piscando e o som de carga,
-## TEMPO_DO_AVISO_DO_RAIO) e depois cai ali. Ícaro dentro da coluna, sem nada em cima que faça
-## sombra, leva um golpe: o raio vem do céu, como a luz.
+## TEMPO_DO_AVISO_DO_RAIO) e depois cai ali. Ícaro dentro da coluna, sem cobertura em cima
+## (plataforma, nuvem de Poseidon, escudo de bronze), leva um golpe: o raio vem do céu (G-039).
 
 var altura := 30.0
 var _proximo := 1.0
@@ -73,5 +73,5 @@ func _cair(marca: Dictionary) -> void:
 	Sons.tocar("trovao")
 	if absf(_icaro.global_position.x - x) <= Ajustes.LARGURA_DO_RAIO / 2.0 + 0.3:
 		var de := Vector3(x, ceu, 0.0)
-		if not Sombra.visao_bloqueada(de, _icaro.centro(), FazSombra.caixas(get_tree())):
+		if not Cobertura.no_caminho(de, _icaro.centro(), Cobertura.caixas(get_tree())):
 			_icaro.luz_acertou()

@@ -40,9 +40,9 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/itens/altar.tscn` | altar: abre a escolha de bênção | `scripts/itens/altar.gd` |
 | `scenes/inimigos/guarda.tscn` | guarda de Minos (arqueiro parado, só vê na luz) | `scripts/inimigos/guarda.gd` |
 | `scenes/inimigos/flecha_inimiga.tscn` | flecha do guarda | `scripts/inimigos/flecha_inimiga.gd` |
-| `scenes/engenhocas/escudo_de_bronze.tscn` | escudo de bronze: sombra portátil sobre Ícaro | `scripts/engenhocas/escudo_de_bronze.gd` |
-| `scenes/cenario/coluna.tscn` | coluna grega de Creta, que faz sombra | `scripts/cenario/coluna.gd` |
-| `scenes/cenario/nuvem_de_sombra.tscn` | nuvem de sombra (bênção de Poseidon) | `scripts/cenario/nuvem_de_sombra.gd` |
+| `scenes/engenhocas/escudo_de_bronze.tscn` | escudo de bronze: cobertura portátil sobre Ícaro (sombra, no chefe) | `scripts/engenhocas/escudo_de_bronze.gd` |
+| `scenes/cenario/coluna.tscn` | coluna grega de Creta: cenário, cobertura e sólida para flechas | `scripts/cenario/coluna.gd` |
+| `scenes/cenario/nuvem_de_sombra.tscn` | nuvem de Poseidon (bênção): cobertura; sombra, no chefe | `scripts/cenario/nuvem_de_sombra.gd` |
 | `MenuDePausa` (nó de `scenes/jogo/jogo.tscn`) | menu de pausa no ESC | `scripts/hud/menu_de_pausa.gd` |
 | `scenes/plataformas/plataforma_desmoronavel.tscn`, `plataforma_nuvem.tscn` | coluna que desmorona (Cidade) e nuvem que some e volta (Nuvens, Céu), G-028 | `scripts/plataformas/plataforma_desmoronavel.gd`, `plataforma_nuvem.gd` |
 | `scenes/obstaculos/espinhos.tscn`, `corrente_de_vento.tscn`, `rajada_lateral.tscn` | espinhos de bronze (golpe), corrente que empurra para cima, rajada lateral anunciada (G-028) | `scripts/obstaculos/` |
@@ -53,25 +53,33 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/engenhocas/mola_portatil.tscn`, `boneco_de_cera.tscn` | engenhocas novas: pula-pula portátil e isca (G-028) | `scripts/engenhocas/` |
 | galeria de sons (aberta pelo F1) | ouvir e escolher os candidatos de cada som | `scripts/hud/galeria_de_sons.gd` |
 
-Na cena do jogo também ficam `LuzESombra` (`scripts/jogo/luz_e_sombra.gd`: a luz do Sol com
-sombra, o fundo que mostra luz e sombra, o aviso do olhar e o teste de sombra), `EscolhaDeBencao`
+Na cena do jogo também ficam `EscolhaDeBencao`
 (`scripts/hud/escolha_de_bencao.gd`) e `MenuDeTeste` (`scripts/hud/menu_de_teste.gd`, F1, só em
 build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos e o tutorial
 (`scripts/hud/`).
 
-### Luz e Sombra: por que a sombra na tela bate com o teste
+### Cobertura (na subida) e Luz e Sombra (só no chefe, G-030)
 
-Cada coisa que faz sombra tem um filho `FazSombra` (`scripts/efeitos/faz_sombra.gd`): uma caixa
-invisível que só projeta sombra, na camada 11, que vai de z = 1 até atrás do fundo de luz e sombra
-(z = −2). A luz `Sol` só ilumina a camada 11 e não tem componente em z: corre paralela ao fundo.
-Então a sombra que aparece no fundo só pode vir dessas caixas, e o teste de sombra
-(`Sombra.na_sombra`, um raio rumo ao Sol) usa exatamente as mesmas caixas. Coisa nova que faz
-sombra: `FazSombra.anexar(no, centro, tamanho)`. As malhas visíveis não projetam sombra.
+**Na subida não há Luz e Sombra**: nenhum nó `LuzESombra`, nenhum olhar, nenhuma faixa, nenhum golpe
+de luz. O que existe é a **cobertura** (`scripts/cenario/cobertura.gd`): cada plataforma, coluna,
+nuvem de Poseidon e escudo de bronze tem um filho `Cobertura`, uma caixa no plano do jogo. Ela
+serve a três coisas que não dependem de luz: tapa a linha de visão dos guardas
+(`Cobertura.no_caminho`), abriga do raio de Zeus e é onde o gancho se prende. Coisa nova que deve
+tapar: `Cobertura.anexar(no, centro, tamanho)`. Plataforma que quebra ou some chama `desligar()`.
 
-Duas ressalvas medidas em 2026-11-02 (G-029). O fundo fica 2 m atrás do plano do jogo e a câmera é em
-perspectiva: em 1 de cada 9 lugares em sombra perto dos guardas, o fundo atrás de Ícaro mostrava luz.
-E os inimigos usam `LuzESombra.esconde_dos_inimigos` (só o que faz sombra a até
-`ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS`), não o raio sem limite do olhar do Sol.
+**Na batalha do chefe** entra a cena `scenes/chefe/luz_e_sombra.tscn`
+(`scripts/chefe/luz_e_sombra.gd`): a luz `Sol` com sombra em tempo real, o fundo que mostra luz e
+sombra, o aviso dourado e o olhar do Sol, que é um ataque do chefe (`olhar_agora()`), não um
+relógio. Ao entrar, `LuzESombra` dá a cada cobertura da arena um filho `FazSombra`
+(`scripts/chefe/faz_sombra.gd`): uma caixa invisível que só projeta sombra, na camada 11, do
+tamanho da cobertura, de z = 1 até atrás do fundo (z = −3). A luz `Sol` só ilumina a camada 11 e
+não tem componente em z: corre paralela ao fundo. Então a sombra que aparece no fundo só pode vir
+dessas caixas, e o teste de sombra (`Sombra.na_sombra`, um raio rumo ao Sol) usa as mesmas caixas.
+As malhas visíveis não projetam sombra nesse fundo.
+
+Só protege a sombra de algo a até `ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS` (6 m, G-035). Ressalva medida
+em 2026-11-02: o fundo fica 2 m atrás do plano do jogo e a câmera é em perspectiva; em 1 de cada 9
+lugares em sombra, o fundo atrás de Ícaro mostrava luz.
 
 O que para flecha é `Solido` (`scripts/cenario/solido.gd`): as plataformas (camada 2) e os corpos da
 camada 6, "solidos", em que Ícaro não colide (coluna e torre). Coisa nova que para flecha:
@@ -97,8 +105,9 @@ A `Partida` também guarda o recorde (veja [Onde fica o recorde](#onde-fica-o-re
 As regras ficam em `scripts/logica/`, separadas das cenas, e têm testes: `placar.gd` (score),
 `poderes.gd` (os três poderes), `contato.gd` (inimigo que encosta, escudo, invulnerabilidade),
 `dificuldade.gd` (curva de dificuldade), `cenarios.gd` (qual cenário em cada altura),
-`penas.gd` (as penas), `sombra.gd` (teste de sombra e linha de visão), `olhar_do_sol.gd` (o ciclo
-do olhar e o golpe por olhar), `cargas_de_asa.gd` (dash e asas por pulo), `fio_de_ariadne.gd`,
+`penas.gd` (as penas), `sombra.gd` (teste de sombra do chefe), `olhar_do_sol.gd` (o olhar do Sol
+do chefe e o golpe por olhar), `ciclo_anunciado.gd` (o relógio calmo → aviso → ativo da rajada e
+do olhar), `linha_de_aviso.gd` (a geometria e a aparência da linha do aviso de ataque), `cargas_de_asa.gd` (dash e asas por pulo), `fio_de_ariadne.gd`,
 `engenhocas.gd` (espaços Q e E e recarga), `bencaos.gd` (oferta do altar e raridade),
 `tutorial.gd` (lições ensinadas, guardadas em `user://tutorial.cfg`),
 `pedacos.gd` (os pedaços desenhados à mão, por fase), `alcance.gd` (a regra de alcance: de uma
@@ -130,15 +139,16 @@ vem uma móvel (da instável não dá para esperar).
 ### Sonda de dificuldade (G-028)
 
 `scripts/testes/sonda_de_dificuldade.gd` não faz parte dos testes: é uma ferramenta para ver a
-direção de um ajuste. Um robô joga a partida de verdade (inimigos, olhar do Sol, eventos) pulando o
-caminho de plataformas em arcos com o tempo de voo da física. `ingenuo` não atira nem usa a
-sombra; `so_sombra` se esconde na sombra no aviso do Sol; `sombra` se esconde e atira no inimigo
-mais perto. Os números de 2026-11-02 estão em `REWORK.md`, Dificuldade. Roda a 4×
+direção de um ajuste. Um robô joga a partida de verdade (inimigos, eventos) pulando o
+caminho de plataformas em arcos com o tempo de voo da física. `ingenuo` não atira; `atirador`
+atira no inimigo mais perto. Até G-029 havia três robôs (`ingenuo`, `so_sombra` e `sombra`: os
+dois últimos se escondiam do olhar do Sol); desde G-030, `so_sombra` vale como `ingenuo` e
+`sombra` como `atirador`. Os números de 2026-11-02 e os de 2026-11-13 estão em `REWORK.md`, Dificuldade. Roda a 4×
 (uns 30 a 60 s por partida) e imprime altura, fase, tempo e de onde vieram os golpes:
 
 ```bash
 godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd -- ingenuo 1 2 3 4 5
-godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd -- sombra 1 2 3 4 5
+godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd -- atirador 1 2 3 4 5
 ```
 
 Os números são de um robô, não de gente: o robô não erra pulo, não usa asas nem dash, não pega
@@ -148,7 +158,7 @@ quem joga bem) só se confirma jogando.
 ### Sonda do guarda (G-029)
 
 `scripts/testes/sonda_do_guarda.gd` não faz parte dos testes: nos pedaços de verdade de Creta e da
-Cidade, sem olhar do Sol, mede por que o guarda não vê Ícaro em cada lugar por perto, o tempo até ver e
+Cidade, mede por que o guarda não vê Ícaro em cada lugar por perto, o tempo até ver e
 até acertar, com Ícaro parado e se mexendo (`andando`, `pulando` e `desviando`, que pula ao ver a linha
 vermelha), e a taxa de acerto. Leva uns 7 min com 3 sementes. Rode uma instância do Godot de cada vez:
 duas sondas em paralelo coincidiram com o notebook travar e desligar (2026-11-02):
@@ -219,7 +229,7 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | "+1" flutuando ao repor uma pena | `NUMERO_FLUTUANTE` | `Efeitos.numero_flutuante()` |
 | raios de luz no fundo de luz e sombra | `RAIOS_DE_LUZ` (força em `FORCA_DOS_RAIOS_DE_LUZ`) | `assets/shaders/luz_e_sombra.gdshader` |
 | tela dourada no aviso do Sol | `AVISO_DOURADO` | `assets/shaders/aviso_do_sol.gdshader` |
-| clarão e bloom na explosão do Sol | `CLARAO_DA_EXPLOSAO`, `BLOOM_NA_EXPLOSAO` | `scripts/jogo/luz_e_sombra.gd` |
+| clarão e bloom na explosão do Sol (só no chefe) | `CLARAO_DA_EXPLOSAO`, `BLOOM_NA_EXPLOSAO` | `scripts/chefe/luz_e_sombra.gd` |
 | sol sobre Ícaro quando ele está exposto | `ICONE_DE_EXPOSTO` | nó `Exposto` de `scenes/icaro/icaro.tscn` |
 | mira anunciada do guarda | `MIRA_ANUNCIADA` | `scripts/inimigos/guarda.gd` |
 | paisagem de Creta e parallax | `PAISAGEM_DE_CRETA`, `PARALLAX_DO_FUNDO` | `assets/shaders/paisagem_de_creta.gdshader` |

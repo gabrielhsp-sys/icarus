@@ -29,6 +29,8 @@ var bencaos := Bencaos.new()
 var em_andamento := false
 ## Moeda da partida (G-028): inimigos derrubados dão dracmas; a loja de Hermes gasta.
 var dracmas := 0
+## Bênção de Atena: quantos olhares do Sol do chefe ela ainda bloqueia (G-030: na subida não há olhar).
+var bloqueios_de_atena := 0
 ## Menu de teste (F1, só debug): sem perder penas e sem morrer na queda.
 var invencivel := false
 ## Menu de teste: a próxima partida começa nesta fase (0 = Creta). Volta a 0 ao ser usada.
@@ -106,6 +108,7 @@ func nova_partida() -> void:
 	fio = FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 	engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
 	bencaos = Bencaos.new()
+	bloqueios_de_atena = 0
 	dracmas = 0
 	em_andamento = true
 

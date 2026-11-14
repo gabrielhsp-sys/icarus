@@ -1,7 +1,7 @@
 class_name Tutorial
 extends RefCounted
 ## O que o tutorial já ensinou (docs/REWORK.md, Tutorial dentro do jogo). Cada lição tem um nome
-## ("dash", "asas", "planar", "sombra", "fio", "engenhoca", "altar"); aparece até Ícaro usar a
+## ("dash", "asas", "planar", "fio", "engenhoca", "altar"; "sombra" só na batalha do chefe, G-030); aparece até Ícaro usar a
 ## mecânica e fica guardada num arquivo do computador de quem joga (user://tutorial.cfg, na
 ## mesma pasta do recorde). Ajustes.REFAZER_TUTORIAL = true ensina tudo de novo.
 

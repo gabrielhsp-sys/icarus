@@ -1,9 +1,11 @@
 class_name LuzESombra
 extends Node3D
-## A mecânica central (docs/REWORK.md, G-026): o Sol no topo do mundo, a sombra das coisas e o
-## olhar do Sol. Guarda a luz do Sol (com sombra em tempo real), o fundo que mostra luz e sombra
-## e o aviso na tela; a cada quadro passa o tempo do olhar e, na explosão, testa se Ícaro está na
-## luz direta. Os guardas usam o mesmo teste (na_sombra).
+## Luz e Sombra (G-026), desde G-030 só na batalha do chefe Sol: o Sol no alto, a sombra das
+## coberturas e o olhar do Sol. Guarda a luz do Sol (com sombra em tempo real), o fundo que
+## mostra luz e sombra e o aviso na tela. O olhar não se repete sozinho: é um ataque do chefe,
+## que chama olhar_agora(). Na explosão, testa se Ícaro está na luz direta; só o que faz sombra a
+## até ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS protege (G-035). Na subida este nó não existe: nada lá
+## depende dele.
 
 signal olhar_comecou      ## começou o aviso (o tutorial ensina a sombra)
 signal olhar_terminou(acertou: bool)   ## acertou: a luz deu um golpe em Ícaro neste olhar
@@ -14,8 +16,7 @@ const GRUPO := "luz_e_sombra"
 @export var camera: Camera3D
 @export var ambiente: WorldEnvironment
 
-var olhar := OlharDoSol.new(Ajustes.INTERVALO_DO_OLHAR_POR_FASE[0], Ajustes.TEMPO_DO_AVISO_DO_OLHAR,
-	Ajustes.TEMPO_DA_EXPLOSAO_DO_OLHAR)
+var olhar := OlharDoSol.new(INF, Ajustes.TEMPO_DO_AVISO_DO_OLHAR, Ajustes.TEMPO_DA_EXPLOSAO_DO_OLHAR)
 var _estado := OlharDoSol.Estado.CALMO
 var _explosao := 0.0
 var _acertou_neste_olhar := false
@@ -26,14 +27,14 @@ var _acertou_neste_olhar := false
 @onready var _material_do_aviso: ShaderMaterial = $Aviso/Tela.material
 
 
-## O nó da cena atual (os guardas e o Ícaro perguntam a ele).
+## O nó da cena atual, ou null (na subida não há).
 static func da_cena(no: Node) -> LuzESombra:
 	return no.get_tree().get_first_node_in_group(GRUPO) as LuzESombra
 
 
 func _ready() -> void:
 	add_to_group(GRUPO)
-	olhar.bloqueios_de_atena = 0
+	olhar.bloqueios_de_atena = Partida.bloqueios_de_atena
 	var angulo := deg_to_rad(Ajustes.ANGULO_DO_SOL)
 	var direcao_da_luz := Vector3(-Ajustes.LADO_DO_SOL * sin(angulo), -cos(angulo), 0.0)
 	_sol.look_at_from_position(Vector3.ZERO, direcao_da_luz, Vector3.BACK)
@@ -42,6 +43,20 @@ func _ready() -> void:
 	_material_do_fundo.set_shader_parameter("forca_dos_raios", Ajustes.FORCA_DOS_RAIOS_DE_LUZ if Ajustes.RAIOS_DE_LUZ else 0.0)
 	_material_do_fundo.set_shader_parameter("opacidade", Ajustes.OPACIDADE_DA_LUZ_E_SOMBRA)
 	_fundo.position.z = Ajustes.PROFUNDIDADE_DO_FUNDO_DE_SOMBRA
+	# Cada cobertura da arena passa a projetar sombra: as que já existem e as que entrarem depois.
+	for cobertura in get_tree().get_nodes_in_group(Cobertura.GRUPO):
+		FazSombra.para(cobertura)
+	get_tree().node_added.connect(_ao_entrar_um_no)
+
+
+func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_ao_entrar_um_no):
+		get_tree().node_added.disconnect(_ao_entrar_um_no)
+
+
+func _ao_entrar_um_no(no: Node) -> void:
+	if no is Cobertura:
+		FazSombra.para.call_deferred(no)
 
 
 ## Direção de um ponto até o Sol (o contrário da direção da luz).
@@ -49,25 +64,23 @@ func rumo_ao_sol() -> Vector3:
 	return _sol.global_basis.z.normalized()
 
 
-## O teste de sombra, contra tudo o que faz sombra agora (FazSombra).
+## O teste de sombra, contra as coberturas de agora: só a sombra de algo perto protege (G-035).
 func na_sombra(ponto: Vector3) -> bool:
-	return Sombra.na_sombra(ponto, rumo_ao_sol(), FazSombra.caixas(get_tree()))
-
-
-## O que esconde um ponto dos inimigos (G-029): a sombra de algo perto. A de uma plataforma lá em
-## cima, às vezes fora da tela, não: com as plataformas empilhadas, quase tudo perto de um guarda
-## estaria na sombra, e ele ficaria cego com Ícaro bem na frente.
-func esconde_dos_inimigos(ponto: Vector3) -> bool:
-	return Sombra.escondido(ponto, rumo_ao_sol(), FazSombra.caixas(get_tree()), Ajustes.ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS)
+	return Sombra.na_sombra(ponto, rumo_ao_sol(), Cobertura.caixas(get_tree()), Ajustes.ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS)
 
 
 func icaro_na_sombra() -> bool:
 	return icaro != null and na_sombra(icaro.centro())
 
 
-## O olhar fica mais frequente a cada fase.
-func definir_fase(fase: int) -> void:
-	olhar.intervalo = Ajustes.INTERVALO_DO_OLHAR_POR_FASE[fase]
+## O chefe olha agora: começa o aviso.
+func olhar_agora() -> void:
+	olhar.forcar()
+
+
+## Um olhar está acontecendo (aviso ou explosão).
+func olhando() -> bool:
+	return olhar.estado() != OlharDoSol.Estado.CALMO
 
 
 ## Menu de teste: o fundo mostra só luz (branco) e sombra (preto).
@@ -91,6 +104,7 @@ func _physics_process(delta: float) -> void:
 				_acertou_neste_olhar = true
 				icaro.luz_acertou()
 			OlharDoSol.Efeito.BLOQUEADO_POR_ATENA:
+				Partida.bloqueios_de_atena = olhar.bloqueios_de_atena
 				Sons.tocar("luz_bloqueada")
 				Efeitos.anel(icaro.centro(), Color(0.75, 0.85, 1.0, 0.9), 3.0)
 	icaro.mostrar_exposicao(exposto and estado != OlharDoSol.Estado.CALMO)

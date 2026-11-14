@@ -261,7 +261,7 @@ func _rodar() -> void:
 	await process_frame
 	confere(jogo.get_node("Hud/Margem/Linhas/Vida/Penas") != null, "o HUD mostra as penas")
 
-	# Baú: dá uma engenhoca no Q; o escudo de bronze faz sombra portátil e recarrega.
+	# Baú: dá uma engenhoca no Q; o escudo de bronze é cobertura portátil e recarrega.
 	var bau: Node3D = load("res://scenes/itens/bau.tscn").instantiate()
 	jogo.add_child(bau)
 	bau.global_position = icaro.global_position
@@ -271,11 +271,13 @@ func _rodar() -> void:
 	partida.engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
 	partida.engenhocas.receber(Engenhocas.Tipo.ESCUDO_DE_BRONZE)
 	partida.engenhocas.receber(Engenhocas.Tipo.GANCHO)
-	var luz: Node = jogo.get_node("LuzESombra")
+	confere(get_first_node_in_group("luz_e_sombra") == null and jogo.get_node_or_null("LuzESombra") == null,
+		"na subida não existe Luz e Sombra: sem o nó, sem olhar do Sol, sem faixas (G-030)")
 	await _apertar("engenhoca_q")
 	confere(icaro.get_node_or_null("EscudoDeBronze") != null, "Q ergue o escudo de bronze")
 	await physics_frame
-	confere(luz.icaro_na_sombra(), "o escudo de bronze faz sombra sobre Ícaro")
+	confere(Cobertura.no_caminho(icaro.centro() + Vector3(0.0, 10.0, 0.0), icaro.centro(), [icaro.get_node("EscudoDeBronze/Cobertura").caixa()]),
+		"o escudo de bronze é cobertura sobre Ícaro (o que cai reto de cima não passa)")
 	confere(not partida.engenhocas.pronta(0), "o escudo fica recarregando")
 	await _esperar(func() -> bool: return icaro.get_node_or_null("EscudoDeBronze") == null, Ajustes.DURACAO_DO_ESCUDO_DE_BRONZE + 0.5)
 	confere(icaro.get_node_or_null("EscudoDeBronze") == null, "o escudo some depois de %d s" % Ajustes.DURACAO_DO_ESCUDO_DE_BRONZE)
@@ -293,7 +295,7 @@ func _rodar() -> void:
 		"E lança o gancho na plataforma acima (Ícaro em %.1f, plataforma em %.1f)" % [icaro.global_position.y, acima.global_position.y])
 	acima.queue_free()
 
-	# Guarda de Minos: na luz mira (anunciado) e atira; na sombra não vê; a flecha de Ícaro o mata.
+	# Guarda de Minos: à vista mira (anunciado) e atira; com cobertura no caminho não vê; a flecha de Ícaro o mata.
 	_tirar_inimigos_sorteados(jogo)
 	var guarda: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
 	jogo.add_child(guarda)
@@ -301,16 +303,16 @@ func _rodar() -> void:
 	jogo.add_child(abrigo)
 	icaro.set_physics_process(false)
 	icaro.velocity = Vector3.ZERO
-	var luz_do_jogo: Node = jogo.get_node("LuzESombra")
 	guarda.global_position = icaro.global_position + Vector3(6.0, 0.0, 0.0)
-	abrigo.global_position = icaro.centro() + luz_do_jogo.rumo_ao_sol() * 2.0
+	# Uma plataforma no meio do caminho, na altura dos olhos: o topo dela fica 0,15 m acima da linha.
+	abrigo.global_position = icaro.global_position + Vector3(3.0, 1.4, 0.0)
 	await physics_frame
 	await physics_frame
-	confere(luz_do_jogo.icaro_na_sombra() and not guarda.enxerga(), "na sombra, o guarda não enxerga Ícaro")
+	confere(not guarda.enxerga(), "com uma plataforma no caminho, o guarda não enxerga Ícaro")
 	abrigo.queue_free()
 	await physics_frame
 	await _esperar(func() -> bool: return guarda.estado == guarda.Estado.MIRANDO, 1.0)
-	confere(guarda.estado == guarda.Estado.MIRANDO and guarda.get_node("Mira").visible, "na luz, o guarda mira e a mira aparece antes do disparo")
+	confere(guarda.estado == guarda.Estado.MIRANDO and guarda.get_node("Mira").visible, "à vista, sem depender de luz, o guarda mira e a mira aparece antes do disparo")
 	var pontas_da_mira: Array = guarda.get_node("Mira").pontas()
 	var olho_do_guarda: Vector3 = guarda.global_position + guarda.OLHO
 	confere((pontas_da_mira[0] as Vector3).distance_to(olho_do_guarda) < 0.05 and (pontas_da_mira[1] as Vector3).distance_to(guarda._para_onde_atirar(olho_do_guarda)) < 0.05,
@@ -372,7 +374,7 @@ func _rodar() -> void:
 	altar.queue_free()
 	for deus in Bencaos.Deus.values():
 		jogo.aplicar_bencao(deus)
-	confere(jogo.get_node("LuzESombra").olhar.bloqueios_de_atena >= 1, "Atena guarda um bloqueio do olhar do Sol")
+	confere(partida.bloqueios_de_atena >= 1, "Atena guarda um bloqueio para o olhar do Sol do chefe")
 	var flechas_antes := _contar(jogo, "res://scripts/flecha/flecha.gd")
 	icaro._atirar()
 	confere(_contar(jogo, "res://scripts/flecha/flecha.gd") == flechas_antes + 2, "Ártemis: duas flechas por tiro")
@@ -386,7 +388,7 @@ func _rodar() -> void:
 	confere(not is_instance_valid(alvo) and not is_instance_valid(vizinho), "Zeus: o raio pula para o inimigo vizinho")
 	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
 	icaro.luz_acertou()
-	confere(_contar(jogo, "res://scripts/cenario/nuvem_de_sombra.gd") > 0, "Poseidon: o golpe chama uma nuvem de sombra")
+	confere(_contar(jogo, "res://scripts/cenario/nuvem_de_sombra.gd") > 0, "Poseidon: o golpe chama uma nuvem (cobertura)")
 	partida.repor_pena()
 
 	await _fases_altas(jogo, icaro, partida)
@@ -471,10 +473,9 @@ func _rodar() -> void:
 	Input.parse_input_event(f1)
 	await process_frame
 	await process_frame
+	confere(menu._botao_da_sombra == null, "na subida o F1 não tem os botões do olhar do Sol e do teste de sombra (G-030)")
 	menu.forcar_olhar()
-	confere(not menu.aberto() and not paused and jogo.get_node("LuzESombra").olhar.estado() == OlharDoSol.Estado.AVISO,
-		"forçar o olhar fecha o menu e começa o aviso")
-	await create_timer(Ajustes.TEMPO_DO_AVISO_DO_OLHAR + Ajustes.TEMPO_DA_EXPLOSAO_DO_OLHAR + 0.2).timeout
+	confere(not menu.aberto() and not paused, "sem Luz e Sombra na cena, forçar o olhar só fecha o menu")
 	partida.repor_pena()
 
 	# Pausa (G-027): ESC pausa e abre o menu; o volume muda e fica guardado; ESC de novo continua.
@@ -627,9 +628,9 @@ func _fases_altas(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	nuvem.global_position = icaro.global_position - Vector3(0.0, 0.05, 0.0)
 	await _esperar(func() -> bool: return icaro.is_on_floor(), 2.0)
 	await _esperar(func() -> bool: return nuvem.get_node("Colisao").disabled, Ajustes.TEMPO_DA_NUVEM + 0.5)
-	confere(nuvem.get_node("Colisao").disabled and not nuvem.get_node("FazSombra").ligada, "a nuvem pisada some (sem chão e sem sombra)")
+	confere(nuvem.get_node("Colisao").disabled and not nuvem.get_node("Cobertura").ligada, "a nuvem pisada some (sem chão e sem cobertura)")
 	await _esperar(func() -> bool: return not nuvem.get_node("Colisao").disabled, Ajustes.TEMPO_PARA_A_NUVEM_VOLTAR + 0.5)
-	confere(not nuvem.get_node("Colisao").disabled and nuvem.get_node("FazSombra").ligada, "e volta depois de %.0f s" % Ajustes.TEMPO_PARA_A_NUVEM_VOLTAR)
+	confere(not nuvem.get_node("Colisao").disabled and nuvem.get_node("Cobertura").ligada, "e volta depois de %.0f s" % Ajustes.TEMPO_PARA_A_NUVEM_VOLTAR)
 	nuvem.queue_free()
 	# Espinhos de bronze: encostar é um golpe.
 	piso = await _em_pe(jogo, icaro)
@@ -687,25 +688,23 @@ func _flechar(inimigo: Node3D, vezes: int) -> void:
 
 
 func _inimigos_das_fases_altas(jogo: Node, icaro: Node3D, partida: Node, piso: Node3D) -> void:
-	var luz: Node = jogo.get_node("LuzESombra")
 	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
 	while partida.repor_pena():
 		pass
-	# Harpia: na sombra não ataca; na luz avisa (linha vermelha) e mergulha.
+	# Harpia: avisa (linha vermelha) e mergulha. Desde G-030 não depende de luz: uma plataforma
+	# logo acima de Ícaro (o que antes era "na sombra") não a impede de atacar.
 	var abrigo: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
 	jogo.add_child(abrigo)
-	abrigo.global_position = icaro.centro() + luz.rumo_ao_sol() * 2.0
+	abrigo.global_position = icaro.centro() + Vector3(-0.9, 2.0, 0.0)
 	var harpia := _novo_voador(jogo, "harpia", icaro.global_position + Vector3(5.0, 2.0, 0.0))
-	await create_timer(Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + 0.3).timeout
-	confere(harpia.ataque.estado == MiraDoGuarda.Estado.VIGIANDO and not harpia.atacando, "com Ícaro na sombra, a harpia não ataca")
-	abrigo.queue_free()
 	var penas_antes: int = partida.penas.atual()
 	await _esperar(func() -> bool: return harpia.ataque.estado == MiraDoGuarda.Estado.MIRANDO, 1.0)
 	await physics_frame
 	confere(harpia._linha.visible and not harpia.atacando and partida.penas.atual() == penas_antes,
-		"na luz, a harpia avisa com a linha vermelha antes de mergulhar")
+		"a harpia avisa com a linha vermelha antes de mergulhar, mesmo com uma plataforma logo acima de Ícaro")
+	abrigo.queue_free()
 	await _esperar(func() -> bool: return partida.penas.atual() < penas_antes, Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + Ajustes.TEMPO_MAXIMO_DO_MERGULHO + 0.5)
-	confere(partida.penas.atual() < penas_antes, "o mergulho da harpia acerta Ícaro parado na luz")
+	confere(partida.penas.atual() < penas_antes, "o mergulho da harpia acerta Ícaro parado")
 	piso.queue_free()
 	piso = await _em_pe(jogo, icaro)   # o golpe empurrou Ícaro para baixo do piso
 	var dracmas_antes: int = partida.dracmas
@@ -737,10 +736,10 @@ func _inimigos_das_fases_altas(jogo: Node, icaro: Node3D, partida: Node, piso: N
 	piso = await _em_pe(jogo, icaro)
 	await _flechar(grifo, 5)
 	confere(not is_instance_valid(grifo), "o grifo cai com 5 flechas")
-	# Espírito de fogo: na luz, carrega (aviso) e cospe bola de fogo.
+	# Espírito de fogo: carrega (aviso) e cospe bola de fogo.
 	var espirito := _novo_voador(jogo, "espirito_de_fogo", icaro.global_position + Vector3(6.0, 3.0, 0.0))
 	await _esperar(func() -> bool: return _contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + 1.0)
-	confere(_contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, "na luz, o espírito de fogo cospe uma bola de fogo depois do aviso")
+	confere(_contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, "o espírito de fogo cospe uma bola de fogo depois do aviso")
 	await _flechar(espirito, 3)
 	confere(not is_instance_valid(espirito), "o espírito de fogo cai com 3 flechas")
 	# Fênix: 5 flechas, vira brasa e renasce uma vez com 3.
@@ -846,7 +845,7 @@ func _reliquias_e_eventos(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	await physics_frame
 	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
 	penas_antes = partida.penas.atual()
-	for filho in jogo.get_children():   # pisos de etapas anteriores, acima de Ícaro, fariam sombra no raio
+	for filho in jogo.get_children():   # pisos de etapas anteriores, acima de Ícaro, abrigariam do raio
 		if filho.has_method("segura") and filho.global_position.y > icaro.global_position.y:
 			filho.queue_free()
 	await physics_frame
@@ -1004,33 +1003,33 @@ func _flechas_param_no_solido(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	await physics_frame
 
 
-## Ícaro parado à vista, com o guarda a 6 m: vê em até 0,2 s, acerta em uns 1 s. A sombra de algo
-## perto esconde; a de uma plataforma lá em cima, não (era o que deixava o guarda cego).
+## Ícaro parado à vista, com o guarda a 6 m: vê em até 0,2 s, acerta em uns 1 s. Só o que está
+## no caminho tapa a visão; uma plataforma acima de Ícaro, perto ou longe, não (G-030: não há
+## sombra na subida).
 func _guarda_ve_e_acerta(jogo: Node, icaro: Node3D, partida: Node) -> void:
-	var luz: Node = jogo.get_node("LuzESombra")
 	_tirar_inimigos_sorteados(jogo)
 	icaro.set_physics_process(false)
 	icaro.velocity = Vector3.ZERO
-	# Longe de tudo, para o lado: só a plataforma do teste fica no caminho até o Sol.
+	# Longe de tudo, para o lado: só a plataforma do teste fica por perto.
 	var de_onde_veio: Vector3 = icaro.global_position
 	var lugar := de_onde_veio + Vector3(70.0, 0.0, 0.0)
 	icaro.global_position = lugar
 	var centro: Vector3 = lugar + Vector3(0.0, 0.8, 0.0)
 	var longe: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
 	jogo.add_child(longe)
-	longe.global_position = centro + luz.rumo_ao_sol() * 12.0
+	longe.global_position = centro + Vector3(0.0, 2.5, 0.0)
 	var guarda := _guarda_em(jogo, lugar + Vector3(6.0, 0.0, 0.0))
 	await physics_frame
 	await physics_frame
-	confere(luz.icaro_na_sombra() and guarda.enxerga(), "a sombra de uma plataforma a 12 m não esconde Ícaro do guarda")
+	confere(guarda.enxerga(), "uma plataforma logo acima de Ícaro não o esconde do guarda (não há sombra na subida)")
 	longe.queue_free()
 	await physics_frame
 	var perto: Node3D = load("res://scenes/plataformas/plataforma_fixa.tscn").instantiate()
 	jogo.add_child(perto)
-	perto.global_position = centro + luz.rumo_ao_sol() * 2.5
+	perto.global_position = lugar + Vector3(3.0, 1.4, 0.0)
 	await physics_frame
 	await physics_frame
-	confere(not guarda.enxerga(), "a sombra de algo perto esconde Ícaro do guarda")
+	confere(not guarda.enxerga(), "uma plataforma entre os dois tapa a visão do guarda")
 	guarda.queue_free()
 	perto.queue_free()
 	await physics_frame
@@ -1049,8 +1048,8 @@ func _guarda_ve_e_acerta(jogo: Node, icaro: Node3D, partida: Node) -> void:
 			viu = agora
 		if partida.penas.atual() < penas:
 			acertou = agora
-	confere(viu >= 0.0 and viu <= 0.25, "na luz, o guarda vê Ícaro em até 0,2 s (%.2f s)" % viu)
-	confere(acertou >= 0.6 and acertou <= 1.3, "parado na luz, Ícaro leva a flechada em uns 1 s (%.2f s)" % acertou)
+	confere(viu >= 0.0 and viu <= 0.25, "à vista, o guarda vê Ícaro em até 0,2 s (%.2f s)" % viu)
+	confere(acertou >= 0.6 and acertou <= 1.3, "parado à vista, Ícaro leva a flechada em uns 1 s (%.2f s)" % acertou)
 	outro.queue_free()
 	icaro.global_position = de_onde_veio
 	icaro.velocity = Vector3.ZERO

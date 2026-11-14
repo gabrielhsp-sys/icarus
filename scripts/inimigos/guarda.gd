@@ -1,9 +1,9 @@
 class_name Guarda
 extends Area3D
 ## Guarda de Minos (Creta, docs/REWORK.md): arqueiro parado numa plataforma. Atira quando tem
-## linha de visão até Ícaro e Ícaro está na luz; na sombra não o enxerga (o mesmo teste de
-## sombra, com o limite de G-029, LuzESombra.esconde_dos_inimigos). Antes de cada disparo a mira aparece como uma
-## linha vermelha (regras da mira em MiraDoGuarda). Encostar nele não dá golpe: o perigo é a
+## linha de visão até Ícaro: o que tapa a visão é a cobertura (plataformas, colunas) e o que é
+## sólido (torres). Desde G-030 não há sombra na subida. Antes de cada disparo a mira aparece como
+## uma linha vermelha (regras da mira em MiraDoGuarda; o desenho em AvisoDeAtaque). Encostar nele não dá golpe: o perigo é a
 ## flecha. Vida em VidaDoInimigo (números em Ajustes): o guarda com escudo bloqueia a flecha que vem
 ## de frente; pisca a cada flechada e mostra a barrinha de vida.
 ## Desde G-028: o guarda em torre (Cidade) fica no alto de uma torre na borda e atira de mais
@@ -25,7 +25,6 @@ var elite := false
 var mira := MiraDoGuarda.new(Ajustes.TEMPO_DE_MIRA, Ajustes.RECARGA_DO_GUARDA, Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER, Ajustes.TRAVA_DA_MIRA)
 var vida: VidaDoInimigo
 var _icaro: Icaro
-var _luz: LuzESombra
 var _virado := 1.0
 var _piscando := 0.0
 var _ponto_travado: Variant = null   ## para onde a flecha vai, depois que a mira trava (G-029)
@@ -71,8 +70,7 @@ func _physics_process(delta: float) -> void:
 	_piscar(delta)
 	if _icaro == null:
 		_icaro = get_tree().get_first_node_in_group("icaro") as Icaro
-		_luz = LuzESombra.da_cena(self)
-	if _icaro == null or _luz == null or not Partida.em_andamento:
+	if _icaro == null or not Partida.em_andamento:
 		return
 	_girar(delta)
 	_travar_a_mira()
@@ -100,20 +98,20 @@ func _girar(delta: float) -> void:
 	_virado = signf(sin(_visual.rotation.y))
 
 
-## Ícaro perto, na luz e sem nada que faça sombra no caminho da flecha até o peito dele (ou o
-## boneco de cera perto, na luz ou na sombra).
+## Ícaro perto e sem cobertura nem nada sólido no caminho da flecha até o peito dele (ou o
+## boneco de cera perto).
 func enxerga() -> bool:
-	if _icaro == null or _luz == null:
+	if _icaro == null:
 		return false
 	var olho := global_position + OLHO
 	var alvo := _alvo()
 	if olho.distance_to(alvo) > _alcance():
 		return false
-	if _isca() == null and (_icaro.caido or _luz.esconde_dos_inimigos(_icaro.centro())):
+	if _isca() == null and _icaro.caido:
 		return false
-	if Solido.no_caminho(get_world_3d(), olho, alvo) != null:   # a torre não faz sombra, mas para a flecha
+	if Solido.no_caminho(get_world_3d(), olho, alvo) != null:   # a torre não é cobertura, mas para a flecha
 		return false
-	return not Sombra.visao_bloqueada(olho, alvo, FazSombra.caixas(get_tree()), Ajustes.FOLGA_DA_FLECHA_INIMIGA)
+	return not Cobertura.no_caminho(olho, alvo, Cobertura.caixas(get_tree()), Ajustes.FOLGA_DA_FLECHA_INIMIGA)
 
 
 ## Atingido por uma flecha de Ícaro andando em `direcao`: perde vida, pisca, ou o escudo bloqueia.

@@ -34,7 +34,7 @@ func _process(delta: float) -> void:
 func _desmoronar() -> void:
 	Sons.tocar("coluna_desmoronando")
 	$Colisao.set_deferred("disabled", true)
-	$FazSombra.desligar()
+	$Cobertura.desligar()
 	Efeitos.estilhacos(global_position + Vector3(0.0, -0.4, 0.0), COR_DOS_PEDACOS)
 	Efeitos.tremer(Ajustes.TRAUMA_NA_QUEBRA)
 	var queda := create_tween().set_parallel()

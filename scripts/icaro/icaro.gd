@@ -141,7 +141,8 @@ func soprar(velocidade: float) -> void:
 	_vento_lateral += velocidade * (Ajustes.VENTO_CONTRA_COM_EOLO if eolo and contra else 1.0)
 
 
-## A luz do olhar do Sol acertou Ícaro fora da sombra: um golpe que o poder escudo não segura.
+## Um golpe que vem do céu e que o poder escudo não segura: o raio de Zeus (subida) e a luz do
+## chefe Sol fora da sombra (G-030). Não empurra.
 func luz_acertou() -> void:
 	if not caido and contato.golpe_sem_escudo() == Contato.Resultado.DANO:
 		_perder_pena()
@@ -158,7 +159,7 @@ func _perder_pena() -> void:
 		_cair()
 
 
-## Poseidon: uma nuvem de sombra acima de Ícaro, do lado do Sol (fica parada no ar).
+## Poseidon: uma nuvem acima de Ícaro (fica parada no ar); no chefe, do lado do Sol.
 func _chamar_nuvem() -> void:
 	var luz := LuzESombra.da_cena(self)
 	var rumo := luz.rumo_ao_sol() if luz != null else Vector3.UP
@@ -207,7 +208,7 @@ func _puxar_ate(plataforma: Plataforma, tempo: float, cor: Color, curva: Tween.E
 	sendo_puxado = false
 
 
-## O ponto que o teste de sombra usa: o meio do corpo.
+## O meio do corpo: o ponto que o teste de sombra do chefe e o raio de Zeus usam.
 func centro() -> Vector3:
 	return global_position + Vector3(0.0, 0.8, 0.0)
 
@@ -218,7 +219,7 @@ func peito() -> Vector3:
 	return global_position + Vector3(0.0, Ajustes.ALTURA_DA_MIRA_DO_GUARDA, 0.0)
 
 
-## Durante o olhar do Sol, o sol pequeno sobre a cabeça diz que Ícaro está na luz.
+## Na batalha do chefe, durante o olhar do Sol, o sol pequeno sobre a cabeça diz que Ícaro está na luz.
 func mostrar_exposicao(exposto: bool) -> void:
 	_exposto.visible = exposto and Ajustes.ICONE_DE_EXPOSTO
 
@@ -324,9 +325,9 @@ func _alvo_do_gancho() -> Plataforma:
 	var mira := _direcao_do_cursor(camera, centro())
 	var melhor: Plataforma = null
 	var melhor_distancia := Ajustes.ALCANCE_DO_GANCHO
-	for no in get_tree().get_nodes_in_group(FazSombra.GRUPO):
+	for no in get_tree().get_nodes_in_group(Cobertura.GRUPO):
 		var plataforma := no.get_parent() as Plataforma
-		if plataforma == null or not plataforma.segura() or not (no as FazSombra).ligada:
+		if plataforma == null or not plataforma.segura() or not (no as Cobertura).ligada:
 			continue
 		var ate := plataforma.global_position - centro()
 		if ate.y < 0.3 or ate.length() > melhor_distancia:

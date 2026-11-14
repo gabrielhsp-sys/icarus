@@ -20,5 +20,5 @@ Diga a versão do canto da tela inicial e conte:
 - se os inimigos parecem difíceis demais, justos ou fáceis demais;
 - se dá para perceber a linha vermelha antes da flecha e escapar dela;
 - se alguma vez morreu sem entender por quê;
-- se dá para ver onde tem sombra quando o Sol vai olhar;
+- se dá para ver de onde vem cada ataque (a linha vermelha) e sair da frente a tempo;
 - qualquer travamento, som estranho ou coisa fora do lugar (print ajuda).

@@ -2,7 +2,8 @@ class_name MenuDeTeste
 extends CanvasLayer
 ## Menu de teste (começo do modo demo, docs/REWORK.md): F1 abre e fecha, só em build de debug
 ## (rodando pelo editor ou por --path; num jogo exportado em release ele não existe). Pausa o
-## jogo. Dá uma bênção à escolha, dá uma engenhoca, repõe as penas, força um olhar do Sol e
+## jogo. Dá uma bênção à escolha, dá uma engenhoca, repõe as penas e, só na batalha do chefe
+## (G-030), força um olhar do Sol e
 ## liga o fundo de luz e sombra em preto e branco (o que o teste de sombra vê). Desde G-027:
 ## ir direto a qualquer fase, pular para o fim da fase, ficar invencível, mostrar altura e FPS
 ## e abrir a galeria de sons. Desde G-028: dar ou zerar as relíquias, abrir a loja de Hermes,
@@ -17,7 +18,6 @@ const CENAS_DOS_EVENTOS := {
 const TIPOS_DE_INIMIGO := ["guarda", "guarda_com_escudo", "guarda_em_torre", "harpia", "grifo", "espirito_de_fogo", "fenix"]
 
 @export var jogo: Node
-@export var luz_e_sombra: LuzESombra
 
 var _painel: PanelContainer
 var _depurando := false
@@ -81,8 +81,11 @@ func repor_penas() -> void:
 		pass
 
 
+## Só na batalha do chefe (G-030): na subida não há olhar e o botão nem aparece.
 func forcar_olhar() -> void:
-	luz_e_sombra.olhar.forcar()
+	var luz := LuzESombra.da_cena(self)
+	if luz != null:
+		luz.olhar_agora()
 	alternar()
 
 
@@ -164,8 +167,11 @@ func criar_elite(tipo: String) -> Node3D:
 
 
 func mostrar_sombra() -> void:
+	var luz := LuzESombra.da_cena(self)
+	if luz == null:
+		return
 	_depurando = not _depurando
-	luz_e_sombra.depurar(_depurando)
+	luz.depurar(_depurando)
 	_botao_da_sombra.text = Textos.MENU_DE_TESTE_SOMBRA[1 if _depurando else 0]
 
 
@@ -243,8 +249,9 @@ func _montar_colunas(esquerda: VBoxContainer, direita: VBoxContainer) -> void:
 	for tipo in TIPOS_DE_INIMIGO:
 		_botao(elites, Textos.MENU_DE_TESTE_INIMIGOS[tipo], criar_elite.bind(tipo))
 	_secao(direita, Textos.MENU_DE_TESTE_SECOES[3])
-	_botao(direita, Textos.MENU_DE_TESTE_OLHAR, forcar_olhar)
-	_botao_da_sombra = _botao(direita, Textos.MENU_DE_TESTE_SOMBRA[0], mostrar_sombra)
+	if LuzESombra.da_cena(self) != null:   # só na batalha do chefe
+		_botao(direita, Textos.MENU_DE_TESTE_OLHAR, forcar_olhar)
+		_botao_da_sombra = _botao(direita, Textos.MENU_DE_TESTE_SOMBRA[0], mostrar_sombra)
 	_botao(direita, Textos.MENU_DE_TESTE_GALERIA, abrir_galeria)
 
 

@@ -17,6 +17,18 @@ Branch local `rework/teste-amigos`, sem push. Um bloco por commit.
   só, `scripts/efeitos/aviso_de_ataque.gd` (shader `aviso_de_ataque.gdshader`). Medido no jogo, com
   janela (`scripts/testes/captura_de_telas.gd -- linha`): 8 casos, 0,00° e 0,000 m de erro (antes: de
   9° a 52° e toco de 1 m). A trava agora aparece (proposta G-036). A fumaça passou a medir as pontas
+- **Luz e Sombra fora da subida (G-030):** o nó `LuzESombra` saiu de `scenes/jogo/jogo.tscn` e
+  virou a cena `scenes/chefe/luz_e_sombra.tscn` (script em `scripts/chefe/`); na subida não há
+  olhar, raios, faixas, aviso dourado nem golpe de luz. As caixas de sombra viraram **cobertura**
+  (`scripts/cenario/cobertura.gd`), sem luz: tapam a visão dos guardas, abrigam do raio de Zeus e
+  prendem o gancho; no chefe, `LuzESombra` faz cada cobertura projetar sombra. Guardas e voadores
+  não param mais sem o nó (antes faziam `if _luz == null: return`). A rajada lateral ganhou relógio
+  próprio (`scripts/logica/ciclo_anunciado.gd`); o olhar do Sol usa o mesmo relógio por dentro e,
+  com intervalo infinito, só vem quando o chefe chama. Atena guarda o bloqueio na partida
+  (`Partida.bloqueios_de_atena`). Saíram `INTERVALO_DO_OLHAR_POR_FASE` e
+  `VELOCIDADE_DO_ESPIRITO_NA_SOMBRA`; `..._NA_LUZ` virou `VELOCIDADE_DO_ESPIRITO` (mesmo valor).
+  Nada foi compensado (G-034). Padrões adotados: G-037 a G-042. Testes: 201 (sombra com limite,
+  cobertura, relógio, olhar chamado pelo chefe); fumaça com 162 etapas, as de sombra reescritas
 
 ## 2026-11-02 — build de teste para os amigos (G-029)
 

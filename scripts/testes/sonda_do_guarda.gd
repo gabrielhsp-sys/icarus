@@ -1,9 +1,9 @@
 extends SceneTree
-## Sonda do guarda (G-029): nos pedaços de verdade de Creta e da Cidade, sem olhar do Sol e sem os
-## outros inimigos, mede o que um guarda faz com Ícaro em cada lugar por perto em que dá para ficar
+## Sonda do guarda (G-029): nos pedaços de verdade de Creta e da Cidade, sem os outros inimigos
+## (desde G-030 não há sombra na subida: o motivo "na sombra" saiu, só a cobertura tapa a visão), mede o que um guarda faz com Ícaro em cada lugar por perto em que dá para ficar
 ## (as plataformas, no meio e nas beiradas). Mostra:
 ##   - por que o guarda não vê: lugares vistos e não vistos, com o motivo;
-##   - parado na luz: tempo até ver, tempo até acertar, taxa de acerto;
+##   - parado à vista: tempo até ver, tempo até acertar, taxa de acerto;
 ##   - se mexendo, flechas que acertaram por flechas atiradas: `andando` só anda, virando a cada
 ##     1,2 s; `pulando` anda e pula sem parar; `desviando` anda e, vendo a linha vermelha, pula
 ##     uns 0,3 s antes do disparo (como quem reage ao aviso).
@@ -74,20 +74,18 @@ func _uma_semente(semente: int) -> void:
 	current_scene = jogo
 	await process_frame
 	var icaro: Node3D = jogo.get_node("Icaro")
-	var luz: Node = jogo.get_node("LuzESombra")
 	icaro.set_physics_process(false)
-	luz.set_physics_process(false)
 	var lugares: Array = plataformas._fases["plataformas"]
 	for inimigo: Dictionary in plataformas._fases["inimigos"]:
 		if inimigo["fase"] > 1 or not String(inimigo["tipo"]).begins_with("guarda"):
 			continue
-		await _um_guarda(plataformas, icaro, luz, inimigo, lugares)
+		await _um_guarda(plataformas, icaro, inimigo, lugares)
 	partida.encerrar()
 	jogo.queue_free()
 	await process_frame
 
 
-func _um_guarda(plataformas: Node, icaro: Node3D, luz: Node, inimigo: Dictionary, lugares: Array) -> void:
+func _um_guarda(plataformas: Node, icaro: Node3D, inimigo: Dictionary, lugares: Array) -> void:
 	# Sobe a câmera até o pedaço do guarda, para o gerador criar as plataformas e as colunas.
 	var onde := Vector3(inimigo["x"], inimigo["y"], 0.0)
 	icaro.global_position = onde + Vector3(0.0, 0.3, 0.0)
@@ -109,13 +107,13 @@ func _um_guarda(plataformas: Node, icaro: Node3D, luz: Node, inimigo: Dictionary
 				continue
 			icaro.global_position = lugar
 			await physics_frame
-			var motivo := _por_que_nao_ve(guarda, icaro, luz, onde)
+			var motivo := _por_que_nao_ve(guarda, icaro, onde)
 			if motivo == "":
 				_vistos += 1
 				bons.append(lugar)
 			else:
 				_motivos[motivo] = _motivos.get(motivo, 0) + 1
-				if _exemplos.size() < 12 and motivo != "na sombra" and p["y"] == onde.y:
+				if _exemplos.size() < 12 and p["y"] == onde.y:
 					_exemplos.append("guarda em (%.1f, %.1f), Ícaro em (%.1f, %.1f): %s" % [onde.x, onde.y, lugar.x, lugar.y, motivo])
 	bons.shuffle()
 	for lugar: Vector3 in bons.slice(0, LUGARES_PARADO_POR_GUARDA):
@@ -155,41 +153,19 @@ func _trocar_guarda(plataformas: Node, guarda: Node3D, inimigo: Dictionary, onde
 
 
 ## Vazio se o guarda vê Ícaro aqui; senão, o motivo.
-func _por_que_nao_ve(guarda: Node3D, icaro: Node3D, luz: Node, onde: Vector3) -> String:
+func _por_que_nao_ve(guarda: Node3D, icaro: Node3D, onde: Vector3) -> String:
 	var olho: Vector3 = onde + guarda.OLHO
 	var alvo: Vector3 = icaro.peito()
 	if olho.distance_to(alvo) > guarda._alcance():
 		return "fora do alcance"
-	var escondido: bool = luz.esconde_dos_inimigos(icaro.centro()) if luz.has_method("esconde_dos_inimigos") else luz.na_sombra(icaro.centro())
-	if escondido:
-		return "na sombra (na tela: %s)" % _como_parece(icaro, luz)
 	if guarda.enxerga():
 		return ""
 	var culpados := {}
-	for no in get_nodes_in_group("faz_sombra"):
-		if no.ligada and no.is_inside_tree() and Sombra.visao_bloqueada(olho, alvo, [no.caixa()], Ajustes.FOLGA_DA_FLECHA_INIMIGA):
+	for no in get_nodes_in_group(Cobertura.GRUPO):
+		if no.ligada and no.is_inside_tree() and Cobertura.no_caminho(olho, alvo, [no.caixa()], Ajustes.FOLGA_DA_FLECHA_INIMIGA):
 			var script: Script = no.get_parent().get_script()
 			culpados[script.resource_path.get_file().get_basename() if script != null else no.get_parent().name] = true
-	return "linha de visão cortada por %s" % ", ".join(culpados.keys()) if not culpados.is_empty() else "linha de visão cortada por sólido sem sombra"
-
-
-## O que quem joga vê atrás de Ícaro: o fundo de luz e sombra fica atrás do plano do jogo; a câmera
-## em perspectiva mostra Ícaro na frente de outro ponto do fundo. E o que faz a sombra: o mais alto
-## dos que cobrem Ícaro está na tela ou acima dela.
-func _como_parece(icaro: Node3D, luz: Node) -> String:
-	var camera: Camera3D = current_scene.get_node("Camera")
-	var centro: Vector3 = icaro.centro()
-	var rumo := (centro - camera.global_position).normalized()
-	var ate_o_fundo: float = (Ajustes.PROFUNDIDADE_DO_FUNDO_DE_SOMBRA - camera.global_position.z) / rumo.z
-	var no_fundo := camera.global_position + rumo * ate_o_fundo
-	var fundo := "sombra" if luz.na_sombra(no_fundo) else "LUZ"
-	var mais_perto := INF
-	for no in get_nodes_in_group("faz_sombra"):
-		if no.ligada and no.is_inside_tree() and no.caixa().intersects_ray(centro, luz.rumo_ao_sol()) != null:
-			mais_perto = minf(mais_perto, no.caixa().get_center().y - centro.y)
-	var topo_da_tela: float = camera.project_position(Vector2(960, 0), camera.global_position.z - centro.z).y
-	var dono := "de fora da tela" if centro.y + mais_perto > topo_da_tela else "de dentro da tela"
-	return "%s, %s" % [fundo, dono]
+	return "linha de visão cortada por %s" % ", ".join(culpados.keys()) if not culpados.is_empty() else "linha de visão cortada por sólido que não é cobertura"
 
 
 func _parado(guarda: Node3D, icaro: Node3D, lugar: Vector3) -> void:
@@ -301,6 +277,6 @@ func _imprimir(sementes: Array) -> void:
 		print("[sonda]   não vê, %s: %d" % [motivo, _motivos[motivo]])
 	for exemplo in _exemplos:
 		print("[sonda]   ex.: %s" % exemplo)
-	print("[sonda] parado na luz: ver %s; acertar %s; taxa %d de %d" % [_faixa(_ver), _faixa(_acertar), _parado_acertos, _parado_casos])
+	print("[sonda] parado à vista: ver %s; acertar %s; taxa %d de %d" % [_faixa(_ver), _faixa(_acertar), _parado_acertos, _parado_casos])
 	for robo in _mexendo:
 		print("[sonda] %s: ver %s; primeiro acerto %s; %d flechas, %d acertaram" % [robo, _faixa(_mexendo_ver[robo]), _faixa(_mexendo_acertar[robo]), _mexendo[robo][0], _mexendo[robo][1]])

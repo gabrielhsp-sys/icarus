@@ -12,7 +12,7 @@ extends RefCounted
 ## Nuvens e Céu).
 ## Listas opcionais: "itens" (2 ou 3 lugares de poder temporário, [x, y]; a partida sorteia um),
 ## "penas" (lugares de pena solta, [x, y]), "colunas" (índices das plataformas com uma coluna
-## grega, que faz sombra), "bau" (índice da plataforma onde pode ficar um baú) e os lugares de
+## grega: cenário e cobertura), "bau" (índice da plataforma onde pode ficar um baú) e os lugares de
 ## inimigo (G-028): "guardas" (índices das plataformas onde fica um guarda), "torres" ([x, y] do
 ## alto de uma torre na borda, Cidade) e "voos" ([x, y] no ar: harpia, grifo, espírito de fogo,
 ## fênix). Obstáculos (G-028): "espinhos" ([x, y, largura], bronze que dá golpe, Cidade),

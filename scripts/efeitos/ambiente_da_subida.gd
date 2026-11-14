@@ -7,7 +7,7 @@ extends WorldEnvironment
 @export var sol: DirectionalLight3D
 @export var particulas: CPUParticles3D
 
-## Brilho (glow) somado por fora: a explosão do olhar do Sol (LuzESombra).
+## Brilho (glow) somado por fora: a explosão do olhar do Sol, na batalha do chefe (LuzESombra).
 var brilho_extra := 0.0
 var _brilho_da_subida := 0.0
 
