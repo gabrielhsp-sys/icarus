@@ -47,5 +47,11 @@ func _fim_da_linha() -> Vector3:
 	return Vector3((lado if lado != 0.0 else 1.0) * Ajustes.LIMITE_LATERAL, centro().y, 0.0)
 
 
+## A faixa tem a altura do corpo do grifo (a colisão): é por onde a investida passa.
+func _largura_da_faixa() -> float:
+	var forma := ($Colisao as CollisionShape3D).shape as SphereShape3D
+	return forma.radius * 2.0 if forma != null else 1.7
+
+
 func _cor_do_estouro() -> Color:
 	return Color(0.85, 0.62, 0.3)

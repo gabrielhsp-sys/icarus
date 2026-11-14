@@ -28,8 +28,7 @@ var _virado := 1.0
 var _asas: Array[Node3D] = []
 var _cheio: MeshInstance3D
 var _barra: Node3D
-var _linha: MeshInstance3D
-var _material_da_linha: StandardMaterial3D
+var _linha: AvisoDeAtaque
 var _ponto := Vector3.ZERO      ## onde o alvo está agora (Ícaro ou a isca)
 var _alvo_do_ataque := Vector3.ZERO
 
@@ -129,26 +128,30 @@ func _tremer_no_aviso() -> void:
 	_visual.position = Vector3(randf_range(-0.05, 0.05), randf_range(-0.05, 0.05), 0.0)
 
 
-## A linha vermelha do aviso, do inimigo até onde o golpe vai, cada vez mais forte.
+## A linha do aviso (AvisoDeAtaque, G-032), do inimigo até onde o golpe vai, cada vez mais forte.
 func _mostrar_aviso() -> void:
 	var avisando := ataque.estado == Estado.MIRANDO and not atacando
 	if not avisando:
 		_visual.position = Vector3.ZERO
-	_linha.visible = avisando and Ajustes.MIRA_ANUNCIADA
-	if not _linha.visible:
+	if not avisando or not Ajustes.MIRA_ANUNCIADA:
+		_linha.esconder()
 		return
-	var de := centro()
-	var ate := _fim_da_linha()
-	var comprimento := maxf(0.1, de.distance_to(ate))
-	_linha.global_position = (de + ate) / 2.0
-	_linha.global_basis = Basis(Quaternion(Vector3.UP, (ate - de).normalized())).scaled(Vector3(1.0, comprimento, 1.0))
-	var piscar := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.03)
-	_material_da_linha.albedo_color = Color(1.0, 0.15, 0.1, lerpf(0.25, 0.9, ataque.progresso()) * (0.7 + 0.3 * piscar))
+	_linha.mostrar(_comeco_da_linha(), _fim_da_linha(), ataque.progresso(), false, _largura_da_faixa())
+
+
+## De onde a linha do aviso sai (o grifo marca a faixa desde onde está).
+func _comeco_da_linha() -> Vector3:
+	return centro()
 
 
 ## Até onde a linha do aviso vai (o grifo marca a faixa inteira; os outros, o alvo).
 func _fim_da_linha() -> Vector3:
 	return _ponto
+
+
+## Largura da faixa do aviso, em metros; 0 = linha fina com a marca no alvo (o grifo muda).
+func _largura_da_faixa() -> float:
+	return 0.0
 
 
 func _virar(delta: float) -> void:
@@ -216,7 +219,7 @@ func _comecar_renascimento() -> void:
 	atacando = false
 	ataque = MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER)
 	_visual.visible = false
-	_linha.visible = false
+	_linha.esconder()
 	remove_from_group(Inimigo.GRUPO)
 	Sons.tocar("fenix_cinzas")
 	if Ajustes.ESTOURO_DO_INIMIGO:
@@ -276,19 +279,6 @@ func _quad(tamanho: Vector2, cor: Color) -> QuadMesh:
 
 
 func _montar_linha() -> void:
-	_linha = MeshInstance3D.new()
-	_linha.top_level = true
-	var malha := CylinderMesh.new()
-	malha.top_radius = 0.04
-	malha.bottom_radius = 0.04
-	malha.height = 1.0
-	malha.radial_segments = 6
-	malha.rings = 1
-	_linha.mesh = malha
-	_material_da_linha = StandardMaterial3D.new()
-	_material_da_linha.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_material_da_linha.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_linha.material_override = _material_da_linha
-	_linha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_linha.visible = false
+	_linha = AvisoDeAtaque.new()
+	_linha.name = "Aviso"
 	add_child(_linha)

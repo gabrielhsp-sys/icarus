@@ -311,6 +311,10 @@ func _rodar() -> void:
 	await physics_frame
 	await _esperar(func() -> bool: return guarda.estado == guarda.Estado.MIRANDO, 1.0)
 	confere(guarda.estado == guarda.Estado.MIRANDO and guarda.get_node("Mira").visible, "na luz, o guarda mira e a mira aparece antes do disparo")
+	var pontas_da_mira: Array = guarda.get_node("Mira").pontas()
+	var olho_do_guarda: Vector3 = guarda.global_position + guarda.OLHO
+	confere((pontas_da_mira[0] as Vector3).distance_to(olho_do_guarda) < 0.05 and (pontas_da_mira[1] as Vector3).distance_to(guarda._para_onde_atirar(olho_do_guarda)) < 0.05,
+		"a linha do aviso vai do guarda até onde a flecha vai (G-032)")
 	await _esperar(func() -> bool: return _contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, Ajustes.TEMPO_DE_MIRA + 0.5)
 	confere(_contar(jogo, "res://scripts/inimigos/flecha_inimiga.gd") > 0, "depois da mira, o guarda atira")
 	icaro.set_physics_process(true)
@@ -724,6 +728,9 @@ func _inimigos_das_fases_altas(jogo: Node, icaro: Node3D, partida: Node, piso: N
 	await _esperar(func() -> bool: return grifo.ataque.estado == MiraDoGuarda.Estado.MIRANDO, 1.0)
 	await physics_frame
 	confere(grifo._linha.visible and not grifo.atacando, "o grifo marca a faixa antes de investir")
+	var pontas_da_faixa: Array = grifo._linha.pontas()
+	confere(absf((pontas_da_faixa[1] as Vector3).x) >= Ajustes.LIMITE_LATERAL - 0.05 and absf((pontas_da_faixa[0] as Vector3).y - (pontas_da_faixa[1] as Vector3).y) < 0.05 and grifo._linha.largura() > 1.0,
+		"a faixa do grifo é horizontal, vai até a borda e tem a altura do corpo dele (G-032)")
 	await _esperar(func() -> bool: return partida.penas.atual() < penas_antes, Ajustes.TEMPO_DO_AVISO_DO_GRIFO + 2.0)
 	confere(partida.penas.atual() < penas_antes, "a investida do grifo acerta Ícaro na faixa")
 	piso.queue_free()

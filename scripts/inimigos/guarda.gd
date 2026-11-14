@@ -32,8 +32,7 @@ var _ponto_travado: Variant = null   ## para onde a flecha vai, depois que a mir
 
 @onready var _visual: Node3D = $Visual
 @onready var _animacao: AnimationPlayer = $Visual/Modelo/AnimationPlayer
-@onready var _mira: MeshInstance3D = $Mira
-@onready var _material_da_mira: StandardMaterial3D = _mira.material_override
+@onready var _mira: AvisoDeAtaque = $Mira
 @onready var _escudo: Node3D = $Visual/Escudo
 @onready var _barra: Node3D = $Barra
 @onready var _cheio: Node3D = $Barra/Cheio
@@ -59,9 +58,6 @@ func _ready() -> void:
 		(_cheio as MeshInstance3D).material_override = _material_dourado()
 	else:
 		EstiloToon.aplicar(_visual)
-	_material_da_mira = _material_da_mira.duplicate()
-	_mira.material_override = _material_da_mira
-	_mira.visible = false
 	_animacao.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 	_animacao.play("idle")
 
@@ -204,15 +200,11 @@ func _piscar(delta: float) -> void:
 	_visual.visible = _piscando <= 0.0 or fmod(_piscando, 0.1) < 0.05
 
 
-## A linha vermelha da mira, do arco até onde a flecha vai, cada vez mais forte até o disparo.
+## A linha do aviso (AvisoDeAtaque, G-032), do arco até onde a flecha vai: cada vez mais forte até
+## o disparo e, quando a mira trava, grossa e clara (é a hora de sair da frente).
 func _mostrar_mira() -> void:
-	_mira.visible = mira.estado == MiraDoGuarda.Estado.MIRANDO and Ajustes.MIRA_ANUNCIADA
-	if not _mira.visible:
+	if mira.estado != MiraDoGuarda.Estado.MIRANDO or not Ajustes.MIRA_ANUNCIADA:
+		_mira.esconder()
 		return
 	var de := global_position + OLHO
-	var ate := _para_onde_atirar(de)   # o aviso mostra o caminho de verdade da flecha
-	var comprimento := de.distance_to(ate)
-	_mira.global_position = (de + ate) / 2.0
-	_mira.global_basis = Basis(Quaternion(Vector3.UP, (ate - de).normalized())).scaled(Vector3(1.0, comprimento, 1.0))
-	var piscar := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.03)
-	_material_da_mira.albedo_color = Color(1.0, 0.15, 0.1, lerpf(0.25, 0.9, mira.progresso()) * (0.7 + 0.3 * piscar))
+	_mira.mostrar(de, _para_onde_atirar(de), mira.progresso(), mira.travada())   # o caminho de verdade da flecha

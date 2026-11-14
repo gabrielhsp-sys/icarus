@@ -11,6 +11,12 @@ Branch local `rework/teste-amigos`, sem push. Um bloco por commit.
 - **docs:** caminhos `C:\Users\bonaz` trocados por `C:\Users\DarkOS` (conferido: os arquivos citados
   existem lá); `CREDITOS.md` com a seção dos 8 sons CC-BY (7 em 4.0, 1 em 3.0), conferidos na página
   de cada um; autor "John Rayson" sem o `%20`
+- **linha do aviso consertada (G-032):** a conta saiu dos dois scripts de cena e foi para uma regra
+  pura, `scripts/logica/linha_de_aviso.gd`, com 9 testes (escritos antes: com a conta antiga, a
+  diagonal saía 33° fora e a largura esticava até 9 m). Guarda, voadores e o chefe desenham com um nó
+  só, `scripts/efeitos/aviso_de_ataque.gd` (shader `aviso_de_ataque.gdshader`). Medido no jogo, com
+  janela (`scripts/testes/captura_de_telas.gd -- linha`): 8 casos, 0,00° e 0,000 m de erro (antes: de
+  9° a 52° e toco de 1 m). A trava agora aparece (proposta G-036). A fumaça passou a medir as pontas
 
 ## 2026-11-02 — build de teste para os amigos (G-029)
 
