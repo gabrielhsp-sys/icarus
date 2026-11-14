@@ -237,4 +237,16 @@ feitos por script (fora do repositório). Som próprio de Gabriel: `ARQUITETURA.
 | `ventania` | `1_freesound_533424.ogg` | [perciana fuerte .wav](https://freesound.org/people/laurasduque98/sounds/533424/) | laurasduque98 | CC0 1.0 | -19.8 / -1.3 |
 | `ventania` | `2_freesound_363858.ogg` | [Viento.wav](https://freesound.org/people/Juanma1008/sounds/363858/) | Juanma1008 | CC0 1.0 | -18.7 / -1.0 |
 | `ventania` | `3_freesound_533085.ogg` | [wind and palm](https://freesound.org/people/MYSSYF/sounds/533085/) | MYSSYF | CC0 1.0 | -18.4 / -1.6 |
+| `sol_ferido` | `1_freesound_521552.ogg` (o mesmo de `acerto`, G-051) | [Arrow Impact](https://freesound.org/people/omerbhatti34/sounds/521552/) | omerbhatti34 | CC0 1.0 | -21.1 / -7.1 |
+| `sol_vencido` | `1_freesound_653784.ogg` (o mesmo de `desafio_vencido`, G-051) | [Red Wing String.mp3](https://freesound.org/people/Streetpoptunez/sounds/653784/) | Streetpoptunez | CC0 1.0 | -17.9 / -9.8 |
+| `supernova` | `1_freesound_244926.ogg` (o mesmo de `explosao_do_sol`, G-051) | [fire-whoosh.wav](https://freesound.org/people/hnhnh/sounds/244926/) | hnhnh | CC0 1.0 | -18.0 / -10.6 |
+| `chefe_fogo` | `1_freesound_683179.ogg` (o mesmo de `espirito_de_fogo_ataque`, G-051) | [Fireball](https://freesound.org/people/NearTheAtmoshphere/sounds/683179/) | NearTheAtmoshphere | CC0 1.0 | -21.0 / -6.1 |
+| `chefe_lanca_aviso` | `1_freesound_649337.ogg` (o mesmo de `guarda_mira`, G-051) | [Bow_draw_fast02.wav](https://freesound.org/people/SonoFxAudio/sounds/649337/) | SonoFxAudio | CC-BY 4.0 | -26.0 / -9.0 |
+| `chefe_lanca` | `1_freesound_802449.ogg` (o mesmo de `flecha_inimiga`, G-051) | [Stick - Reverse Whooshes (flying object)](https://freesound.org/people/Sadiquecat/sounds/802449/) | Sadiquecat | CC0 1.0 | -24.7 / -9.6 |
+| `chefe_chuva_aviso` | `1_freesound_582631.ogg` (o mesmo de `raio_aviso`, G-051) | [Long Crackle 04.wav](https://freesound.org/people/ironcross32/sounds/582631/) | ironcross32 | CC0 1.0 | -21.3 / -1.9 |
+| `chefe_chuva` | `1_freesound_567945.ogg` (o mesmo de `raio`, G-051) | [200817 Thunder, pretty close crack 4pm.flac](https://freesound.org/people/TRP/sounds/567945/) | TRP | CC0 1.0 | -19.0 / -2.0 |
+| `chefe_feixe_aviso` | `1_freesound_23127.ogg` (o mesmo de `aviso_do_sol`, G-051) | [reverse cymbal.wav](https://freesound.org/people/John%20Rayson/sounds/23127/) | John Rayson | CC0 1.0 | -19.0 / -1.6 |
+| `chefe_feixe` | `2_freesound_178886.ogg` (o mesmo de `explosao_do_sol`, G-051) | [red whoosh gladiator 04.wav](https://freesound.org/people/martian/sounds/178886/) | martian | CC0 1.0 | -18.0 / -2.4 |
+| `chefe_orbe` | `1_freesound_187344.ogg` (o mesmo de `espirito_de_fogo_aviso`, G-051) | [Stove Range Igniting Clicking.wav](https://freesound.org/people/baidonovan/sounds/187344/) | baidonovan | CC0 1.0 | -28.9 / -1.6 |
+| `conquista` | `1_freesound_490831.ogg` (o mesmo de `recorde`, G-051) | [harp glissando](https://freesound.org/people/PhonosUPF/sounds/490831/) | PhonosUPF | CC0 1.0 | -20.8 / -3.8 |
 

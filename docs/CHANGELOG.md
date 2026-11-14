@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-11-14 — reta final, bloco 5 (G-046 a G-051)
+
+Branch local `rework/teste-amigos`, sem push.
+
+- **regras com teste** (`3326978`): `chefe_sol.gd` (atos, ataques sorteados, supernova), `finais.gd`
+  (3 relíquias = final secreto), `oficina.gd` (penas douradas, 7 melhorias, `user://oficina.cfg`),
+  `conquistas.gd` e `feitos.gd` (12 conquistas, `user://conquistas.cfg`), sorte da Oficina nas
+  bênçãos. 234 testes, 0 falhas
+- **em jogo** (`a1ede20`): batalha do chefe Sol depois do Céu, na mesma partida; os dois finais;
+  abertura em figuras negras; tela de fim de partida no lugar da tela preta; Oficina e Conquistas na
+  tela inicial; créditos com Kenney e os sons CC-BY (`creditos_do_jogo.gd`); Ícaro `Parado` na tela
+  inicial (os clipes de voo têm os braços na horizontal e liam como pose de T); 12 ações de som novas
+  na galeria (G-051)
+- **bug achado nas prints:** parar os ataques do Sol no meio (mudança de ato, supernova) deixava a
+  corrotina desenhar avisos já liberados (`Nonexistent function 'mostrar' in base 'previously
+  freed'`). Causa: o laço só conferia se o ataque valia antes do `await`. Correção: cada ataque guarda
+  a geração em que começou e sai na hora se `parar()` a avançou. Regressão na fumaça, vista falhar
+  (3 erros) antes de passar
+- **fumaça:** 196 etapas (eram 164), com abertura, chefe de ponta a ponta, final verdadeiro, Oficina,
+  Conquistas, fim de partida e final secreto pelo F1
+- **captura de telas:** modo `chefe` (25 prints)
+
 ## 2026-11-13 — reta final (G-030 a G-035)
 
 Branch local `rework/teste-amigos`, sem push. Um bloco por commit.

@@ -1,6 +1,6 @@
 # Estado atual
 
-Atualizado em: 2026-11-13
+Atualizado em: 2026-11-14
 
 ## Reta final (G-030 a G-035), em andamento
 
@@ -10,13 +10,26 @@ Sessão de 2026-11-13 na branch local `rework/teste-amigos` (sem push), em bloco
 |---|---|---|
 | 0 | linha de base (188 testes, fumaça, sonda) e plano de verificação, fora do repositório em `C:\Users\DarkOS\Dev\tests\icarus-reta-final-2026-11-13\` | feito |
 | 1 | decisões de 2026-11-13 em `DECISIONS.md` e `REWORK.md`; G-021 histórico; caminhos `C:\Users\DarkOS`; `CREDITOS.md` com os sons CC-BY conferidos na fonte | feito |
-| 2 | linha vermelha do aviso consertada (G-032) | a fazer |
-| 3 | Luz e Sombra fora da subida (G-030) | a fazer |
-| 4 | visual Grécia estilizada (G-031) | a fazer |
-| 5 | chefe Sol, finais, Oficina, Conquistas, abertura, fim de partida, tutorial, clipes, áudio (G-033) | a fazer |
+| 2 | linha vermelha do aviso consertada (G-032) | feito, `1022008` |
+| 3 | Luz e Sombra fora da subida (G-030) | feito, `b2c643b` |
+| 4 | visual Grécia estilizada (G-031) | feito, `9ce027d` |
+| 5 | chefe Sol, finais, Oficina, Conquistas, abertura, fim de partida, tutorial, clipes, áudio (G-033) | feito: regras `3326978`, cena e telas `a1ede20`; propostas G-046 a G-051 |
 | 6 | verificação e revisão | a fazer |
 
-**Próximo passo:** bloco 2.
+**Próximo passo:** bloco 6 (verificação: `--quit`, testes, fumaça, sonda antes/depois, auditoria
+de interface, revisão de código desde `aa6e8dd`, docs).
+
+Bloco 5, como ficou (2026-11-14): depois do Céu vem a **batalha do chefe Sol** (`scenes/chefe/batalha_do_sol.tscn`):
+arena com duas colunas que fazem sombra, subida com o fogo, o alto, supernova; sem as 3 relíquias,
+o **final verdadeiro** (cutscene da queda e créditos); com as 3, o **final secreto**
+(`scenes/cutscene/voo_livre.tscn`, asas de ouro, créditos ao lado). O F1 tem "Chefe sem relíquias",
+"Chefe com as 3 relíquias" e "Sol a um golpe da supernova". Ao morrer, a **tela de fim de
+partida** (penas douradas, conquistas novas, jogar de novo, Oficina). Na tela inicial, **Oficina**
+e **Conquistas** (`user://oficina.cfg`, `user://conquistas.cfg`). A **abertura**
+(`scenes/cutscene/abertura.tscn`, figuras negras) aparece no primeiro "Jogar". Créditos dentro do
+jogo com Kenney e os sons CC-BY. Tutorial do começo (A/D, Espaço, clique, Esc) e clipes
+Subindo/Caindo já existiam desde G-027 e estão cobertos pela fumaça e pelos testes. As 12 ações de
+som novas estão na galeria com o 1º candidato reaproveitado (G-051).
 
 O que vem abaixo descreve o jogo até G-029 e vai sendo atualizado bloco a bloco; onde disser "Luz e
 Sombra" na subida ou "low poly cartoon (G-021)", vale o que está em `REWORK.md` e em G-030/G-031.
