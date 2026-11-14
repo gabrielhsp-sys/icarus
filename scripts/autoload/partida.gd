@@ -149,6 +149,24 @@ func refazer_tutorial() -> void:
 	tutorial_refeito.emit()
 
 
+## Ferramentas de teste (fumaça, sondas, captura): troca de uma vez todos os arquivos que a partida
+## grava (recorde, tutorial do zero, relíquias, Oficina e Conquistas) por arquivos com `prefixo`, para
+## não mexer no que é de quem joga. Devolve os caminhos, para a ferramenta apagar no fim. Save novo
+## entra aqui, e não em cada ferramenta.
+func usar_arquivos_de_teste(prefixo: String) -> Array[String]:
+	var caminhos: Array[String] = []
+	for nome in ["recorde", "tutorial", "reliquias", "oficina", "conquistas"]:
+		var caminho := "user://%s_%s.cfg" % [prefixo, nome]
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(caminho))
+		caminhos.append(caminho)
+	usar_arquivo_de_recorde(caminhos[0])
+	usar_arquivo_de_tutorial(caminhos[1])
+	usar_arquivo_de_reliquias(caminhos[2])
+	usar_arquivo_da_oficina(caminhos[3])
+	usar_arquivo_das_conquistas(caminhos[4])
+	return caminhos
+
+
 ## Troca o arquivo do recorde (o teste de fumaça usa um arquivo próprio).
 func usar_arquivo_de_recorde(caminho: String) -> void:
 	_caminho_do_recorde = caminho

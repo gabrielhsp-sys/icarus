@@ -128,7 +128,7 @@ func _montar_a_tela() -> void:
 	dica.offset_right = -40.0
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	dica.add_theme_font_size_override("font_size", TemaDoJogo.LEGENDA)
-	dica.add_theme_color_override("font_color", Color(Paleta.FIGURA_NEGRA, 0.7))
+	dica.add_theme_color_override("font_color", Paleta.FIGURA_NEGRA)
 	_tela.add_child(dica)
 	_veu = ColorRect.new()
 	_veu.color = Paleta.FIGURA_NEGRA

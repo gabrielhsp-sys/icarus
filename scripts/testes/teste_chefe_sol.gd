@@ -138,3 +138,18 @@ func teste_o_atalho_de_teste_leva_ao_fim_da_batalha() -> void:
 	chefe.pular_para_o_fim()
 	igual(chefe.ato, A.ALTO, "ato final")
 	igual(chefe.flechada(), F.SUPERNOVA, "uma flecha e vem a supernova")
+
+
+## docs/REWORK.md, "Chefe Sol": "plataformas que somem". No alto (três lajes), some a laje em que
+## Ícaro está ou a mais perto dele: ele precisa sair dela durante o aviso (G-046).
+func teste_no_alto_as_plataformas_somem() -> void:
+	verdadeiro("plataformas" in ChefeSol.ATAQUES_POR_ATO[A.ALTO], "plataformas que somem é ataque do alto")
+	verdadeiro(not "plataformas" in ChefeSol.ATAQUES_POR_ATO[A.SUBIDA], "na subida não (o caminho é um só)")
+
+
+func teste_some_a_laje_mais_perto_de_icaro() -> void:
+	var lajes: Array[float] = [-6.5, 0.0, 6.5]
+	igual(ChefeSol.laje_que_some(0.3, lajes), 1, "em cima da do meio, some a do meio")
+	igual(ChefeSol.laje_que_some(-5.0, lajes), 0, "perto da esquerda, some a da esquerda")
+	igual(ChefeSol.laje_que_some(9.0, lajes), 2, "fora das lajes, some a mais perto")
+	igual(ChefeSol.laje_que_some(0.0, [] as Array[float]), -1, "sem lajes, nenhuma")

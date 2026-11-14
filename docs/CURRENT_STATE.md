@@ -14,10 +14,19 @@ Sessão de 2026-11-13 na branch local `rework/teste-amigos` (sem push), em bloco
 | 3 | Luz e Sombra fora da subida (G-030) | feito, `b2c643b` |
 | 4 | visual Grécia estilizada (G-031) | feito, `9ce027d` |
 | 5 | chefe Sol, finais, Oficina, Conquistas, abertura, fim de partida, tutorial, clipes, áudio (G-033) | feito: regras `3326978`, cena e telas `a1ede20`; propostas G-046 a G-051 |
-| 6 | verificação e revisão | a fazer |
+| 6 | verificação e revisão | feito (2026-11-14): `--quit` 0, 236 testes, fumaça 198 etapas, sonda antes/depois, auditoria de interface, revisão desde `aa6e8dd` |
 
-**Próximo passo:** bloco 6 (verificação: `--quit`, testes, fumaça, sonda antes/depois, auditoria
-de interface, revisão de código desde `aa6e8dd`, docs).
+**Próximo passo (Gabriel):** jogar a batalha do chefe e os dois finais (F1 → "Chefe sem relíquias"
+/ "Chefe com as 3 relíquias"); escolher na galeria (F1) os sons das 12 ações novas (G-051); confirmar
+ou trocar as propostas G-036 a G-051; decidir os clipes de voo (pendência de arte em `DECISIONS.md`);
+dificuldade com o retorno dos amigos (G-034); push e `.exe` novo só quando ele mandar.
+
+**Achado do bloco 6:** os saves de `%APPDATA%\Godot\app_userdata\Icarus\` (`oficina.cfg`,
+`conquistas.cfg`, `recorde.cfg`, `tutorial.cfg`) foram alterados em 2026-11-14 às 15:18 e 15:36 por
+uma rodada que não usava arquivos próprios; a origem exata não foi isolada (os testes, a fumaça, a
+captura e a sonda foram conferidos depois e não mexem neles). Nada foi apagado: Gabriel decide se zera
+a Oficina e as Conquistas. As duas sondas não isolavam Oficina e Conquistas: corrigido com
+`Partida.usar_arquivos_de_teste`.
 
 Bloco 5, como ficou (2026-11-14): depois do Céu vem a **batalha do chefe Sol** (`scenes/chefe/batalha_do_sol.tscn`):
 arena com duas colunas que fazem sombra, subida com o fogo, o alto, supernova; sem as 3 relíquias,

@@ -242,6 +242,8 @@ const DURACAO_DO_ORBE := 5.0
 const VELOCIDADE_DO_ORBE := 2.4
 const VELOCIDADE_DO_FOGO := 1.2           ## m/s com que o fogo da subida sobe
 const IMPULSO_DO_FOGO := 11.0             ## quem encosta no fogo é lançado para cima a esta velocidade
+const TEMPO_DO_AVISO_DAS_PLATAFORMAS := 1.2   ## a laje pisca antes de sumir (G-046)
+const TEMPO_SEM_A_PLATAFORMA := 3.0          ## quanto tempo a laje fica sumida
 const TEMPO_DA_SUPERNOVA := 3.0           ## o Sol cresce e explode em luz total
 const TEMPO_DO_RESPIRO_ANTES_DO_FINAL := 1.6
 

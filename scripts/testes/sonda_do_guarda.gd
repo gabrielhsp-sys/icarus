@@ -9,7 +9,7 @@ extends SceneTree
 ##     uns 0,3 s antes do disparo (como quem reage ao aviso).
 ## Não substitui jogar. Uso (não faz parte dos testes; uns minutos):
 ##   godot --headless --path . --script res://scripts/testes/sonda_do_guarda.gd -- 1 2 3
-## Não grava nada (usa arquivos próprios de recorde, tutorial e relíquias, apagados no fim).
+## Não grava nada (usa arquivos próprios de recorde, tutorial, relíquias, Oficina e Conquistas, apagados no fim).
 ##
 ## Sem os tipos Icaro e Guarda aqui: citá-los compilaria esses scripts antes dos autoloads.
 
@@ -23,7 +23,7 @@ const VIRADA_ANDANDO := 1.2
 const REACAO_DO_DESVIO := 0.3        ## antes do disparo, quando o robô pula
 const VAI_E_VEM := 3.0               ## metros para cada lado, se mexendo
 const LUGARES_PARADO_POR_GUARDA := 3
-const ARQUIVOS := ["user://sonda_recorde.cfg", "user://sonda_tutorial.cfg", "user://sonda_reliquias.cfg"]
+var _arquivos: Array[String] = []   ## preenchido por Partida.usar_arquivos_de_teste
 
 var partida: Node
 var _motivos := {}                    ## por que não vê → quantos lugares
@@ -50,9 +50,7 @@ func _initialize() -> void:
 
 func _rodar(sementes: Array) -> void:
 	partida = root.get_node("Partida")
-	partida.usar_arquivo_de_recorde(ARQUIVOS[0])
-	partida.usar_arquivo_de_tutorial(ARQUIVOS[1])
-	partida.usar_arquivo_de_reliquias(ARQUIVOS[2])
+	_arquivos = partida.usar_arquivos_de_teste("sonda_guarda")   # recorde, tutorial, relíquias, Oficina e Conquistas próprios
 	Engine.time_scale = ACELERAR
 	Engine.physics_ticks_per_second = int(60 * ACELERAR)
 	Engine.max_physics_steps_per_frame = 64
@@ -60,7 +58,7 @@ func _rodar(sementes: Array) -> void:
 	for semente in sementes:
 		await _uma_semente(semente)
 	_imprimir(sementes)
-	for arquivo in ARQUIVOS:
+	for arquivo in _arquivos:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo))
 	quit()
 

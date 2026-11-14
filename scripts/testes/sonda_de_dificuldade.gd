@@ -16,7 +16,7 @@ extends SceneTree
 const ACELERAR := 4.0
 const NO_CHAO := 0.25
 const ESPERA_DA_MOVEL := 0.75
-const ARQUIVOS := ["user://sonda_recorde.cfg", "user://sonda_tutorial.cfg", "user://sonda_reliquias.cfg"]
+var _arquivos: Array[String] = []   ## preenchido por Partida.usar_arquivos_de_teste
 
 var _robo := "ingenuo"
 var _golpes := {}
@@ -37,9 +37,7 @@ func _initialize() -> void:
 
 func _rodar(sementes: Array) -> void:
 	var partida: Node = root.get_node("Partida")
-	partida.usar_arquivo_de_recorde(ARQUIVOS[0])
-	partida.usar_arquivo_de_tutorial(ARQUIVOS[1])
-	partida.usar_arquivo_de_reliquias(ARQUIVOS[2])
+	_arquivos = partida.usar_arquivos_de_teste("sonda")   # recorde, tutorial, relíquias, Oficina e Conquistas próprios
 	Engine.time_scale = ACELERAR
 	Engine.physics_ticks_per_second = int(60 * ACELERAR)
 	Engine.max_physics_steps_per_frame = 64
@@ -50,7 +48,7 @@ func _rodar(sementes: Array) -> void:
 	for r in resultados:
 		print("[sonda] semente %d: %.0f m (fase %d), %.0f s, %s; golpes: %s" % [r["semente"], r["altura"], r["fase"] + 1, r["tempo"],
 			"chegou ao céu" if r["ceu"] else "sem penas", r["golpes"]])
-	for arquivo in ARQUIVOS:
+	for arquivo in _arquivos:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo))
 	quit()
 

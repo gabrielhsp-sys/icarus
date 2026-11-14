@@ -660,6 +660,14 @@ func _batalha_ate_o_final_verdadeiro() -> void:
 	batalha.get_node("Camera").position.y = (ChefeSol.ALTURA_DA_SUBIDA + ChefeSol.DEGRAU_DA_SUBIDA) + Ajustes.CAMERA_ACIMA_DE_ICARO
 	await _esperar(func() -> bool: return batalha.chefe.ato == ChefeSol.Ato.ALTO, 3.0)
 	confere(batalha.chefe.ato == ChefeSol.Ato.ALTO, "pousar no alto começa o ato final")
+	batalha.chefe._ate_o_ataque = 999.0
+	batalha._sumir_uma_laje()
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DAS_PLATAFORMAS + 0.3).timeout
+	var laje_de_icaro: Node3D = batalha._lajes_do_alto[1]
+	confere(laje_de_icaro.get_node("Colisao").disabled and not laje_de_icaro.get_node("Visual").visible,
+		"no alto, a laje de Ícaro pisca e some (plataformas que somem)")
+	await create_timer(Ajustes.TEMPO_SEM_A_PLATAFORMA + 0.3).timeout
+	confere(not laje_de_icaro.get_node("Colisao").disabled and laje_de_icaro.get_node("Visual").visible, "e depois a laje volta")
 	while batalha.chefe.ato == ChefeSol.Ato.ALTO:
 		sol.atingido()
 	confere(batalha.chefe.ato == ChefeSol.Ato.SUPERNOVA and batalha.chefe.vida == 1, "a um golpe da vitória, o Sol solta a supernova")

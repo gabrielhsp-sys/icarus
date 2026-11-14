@@ -18,7 +18,7 @@ var chefe: ChefeSol
 var reiniciar_ao_cair := true   ## a fumaça desliga para conferir as regras sem depender de pulo
 var _sorteio := RandomNumberGenerator.new()
 var _acabou := false
-var _fim_do_olhar := false
+var _lajes_do_alto: Array[Plataforma] = []
 
 @onready var _icaro: Icaro = $Icaro
 @onready var _camera: Camera3D = $Camera
@@ -102,6 +102,8 @@ func _physics_process(delta: float) -> void:
 	if ataque == "olhar":
 		_sol.olhar(true)
 		_luz.olhar_agora()
+	elif ataque == "plataformas":
+		_sumir_uma_laje()
 	elif ataque != "":
 		_ataques.comecar(ataque)
 	if Partida.penas.acabaram() and not _acabou:
@@ -155,18 +157,49 @@ func _montar_alto() -> void:
 		return
 	_plataformas.set_meta("alto", true)
 	for x in CHAO_DA_ARENA:
-		_por_plataforma(x, ALTURA_DO_ALTO, LARGURA_DO_CHAO)
+		_lajes_do_alto.append(_por_plataforma(x, ALTURA_DO_ALTO, LARGURA_DO_CHAO))
 	for x in COLUNAS_DA_ARENA:
 		var coluna: Node3D = CENA_DA_COLUNA.instantiate()
 		coluna.position = Vector3(x + Ajustes.LADO_DO_SOL * 0.6, ALTURA_DO_ALTO, -0.6)
 		_plataformas.add_child(coluna)
 
 
-func _por_plataforma(x: float, y: float, largura: float) -> void:
+func _por_plataforma(x: float, y: float, largura: float) -> Plataforma:
 	var plataforma: Plataforma = CENA_DA_PLATAFORMA.instantiate()
 	plataforma.largura = largura
 	plataforma.position = Vector3(x, y, 0.0)
 	_plataformas.add_child(plataforma)
+	return plataforma
+
+
+## Ataque "plataformas" (docs/REWORK.md, "plataformas que somem"): a laje do alto mais perto de
+## Ícaro pisca durante o aviso e some (sem colisão) por um tempo; depois volta.
+func _sumir_uma_laje() -> void:
+	var xs: Array[float] = []
+	for laje in _lajes_do_alto:
+		xs.append(laje.position.x)
+	var indice := ChefeSol.laje_que_some(_icaro.global_position.x, xs)
+	if indice < 0:
+		return
+	var laje: Plataforma = _lajes_do_alto[indice]
+	var visual: Node3D = laje.get_node("Visual")
+	Sons.tocar("plataforma_quebrando")
+	var pisca := create_tween().set_loops(6)
+	pisca.tween_callback(visual.hide)
+	pisca.tween_interval(Ajustes.TEMPO_DO_AVISO_DAS_PLATAFORMAS / 12.0)
+	pisca.tween_callback(visual.show)
+	pisca.tween_interval(Ajustes.TEMPO_DO_AVISO_DAS_PLATAFORMAS / 12.0)
+	await pisca.finished
+	if not is_instance_valid(laje) or _acabou:
+		return
+	laje.get_node("Colisao").set_deferred("disabled", true)
+	visual.visible = false
+	Efeitos.poeira(laje.global_position, Color(Paleta.MARMORE, 0.8))
+	await get_tree().create_timer(Ajustes.TEMPO_SEM_A_PLATAFORMA).timeout
+	if not is_instance_valid(laje):
+		return
+	laje.get_node("Colisao").set_deferred("disabled", false)
+	visual.visible = true
 
 
 func _comecar_a_subida() -> void:
@@ -202,9 +235,7 @@ func _supernova() -> void:
 	if not is_inside_tree():
 		return
 	Efeitos.tremer(Ajustes.TRAUMA_NA_EXPLOSAO * 2.0)
-	var vinheta := get_node_or_null("Vinheta")
-	if vinheta != null:
-		Efeitos.flash_de_dano()
+	Efeitos.flash_de_dano()
 	match chefe.supernova_acabou():
 		ChefeSol.Desfecho.ICARO_CAI:
 			_hud.avisar(Textos.AVISO_ICARO_CAI)

@@ -17,7 +17,8 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 
 | Cena | O que é | Script |
 |---|---|---|
-| `scenes/telas/tela_inicial.tscn` | tela inicial com "Jogar"; é a primeira cena do jogo | `scripts/telas/tela_inicial.gd` |
+| `scenes/telas/tela_inicial.tscn` | tela inicial com "Jogar", "Oficina", "Conquistas" e "Sair"; é a primeira cena do jogo | `scripts/telas/tela_inicial.gd` |
+| `scenes/cutscene/abertura.tscn` | abertura em figuras negras (G-049): três quadros, aparece no primeiro "Jogar" | `scripts/cutscene/abertura.gd` |
 | `scenes/jogo/jogo.tscn` | a partida: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o fim | `scripts/jogo/jogo.gd` |
 | `scenes/icaro/icaro.tscn` | Ícaro: A e D, pulo no Espaço (regras em `ControleDoPulo`), dash, asas, planar, flechas | `scripts/icaro/icaro.gd` |
 | `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro.glb`) no tamanho da colisão, com as animações em loop; usado no jogo, na cutscene e na tela inicial | `scripts/icaro/modelo_do_icaro.gd` |
@@ -30,8 +31,14 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/itens/item_de_poder.tscn` | item de poder (velocidade, pulo alto ou escudo) | `scripts/itens/item_de_poder.gd` |
 | `scenes/hud/hud.tscn` | HUD: score e poder ativo | `scripts/hud/hud.gd` |
 | `scenes/fundo/fundo.tscn` | fundo 2D dos 5 cenários, com fade | `scripts/fundo/fundo.gd` |
-| `scenes/cutscene/cutscene_final.tscn` | cutscene final provisória: Ícaro caindo de costas, asas queimando | `scripts/cutscene/cutscene_final.gd` |
-| `scenes/telas/creditos.tscn` | créditos rolando, score e recorde; "Voltar ao início" | `scripts/telas/creditos.gd` |
+| `scenes/chefe/batalha_do_sol.tscn` | batalha do chefe Sol, depois do Céu, na mesma partida: arena, subida com o fogo, alto, supernova; decide o final (`Finais`) | `scripts/chefe/batalha_do_sol.gd` (ataques em `ataques_do_sol.gd`, `lanca_de_luz.gd`, `orbe_de_fogo.gd`; Sol em `sol.gd`; fogo em `fogo_que_sobe.gd`) |
+| `scenes/chefe/luz_e_sombra.tscn` | Luz e Sombra, só no chefe (G-030): o olhar do Sol e a sombra das colunas | `scripts/chefe/luz_e_sombra.gd` |
+| `scenes/cutscene/cutscene_final.tscn` | final verdadeiro: Ícaro caindo de costas, asas queimando; depois os créditos | `scripts/cutscene/cutscene_final.gd` |
+| `scenes/cutscene/voo_livre.tscn` | final secreto (G-050): Ícaro com asas de ouro voa livre, créditos ao lado | `scripts/cutscene/voo_livre.gd` |
+| `scenes/telas/creditos.tscn` | créditos rolando, score e recorde; "Voltar ao início". O texto (também do voo livre) vem de `scripts/telas/creditos_do_jogo.gd` | `scripts/telas/creditos.gd` |
+| `scenes/telas/fim_de_partida.tscn` | ao morrer: altura, recorde, penas douradas e conquistas da partida; jogar de novo, Oficina ou início | `scripts/telas/fim_de_partida.gd` (base `scripts/interface/tela_de_ceramica.gd`) |
+| `scenes/telas/oficina.tscn` | Oficina de Dédalo: melhorias permanentes com penas douradas (G-047) | `scripts/telas/oficina_na_tela.gd` |
+| `scenes/telas/conquistas.tscn` | as 12 conquistas, ganhas e por ganhar (G-048) | `scripts/telas/conquistas_na_tela.gd` |
 | `scenes/efeitos/marca_de_altura.tscn` | linha no cenário na altura do recorde ou da partida anterior | `scripts/efeitos/marca_de_altura.gd` |
 | `scenes/efeitos/vinheta.tscn` | vinheta nas bordas e flash vermelho de dano | `scripts/efeitos/vinheta.gd` |
 | `scenes/itens/pena_solta.tscn` | pena solta: repõe uma pena | `scripts/itens/pena_solta.gd` |
@@ -119,7 +126,10 @@ manual, tolerâncias, toque contra segurar no ar), `mira_do_guarda.gd`, `vida_do
 `opcoes.gd` (volumes) e `catalogo_de_sons.gd` (galeria de sons). Desde G-028: `tipos_de_inimigo.gd`
 (flechas, dracmas e elite de cada inimigo), `reliquias.gd` (as 3 relíquias, guardadas em
 `user://reliquias.cfg`), `eventos.gd` (sorteio dos eventos da partida) e `loja_de_hermes.gd`
-(oferta e compra).
+(oferta e compra). Do bloco 5: `chefe_sol.gd` (atos, ataques sorteados, supernova, laje que some),
+`finais.gd` (o final pelas relíquias), `oficina.gd` (penas douradas e melhorias, em
+`user://oficina.cfg`), `conquistas.gd` e `feitos.gd` (as conquistas e o que a partida fez, em
+`user://conquistas.cfg`).
 
 ### Pedaços e fases
 
@@ -290,8 +300,10 @@ computador de quem joga, `user://recorde.cfg`:
 - Linux, Godot do Flathub: `~/.var/app/org.godotengine.Godot/data/godot/app_userdata/Icarus/recorde.cfg`
 - Windows: `%APPDATA%\Godot\app_userdata\Icarus\recorde.cfg`
 
-Apagar o arquivo zera o recorde. Os testes usam arquivos próprios e não mexem no recorde de quem
-joga.
+Apagar o arquivo zera o recorde. Na mesma pasta ficam `tutorial.cfg`, `reliquias.cfg`,
+`oficina.cfg`, `conquistas.cfg` e `opcoes.cfg`. Os testes, as sondas e a captura de telas usam
+arquivos próprios e não mexem nos de quem joga: chamam `Partida.usar_arquivos_de_teste(prefixo)`
+(ou, na fumaça e na captura, um `usar_arquivo_*` por arquivo). Save novo entra nessa função.
 
 ## Como trocar as peças provisórias
 
@@ -419,7 +431,8 @@ Dois testes, os dois sem janela. Cada um deve terminar com código 0.
 # regras do jogo (score, poderes, contato, dificuldade, cenários, pedaços e alcance, modelo de Ícaro)
 flatpak run org.godotengine.Godot --headless --path . --script res://scripts/testes/rodar_testes.gd
 
-# fumaça: joga pelas cenas de verdade (tela inicial → jogo → céu → créditos → queda e reinício)
+# fumaça: joga pelas cenas de verdade (tela inicial → abertura → jogo → céu → chefe → final verdadeiro
+# → créditos → Oficina e Conquistas → queda e fim de partida → final secreto pelo F1)
 flatpak run org.godotengine.Godot --headless --path . --script res://scripts/testes/fumaca_fluxo.gd
 ```
 

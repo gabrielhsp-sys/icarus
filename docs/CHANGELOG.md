@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-11-14 — reta final, bloco 6 (verificação e revisão)
+
+- **validação:** `--headless --quit` código 0; 236 testes, 0 falhas; fumaça com 198 etapas, código 0
+  (chefe de ponta a ponta, os dois finais, Oficina, Conquistas, fim de partida, abertura)
+- **sonda (só medida, G-034):** robô ingênuo 216/231/300 m → 372/353/401 m (sem golpe de sol: 4 a 6
+  golpes a menos por partida); robô que atira 824/898/898 m → 851/898/898 m. Os robôs "so_sombra" e
+  "sombra" viraram apelidos de "ingenuo" e "atirador" (G-030), então antes e depois não medem a mesma
+  coisa nesses dois
+- **revisão (`pocock-code-review` desde `aa6e8dd`):** corrigidos: as sondas gravavam na Oficina e
+  nas Conquistas de quem joga (agora `Partida.usar_arquivos_de_teste`, um lugar só); faltavam as
+  "plataformas que somem" do chefe (`REWORK.md`): regra `ChefeSol.laje_que_some` com teste visto
+  falhar antes, ataque no alto, etapa na fumaça; código morto na batalha. Ficaram anotados (não
+  graves): textos das conquistas e dos créditos fora de `textos.gd`, números da batalha e da Oficina
+  fora de `ajustes.gd`, ataques como strings, sorteio sem semente nos ataques
+- **auditoria de interface:** a Oficina passava da tela (agora em duas colunas); dica da abertura e
+  conquistas por ganhar com mais contraste
+- `ARQUITETURA.md` com as cenas, regras e saves do bloco 5
+
 ## 2026-11-14 — reta final, bloco 5 (G-046 a G-051)
 
 Branch local `rework/teste-amigos`, sem push.

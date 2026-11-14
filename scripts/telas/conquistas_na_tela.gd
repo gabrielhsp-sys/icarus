@@ -19,6 +19,6 @@ func _montar(onde: VBoxContainer) -> void:
 		var linha := rotulo("%s %s  ·  %d penas douradas\n%s" % ["◆" if ganha else "◇", conquista["nome"], conquista["penas"], conquista["descricao"]], TemaDoJogo.LEGENDA)
 		linha.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		linha.custom_minimum_size = Vector2(560, 0)
-		linha.modulate.a = 1.0 if ganha else 0.55
+		linha.modulate.a = 1.0 if ganha else 0.75
 		grade.add_child(linha)
 	botao(onde, Textos.VOLTAR_AO_INICIO, _voltar).grab_focus.call_deferred()

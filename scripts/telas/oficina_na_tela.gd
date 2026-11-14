@@ -3,7 +3,7 @@ extends TelaDeCeramica
 ## o efeito e o preço em penas douradas. A regra e o arquivo são de Oficina (Partida.oficina).
 
 var _saldo: Label
-var _itens: VBoxContainer
+var _itens: GridContainer
 
 
 func _titulo() -> String:
@@ -14,8 +14,11 @@ func _montar(onde: VBoxContainer) -> void:
 	onde.add_child(rotulo(Textos.OFICINA_FRASE, TemaDoJogo.LEGENDA))
 	_saldo = rotulo("", TemaDoJogo.DESTAQUE)
 	onde.add_child(_saldo)
-	_itens = VBoxContainer.new()
-	_itens.add_theme_constant_override("separation", 8)
+	# duas colunas: as sete melhorias em uma coluna passavam da altura da tela (auditoria de interface)
+	_itens = GridContainer.new()
+	_itens.columns = 2
+	_itens.add_theme_constant_override("h_separation", 12)
+	_itens.add_theme_constant_override("v_separation", 8)
 	onde.add_child(_itens)
 	var voltar := botao(onde, Textos.VOLTAR_AO_INICIO, _voltar)
 	var jogar := botao(onde, Textos.FIM_JOGAR_DE_NOVO, func() -> void: Telas.trocar_para(Telas.JOGO))
@@ -44,7 +47,7 @@ func _atualizar() -> void:
 		var preco := oficina.preco(id)
 		var texto := "%s  %s\n%s  ·  %s" % [Textos.MELHORIAS[id][0], nivel, Textos.MELHORIAS[id][1],
 			Textos.OFICINA_NO_MAXIMO if preco < 0 else Textos.OFICINA_PRECO % preco]
-		var novo := botao(_itens, texto, comprar.bind(id), 820.0)
+		var novo := botao(_itens, texto, comprar.bind(id), 600.0)
 		novo.add_theme_font_override("font", TemaDoJogo.FONTE_DE_TEXTO)
 		novo.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
 		novo.disabled = preco < 0 or preco > oficina.penas_douradas

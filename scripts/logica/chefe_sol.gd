@@ -14,11 +14,12 @@ enum Desfecho { ICARO_CAI, ICARO_AGUENTA }
 
 ## Os ataques de cada ato. "lancas": lanças de luz em leque, miradas, com a trava da mira;
 ## "chuva": lanças de luz que caem em colunas marcadas; "olhar": o olhar do Sol (só a sombra
-## protege); "orbes": orbes de fogo que perseguem; "feixes": feixes radiais.
+## protege); "orbes": orbes de fogo que perseguem; "feixes": feixes radiais; "plataformas": a laje
+## em que Ícaro está (ou a mais perto) pisca e some por um tempo (só no alto, G-046).
 const ATAQUES_POR_ATO := {
 	Ato.ARENA: ["lancas", "chuva", "olhar"],
 	Ato.SUBIDA: ["orbes", "chuva"],
-	Ato.ALTO: ["feixes", "lancas", "olhar", "orbes"],
+	Ato.ALTO: ["feixes", "lancas", "olhar", "orbes", "plataformas"],
 }
 ## A subida com o fogo: metros da arena até o alto, e de quanto em quanto fica uma plataforma.
 const ALTURA_DA_SUBIDA := 42.0
@@ -118,6 +119,15 @@ func avancar(delta: float, sorteio: RandomNumberGenerator) -> String:
 	var possiveis := ataques.filter(func(a: String) -> bool: return a != _ultimo_ataque)
 	_ultimo_ataque = possiveis[sorteio.randi_range(0, possiveis.size() - 1)]
 	return _ultimo_ataque
+
+
+## Qual das lajes (x de cada uma) some no ataque "plataformas": a mais perto de Ícaro. -1 sem lajes.
+static func laje_que_some(x_do_icaro: float, lajes: Array[float]) -> int:
+	var melhor := -1
+	for i in lajes.size():
+		if melhor < 0 or absf(lajes[i] - x_do_icaro) < absf(lajes[melhor] - x_do_icaro):
+			melhor = i
+	return melhor
 
 
 ## As plataformas da subida com o fogo, de baixo para cima, como os pedaços as descrevem
