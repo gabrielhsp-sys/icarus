@@ -1,6 +1,25 @@
 # Estado atual
 
-Atualizado em: 2026-11-02
+Atualizado em: 2026-11-13
+
+## Reta final (G-030 a G-035), em andamento
+
+Sessão de 2026-11-13 na branch local `rework/teste-amigos` (sem push), em blocos com commit:
+
+| Bloco | O quê | Situação |
+|---|---|---|
+| 0 | linha de base (188 testes, fumaça, sonda) e plano de verificação, fora do repositório em `C:\Users\DarkOS\Dev\tests\icarus-reta-final-2026-11-13\` | feito |
+| 1 | decisões de 2026-11-13 em `DECISIONS.md` e `REWORK.md`; G-021 histórico; caminhos `C:\Users\DarkOS`; `CREDITOS.md` com os sons CC-BY conferidos na fonte | feito |
+| 2 | linha vermelha do aviso consertada (G-032) | a fazer |
+| 3 | Luz e Sombra fora da subida (G-030) | a fazer |
+| 4 | visual Grécia estilizada (G-031) | a fazer |
+| 5 | chefe Sol, finais, Oficina, Conquistas, abertura, fim de partida, tutorial, clipes, áudio (G-033) | a fazer |
+| 6 | verificação e revisão | a fazer |
+
+**Próximo passo:** bloco 2.
+
+O que vem abaixo descreve o jogo até G-029 e vai sendo atualizado bloco a bloco; onde disser "Luz e
+Sombra" na subida ou "low poly cartoon (G-021)", vale o que está em `REWORK.md` e em G-030/G-031.
 
 ## Escopo e engine
 
@@ -142,7 +161,7 @@ cada vez, depois de o notebook travar e desligar com duas sondas em paralelo:
 - `rodar_testes.gd`: 188 testes de regra, 0 falhas, código 0
 - `fumaca_fluxo.gd`: "fumaça ok", 159 etapas, código 0
 - `sonda_do_guarda.gd`, sementes 1 a 3, antes e depois: tabela em `REWORK.md`, Sonda do guarda
-- `.exe` exportado (118 MB, `.zip` de 45 MB em `C:\Users\bonaz\Dev\builds\icarus\`), aberto com um robô
+- `.exe` exportado (118 MB, `.zip` de 45 MB em `C:\Users\DarkOS\Dev\builds\icarus\`), aberto com um robô
   temporário e controles de verdade: build de release; versão no canto; música tocando (pico de
   -31,2 dB no barramento); F1 não abre; 3 compras seguidas na loja, sem travar; 0 erros de script ou
   do motor
@@ -204,7 +223,7 @@ Em 2026-10-31, ajustes de Gabriel em Creta (G-027, branch `rework/creta-ajustes`
   `CHANGELOG.md`); o que a tela mostra em cada altura (score, não metros); conta do ritmo
 - `icaro.glb`: 5 clipes conferidos no Blender (nenhum braço encosta na cabeça, juntas presas ao
   corpo como no `Caindo` aprovado), validado com `validate_glb.py`; transições sem pulo de pose
-  (teste); renders em `C:\Users\bonaz\Dev\tests\icaro-clipes\r2\`
+  (teste); renders em `C:\Users\DarkOS\Dev\tests\icaro-clipes\r2\`
 - quadros gravados com janela (`--write-movie`, pasta temporária apagada): tutorial em ordem,
   Subindo, Planar e Parado de perto, guarda mirando com a linha vermelha e acertando Ícaro parado na
   luz em 2,1 s (penas 5 → 4), guarda com escudo e barrinha, pausa, F1 e galeria
@@ -321,7 +340,7 @@ ajudam ou cansam, a leitura do HUD e das faixas, e o desempenho em computadores 
   - os sons, na galeria (F1 → Galeria de sons). Ficaram com 1 candidato só: `bencao`,
     `engenhoca_sem_alvo`, `escudo_bloqueou` e `guarda_mira`; 29 de 33 ações têm 2 ou 3
   - o modelo do guarda: o atual (Kenney, CC0) contra três soldados low poly do Poly Pizza, renders
-    lado a lado em `C:\Users\bonaz\Dev\tests\guarda-candidatos\guardas_frente.png` e
+    lado a lado em `C:\Users\DarkOS\Dev\tests\guarda-candidatos\guardas_frente.png` e
     `guardas_tres_quartos.png`: "Roman Centurion" de blaeksprut (CC-BY, 2876 triângulos,
     https://poly.pizza/m/g2ckFsGszB), "Warrior" de mastjie (CC0, 4300, https://poly.pizza/m/Z6ZUtm6kc1) e
     "Warrior" de mastjie (CC0, 4222, https://poly.pizza/m/RaWl2GJ0NZ). Nenhum grego/hoplita livre

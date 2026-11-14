@@ -39,8 +39,9 @@ dois juntos.
 
 ### Estilo visual
 
-Low poly cartoon, com o Mario 64 como referência: formas simples, cores fortes e saturadas,
-texturas simples. A referência é só de estilo; nada da Nintendo entra no jogo.
+Grécia estilizada (G-031, 2026-11-13): low-poly com paleta de mito grego (terracota, mármore, azul
+do Egeu, dourado), formas simples e contorno nos personagens. As cores ficam numa fonte única,
+`scripts/paleta.gd`. O "low poly cartoon" com o Mario 64 como referência (G-021) é histórico.
 
 ### Quem faz o quê
 

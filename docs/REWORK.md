@@ -10,6 +10,14 @@ substituído está em [`DECISIONS.md`](DECISIONS.md#g-025--gabriel-assume-o-dese
 decisões criativas agora são de Gabriel: uma sessão de agente não para por "decisão do grupo"; para
 só nos itens marcados **PENDENTE (Gabriel)** abaixo.
 
+**Decisões de 2026-11-13 (G-030 a G-035), a reta final.** Luz e Sombra saiu inteira da subida e
+ficou só na batalha do chefe Sol (G-030); a direção visual é Grécia estilizada (G-031, no lugar do
+cartoon de G-021); a linha vermelha do aviso foi consertada (G-032); tudo o que faltava entra de
+uma vez (G-033); a dificuldade fica **ADIADA** até o retorno dos amigos (G-034); a trava da mira e
+o limite de 6 m da sombra ficam (G-035). Onde o pedido deixou lacuna, vale um padrão marcado
+**PROPOSTA** (lista em [`DECISIONS.md`](DECISIONS.md), de G-036 em diante): está no jogo, mas quem
+confirma é Gabriel.
+
 Números marcados *inicial, ajustar jogando* são ponto de partida para teste, não valor final. Os
 números de jogo ficam em `scripts/ajustes.gd`.
 
@@ -59,18 +67,24 @@ nenhuma, Ícaro cai e a partida acaba.
 _Evitar_: vida, coração, HP. Não confundir com a pena dourada.
 
 **Golpe**
-O que arranca uma pena: a luz direta no olhar do Sol, um inimigo que encosta, uma flecha inimiga.
+O que arranca uma pena: um inimigo que encosta no meio do ataque, uma flecha inimiga, espinhos, o
+raio de Zeus e, só na batalha do chefe, a luz do Sol (G-030).
 _Evitar_: dano (fica para o efeito na tela), hit.
 
 **Olhar do Sol**
-O evento que se repete na partida: o Sol avisa (tela dourada e som crescente) e solta uma explosão
-de luz que dá um golpe em Ícaro se ele estiver na luz direta.
-_Evitar_: ataque do Sol (reservado aos ataques do chefe), flash, onda.
+Um dos ataques do chefe Sol (desde G-030 não existe mais na subida): o Sol avisa (tela dourada e
+som crescente) e solta uma explosão de luz que dá um golpe em Ícaro se ele estiver na luz direta.
+_Evitar_: flash, onda. Até G-029 era o evento que se repetia na partida inteira.
 
 **Sombra**
-A região que uma coisa (plataforma, coluna, nuvem, escudo) tira da luz direta do Sol, que vem de
-cima. Na sombra, o olhar do Sol não acerta e os guardas não enxergam Ícaro.
-_Evitar_: cobertura, abrigo, esconderijo.
+Só na batalha do chefe (G-030): a região que uma coisa (plataforma, coluna, nuvem, escudo) tira da
+luz direta do Sol. Na sombra de algo a até 6 m (G-035), o olhar do Sol não acerta.
+_Evitar_: esconderijo. Na subida não há sombra: o que existe é a cobertura.
+
+**Cobertura**
+O que fica entre Ícaro e um perigo que vem em linha reta: uma plataforma, uma coluna, uma torre.
+Tapa a visão dos guardas, para flechas e abriga do raio de Zeus. Não depende de luz.
+_Evitar_: sombra (reservada ao chefe), esconderijo.
 
 **Carga de asa**
 Um uso do dash ou do bater de asas: cada um tem 1 por pulo e recarrega quando Ícaro pousa. Planar
@@ -108,7 +122,7 @@ _Evitar_: chefe (reservado ao Sol), mini-chefe, inimigo forte.
 **Evento**
 Uma coisa especial sorteada por partida num lugar da subida, fora dos pedaços comuns: altar de
 bênção, loja de Hermes, baú de Dédalo, ventania ou tempestade de Zeus.
-_Evitar_: encontro, sala especial. Não confundir com o olhar do Sol, que se repete sempre.
+_Evitar_: encontro, sala especial.
 
 **Loja de Hermes**
 O evento em que Hermes vende, por dracmas, uma bênção, uma engenhoca ou penas.
@@ -128,8 +142,9 @@ chefe. **DECIDIDO (Gabriel), G-028** (antes, 8 minutos em G-027 e 12 no começo 
 
 **Dificuldade-alvo — DECIDIDO (Gabriel), G-028.** Quem joga bem chega ao céu lá pela 3ª a 5ª
 partida; a primeira partida normalmente não chega. Os botões de dificuldade ficam em
-`scripts/ajustes.gd` (inimigos por pedaço, cadência do olhar, chance de elite, tamanho das
-plataformas); quem confirma é Gabriel jogando.
+`scripts/ajustes.gd` (inimigos por pedaço, tempo dos avisos, chance de elite, tamanho das
+plataformas); quem confirma é Gabriel jogando. **ADIADA (G-034):** nada é retunado até o retorno
+dos amigos que testaram o `.exe`; a saída do olhar do Sol (G-030) não foi compensada.
 
 As fases são montadas com pedaços desenhados à mão e sorteados, no estilo de Dead Cells.
 
@@ -139,20 +154,22 @@ Mais fácil e mais lento que o protótipo: plataformas espaçadas e bem posicion
 ar, câmera suave e menos inimigos nas fases baixas. As medições antes e depois da etapa 0 estão em
 [Ritmo medido](#ritmo-medido).
 
-## Mecânica central: Luz e Sombra com penas — DECIDIDO (Gabriel)
+## Penas, e Luz e Sombra só no chefe — DECIDIDO (Gabriel), G-026 e G-030
 
-Decidida em 2026-10-31 (a barra de calor, os corações e "penas mais sequência sem dano" ficaram de
-fora).
+As penas foram decididas em 2026-10-31 (a barra de calor, os corações e "penas mais sequência sem
+dano" ficaram de fora). Em 2026-11-13 (G-030), Luz e Sombra **saiu inteira da subida**.
 
-- o Sol fica no topo do mundo e ilumina de cima; plataformas, colunas e nuvens fazem sombra;
-- de tempos em tempos vem o olhar do Sol: aviso (tela dourada e som crescente), depois uma
-  explosão de luz;
-- na luz direta, Ícaro leva um golpe e perde uma pena; na sombra de qualquer coisa, nada acontece;
 - as penas são a vida: sem nenhuma, Ícaro cai e a partida acaba;
-- o olhar fica mais frequente a cada fase, e há menos sombra lá no alto;
-- os inimigos reagem à luz: guardas não veem Ícaro na sombra; harpias só atacam na luz; espíritos
-  de fogo ficam mais fortes na luz;
-- no chefe, os ataques são de luz e a supernova é luz total; as 3 relíquias protegem as penas.
+- **na subida não há olhar do Sol, raios de sol nem faixas de luz e sombra**; nada na subida tira
+  pena por luz, e os inimigos não dependem de luz para ver ou atacar;
+- **na batalha do chefe Sol** a mecânica inteira existe: o Sol ilumina de cima; plataformas,
+  colunas, a nuvem de Poseidon e o escudo de bronze fazem sombra; o olhar do Sol avisa (tela
+  dourada e som crescente) e explode em luz; na luz direta, Ícaro perde uma pena; na sombra de
+  algo a até 6 m (G-035), nada acontece;
+- a supernova é luz total; as 3 relíquias protegem as penas.
+
+Até G-029 isto era a "mecânica central" da partida inteira (olhar a cada 15 a 6 s por fase,
+guardas cegos na sombra, harpias que só atacavam na luz). Esse texto fica no Git.
 
 O contato do protótipo (G-018) fica assim: o inimigo que encosta dá um golpe (tira uma pena em vez
 de pontos), empurra Ícaro e deixa ele invulnerável por um instante.
@@ -222,8 +239,8 @@ Na etapa 1, o altar no meio de Creta oferece 3 destas 5, e o jogador escolhe 1:
 | Hermes | dash maior | comum |
 | Zeus | a flecha solta um raio que pula entre os inimigos | rara |
 | Ártemis | uma flecha a mais | comum |
-| Atena | bloqueia um olhar do Sol | épica |
-| Poseidon | nuvem de sombra quando Ícaro leva um golpe | rara |
+| Atena | bloqueia um olhar do Sol (desde G-030, só na batalha do chefe; proposta G-038) | épica |
+| Poseidon | nuvem quando Ícaro leva um golpe: cobertura na subida, sombra no chefe (proposta G-038) | rara |
 
 Os 3 poderes temporários atuais (velocidade, pulo alto, escudo) continuam como itens no caminho.
 Cada pedaço tem 2 ou 3 lugares possíveis para eles, e a partida sorteia um (às vezes nenhum), em
@@ -253,13 +270,16 @@ negras.
 Substitui a tabela de G-027 (abaixo, mantida como histórico). Todo ataque inimigo é anunciado
 antes de acertar, como a linha vermelha do guarda.
 
-| Fase | Ambiente e plataformas | Inimigos (flechas para derrubar) | Por pedaço | Sol olha a cada |
-|---|---|---|---|---|
-| Creta | o que já existe | guarda 1; guarda com escudo 2 | 1 a 2 | 15 s |
-| Cidade | telhados e aquedutos; colunas que desmoronam; espinhos de bronze | guarda 1; com escudo 2; guarda em torre 2 (atira de longe) | 2 | 12 s |
-| Subida | penhascos; correntes de vento que empurram para cima | harpia 3 (só ataca na luz; mergulha com aviso) | 2 a 3 | 10 s |
-| Nuvens | nuvens que somem depois de pisadas; rajadas de vento laterais | grifo 4 (investe na horizontal com aviso) | 3 | 8 s |
-| Céu | pouca sombra; plataformas pequenas | espírito de fogo 2 (mais forte na luz); fênix 4 que renasce uma vez com 2 | 3 a 4 | 6 s |
+| Fase | Ambiente e plataformas | Inimigos (flechas para derrubar) | Por pedaço |
+|---|---|---|---|
+| Creta | o que já existe | guarda 1; guarda com escudo 2 | 1 a 2 |
+| Cidade | telhados e aquedutos; colunas que desmoronam; espinhos de bronze | guarda 1; com escudo 2; guarda em torre 2 (atira de longe) | 2 |
+| Subida | penhascos; correntes de vento que empurram para cima | harpia 3 (mergulha com aviso) | 2 a 3 |
+| Nuvens | nuvens que somem depois de pisadas; rajadas de vento laterais | grifo 4 (investe na horizontal com aviso) | 3 |
+| Céu | plataformas pequenas | espírito de fogo 2 (persegue e cospe bola de fogo com aviso); fênix 4 que renasce uma vez com 2 | 3 a 4 |
+
+Desde G-030 a coluna "Sol olha a cada" (15, 12, 10, 8 e 6 s) saiu: não há olhar na subida, e
+"só ataca na luz" e "mais forte na luz" deixaram de valer (proposta G-037).
 
 - a partir da Cidade, há chance de um **inimigo de elite** (glossário): borda dourada, mais
   resistente, mais dracmas; a chance sobe com a fase;
@@ -273,9 +293,10 @@ Números *inicial, ajustar jogando*; onde esta seção difere da tabela acima, v
   qualquer coisa sólida. Um inimigo em cima de uma plataforma não pode ser acertado por baixo dela.
 - **Vida** (flechas para derrubar): guarda 2; com escudo 3; em torre 3; harpia 4; grifo 5; espírito
   de fogo 3; fênix 5, que renasce com 3. Elite: metade a mais.
-- **Visão:** ver Ícaro na luz e na linha de visão em até 0,2 s, com alcance maior. A sombra continua
-  escondendo.
-- **PENDENTE (Gabriel), o limite da sombra contra inimigos:** no `.exe` de teste, dos inimigos só
+- **Visão:** ver Ícaro na linha de visão em até 0,2 s, com alcance maior. Desde G-030 não há sombra
+  na subida: o que tapa a visão é a cobertura (plataforma, coluna, torre).
+- **DECIDIDO (Gabriel), G-035: o limite da sombra contra inimigos fica**, e vale onde houver sombra
+  (hoje, na batalha do chefe). Era pendência; o texto da proposta: no `.exe` de teste, dos inimigos só
   esconde a sombra de algo perto (até `ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS`); o olhar do Sol continua
   contando qualquer sombra. É proposta da sessão de 2026-11-02, porque com o raio sem limite 74% dos
   lugares perto dos guardas contavam como sombra, inclusive a de plataformas fora da tela, e o guarda
@@ -284,7 +305,8 @@ Números *inicial, ajustar jogando*; onde esta seção difere da tabela acima, v
   mirando onde Ícaro vai estar (`ANTECIPACAO_DA_MIRA` deixa uma folga para escapar). Recarga menor,
   para o guarda não ficar parado depois de atirar. Parado na luz à vista de um guarda, leva uma
   flechada em uns 1 s; se mexendo ou na sombra, dá para escapar.
-- **PENDENTE (Gabriel), a trava da mira:** no `.exe` de teste, nos últimos `TRAVA_DA_MIRA` segundos
+- **DECIDIDO (Gabriel), G-035: a trava da mira fica.** Era pendência; desde G-032 ela aparece na
+  tela (a linha muda ao travar; proposta G-036). O texto da proposta: no `.exe` de teste, nos últimos `TRAVA_DA_MIRA` segundos
   do aviso a linha vermelha para de seguir Ícaro, e a flecha vai aonde ela apontou: é a hora de sair
   da frente. É proposta da sessão de 2026-11-02, porque sem ela quem se mexia ainda levava de 81% a
   95% das flechas (Sonda do guarda). Gabriel decide se fica; com `TRAVA_DA_MIRA = 0`, a linha segue
@@ -367,7 +389,8 @@ os outros.
 
 O visual é matéria de Computação Gráfica; a lista das técnicas usadas entra na apresentação.
 
-- low poly cartoon, mantido;
+- **Grécia estilizada — DECIDIDO (Gabriel), G-031:** low-poly com paleta de mito grego (terracota,
+  mármore, azul do Egeu, dourado). Substitui o "low poly cartoon" de G-021, que vira histórico;
 - céu que muda com a altura;
 - fundos em camadas com parallax;
 - shaders de distorção, coroa do Sol, raios de luz e névoa;
@@ -454,6 +477,11 @@ Sem push até o rework estar pronto e aprovado por Gabriel.
 | 3 | chefe Sol e os dois finais |
 | 4 | Oficina e Conquistas |
 | 5 | abertura, áudio completo e acabamento |
+
+**Desde G-033 (2026-11-13)** as etapas 3, 4 e 5 viraram uma reta final só, nesta ordem: registro
+das decisões; conserto da linha vermelha; saída de Luz e Sombra da subida; visual Grécia
+estilizada; chefe Sol, finais, Oficina, Conquistas, abertura, tela de fim de partida, tutorial,
+clipes e áudio; verificação e revisão.
 
 ## Ritmo medido
 

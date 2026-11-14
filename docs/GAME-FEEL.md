@@ -2,8 +2,8 @@
 
 Pesquisa feita em 2026-09-27, antes da camada de apresentação do protótipo (branch
 `feat/vibe-indie`). As referências são de **técnica**: nenhuma arte, modelo, som ou texto delas
-entra no jogo. O estilo continua o do grupo (G-021: low poly cartoon, com o Mario 64 só como
-referência de estilo).
+entra no jogo. Na época o estilo era o do grupo (G-021: low poly cartoon, com o Mario 64 só como
+referência de estilo); desde G-031 (2026-11-13) é Grécia estilizada.
 
 Onde cada técnica ficou no código e como desligá-la: [`ARQUITETURA.md`](ARQUITETURA.md#efeitos-e-como-desligar).
 

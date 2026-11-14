@@ -5,7 +5,7 @@ novo só entra com uma linha aqui.
 
 | Asset | Arquivo | Autor | Licença / origem |
 |---|---|---|---|
-| modelo de Ícaro | `assets/models/icaro.glb` | Guilherme Falcucci | do grupo; pontos de giro refeitos na etapa 0 e os 5 clipes (`Parado`, `Andar`, `Subindo`, `Caindo`, `Planar`) em G-027, por script no Blender |
+| modelo de Ícaro | `assets/models/icaro.glb` | Guilherme Falcucci | feito por ele quando o jogo era trabalho do grupo; a malha é a dele, sem alteração; pontos de giro refeitos na etapa 0 e os 5 clipes (`Parado`, `Andar`, `Subindo`, `Caindo`, `Planar`) em G-027, por script no Blender |
 | formas provisórias (plataformas, inimigo, flecha) | `assets/models/_provisorio/` | geradas por script no Blender | do projeto |
 | música tema | `assets/audio/musica_tema.ogg` | Gabriel (FL Studio) | autoral |
 | fonte Lilita One | `assets/fonts/LilitaOne-Regular.ttf` | Juan Montoreano | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`) |
@@ -13,10 +13,32 @@ novo só entra com uma linha aqui.
 | baú | `assets/models/creta/bau.glb` (+ `bau_colormap.png`) | Kenney, [Mini Dungeon](https://kenney.nl/assets/mini-dungeon), `chest.glb` | CC0 1.0; 0,8 m de altura, origem na base, nó raiz `bau`, animações `open`, `close`, `open-close` |
 | coluna grega (dórica) | `assets/models/creta/coluna.glb` | gerada por script no Blender (provisória) | do projeto. A coluna pronta do Mini Dungeon (0,5 × 1,1 m) teria 1,8 m de largura com 4 m de altura |
 | altar grego | `assets/models/creta/altar.glb` | gerado por script no Blender (provisório) | do projeto. O `altar-stone` do Graveyard Kit parecia um túmulo |
-| inimigos das fases altas (G-028): harpia, grifo, espírito de fogo, fênix; torre do guarda | `assets/models/subida/{harpia,grifo,espirito_de_fogo,fenix,torre}.glb` | gerados por script no Blender (provisórios, 200 a 830 triângulos) | do projeto. Asas em nós próprios (`Asa_Esq`, `Asa_Dir`, origem no ombro), batidas por código; frente em +X. Roteiro fora do repositório: `C:\Users\bonaz\Dev\tests\icarus-subida-modelos\modelos.py` |
+| inimigos das fases altas (G-028): harpia, grifo, espírito de fogo, fênix; torre do guarda | `assets/models/subida/{harpia,grifo,espirito_de_fogo,fenix,torre}.glb` | gerados por script no Blender (provisórios, 200 a 830 triângulos) | do projeto. Asas em nós próprios (`Asa_Esq`, `Asa_Dir`, origem no ombro), batidas por código; frente em +X. Roteiro fora do repositório: `C:\Users\DarkOS\Dev\tests\icarus-subida-modelos\modelos.py` |
 | plataformas e obstáculos novos (G-028): coluna que desmorona, nuvem, espinhos de bronze, mola portátil | `assets/models/subida/{plataforma_desmoronavel,nuvem,espinhos,mola_portatil}.glb` | gerados por script no Blender (provisórios) | do projeto. Topo das plataformas em y = 0, 3 m de largura (o jogo encolhe pela fase) |
 | banca de Hermes, boneco de cera, relíquias (compasso, esquadro, pena de bronze) | `assets/models/subida/{banca_de_hermes,boneco_de_cera,reliquia_*}.glb` | gerados por script no Blender (provisórios) | do projeto |
 | efeitos sonoros (candidatos da galeria, tabela abaixo) | `assets/audio/sons/<ação>/*.ogg` | autores do Freesound (tabela abaixo) | CC0 1.0 ou CC-BY 4.0, conferida na página de cada som |
+
+## Sons com crédito obrigatório (CC-BY)
+
+Dos candidatos da galeria, 8 arquivos de 7 autores pedem atribuição: 7 em CC-BY 4.0 e 1 em CC-BY
+3.0. Autor, título e licença foram conferidos de novo na página de cada som em 2026-11-13 (todas
+as 8 páginas abriram e batem com `assets/audio/sons/fontes.cfg`). O crédito também aparece dentro
+do jogo, na tela de créditos e na galeria de sons. Nenhum foi alterado além do tratamento descrito
+abaixo (mono, corte de silêncio, volume).
+
+| Ação | Arquivo | Título | Autor | Licença | Página |
+|---|---|---|---|---|---|
+| `grifo_ataque` | `1_freesound_483095.ogg` | Dragon_Wing.wav | Brsjak | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/Brsjak/sounds/483095/ |
+| `grifo_ataque` | `2_freesound_48647.ogg` | wings low.aiff | franchus | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/franchus/sounds/48647/ |
+| `guarda_mira` | `1_freesound_649337.ogg` | Bow_draw_fast02.wav | SonoFxAudio | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/SonoFxAudio/sounds/649337/ |
+| `harpia_ataque` | `2_freesound_62260.ogg` | whoosh.wav | Benboncan | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/Benboncan/sounds/62260/ |
+| `harpia_ataque` | `3_freesound_492538.ogg` | Imperius - Wings Swing - 02.wav | SoundFlakes | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/SoundFlakes/sounds/492538/ |
+| `plataforma_quebrando` | `2_freesound_729212.ogg` | Rock/Stone/Pebbles falling 1/3 | TechspiredMinds | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/TechspiredMinds/sounds/729212/ |
+| `plataforma_quebrando` | `3_freesound_729214.ogg` | stonefall3 | TechspiredMinds | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://freesound.org/people/TechspiredMinds/sounds/729214/ |
+| `recorde` | `2_freesound_372488.ogg` | Harp Arpeggio | SSS_Samples | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://freesound.org/people/SSS_Samples/sounds/372488/ |
+
+O pedido de 2026-11-13 falava em "7 sons CC-BY": são os 7 em CC-BY 4.0; o oitavo (CC-BY 3.0) já
+estava na tabela de baixo e entra aqui pelo mesmo motivo.
 
 ## Efeitos sonoros
 
@@ -42,7 +64,7 @@ feitos por script (fora do repositório). Som próprio de Gabriel: `ARQUITETURA.
 | `asas` | `1_freesound_244982.ogg` | [Wing Flap (Flag Flapping) 5a](https://freesound.org/people/ani_music/sounds/244982/) | ani_music | CC0 1.0 | -20.9 / -3.9 |
 | `asas` | `2_freesound_561009.ogg` | [Light Wing Flap](https://freesound.org/people/TurboFool/sounds/561009/) | TurboFool | CC0 1.0 | -21.2 / -10.8 |
 | `asas` | `3_freesound_561364.ogg` | [Wing Flap Heavy (prototype).mp3](https://freesound.org/people/GearArcanaNo37/sounds/561364/) | GearArcanaNo37 | CC0 1.0 | -20.4 / -5.4 |
-| `aviso_do_sol` | `1_freesound_23127.ogg` | [reverse cymbal.wav](https://freesound.org/people/John%20Rayson/sounds/23127/) | John%20Rayson | CC0 1.0 | -19.0 / -1.6 |
+| `aviso_do_sol` | `1_freesound_23127.ogg` | [reverse cymbal.wav](https://freesound.org/people/John%20Rayson/sounds/23127/) | John Rayson | CC0 1.0 | -19.0 / -1.6 |
 | `aviso_do_sol` | `2_freesound_774635.ogg` | [Reverse Cymbal Shiny](https://freesound.org/people/loganzsound/sounds/774635/) | loganzsound | CC0 1.0 | -18.6 / -3.4 |
 | `aviso_do_sol` | `3_freesound_646424.ogg` | [Avicii Cymbal Transition.wav](https://freesound.org/people/Cloud-10/sounds/646424/) | Cloud-10 | CC0 1.0 | -20.5 / -1.3 |
 | `bater_asas` | `1_freesound_389633.ogg` | [Wing Flap 2.wav](https://freesound.org/people/_stubb/sounds/389633/) | _stubb | CC0 1.0 | -28.4 / -11.7 |

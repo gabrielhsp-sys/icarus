@@ -166,7 +166,7 @@ Precisa dos templates oficiais da mesma versão do Godot em
 2. rode a validação (`CLAUDE.md`, Comandos);
 3. exporte para fora do repositório (a pasta precisa existir):
    ```bash
-   godot --headless --path . --export-release "Windows Desktop" C:/Users/bonaz/Dev/builds/icarus/Icarus.exe
+   godot --headless --path . --export-release "Windows Desktop" C:/Users/DarkOS/Dev/builds/icarus/Icarus.exe
    ```
 4. monte o `.zip` com o `Icarus.exe` e o `docs/LEIAME-TESTE.txt`, renomeado para `LEIAME.txt`.
 
@@ -318,7 +318,7 @@ O código depende destes nomes do modelo:
   pela regra de `AnimacaoDoIcaro.clipe`, na cutscene `Caindo` e na tela inicial `Subindo`. A troca
   mistura os clipes por `TRANSICAO_ENTRE_CLIPES` segundos. Os clipes são gerados por script no
   Blender a partir do `.glb` original, com os pivôs da etapa 0 (roteiro fora do repositório, em
-  `C:\Users\bonaz\Dev\tests\icaro-clipes\clipes.py`, com `conferir.py` para medir e renderizar);
+  `C:\Users\DarkOS\Dev\tests\icaro-clipes\clipes.py`, com `conferir.py` para medir e renderizar);
 - as asas, cujo nome começa com `Asa_` (`Asa_Dir` e `Asa_Esq`): a cutscene final pinta essas malhas
   de cor de fogo. Com outros nomes, a cutscene roda, mas as asas não ficam cor de fogo.
 

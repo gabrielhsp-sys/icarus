@@ -5,7 +5,9 @@ anteriores.
 
 Rótulos: **DECIDIDO (grupo)** · **PENDENTE (grupo)** · **TÉCNICO (verificado)** — ver
 [`GROUP-DECISIONS.md`](GROUP-DECISIONS.md). Desde G-025: **DECIDIDO (Gabriel)** · **PENDENTE (Gabriel)** ·
-**SUBSTITUÍDA (G-025)**.
+**SUBSTITUÍDA (G-025)**. Desde G-030: **HISTÓRICO** (não vale mais; fica como registro) e
+**PROPOSTA** (padrão adotado por falta de resposta de Gabriel: está implementado, mas ele não confirmou;
+nunca tratar como decidido).
 
 Decisões novas entram no fim. Uma decisão não é reescrita: outra entrada a substitui e diz qual.
 
@@ -37,6 +39,14 @@ Decisões novas entram no fim. Uma decisão não é reescrita: outra entrada a s
 | G-024 | 2026-09-26 | Sons: produzidos por Gabriel no FL Studio. São autorais, sem licença de terceiros | **DECIDIDO (grupo)**, confirmado por Gabriel em 2026-09-26 | [abaixo](#g-013-a-g-024--decisões-finais-do-grupo) |
 | G-025 | 2026-10-31 | Gabriel assumiu o desenvolvimento em 2026-10-31; o design passa a ser o de [`REWORK.md`](REWORK.md). **Substitui** G-005, G-006, G-011 a G-013, G-019, G-020, G-023 e G-024, e em parte G-001, G-009 e G-022; G-018 vale até a mecânica central ser decidida. Responde a pendência dos inimigos | **DECIDIDO (Gabriel)** | [abaixo](#g-025--gabriel-assume-o-desenvolvimento) |
 | G-027 | 2026-10-31 | Ajustes de Gabriel depois de jogar a fatia de Creta: pulo manual no Espaço (segurar pula mais alto), bater asas e planar só no ar, subida de cerca de 8 minutos, inimigos que endurecem com a altura, sons escolhidos numa galeria dentro do jogo, ESC pausa. **Substitui** o salto automático (G-001, G-009 e o que G-025 manteve deles) e a meta de 12 minutos | **DECIDIDO (Gabriel)** | [abaixo](#g-027--pulo-manual-ritmo-de-8-minutos-inimigos-por-altura-sons-e-pausa) |
+| G-028 | 2026-11-02 | Subida completa: 10 minutos, dificuldade-alvo, inimigos por fase, relíquias e eventos | **DECIDIDO (Gabriel)** | [abaixo](#g-028--subida-completa-10-minutos-dificuldade-alvo-inimigos-por-fase-relíquias-e-eventos) |
+| G-029 | 2026-11-02 | Build de teste para os amigos, flechas param no sólido, inimigos mais difíceis | **DECIDIDO (Gabriel)** | [abaixo](#g-029--build-de-teste-para-os-amigos-flechas-param-no-sólido-inimigos-mais-difíceis) |
+| G-030 | 2026-11-13 | **Luz e Sombra sai inteira da subida.** Tudo o que envolve o olhar do Sol (o Sol "olhando", os raios de sol, as faixas de luz e sombra no mapa) deixa de existir na subida e passa a existir só na batalha do chefe Sol. **Substitui em parte** G-026 (a mecânica deixa de ser a "mecânica central" da subida; as penas continuam sendo a vida) | **DECIDIDO (Gabriel)** | [abaixo](#g-030-a-g-035--decisões-de-2026-11-13-a-reta-final) |
+| G-031 | 2026-11-13 | **Direção visual: Grécia estilizada**, low-poly com paleta de mito grego (terracota, mármore, azul do Egeu, dourado). **Substitui** G-021 (cartoon estilo Mario 64), que vira **HISTÓRICO**. Os detalhes (céu em degradê por altura, névoa, contorno nos personagens) são **PROPOSTA** | **DECIDIDO (Gabriel)** a direção; **PROPOSTA** os detalhes | [abaixo](#g-030-a-g-035--decisões-de-2026-11-13-a-reta-final) |
+| G-032 | 2026-11-13 | **Consertar a linha vermelha** do aviso de ataque dos inimigos (bugada e feia). Causa raiz já diagnosticada: `Basis(...).scaled(...)` escala no eixo do mundo | **DECIDIDO (Gabriel)** | [abaixo](#g-030-a-g-035--decisões-de-2026-11-13-a-reta-final) |
+| G-033 | 2026-11-13 | **Terminar tudo o que falta e deixar o jogo bonito, de uma vez**, sem etapas picadas: chefe Sol, os dois finais, Oficina, Conquistas, abertura, tela de fim de partida, tutorial, clipes do Ícaro e áudio. Muda a "Ordem das etapas" do `REWORK.md` (3, 4 e 5 viram uma reta final só) | **DECIDIDO (Gabriel)** | [abaixo](#g-030-a-g-035--decisões-de-2026-11-13-a-reta-final) |
+| G-034 | 2026-11-13 | **Dificuldade: ADIADA** até o retorno dos amigos que testaram o `.exe`. Nada é retunado de propósito; só se mede (sonda antes e depois) | **DECIDIDO (Gabriel)** (adiar); a dificuldade em si, **PENDENTE (Gabriel)** | [abaixo](#g-030-a-g-035--decisões-de-2026-11-13-a-reta-final) |
+| G-035 | 2026-11-13 | **A trava da mira (`TRAVA_DA_MIRA`, 0,2 s antes do disparo) e o limite de 6 m da sombra contra inimigos ficam.** Valem onde a mecânica existir (depois de G-030, a sombra só no chefe). Responde as duas pendências de G-029 | **DECIDIDO (Gabriel)** | [abaixo](#g-030-a-g-035--decisões-de-2026-11-13-a-reta-final) |
 
 ## G-002 — Godot 4 + GDScript
 
@@ -256,3 +266,35 @@ amigos jogarem e darem feedback. Detalhe em
 | G-028, todo ataque inimigo é anunciado | vale | o aviso encurta, a linha vermelha continua |
 | G-026, "guardas não veem Ícaro na sombra" | vale; **PENDENTE (Gabriel)** o limite proposto | no `.exe` de teste, só esconde dos inimigos a sombra de algo perto; o olhar do Sol continua contando qualquer sombra (`REWORK.md`, Teste com amigos) |
 | G-029, aviso de ataque com a linha vermelha | vale; **PENDENTE (Gabriel)** a trava proposta | no `.exe` de teste, a linha para de seguir Ícaro 0,2 s antes do disparo (`REWORK.md`, Teste com amigos) |
+
+## G-030 a G-035 — decisões de 2026-11-13, a reta final
+
+Decididas por Gabriel em 2026-11-13, depois do diagnóstico somente leitura do mesmo dia (fora do
+repositório, em `C:\Users\DarkOS\Dev\tests\icarus-diagnostico-2026-11-13\RELATORIO.md`). Ele pediu tudo
+de uma vez. Onde o pedido deixou lacuna de design, a sessão adotou um padrão e o registrou como
+**PROPOSTA** (linhas próprias, de G-036 em diante): está no jogo, mas quem confirma é Gabriel.
+
+- **G-030, Luz e Sombra sai da subida.** Na subida: sem olhar do Sol, sem raios, sem faixas de luz
+  e sombra, sem aviso dourado, sem golpe de luz. O nó `LuzESombra`, o olhar, as caixas de sombra,
+  os raios e as faixas passam a existir só na cena do chefe. As penas continuam sendo a vida; os
+  golpes da subida vêm de inimigos, flechas, espinhos, raio de Zeus e quedas. A perda de dano não é
+  compensada (G-034).
+- **G-031, Grécia estilizada.** Low-poly com paleta de mito grego: terracota, mármore, azul do
+  Egeu e dourado. Substitui G-021. Referências (só princípio, nenhum asset): Parte E do diagnóstico.
+- **G-032, linha vermelha.** A linha tem de ligar o inimigo ao ponto para onde o ataque vai, com o
+  comprimento, a direção e a largura certos, em qualquer ângulo.
+- **G-033, tudo o que falta.** A lista é a Parte D do diagnóstico, conferida contra o `REWORK.md`.
+- **G-034, dificuldade adiada.** Vale a calibragem de G-029 até o retorno dos amigos.
+- **G-035, trava e limite ficam.** Deixam de ser pendência.
+
+| Decisão | Situação | O que muda |
+|---|---|---|
+| G-026 mecânica central Luz e Sombra com penas | **SUBSTITUÍDA (G-030) em parte** | as penas, o golpe, o fio, as engenhocas e a relíquia guardada ficam; o olhar do Sol, a sombra e os raios saem da subida e ficam só no chefe |
+| G-021 low poly cartoon, referência no Mario 64 | **HISTÓRICO**, **SUBSTITUÍDA (G-031)** | Grécia estilizada: low-poly com terracota, mármore, azul do Egeu e dourado |
+| G-025, "G-021 low poly cartoon: vale" | **SUBSTITUÍDA (G-031)** | o "low poly" fica; a referência de cor e de forma passa a ser a de G-031 |
+| G-028, coluna "Sol olha a cada" da tabela de fases | **SUBSTITUÍDA (G-030)** | não há olhar na subida |
+| G-028, "todo ataque inimigo é anunciado" | vale | a linha do aviso é consertada (G-032) |
+| G-029, pendência do limite da sombra contra inimigos | **respondida (G-035)** | fica; vale onde houver sombra (no chefe) |
+| G-029, pendência da trava da mira | **respondida (G-035)** | fica, e passa a aparecer na tela (proposta em G-036) |
+| G-025/`REWORK.md`, ordem das etapas 3, 4 e 5 | **SUBSTITUÍDA (G-033)** | uma reta final só, com o visual antes do chefe |
+

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-13 — reta final (G-030 a G-035)
+
+Branch local `rework/teste-amigos`, sem push. Um bloco por commit.
+
+- **decisões registradas:** G-030 (Luz e Sombra só no chefe), G-031 (Grécia estilizada; G-021 vira
+  histórico), G-032 (linha vermelha), G-033 (tudo o que falta), G-034 (dificuldade adiada), G-035
+  (trava da mira e limite de 6 m ficam). `REWORK.md` atualizado; rótulos novos **HISTÓRICO** e
+  **PROPOSTA**
+- **docs:** caminhos `C:\Users\bonaz` trocados por `C:\Users\DarkOS` (conferido: os arquivos citados
+  existem lá); `CREDITOS.md` com a seção dos 8 sons CC-BY (7 em 4.0, 1 em 3.0), conferidos na página
+  de cada um; autor "John Rayson" sem o `%20`
+
 ## 2026-11-02 — build de teste para os amigos (G-029)
 
 Branch local `rework/teste-amigos` (a partir de `rework/subida-completa`), sem push.
@@ -25,7 +37,7 @@ Branch local `rework/teste-amigos` (a partir de `rework/subida-completa`), sem p
 - **`.import` de `bau_colormap` e `guarda_colormap`** como o Godot do Windows gera: o ruído acabou
 - **`.exe` de teste:** preset Windows Desktop (`export_presets.cfg`), versão no canto da tela inicial,
   `docs/LEIAME-TESTE.txt` para o `.zip`. Templates oficiais 4.7.2 instalados (só Windows x86_64).
-  `.exe` e `.zip` fora do repositório, em `C:\Users\bonaz\Dev\builds\icarus\`
+  `.exe` e `.zip` fora do repositório, em `C:\Users\DarkOS\Dev\builds\icarus\`
 
 ## 2026-11-02 — rework, etapa 2: a subida completa (G-028)
 
