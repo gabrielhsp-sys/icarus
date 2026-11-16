@@ -36,6 +36,7 @@ func mostrar(de: Vector3, ate: Vector3, progresso: float, travada := false, faix
 		material.set_shader_parameter("cor", aparencia.cor)
 		material.set_shader_parameter("cor_da_borda", aparencia.cor_da_borda)
 		material.set_shader_parameter("travada", 1.0 if travada else 0.0)
+		material.set_shader_parameter("progresso", progresso)
 	var material_da_linha := _linha.material_override as ShaderMaterial
 	material_da_linha.set_shader_parameter("comprimento", de.distance_to(ate))
 	material_da_linha.set_shader_parameter("largura", largura)

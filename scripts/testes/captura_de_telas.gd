@@ -10,6 +10,7 @@ extends SceneTree
 ##   interface  tela inicial, começo com tutorial, HUD cheio, pausa, loja, altar, F1 e queda;
 ##   chefe   a batalha do chefe Sol (arena, cada ataque, olhar, subida com fogo, alto, supernova),
 ##           a abertura, os dois finais e as telas fora da partida (fim, Oficina, Conquistas);
+##   alvo    com Ícaro se mexendo, mede se a ponta da linha de aviso termina nele (roda sem janela);
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
 ##           quase brancos de cada um (para comparar o estouro de branco antes e depois).
 ## Usa arquivos próprios de recorde, tutorial, relíquias e opções (apagados no fim) e deixa o
@@ -65,6 +66,8 @@ func _rodar() -> void:
 			await _interface()
 		"chefe":
 			await _chefe()
+		"alvo":
+			await _alvo()
 		"medir":
 			_medir_a_pasta()
 		"troca":   # abre o jogo duas vezes seguidas: serve para ver erros do motor na troca de cena
@@ -249,6 +252,57 @@ func _linha() -> void:
 	else:
 		print("[linha] grifo: não avisou")
 		_falhas += 1
+
+
+# --- modo alvo -----------------------------------------------------------------------------
+
+## Mede, com Ícaro se mexendo (vai e volta a cada 0,4 s), a distância da ponta desenhada da linha
+## até o peito dele: enquanto a mira segue, a linha tem de terminar nele. Falha acima de 5 cm mais
+## um quadro de física do movimento (o inimigo lê o peito antes de Ícaro andar naquele quadro).
+## Roda também sem janela (--headless): não tira foto.
+func _alvo() -> void:
+	var movimentos := {"parado": Vector3.ZERO, "andando": Vector3(5.0, 0.0, 0.0), "subindo": Vector3(0.0, 9.0, 0.0),
+		"caindo": Vector3(0.0, -9.0, 0.0), "diagonal": Vector3(5.0, 6.0, 0.0)}
+	for quem: String in ["guarda", "harpia"]:
+		for nome: String in movimentos:
+			var jogo := await _abrir_o_jogo()
+			await _limpar(jogo)
+			var icaro: Node3D = jogo.get_node("Icaro")
+			_parar_icaro(icaro, Vector3(0.0, 2.0, 0.0))
+			icaro.set_physics_process(false)
+			var inimigo: Node3D
+			var aviso: Node
+			if quem == "guarda":
+				inimigo = _por(jogo, CENA_DO_GUARDA, Vector3(7.0, 2.0, 0.0), true)
+				aviso = inimigo.get_node("Mira")
+			else:
+				inimigo = _por(jogo, CENA_DA_HARPIA, Vector3(-5.0, 6.0, 0.0))
+				aviso = inimigo._linha
+			var v: Vector3 = movimentos[nome]
+			var tempo := 0.0
+			var pior := 0.0
+			var quadros := 0
+			var limite := 6.0
+			while limite > 0.0:
+				await physics_frame
+				var delta := 1.0 / Engine.physics_ticks_per_second
+				limite -= delta
+				tempo += delta
+				var sentido := 1.0 if fmod(tempo, 0.8) < 0.4 else -1.0
+				icaro.velocity = v * sentido
+				icaro.position += icaro.velocity * delta
+				var travada: bool = inimigo.mira.travada() if quem == "guarda" else false
+				if aviso.visible and not travada:
+					var pontas: Array = aviso.pontas()
+					pior = maxf(pior, (pontas[1] as Vector3).distance_to(icaro.peito()))
+					quadros += 1
+				if quadros > 0 and not aviso.visible:
+					break
+			var ok := quadros > 0 and pior <= 0.05 + v.length() / Engine.physics_ticks_per_second
+			if not ok:
+				_falhas += 1
+			print("[alvo] %-7s %-9s quadros seguindo %3d | pior distância da ponta ao peito %.2f m | %s" % [
+				quem, nome, quadros, pior, "ok" if ok else "FALHOU"])
 
 
 # --- modo fases ----------------------------------------------------------------------------

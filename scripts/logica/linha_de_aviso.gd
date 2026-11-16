@@ -10,16 +10,17 @@ extends RefCounted
 ## coluna x é a direção vezes o comprimento, a coluna y é a perpendicular vezes a largura.
 
 const COMPRIMENTO_MINIMO := 0.01
-## Seguindo o alvo: fina, vermelhão translúcido que vai ficando forte.
-const COR_SEGUINDO := Color(0.9, 0.24, 0.13)
-const BORDA_SEGUINDO := Color(0.48, 0.07, 0.05)
-const LARGURA_SEGUINDO := 0.12
+## Seguindo o alvo: vermelhão (perigo, na paleta) translúcido que vai ficando forte, contorno de
+## nanquim; afina no inimigo e abre no alvo (o shader faz o afinar).
+const COR_SEGUINDO := Paleta.VERMELHAO
+const BORDA_SEGUINDO := Paleta.CONTORNO
+const LARGURA_SEGUINDO := 0.16
 const ALFA_NO_COMECO := 0.7
 const ALFA_NO_FIM := 0.96
-## Travada (proposta G-036): grossa, opaca, quase branca com beirada vermelha: "vai sair agora".
-const COR_TRAVADA := Color(1.0, 0.93, 0.78)
-const BORDA_TRAVADA := Color(0.92, 0.16, 0.08)
-const LARGURA_TRAVADA := 0.2
+## Travada (proposta G-036): grossa, opaca, brasa com miolo creme que pulsa: "vai sair agora".
+const COR_TRAVADA := Paleta.BRASA
+const BORDA_TRAVADA := Paleta.CONTORNO
+const LARGURA_TRAVADA := 0.26
 
 
 class Aparencia:
@@ -42,6 +43,12 @@ static func transformacao(de: Vector3, ate: Vector3, largura: float) -> Transfor
 	de_lado = de_lado.normalized()
 	frente = direcao.cross(de_lado).normalized()
 	return Transform3D(Basis(direcao * comprimento, de_lado * largura, frente), (de + ate) / 2.0)
+
+
+## Onde a linha termina: seguindo, no alvo (o peito de Ícaro ou a isca), mesmo com ele correndo;
+## travada, no ponto aonde a flecha vai (adiantado, G-029): é dali que é preciso sair.
+static func ponta(alvo_agora: Vector3, ponto_da_flecha: Vector3, travada: bool) -> Vector3:
+	return ponto_da_flecha if travada else alvo_agora
 
 
 ## Como a linha aparece: `progresso` de 0 (o aviso começou) a 1 (o ataque sai); `travada` quando

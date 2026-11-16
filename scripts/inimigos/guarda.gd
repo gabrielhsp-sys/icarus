@@ -222,11 +222,11 @@ func _piscar(delta: float) -> void:
 	_visual.visible = _piscando <= 0.0 or fmod(_piscando, 0.1) < 0.05
 
 
-## A linha do aviso (AvisoDeAtaque, G-032), do arco até onde a flecha vai: cada vez mais forte até
-## o disparo e, quando a mira trava, grossa e clara (é a hora de sair da frente).
+## A linha do aviso (AvisoDeAtaque, G-032): seguindo, do arco até Ícaro, cada vez mais forte; quando
+## a mira trava, grossa e clara até onde a flecha vai de verdade (é a hora de sair da frente).
 func _mostrar_mira() -> void:
 	if mira.estado != MiraDoGuarda.Estado.MIRANDO or not Ajustes.MIRA_ANUNCIADA:
 		_mira.esconder()
 		return
 	var de := global_position + OLHO
-	_mira.mostrar(de, _para_onde_atirar(de), mira.progresso(), mira.travada())   # o caminho de verdade da flecha
+	_mira.mostrar(de, LinhaDeAviso.ponta(_alvo(), _para_onde_atirar(de), mira.travada()), mira.progresso(), mira.travada())

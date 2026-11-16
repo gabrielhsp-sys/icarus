@@ -82,3 +82,17 @@ func teste_o_aviso_fica_mais_forte_ate_o_ataque() -> void:
 	var fim := LinhaDeAviso.aparencia(1.0, false)
 	verdadeiro(fim.cor.a > comeco.cor.a, "mais opaca no fim")
 	verdadeiro(comeco.cor.a >= 0.35, "legível desde o começo")
+
+
+func teste_seguindo_a_linha_termina_no_icaro_mesmo_com_ele_correndo() -> void:
+	# Polimento 2026-11-16: com Ícaro se mexendo a linha terminava até 3,5 m fora dele, no ponto
+	# antecipado da flecha. Seguindo, ela vai ao peito; a flecha continua mirando adiante.
+	var peito := Vector3(2.0, 3.15, 0.0)
+	var flecha_vai_para := Vector3(3.6, 4.9, 0.0)
+	_perto(LinhaDeAviso.ponta(peito, flecha_vai_para, false), peito, "seguindo: no peito")
+
+
+func teste_travada_a_linha_mostra_o_caminho_da_flecha() -> void:
+	var peito := Vector3(2.0, 3.15, 0.0)
+	var flecha_vai_para := Vector3(3.6, 4.9, 0.0)
+	_perto(LinhaDeAviso.ponta(peito, flecha_vai_para, true), flecha_vai_para, "travada: onde a flecha vai")
