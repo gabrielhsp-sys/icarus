@@ -1,6 +1,26 @@
 # Estado atual
 
-Atualizado em: 2026-11-14
+Atualizado em: 2026-11-16
+
+## Polimento depois do teste do Gabriel (2026-11-16), em andamento
+
+Pedido de 2026-11-16 (Sun Lord, arte de packs, sons, tela final, conquistas, linha de ataque), em
+blocos com commit, branch `rework/teste-amigos` (sem push). Prints, plano e downloads fora do repo em
+`C:\Users\DarkOS\Dev\tests\icarus-polimento-2026-11-16\`.
+
+| Bloco | O quê | Situação |
+|---|---|---|
+| 0 | linha de base: 236 testes, fumaça 198 etapas, sonda ingênuo 353–401 m; 48 prints "antes" | feito |
+| 1 | busca dos packs de arte | a fazer |
+| 2 | linha de ataque dos bichos (mira fora do Ícaro, visual) | a fazer |
+| 3 | modelos dos packs no lugar dos feitos por script | a fazer |
+| 4 | Sun Lord 2D, Sol e raios, robô do chefe | a fazer |
+| 5 | tela final (créditos, quadrado cinza, clipes de voo) | a fazer |
+| 6 | aviso de conquista no topo com fila | a fazer |
+| 7 | sons novos: chefe_orbe, raios, ventania | a fazer |
+| 8 | auditoria "parece beta", verificação, revisão, docs | a fazer |
+
+**Próximo passo (agente):** bloco 1.
 
 ## Reta final (G-030 a G-035), em andamento
 
