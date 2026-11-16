@@ -44,12 +44,17 @@ abaixo (mono, corte de silêncio, volume).
 
 O pedido de 2026-11-13 falava em "7 sons CC-BY": são os 7 em CC-BY 4.0; o oitavo (CC-BY 3.0) já
 estava na tabela de baixo e entra aqui pelo mesmo motivo.
+- "Meta Laser", de qubodup ([Freesound](https://freesound.org/people/qubodup/sounds/212763/)), CC-BY 4.0: `assets/audio/sons/chefe_feixe/0c_freesound_212763.ogg` (2026-11-16)
+- "Magical Whoosh.m4a", de JalynCatbtg ([Freesound](https://freesound.org/people/JalynCatbtg/sounds/632200/)), CC-BY 4.0: `assets/audio/sons/chefe_orbe/0c_freesound_632200.ogg` (2026-11-16)
+- "Electric Buzz Shock", de visualasylum ([Freesound](https://freesound.org/people/visualasylum/sounds/329778/)), CC-BY 4.0: `assets/audio/sons/raio/0c_freesound_329778.ogg` (2026-11-16)
+- "Buzzing, A", de Moulaythami ([Freesound](https://freesound.org/people/Moulaythami/sounds/574540/)), CC-BY 4.0: `assets/audio/sons/raio_aviso/0a_freesound_574540.ogg` (2026-11-16)
+- "Laser weapon charging arc.wav", de delta_omega_muon ([Freesound](https://freesound.org/people/delta_omega_muon/sounds/130072/)), CC-BY 4.0: `assets/audio/sons/raio_aviso/0b_freesound_130072.ogg` (2026-11-16)
 
 ## Efeitos sonoros
 
 Desde G-027 os sons são candidatos escolhidos na galeria de sons (F1); os 30 da Kenney da etapa 1
 foram reprovados por Gabriel e saíram. Todos vêm do [Freesound](https://freesound.org), com a
-licença conferida na página de cada som em 2026-10-31 (e em 2026-11-02 para as 33 ações de G-028): CC0 1.0 (domínio público) ou CC-BY 4.0
+licença conferida na página de cada som em 2026-10-31 (e em 2026-11-02 para as 33 ações de G-028; em 2026-11-16 para os 27 candidatos novos de `chefe_orbe`, dos raios e da `ventania`, com critério medido: taxa ≥ 44,1 kHz, sem clique, chiado, sopro nem clipe): CC0 1.0 (domínio público) ou CC-BY 4.0
 (crédito obrigatório, dado aqui e na galeria). O arquivo é a prévia de alta qualidade do Freesound
 (MP3), tratada: mono, 44,1 kHz, Ogg Vorbis, silêncio do começo e do fim cortado, duração limitada
 por ação, volume pelo RMS da parte ativa (portão em −50 dBFS) para conviver com a música tema
@@ -257,4 +262,31 @@ feitos por script (fora do repositório). Som próprio de Gabriel: `ARQUITETURA.
 | `chefe_feixe` | `2_freesound_178886.ogg` (o mesmo de `explosao_do_sol`, G-051) | [red whoosh gladiator 04.wav](https://freesound.org/people/martian/sounds/178886/) | martian | CC0 1.0 | -18.0 / -2.4 |
 | `chefe_orbe` | `1_freesound_187344.ogg` (o mesmo de `espirito_de_fogo_aviso`, G-051) | [Stove Range Igniting Clicking.wav](https://freesound.org/people/baidonovan/sounds/187344/) | baidonovan | CC0 1.0 | -28.9 / -1.6 |
 | `conquista` | `1_freesound_490831.ogg` (o mesmo de `recorde`, G-051) | [harp glissando](https://freesound.org/people/PhonosUPF/sounds/490831/) | PhonosUPF | CC0 1.0 | -20.8 / -3.8 |
+| `chefe_chuva` | `0a_freesound_871030.ogg` | [Lightning 8bit style](https://freesound.org/people/Robo9418/sounds/871030/) | Robo9418 | CC0 1.0 | -18.7 / -2.5 |
+| `chefe_chuva` | `0b_freesound_195439.ogg` | [strike 3 sec.wav](https://freesound.org/people/Littlebrojay/sounds/195439/) | Littlebrojay | CC0 1.0 | -18.0 / -4.8 |
+| `chefe_chuva` | `0c_freesound_38245.ogg` | [thunder2.wav](https://freesound.org/people/nednednerb/sounds/38245/) | nednednerb | CC0 1.0 | -20.5 / -1.3 |
+| `chefe_chuva_aviso` | `0a_freesound_878599.ogg` | [Power Up Charge](https://freesound.org/people/Qvantor/sounds/878599/) | Qvantor | CC0 1.0 | -21.0 / -9.4 |
+| `chefe_chuva_aviso` | `0b_freesound_558679.ogg` | [Sci-Fi Charge Up.wav](https://freesound.org/people/Hemplock/sounds/558679/) | Hemplock | CC0 1.0 | -20.9 / -11.1 |
+| `chefe_chuva_aviso` | `0c_freesound_172631.ogg` | [Power Up Charge [Remix of LegoLunatic's Charged laser 151243]](https://freesound.org/people/qubodup/sounds/172631/) | qubodup | CC0 1.0 | -21.0 / -7.0 |
+| `chefe_feixe` | `0a_freesound_369516.ogg` | [Energy Blast](https://freesound.org/people/Kinoton/sounds/369516/) | Kinoton | CC0 1.0 | -18.2 / -4.3 |
+| `chefe_feixe` | `0b_freesound_397676.ogg` | [Beam 1](https://freesound.org/people/SieuAmThanh/sounds/397676/) | SieuAmThanh | CC0 1.0 | -18.1 / -1.5 |
+| `chefe_feixe` | `0c_freesound_212763.ogg` | [Meta Laser](https://freesound.org/people/qubodup/sounds/212763/) | qubodup | CC-BY 4.0 | -18.2 / -2.3 |
+| `chefe_feixe_aviso` | `0a_freesound_701702.ogg` | [laser-charge.wav](https://freesound.org/people/StavSounds/sounds/701702/) | StavSounds | CC0 1.0 | -21.0 / -5.4 |
+| `chefe_feixe_aviso` | `0b_freesound_610361.ogg` | [Charge up](https://freesound.org/people/BrickDeveloper171/sounds/610361/) | BrickDeveloper171 | CC0 1.0 | -21.1 / -12.9 |
+| `chefe_feixe_aviso` | `0c_freesound_455385.ogg` | [recharge sound](https://freesound.org/people/thomasomas/sounds/455385/) | thomasomas | CC0 1.0 | -22.3 / -2.0 |
+| `chefe_orbe` | `0a_freesound_867421.ogg` | [Fireball](https://freesound.org/people/Aldurim/sounds/867421/) | Aldurim | CC0 1.0 | -21.2 / -1.3 |
+| `chefe_orbe` | `0b_freesound_714744.ogg` | [Interface, magic, fireball, bell, spell](https://freesound.org/people/FALL-E/sounds/714744/) | FALL-E | CC0 1.0 | -21.2 / -4.6 |
+| `chefe_orbe` | `0c_freesound_632200.ogg` | [Magical Whoosh.m4a](https://freesound.org/people/JalynCatbtg/sounds/632200/) | JalynCatbtg | CC-BY 4.0 | -21.1 / -1.8 |
+| `raio` | `0a_freesound_160421.ogg` | [Electrical Shock (Zap).wav](https://freesound.org/people/BigKahuna360/sounds/160421/) | BigKahuna360 | CC0 1.0 | -21.1 / -5.5 |
+| `raio` | `0b_freesound_707648.ogg` | [Electric bug racket buzz](https://freesound.org/people/Sadiquecat/sounds/707648/) | Sadiquecat | CC0 1.0 | -21.4 / -1.5 |
+| `raio` | `0c_freesound_329778.ogg` | [Electric Buzz Shock](https://freesound.org/people/visualasylum/sounds/329778/) | visualasylum | CC-BY 4.0 | -21.7 / -1.5 |
+| `raio_aviso` | `0a_freesound_574540.ogg` | [Buzzing, A](https://freesound.org/people/Moulaythami/sounds/574540/) | Moulaythami | CC-BY 4.0 | -21.0 / -2.6 |
+| `raio_aviso` | `0b_freesound_130072.ogg` | [Laser weapon charging arc.wav](https://freesound.org/people/delta_omega_muon/sounds/130072/) | delta_omega_muon | CC-BY 4.0 | -20.9 / -5.6 |
+| `raio_aviso` | `0c_freesound_733736.ogg` | [50Hz  electrical mains hum](https://freesound.org/people/chungus43A/sounds/733736/) | chungus43A | CC0 1.0 | -20.9 / -13.5 |
+| `trovao` | `0a_freesound_534023.ogg` | [Thunderclap](https://freesound.org/people/Fission9/sounds/534023/) | Fission9 | CC0 1.0 | -18.6 / -1.5 |
+| `trovao` | `0b_freesound_475841.ogg` | [heavy rain with huge thunder nearby](https://freesound.org/people/rionka/sounds/475841/) | rionka | CC0 1.0 | -18.0 / -5.3 |
+| `trovao` | `0c_freesound_696550.ogg` | [thunder11](https://freesound.org/people/saha213131/sounds/696550/) | saha213131 | CC0 1.0 | -18.7 / -1.3 |
+| `ventania` | `0a_freesound_567887.ogg` | [Strong Wind Sound Scape](https://freesound.org/people/rentless/sounds/567887/) | rentless | CC0 1.0 | -18.0 / -4.9 |
+| `ventania` | `0b_freesound_353953.ogg` | [Sample these leaves.mp3](https://freesound.org/people/Moo_Wonders/sounds/353953/) | Moo_Wonders | CC0 1.0 | -18.1 / -4.9 |
+| `ventania` | `0c_freesound_376535.ogg` | [Strong Wind Recorded with Soundfield Microphone Manchester 1](https://freesound.org/people/keirofinch/sounds/376535/) | keirofinch | CC0 1.0 | -18.1 / -4.7 |
 
