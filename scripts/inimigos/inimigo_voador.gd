@@ -25,6 +25,7 @@ var _renascendo := 0.0
 var _tempo := 0.0
 var _virado := 1.0
 var _asas: Array[Node3D] = []
+var _ritmo_das_asas := 1.0
 var _cheio: MeshInstance3D
 var _barra: Node3D
 var _linha: AvisoDeAtaque
@@ -49,6 +50,10 @@ func _ready() -> void:
 		var asa := _visual.find_child(nome, true, false) as Node3D
 		if asa != null:
 			_asas.append(asa)
+	# Cada voador bate as asas num ritmo um pouco diferente. Este sorteio também guarda a sequência
+	# de sorteios da subida: os modelos de pack (2026-11-16) sorteavam aqui o ponto do clipe "voar";
+	# sem ele, a mesma semente dava outra partida (sonda de dificuldade, bloco 3 da sessão Sun Lord).
+	_ritmo_das_asas = randf_range(0.9, 1.1)
 	_montar_barra()
 	_montar_linha()
 	_tempo = randf() * TAU
@@ -174,7 +179,7 @@ func _virar(delta: float) -> void:
 
 func _bater_asas() -> void:
 	var rapido := 2.0 if atacando else 1.0
-	var a := sin(_tempo * Ajustes.BATIDA_DAS_ASAS_DOS_VOADORES * rapido) * 0.7 + 0.15
+	var a := sin(_tempo * Ajustes.BATIDA_DAS_ASAS_DOS_VOADORES * rapido * _ritmo_das_asas) * 0.7 + 0.15
 	for asa in _asas:
 		asa.rotation.x = a if asa.name == "Asa_Esq" else -a
 

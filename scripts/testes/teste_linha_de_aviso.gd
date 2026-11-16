@@ -77,6 +77,16 @@ func teste_a_trava_aparece_a_linha_engrossa_e_muda_de_cor() -> void:
 	verdadeiro(travada.travada and not seguindo.travada, "o desenho sabe se travou")
 
 
+func teste_linha_fina_dourada_que_fica_branca_ao_travar() -> void:
+	# Decisão F (2026-11-16): uma linha fina e contínua; dourada seguindo, branca na trava.
+	var seguindo := LinhaDeAviso.aparencia(0.5, false)
+	var travada := LinhaDeAviso.aparencia(0.9, true)
+	verdadeiro(seguindo.largura <= 0.1 and travada.largura <= 0.12, "fina: %.2f e %.2f m" % [seguindo.largura, travada.largura])
+	verdadeiro(Color(seguindo.cor, 1.0).is_equal_approx(Paleta.DOURADO), "seguindo é dourada")
+	verdadeiro(Color(travada.cor, 1.0).is_equal_approx(Paleta.LUZ_DO_AVISO), "travada é branca")
+	verdadeiro(Paleta.LUZ_DO_AVISO.get_luminance() > 0.95, "o branco do aviso é branco de verdade")
+
+
 func teste_o_aviso_fica_mais_forte_ate_o_ataque() -> void:
 	var comeco := LinhaDeAviso.aparencia(0.0, false)
 	var fim := LinhaDeAviso.aparencia(1.0, false)

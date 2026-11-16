@@ -13,6 +13,7 @@ func _alcance() -> float:
 
 func _comecar_ataque() -> void:
 	var bola: FlechaInimiga = CENA_DA_BOLA.instantiate()
+	bola.get_node("Visual").add_child(Cometa.criar(0.32, 1.7))   # decisão H: cometa, não disco
 	get_parent().add_child(bola)
 	bola.velocidade = Ajustes.VELOCIDADE_DA_BOLA_DE_FOGO
 	bola.lancar(centro(), (_alvo_do_ataque - centro()).normalized())

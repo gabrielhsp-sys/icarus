@@ -117,6 +117,15 @@ func _ate_o_solido(origem: Vector3, direcao: Vector3) -> Vector3:
 
 # --- chuva de lanças em colunas marcadas ----------------------------------------------------
 
+## Onde um raio que cai em `x` bate: o topo da primeira plataforma embaixo do céu (RaioDoCeu.SEM_CHAO
+## se não houver nenhuma até bem abaixo da tela).
+func _chao_embaixo(x: float, topo: float) -> float:
+	var consulta := PhysicsRayQueryParameters3D.create(Vector3(x, topo, 0.0), Vector3(x, camera.position.y - 40.0, 0.0))
+	consulta.collision_mask = 1 << (Icaro.CAMADA_DAS_PLATAFORMAS - 1)
+	var achou := get_world_3d().direct_space_state.intersect_ray(consulta)
+	return (achou["position"] as Vector3).y if not achou.is_empty() else RaioDoCeu.SEM_CHAO
+
+
 func _chuva() -> void:
 	_vivos += 1
 	var geracao := _geracao
@@ -129,32 +138,34 @@ func _chuva() -> void:
 		var x := randf_range(-Ajustes.LIMITE_LATERAL + 1.0, Ajustes.LIMITE_LATERAL - 1.0)
 		if colunas.all(func(outra: float) -> bool: return absf(outra - x) > Ajustes.LARGURA_DA_COLUNA_DE_LUZ * 1.6):
 			colunas.append(x)
-	var avisos: Array[AvisoDeAtaque] = []
+	# Decisão G: sem faixa no chão; um brilho no alto e um fio branco, depois o raio vindo do céu.
+	var raios: Array[RaioDoCeu] = []
 	for x in colunas:
-		var aviso := AvisoDeAtaque.new()
-		add_child(aviso)
-		avisos.append(aviso)
+		var raio := RaioDoCeu.avisar(x, _chao_embaixo(x, topo), Ajustes.LARGURA_DA_COLUNA_DE_LUZ,
+			Ajustes.TEMPO_DO_AVISO_DA_CHUVA, Ajustes.DURACAO_DO_RAIO_DA_CHUVA, self)
+		if raio != null:
+			raios.append(raio)
 	Sons.tocar("chefe_chuva_aviso")
 	var passado := 0.0
 	while _vale(geracao) and passado < Ajustes.TEMPO_DO_AVISO_DA_CHUVA:
 		await get_tree().physics_frame
 		if geracao != _geracao or not is_inside_tree():   # parado durante a espera do quadro
+			for raio in raios:
+				if is_instance_valid(raio):
+					raio.queue_free()
 			return
 		passado += get_physics_process_delta_time()
-		for i in avisos.size():
-			avisos[i].mostrar(Vector3(colunas[i], topo, 0.0), Vector3(colunas[i], fundo, 0.0),
-				passado / Ajustes.TEMPO_DO_AVISO_DA_CHUVA, false, Ajustes.LARGURA_DA_COLUNA_DE_LUZ)
 	if _vale(geracao):
 		Sons.tocar("chefe_chuva")
 		Efeitos.tremer(Ajustes.TRAUMA_NA_EXPLOSAO * 0.6)
 		for x in colunas:
-			RaioDeLuz.disparar(Vector3(x, topo, 0.3), Vector3(x, fundo, 0.3), Ajustes.LARGURA_DA_COLUNA_DE_LUZ, Ajustes.DURACAO_DO_RAIO_DA_CHUVA)
 			if absf(icaro.global_position.x - x) <= Ajustes.LARGURA_DA_COLUNA_DE_LUZ / 2.0 + 0.3 \
 					and not Cobertura.no_caminho(Vector3(x, topo, 0.0), icaro.centro(), Cobertura.caixas(get_tree())):
 				icaro.luz_acertou()
-	for aviso in avisos:
-		if is_instance_valid(aviso):
-			aviso.queue_free()
+	else:
+		for raio in raios:
+			if is_instance_valid(raio):
+				raio.queue_free()
 	_terminou(geracao)
 
 

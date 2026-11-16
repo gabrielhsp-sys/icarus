@@ -281,6 +281,8 @@ func _alvo() -> void:
 			var v: Vector3 = movimentos[nome]
 			var tempo := 0.0
 			var pior := 0.0
+			var pior_x := 0.0
+			var pior_y := 0.0
 			var quadros := 0
 			var limite := 6.0
 			while limite > 0.0:
@@ -294,15 +296,20 @@ func _alvo() -> void:
 				var travada: bool = inimigo.mira.travada() if quem == "guarda" else false
 				if aviso.visible and not travada:
 					var pontas: Array = aviso.pontas()
-					pior = maxf(pior, (pontas[1] as Vector3).distance_to(icaro.peito()))
+					var fora: Vector3 = (pontas[1] as Vector3) - icaro.peito()
+					pior = maxf(pior, fora.length())
+					pior_x = maxf(pior_x, absf(fora.x))
+					pior_y = maxf(pior_y, absf(fora.y))
 					quadros += 1
 				if quadros > 0 and not aviso.visible:
 					break
-			var ok := quadros > 0 and pior <= 0.05 + v.length() / Engine.physics_ticks_per_second
+			# Decisão F: a ponta segue suave (PontaDaLinha), com um atraso pequeno; tem de ficar sobre
+			# o corpo de Ícaro (cápsula de 0,35 m de raio, peito a 0,6 m do topo e dos pés).
+			var ok := quadros > 0 and pior_x <= 0.35 and pior_y <= 0.6
 			if not ok:
 				_falhas += 1
-			print("[alvo] %-7s %-9s quadros seguindo %3d | pior distância da ponta ao peito %.2f m | %s" % [
-				quem, nome, quadros, pior, "ok" if ok else "FALHOU"])
+			print("[alvo] %-7s %-9s quadros seguindo %3d | pior distância da ponta ao peito %.2f m (x %.2f, y %.2f) | %s" % [
+				quem, nome, quadros, pior, pior_x, pior_y, "ok" if ok else "FALHOU"])
 
 
 # --- modo fases ----------------------------------------------------------------------------

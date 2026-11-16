@@ -10,17 +10,17 @@ extends RefCounted
 ## coluna x é a direção vezes o comprimento, a coluna y é a perpendicular vezes a largura.
 
 const COMPRIMENTO_MINIMO := 0.01
-## Seguindo o alvo: vermelhão (perigo, na paleta) translúcido que vai ficando forte, contorno de
-## nanquim; afina no inimigo e abre no alvo (o shader faz o afinar).
-const COR_SEGUINDO := Paleta.VERMELHAO
+## Decisão F (2026-11-16): uma linha fina e contínua, sem setas, tracejado nem segmentos. Seguindo:
+## dourada, translúcida no começo e mais forte até o ataque. Travada: branca ("vai sair agora"),
+## um pouco mais grossa. O shader põe um halo suave e um fio de nanquim para ler sobre o céu claro.
+const COR_SEGUINDO := Paleta.DOURADO
 const BORDA_SEGUINDO := Paleta.CONTORNO
-const LARGURA_SEGUINDO := 0.16
-const ALFA_NO_COMECO := 0.7
-const ALFA_NO_FIM := 0.96
-## Travada (proposta G-036): grossa, opaca, brasa com miolo creme que pulsa: "vai sair agora".
-const COR_TRAVADA := Paleta.BRASA
+const LARGURA_SEGUINDO := 0.07
+const ALFA_NO_COMECO := 0.55
+const ALFA_NO_FIM := 0.95
+const COR_TRAVADA := Paleta.LUZ_DO_AVISO
 const BORDA_TRAVADA := Paleta.CONTORNO
-const LARGURA_TRAVADA := 0.26
+const LARGURA_TRAVADA := 0.1
 
 
 class Aparencia:

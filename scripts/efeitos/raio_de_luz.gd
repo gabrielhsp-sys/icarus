@@ -41,10 +41,22 @@ func _init() -> void:
 
 
 func mostrar(de: Vector3, ate: Vector3, largura: float) -> void:
+	esticar(de, ate, largura)
+	definir_vida(0.0)
+
+
+## Muda as pontas sem recomeçar a vida (o raio do céu acompanha o topo da câmera).
+func esticar(de: Vector3, ate: Vector3, largura: float) -> void:
 	global_transform = LinhaDeAviso.transformacao(de, ate, largura * 2.0)
 	_material.set_shader_parameter("comprimento", de.distance_to(ate))
 	_material.set_shader_parameter("largura", largura)
-	definir_vida(0.0)
+
+
+## Núcleo, corpo e halo (a chuva da decisão G: núcleo branco e borda dourada).
+func definir_cores(miolo: Color, corpo: Color, halo: Color) -> void:
+	_material.set_shader_parameter("miolo", Color(miolo, 1.0))
+	_material.set_shader_parameter("corpo", Color(corpo, 1.0))
+	_material.set_shader_parameter("halo", Color(halo, 1.0))
 
 
 ## 0 = nascendo, 1 = apagado (veja o shader).

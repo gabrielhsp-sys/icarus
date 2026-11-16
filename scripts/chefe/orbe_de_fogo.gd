@@ -6,7 +6,7 @@ extends Area3D
 
 var _idade := 0.0
 var _icaro: Icaro
-var _visual: MeshInstance3D
+var _visual: Cometa
 var _encostou := false
 
 
@@ -19,32 +19,8 @@ static func criar() -> OrbeDeFogo:
 	forma.radius = 0.42
 	colisao.shape = forma
 	orbe.add_child(colisao)
-	orbe._visual = MeshInstance3D.new()
-	var malha := SphereMesh.new()
-	malha.radius = 0.42
-	malha.height = 0.84
-	malha.radial_segments = 10
-	malha.rings = 5
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Paleta.BRASA
-	malha.material = material
-	orbe._visual.mesh = malha
-	orbe._visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var miolo := MeshInstance3D.new()
-	var malha_do_miolo := SphereMesh.new()
-	malha_do_miolo.radius = 0.24
-	malha_do_miolo.height = 0.48
-	malha_do_miolo.radial_segments = 8
-	malha_do_miolo.rings = 4
-	var claro := StandardMaterial3D.new()
-	claro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	claro.albedo_color = Paleta.DOURADO_CLARO
-	malha_do_miolo.material = claro
-	miolo.mesh = malha_do_miolo
-	miolo.position.z = 0.25
-	miolo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	orbe._visual.add_child(miolo)
+	# decisão H: cometa (núcleo branco → laranja → borda transparente, rastro e brasas)
+	orbe._visual = Cometa.criar(0.42, 2.0)
 	orbe.add_child(orbe._visual)
 	return orbe
 
@@ -63,9 +39,14 @@ func _physics_process(delta: float) -> void:
 	_idade += delta
 	if _icaro == null:
 		_icaro = get_tree().get_first_node_in_group("icaro") as Icaro
+	if _icaro != null:
+		_visual.apontar(_icaro.centro() - global_position)   # o rastro fica para trás de onde vai
 	if nascendo():
-		_visual.scale = Vector3.ONE * lerpf(0.2, 1.0, _idade / Ajustes.TEMPO_DO_AVISO_DO_ORBE)
+		var nasce := _idade / Ajustes.TEMPO_DO_AVISO_DO_ORBE
+		_visual.scale = Vector3.ONE * lerpf(0.2, 1.0, nasce)
+		_visual.definir_forca(lerpf(0.35, 1.0, nasce))
 		return
+	_visual.definir_forca(1.0)
 	_visual.scale = Vector3.ONE * (1.0 + 0.08 * sin(_idade * 9.0))
 	if _idade > Ajustes.TEMPO_DO_AVISO_DO_ORBE + Ajustes.DURACAO_DO_ORBE or not Partida.em_andamento:
 		_apagar()

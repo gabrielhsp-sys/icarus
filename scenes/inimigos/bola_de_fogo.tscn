@@ -5,30 +5,6 @@
 [sub_resource type="SphereShape3D" id="forma"]
 radius = 0.3
 
-[sub_resource type="StandardMaterial3D" id="fogo"]
-resource_name = "brasa"
-shading_mode = 0
-albedo_color = Color(1, 0.55, 0.12, 1)
-
-[sub_resource type="SphereMesh" id="bola"]
-material = SubResource("fogo")
-radius = 0.32
-height = 0.64
-radial_segments = 8
-rings = 5
-
-[sub_resource type="StandardMaterial3D" id="miolo"]
-resource_name = "dourado_claro"
-shading_mode = 0
-albedo_color = Color(1, 0.95, 0.55, 1)
-
-[sub_resource type="SphereMesh" id="bola_miolo"]
-material = SubResource("miolo")
-radius = 0.18
-height = 0.36
-radial_segments = 8
-rings = 5
-
 [node name="BolaDeFogo" type="Area3D"]
 collision_layer = 0
 collision_mask = 1
@@ -38,11 +14,4 @@ script = ExtResource("1_script")
 [node name="Colisao" type="CollisionShape3D" parent="."]
 shape = SubResource("forma")
 
-[node name="Visual" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-mesh = SubResource("bola")
-
-[node name="Miolo" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2)
-cast_shadow = 0
-mesh = SubResource("bola_miolo")
+[node name="Visual" type="Node3D" parent="."]

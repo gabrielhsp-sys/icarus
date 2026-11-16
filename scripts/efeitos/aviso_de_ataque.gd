@@ -6,13 +6,15 @@ extends Node3D
 ## pontas são dadas no mundo.
 
 const SHADER := preload("res://assets/shaders/aviso_de_ataque.gdshader")
-const TAMANHO_DA_MARCA := 0.55
+const TAMANHO_DA_MARCA := 0.45
+const MARGEM_DO_HALO := 5.0   ## a malha da linha fina tem 5 × a largura do fio (o halo; igual a MARGEM no shader)
 
 var _linha: MeshInstance3D
 var _marca: MeshInstance3D
 var _de := Vector3.ZERO
 var _ate := Vector3.ZERO
 var _travada := false
+var _faixa := 0.0
 
 
 func _ready() -> void:
@@ -30,9 +32,11 @@ func mostrar(de: Vector3, ate: Vector3, progresso: float, travada := false, faix
 	_de = de
 	_ate = ate
 	_travada = travada
+	_faixa = faixa
 	var aparencia := LinhaDeAviso.aparencia(progresso, travada)
 	var largura := faixa if faixa > 0.0 else aparencia.largura
-	_linha.global_transform = LinhaDeAviso.transformacao(de, ate, largura)
+	# A linha fina ganha margem para o halo (o shader desenha o fio no meio: MARGEM no shader).
+	_linha.global_transform = LinhaDeAviso.transformacao(de, ate, largura if faixa > 0.0 else largura * MARGEM_DO_HALO)
 	for malha: MeshInstance3D in [_linha, _marca]:
 		var material := malha.material_override as ShaderMaterial
 		material.set_shader_parameter("cor", aparencia.cor)
@@ -43,7 +47,7 @@ func mostrar(de: Vector3, ate: Vector3, progresso: float, travada := false, faix
 	material_da_linha.set_shader_parameter("comprimento", de.distance_to(ate))
 	material_da_linha.set_shader_parameter("largura", largura)
 	_marca.visible = faixa <= 0.0
-	_marca.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * TAMANHO_DA_MARCA * (1.25 if travada else 1.0)), ate)
+	_marca.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * TAMANHO_DA_MARCA * (1.2 if travada else 1.0)), ate)
 	visible = true
 
 
@@ -62,10 +66,11 @@ func pontas() -> Array[Vector3]:
 	return [linha * Vector3(-0.5, 0.0, 0.0), linha * Vector3(0.5, 0.0, 0.0)]
 
 
-## A largura desenhada, em metros.
+## A largura desenhada (do fio ou da faixa), em metros.
 func largura() -> float:
 	var linha := _linha.global_transform
-	return (linha * Vector3(0.0, 0.5, 0.0)).distance_to(linha * Vector3(0.0, -0.5, 0.0))
+	var malha := (linha * Vector3(0.0, 0.5, 0.0)).distance_to(linha * Vector3(0.0, -0.5, 0.0))
+	return malha if _faixa > 0.0 else malha / MARGEM_DO_HALO
 
 
 func _malha(forma: int) -> MeshInstance3D:

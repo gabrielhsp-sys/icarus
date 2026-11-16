@@ -6,7 +6,7 @@ extends RefCounted
 ## do guarda). Nunca anda mais que PASSO_MAXIMO metros por segundo: a linha não salta. Regra pura;
 ## guardas e voadores guardam uma por linha.
 
-const SEGUINDO := 25.0       ## 1/s: quanto a ponta corre atrás do alvo (atraso ≈ velocidade / SEGUINDO)
+const SEGUINDO := 40.0       ## 1/s: quanto a ponta corre atrás do alvo (atraso ≈ velocidade / SEGUINDO)
 const TRAVANDO := 60.0       ## 1/s: na trava, mais depressa, para chegar dentro dos 0,2 s da trava
 const PASSO_MAXIMO := 30.0   ## m/s: limite de velocidade da ponta (sem salto, nem quando Ícaro cai)
 

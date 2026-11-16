@@ -37,6 +37,7 @@ const NUVEM := Color("f1ece3")
 const NUVEM_NA_SOMBRA := Color("b9b6d6")
 const CONTORNO := Color("24130f")               ## traço de nanquim dos personagens e do cenário
 const SOMBRA_DO_TOON := Color(0.6, 0.57, 0.78)  ## multiplica a cor na faixa escura: sombra azulada
+const LUZ_DO_AVISO := Color("fffcf4")           ## o branco da telegrafia (decisão F/G/E, estilo Radiance): "vai sair agora"
 
 # --- interface ------------------------------------------------------------------------------
 const TEXTO := CREME
