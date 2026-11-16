@@ -1,6 +1,6 @@
 class_name Sol
 extends Area3D
-## O corpo do chefe Sol (docs/REWORK.md, "Chefe Sol"): o disco com a coroa (shader
+## O núcleo do Sun Lord (PROPOSTA G-052; antes o corpo inteiro do chefe Sol): o disco com a coroa (shader
 ## coroa_do_sol), que as flechas de Ícaro acertam. Não decide nada: avisa a batalha (flechado) e
 ## mostra o estado que ela manda (raiva por ato, exausto, o olho aberto no olhar, o crescer da
 ## supernova). Entra no grupo dos inimigos para as flechas o acharem.
@@ -16,6 +16,8 @@ var _quadro: MeshInstance3D
 var _ferido := 0.0
 var _olho := 0.0
 var _olho_desejado := 0.0
+var _fechado := 1.0
+var _fechado_desejado := 1.0
 
 
 func _ready() -> void:
@@ -41,6 +43,8 @@ func _ready() -> void:
 	_material.set_shader_parameter("chama", Paleta.BRASA)
 	_material.set_shader_parameter("brasa", Paleta.VERMELHAO)
 	_material.set_shader_parameter("pupila", Paleta.FIGURA_NEGRA)
+	_material.set_shader_parameter("casca", Paleta.BRONZE)
+	_material.set_shader_parameter("tex_coroa", preload("res://assets/textures/sol/star_09.png"))
 	_quadro.material_override = _material
 	add_child(_quadro)
 
@@ -48,6 +52,22 @@ func _ready() -> void:
 ## Uma flecha de Ícaro acertou (a mesma chamada dos inimigos).
 func atingido(_direcao := Vector3.ZERO) -> void:
 	flechado.emit()
+
+
+## Sun Lord (G-052): o núcleo com a casca de bronze fechada não leva dano; a flecha só faísca.
+## Fechado, o núcleo não é alvo: a flecha passa por ele até o olho (ParteDoSol faz o mesmo).
+func definir_vulneravel(sim: bool) -> void:
+	_fechado_desejado = 0.0 if sim else 1.0
+	collision_layer = 4 if sim else 0
+	if sim:
+		add_to_group(Inimigo.GRUPO)
+	else:
+		remove_from_group(Inimigo.GRUPO)
+
+
+func bloquear() -> void:
+	_ferido = 0.3
+	Efeitos.estouro(centro(), Paleta.BRONZE, 8, 3.0)
 
 
 ## A flechada feriu: pisca.
@@ -93,3 +113,5 @@ func _process(delta: float) -> void:
 	_olho = move_toward(_olho, _olho_desejado, delta * 3.0)
 	_material.set_shader_parameter("ferido", _ferido)
 	_material.set_shader_parameter("olho", _olho)
+	_fechado = move_toward(_fechado, _fechado_desejado, delta * 1.5)
+	_material.set_shader_parameter("fechado", _fechado)

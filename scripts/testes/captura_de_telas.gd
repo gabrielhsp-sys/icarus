@@ -416,16 +416,17 @@ func _chefe() -> void:
 	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")
 	batalha.reiniciar_ao_cair = false
 	partida.invencivel = true
-	batalha.chefe._ate_o_ataque = 999.0
+	batalha.chefe.adiar_ataques(999.0)
 	await create_timer(1.2).timeout
 	await _foto("C04_arena")
 	var ataques: Node = batalha.get_node("Ataques")
 	var n := 5
+	var origem_do_ataque := {"lancas": "mao_esq", "chuva": "nucleo", "feixes": "olho", "orbes": "mao_dir"}
 	for ataque in ["lancas", "chuva", "feixes", "orbes"]:
-		ataques.comecar(ataque)
+		ataques.comecar(ataque, batalha._partes[origem_do_ataque[ataque]])
 		await create_timer(0.5).timeout
 		await _foto("C%02d_ataque_%s_aviso" % [n, ataque])
-		await create_timer(0.9).timeout
+		await create_timer(0.75 if ataque == "chuva" else 0.9).timeout
 		await _foto("C%02d_ataque_%s" % [n + 1, ataque])
 		ataques.parar()
 		await create_timer(0.6).timeout
@@ -439,9 +440,10 @@ func _chefe() -> void:
 	await create_timer(1.5).timeout
 	# a subida com o fogo
 	var sol: Node = batalha.get_node("Sol")
-	while batalha.chefe.ato == 0:   # ARENA
-		sol.atingido()
-	batalha.chefe._ate_o_ataque = 999.0
+	while batalha.chefe.ato == 0:   # ARENA: as duas mãos caem
+		for mao in ["mao_esq", "mao_dir"]:
+			batalha._partes[mao].atingido()
+	batalha.chefe.adiar_ataques(999.0)
 	var icaro: Node3D = batalha.get_node("Icaro")
 	icaro.velocity = Vector3.ZERO
 	icaro.global_position = Vector3(-5.0, 2.0 * 2.8 + 0.4, 0.0)
@@ -449,7 +451,7 @@ func _chefe() -> void:
 	await _foto("C15_subida_com_fogo")
 	# o alto e a supernova (sem relíquias)
 	batalha.pular_para_o_fim()
-	batalha.chefe._ate_o_ataque = 999.0
+	batalha.chefe.adiar_ataques(999.0)
 	await create_timer(1.2).timeout
 	await _foto("C16_alto")
 	sol.atingido()

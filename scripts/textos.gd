@@ -247,10 +247,12 @@ const MENU_DE_TESTE_GALERIA := "Galeria de sons"
 const BENCAOS_NO_HUD := "Bênçãos: %s"
 const BENCAO_GANHA := "Bênção: %s"
 # --- Chefe Sol e finais --------------------------------------------------------------------
-const NOME_DO_CHEFE := "O Sol"
+const NOME_DO_CHEFE := "O Senhor do Sol"   ## o Sun Lord (PROPOSTA G-052)
+const NOME_DA_FURIA_DO_CHEFE := "O Senhor do Sol: fúria"
+const AVISO_DA_FURIA_DO_CHEFE := "O olho caiu. O núcleo está exposto!"
 const FRASE_DO_CHEFE := "Ele te viu chegar."
-const ATOS_DO_CHEFE := {ChefeSol.Ato.ARENA: "O Sol", ChefeSol.Ato.SUBIDA: "O Sol: suba antes do fogo",
-	ChefeSol.Ato.ALTO: "O Sol", ChefeSol.Ato.SUPERNOVA: "Supernova", ChefeSol.Ato.EXAUSTO: "O Sol está exausto",
+const ATOS_DO_CHEFE := {ChefeSol.Ato.ARENA: "O Senhor do Sol: as mãos", ChefeSol.Ato.SUBIDA: "O Senhor do Sol: suba antes do fogo",
+	ChefeSol.Ato.ALTO: "O Senhor do Sol: o olho", ChefeSol.Ato.SUPERNOVA: "Supernova", ChefeSol.Ato.EXAUSTO: "O Sol está exausto",
 	ChefeSol.Ato.VENCIDO: "O Sol foi vencido", ChefeSol.Ato.ICARO_CAIU: "O Sol"}
 const AVISO_DA_SUBIDA_DO_CHEFE := "O fogo sobe! Suba!"
 const AVISO_DO_ALTO_DO_CHEFE := "Lá no alto. Termine isto."

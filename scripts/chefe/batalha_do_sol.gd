@@ -19,6 +19,7 @@ var reiniciar_ao_cair := true   ## a fumaça desliga para conferir as regras sem
 var _sorteio := RandomNumberGenerator.new()
 var _acabou := false
 var _lajes_do_alto: Array[Plataforma] = []
+var _partes := {}   ## "mao_esq", "mao_dir", "olho" -> ParteDoSol; "nucleo" -> o Sol (G-052)
 
 @onready var _icaro: Icaro = $Icaro
 @onready var _camera: Camera3D = $Camera
@@ -40,12 +41,13 @@ func _ready() -> void:
 		Partida.nova_partida()
 	Sons.tocar_musica()
 	Partida.entrar_no_chefe()
-	chefe = ChefeSol.new(Ajustes.VIDA_DO_SOL, Ajustes.FRACAO_DA_ARENA, Ajustes.INTERVALO_DOS_ATAQUES_DO_SOL, Partida.reliquias_no_chefe())
+	chefe = ChefeSol.new(Ajustes.VIDAS_DO_SUN_LORD, Ajustes.INTERVALO_DOS_ATAQUES_DO_SOL, Partida.reliquias_no_chefe())
 	$Hud/Tutorial.margem_do_rodape = 170.0
 	_ataques.icaro = _icaro
 	_ataques.sol = _sol
 	_ataques.camera = _camera
-	_sol.flechado.connect(_flechado)
+	_sol.flechado.connect(func() -> void: _flechado("nucleo"))
+	_montar_as_partes()
 	_luz.olhar_terminou.connect(func(_acertou: bool) -> void: _sol.olhar(false))
 	_montar_arena()
 	_fogo.teto = ChefeSol.ALTURA_DA_SUBIDA - 3.0
@@ -77,6 +79,8 @@ func pular_para_o_fim() -> void:
 		_fogo.subindo = false
 		_fogo.visible = false
 	chefe.pular_para_o_fim()
+	for parte: String in ["mao_esq", "mao_dir", "olho"]:
+		_partes[parte].cair()
 	_sol.position = Vector3(0.0, ALTURA_DO_ALTO + Ajustes.ALTURA_DO_SOL_NA_ARENA, 0.0)
 	_sol.definir_raiva(0.8)
 	_atualizar_barra()
@@ -98,27 +102,39 @@ func _physics_process(delta: float) -> void:
 				_comecar_o_alto()
 		ChefeSol.Ato.ALTO:
 			_sol.position = _sol.position.lerp(Vector3(0.0, ALTURA_DO_ALTO + Ajustes.ALTURA_DO_SOL_NA_ARENA, 0.0), 1.0 - exp(-1.5 * delta))
-	var ataque := chefe.avancar(delta, _sorteio)
-	if ataque == "olhar":
-		_sol.olhar(true)
-		_luz.olhar_agora()
-	elif ataque == "plataformas":
-		_sumir_uma_laje()
-	elif ataque != "":
-		_ataques.comecar(ataque)
+	# No olhar do Sol as outras partes esperam: só a sombra importa nessa hora (G-052, justiça).
+	var pedidos: Array = [] if _luz.olhando() else chefe.avancar(delta, _sorteio)
+	for pedido: Dictionary in pedidos:
+		var origem: Node3D = _partes[pedido["parte"]]
+		if origem is ParteDoSol:
+			origem.avisar()
+		match pedido["ataque"]:
+			"olhar":
+				_sol.olhar(true)
+				_luz.olhar_agora()
+			"plataformas":
+				_sumir_uma_laje()
+			_:
+				_ataques.comecar(pedido["ataque"], origem)
 	if Partida.penas.acabaram() and not _acabou:
 		_morrer()
 	elif reiniciar_ao_cair and not _icaro.sendo_puxado and _icaro.global_position.y < borda_de_baixo - Ajustes.MARGEM_DA_QUEDA:
 		_caiu_da_tela(borda_de_baixo)
 
 
-func _flechado() -> void:
-	match chefe.flechada():
+func _flechado(parte: String) -> void:
+	var no: Node = _partes[parte]
+	match chefe.flechada(parte):
+		ChefeSol.Flechada.IGNORADA:
+			no.bloquear()
+			Sons.tocar("escudo_bloqueou")
 		ChefeSol.Flechada.FERIU:
-			_sol.piscar()
+			no.piscar()
 			Sons.tocar("sol_ferido")
+		ChefeSol.Flechada.PARTE_CAIU:
+			_parte_caiu(parte)
 		ChefeSol.Flechada.MUDOU_DE_ATO:
-			_sol.piscar()
+			_parte_caiu(parte)
 			_comecar_a_subida()
 		ChefeSol.Flechada.SUPERNOVA:
 			_supernova()
@@ -128,9 +144,41 @@ func _flechado() -> void:
 
 
 func _atualizar_barra() -> void:
-	_barra.max_value = Ajustes.VIDA_DO_SOL
+	_barra.max_value = chefe.vida_cheia
 	_barra.value = chefe.vida
 	_nome_do_ato.text = Textos.ATOS_DO_CHEFE.get(chefe.ato, "")
+	if chefe.em_furia() and chefe.ato == ChefeSol.Ato.ALTO:
+		_nome_do_ato.text = Textos.NOME_DA_FURIA_DO_CHEFE
+	for parte: String in _partes:
+		_partes[parte].definir_vulneravel(chefe.vulneravel(parte))
+
+
+## As partes do Sun Lord em volta do núcleo (o Sol): o olho em cima, as mãos dos lados. Elas são
+## filhas do Sol e o acompanham pela subida.
+func _montar_as_partes() -> void:
+	_partes["nucleo"] = _sol
+	var lugares := {"mao_esq": Vector3(-Ajustes.LUGAR_DAS_MAOS.x, Ajustes.LUGAR_DAS_MAOS.y, 0.0),
+		"mao_dir": Ajustes.LUGAR_DAS_MAOS, "olho": Ajustes.LUGAR_DO_OLHO}
+	for parte: String in lugares:
+		var olho := parte == "olho"
+		var nova := ParteDoSol.criar(parte, Ajustes.TAMANHO_DO_OLHO if olho else Ajustes.TAMANHO_DA_MAO,
+			0.6 if olho else (1.0 if parte == "mao_dir" else -1.0))
+		nova.lugar = lugares[parte]
+		nova.position = nova.lugar
+		nova.alvo = _icaro
+		nova.flechado.connect(_flechado)
+		_sol.add_child(nova)
+		_partes[parte] = nova
+
+
+func _parte_caiu(parte: String) -> void:
+	_partes[parte].cair()
+	Sons.tocar("sol_ferido")
+	Efeitos.hit_stop()
+	Efeitos.tremer(Ajustes.TRAUMA_NA_EXPLOSAO * 0.6)
+	if parte == "olho":
+		_sol.definir_raiva(1.0)
+		_hud.avisar(Textos.AVISO_DA_FURIA_DO_CHEFE)
 
 
 # --- os atos ----------------------------------------------------------------------------------
@@ -221,10 +269,12 @@ func _comecar_o_alto() -> void:
 	some.tween_property(_fogo, "position:y", _fogo.position.y - 12.0, 2.0)
 	_sol.definir_raiva(0.85)
 	_hud.avisar(Textos.AVISO_DO_ALTO_DO_CHEFE)
+	_atualizar_barra()   # o olho passa a levar dano
 
 
 func _supernova() -> void:
 	_ataques.parar()
+	_atualizar_barra()
 	_sol.olhar(true)
 	Sons.tocar("supernova")
 	_hud.avisar(Textos.AVISO_DA_SUPERNOVA)

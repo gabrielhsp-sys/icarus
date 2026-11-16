@@ -1,8 +1,9 @@
 class_name AtaquesDoSol
 extends Node3D
-## Os ataques do chefe Sol (docs/REWORK.md: "sempre anunciados antes de acertar"). Cada um é
-## pedido pela batalha (ChefeSol sorteia qual) e tem aviso próprio, com o mesmo desenho dos
-## inimigos da subida (AvisoDeAtaque):
+## Os ataques do Sun Lord (docs/REWORK.md: "sempre anunciados antes de acertar"; G-052). Cada um é
+## pedido pela batalha (ChefeSol diz qual e de que parte: sai da mão, do olho ou do núcleo) e tem
+## aviso próprio, com o mesmo desenho dos inimigos da subida (AvisoDeAtaque); o golpe de luz da
+## chuva e dos feixes é desenhado por RaioDeLuz (luz com volume, 2026-11-16):
 ##   lancas   lanças de luz em leque, miradas em Ícaro; nos últimos TRAVA_DA_MIRA segundos a
 ##            mira trava (a linha engrossa e clareia) e as lanças vão aonde ela apontou;
 ##   chuva    lanças de luz que caem em colunas marcadas; quem tem cobertura em cima não é atingido;
@@ -26,16 +27,19 @@ func em_andamento() -> bool:
 	return _vivos > 0
 
 
-func comecar(ataque: String) -> void:
+## `origem`: a parte do Sun Lord que ataca (G-052; a mão, o olho ou o núcleo); sem ela, o núcleo.
+func comecar(ataque: String, origem: Node3D = null) -> void:
+	if origem == null:
+		origem = sol
 	match ataque:
 		"lancas":
-			_lancas()
+			_lancas(origem)
 		"chuva":
 			_chuva()
 		"feixes":
-			_feixes()
+			_feixes(origem)
 		"orbes":
-			_orbes()
+			_orbes(origem)
 
 
 ## Para tudo (supernova, fim da batalha): some com avisos, lanças e orbes.
@@ -59,7 +63,7 @@ func _terminou(geracao: int) -> void:
 
 # --- lanças em leque, com a trava da mira ---------------------------------------------------
 
-func _lancas() -> void:
+func _lancas(origem: Node3D) -> void:
 	_vivos += 1
 	var geracao := _geracao
 	var mira := MiraDoGuarda.new(Ajustes.TEMPO_DO_AVISO_DAS_LANCAS, 0.0, 1.0, 0.0, Ajustes.TRAVA_DA_MIRA)
@@ -78,15 +82,15 @@ func _lancas() -> void:
 		disparou = mira.passo(get_physics_process_delta_time(), true)
 		if not mira.travada():
 			alvo = icaro.peito()   # segue Ícaro; travada, fica onde apontou: é a hora de sair da frente
-		var direcoes := _leque(sol.centro(), alvo)
+		var direcoes := _leque(origem.centro(), alvo)
 		for i in avisos.size():
-			avisos[i].mostrar(sol.centro(), _ate_o_solido(sol.centro(), direcoes[i]), mira.progresso(), mira.travada())
+			avisos[i].mostrar(origem.centro(), _ate_o_solido(origem.centro(), direcoes[i]), mira.progresso(), mira.travada())
 	if _vale(geracao):
 		Sons.tocar("chefe_lanca")
-		for direcao: Vector3 in _leque(sol.centro(), alvo):
+		for direcao: Vector3 in _leque(origem.centro(), alvo):
 			var lanca := LancaDeLuz.criar()
 			add_child(lanca)
-			lanca.lancar(sol.centro() + direcao * (Sol.RAIO * 0.6), direcao)
+			lanca.lancar(origem.centro() + direcao * (Sol.RAIO * 0.6), direcao)
 	for aviso in avisos:
 		if is_instance_valid(aviso):
 			aviso.queue_free()
@@ -144,7 +148,7 @@ func _chuva() -> void:
 		Sons.tocar("chefe_chuva")
 		Efeitos.tremer(Ajustes.TRAUMA_NA_EXPLOSAO * 0.6)
 		for x in colunas:
-			Efeitos.raio(Vector3(x, topo, 0.3), Vector3(x, fundo, 0.3))
+			RaioDeLuz.disparar(Vector3(x, topo, 0.3), Vector3(x, fundo, 0.3), Ajustes.LARGURA_DA_COLUNA_DE_LUZ, Ajustes.DURACAO_DO_RAIO_DA_CHUVA)
 			if absf(icaro.global_position.x - x) <= Ajustes.LARGURA_DA_COLUNA_DE_LUZ / 2.0 + 0.3 \
 					and not Cobertura.no_caminho(Vector3(x, topo, 0.0), icaro.centro(), Cobertura.caixas(get_tree())):
 				icaro.luz_acertou()
@@ -156,7 +160,7 @@ func _chuva() -> void:
 
 # --- feixes radiais --------------------------------------------------------------------------
 
-func _feixes() -> void:
+func _feixes(origem: Node3D) -> void:
 	_vivos += 1
 	var geracao := _geracao
 	var quantos := Ajustes.FEIXES_RADIAIS
@@ -185,11 +189,14 @@ func _feixes() -> void:
 		if ativo and not ardendo:
 			ardendo = true
 			Sons.tocar("chefe_feixe")
+			Efeitos.tremer(Ajustes.TRAUMA_NA_EXPLOSAO * 0.4)
+			for direcao: Vector3 in direcoes:   # o feixe de verdade: luz com volume (RaioDeLuz)
+				RaioDeLuz.disparar(origem.centro(), origem.centro() + direcao * ALCANCE, Ajustes.LARGURA_DO_FEIXE, Ajustes.DURACAO_DOS_FEIXES + 0.25)
 		for i in quantos:
-			var de := sol.centro()
+			var de: Vector3 = origem.centro()
 			var ate := de + direcoes[i] * ALCANCE
 			if ativo:
-				avisos[i].mostrar(de, ate, 1.0, true, Ajustes.LARGURA_DO_FEIXE)
+				avisos[i].esconder()
 				if not acertou and _distancia_ao_segmento(icaro.centro(), de, ate) <= Ajustes.LARGURA_DO_FEIXE / 2.0 + 0.35 \
 						and not Cobertura.no_caminho(de, icaro.centro(), Cobertura.caixas(get_tree())):
 					acertou = true
@@ -208,10 +215,10 @@ func _distancia_ao_segmento(ponto: Vector3, de: Vector3, ate: Vector3) -> float:
 
 # --- orbes que perseguem ---------------------------------------------------------------------
 
-func _orbes() -> void:
+func _orbes(origem: Node3D) -> void:
 	Sons.tocar("chefe_orbe")
 	for i in Ajustes.ORBES_POR_ATAQUE:
 		var orbe := OrbeDeFogo.criar()
 		add_child(orbe)
 		var lado := -1.0 if i % 2 == 0 else 1.0
-		orbe.global_position = sol.centro() + Vector3(lado * (Sol.RAIO + 0.8 + 0.9 * floorf(i / 2.0)), -Sol.RAIO * 0.6, 0.0)
+		orbe.global_position = origem.centro() + Vector3(lado * (1.4 + 0.9 * floorf(i / 2.0)), -1.2, 0.0)
