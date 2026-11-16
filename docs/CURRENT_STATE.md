@@ -13,14 +13,14 @@ blocos com commit, branch `rework/teste-amigos` (sem push). Prints, plano e down
 | 0 | linha de base: 236 testes, fumaça 198 etapas, sonda ingênuo 353–401 m; 48 prints "antes" | feito |
 | 1 | busca dos packs de arte: Kenney (Platformer, Nature, Retro Fantasy, Castle, Particle) e Quaternius (Animated Monsters, Animal Pack Vol.2, Stylized Nature), CC0, lista em `PACKS.md` da pasta de saída | feito |
 | 2 | linha de ataque: causa raiz = o guarda desenhava o ponto antecipado da flecha (até 3,5 m fora de Ícaro em movimento); agora segue o peito e, travada, mostra o caminho da flecha (`LinhaDeAviso.ponta`); visual novo na paleta (afina no inimigo, setas, contorno de nanquim, mira que fecha); captura `alvo` mede com Ícaro se mexendo | feito |
-| 3 | modelos dos packs no lugar dos feitos por script | a fazer |
+| 3 | 16 dos 27 modelos feitos por script trocados por Kenney (Platformer, Nature, Retro Fantasy) e Quaternius (Eagle, Dragon, Bat), na paleta pelo nome do material; voadores tocam o clipe `voar`; ficam do projeto nuvem, espinhos, templo, ânfora, autômato, elmo, banca, boneco e relíquias (nenhum pack livre serviu) | feito |
 | 4 | Sun Lord 2D, Sol e raios, robô do chefe | a fazer |
 | 5 | tela final (créditos, quadrado cinza, clipes de voo) | a fazer |
 | 6 | aviso de conquista no topo com fila | a fazer |
 | 7 | sons novos: chefe_orbe, raios, ventania | a fazer |
 | 8 | auditoria "parece beta", verificação, revisão, docs | a fazer |
 
-**Próximo passo (agente):** bloco 3.
+**Próximo passo (agente):** bloco 4 (Sun Lord).
 
 ## Reta final (G-030 a G-035), em andamento
 
