@@ -15,12 +15,12 @@ blocos com commit, branch `rework/teste-amigos` (sem push). Prints, plano e down
 | 2 | linha de ataque: causa raiz = o guarda desenhava o ponto antecipado da flecha (até 3,5 m fora de Ícaro em movimento); agora segue o peito e, travada, mostra o caminho da flecha (`LinhaDeAviso.ponta`); visual novo na paleta (afina no inimigo, setas, contorno de nanquim, mira que fecha); captura `alvo` mede com Ícaro se mexendo | feito |
 | 3 | 16 dos 27 modelos feitos por script trocados por Kenney (Platformer, Nature, Retro Fantasy) e Quaternius (Eagle, Dragon, Bat), na paleta pelo nome do material; voadores tocam o clipe `voar`; ficam do projeto nuvem, espinhos, templo, ânfora, autômato, elmo, banca, boneco e relíquias (nenhum pack livre serviu) | feito |
 | 4 | Sun Lord (G-052): núcleo, olho e duas mãos, cada parte no seu ritmo, fúria; raios de luz com volume (`RaioDeLuz`); robô `sonda_do_chefe.gd`: ingênuo 0 de 5 (morre em ~14 s), atento 4 de 10 (vence em 74–79 s) | feito |
-| 5 | tela final (créditos, quadrado cinza, clipes de voo) | a fazer |
+| 5 | tela final (G-054): o "quadrado cinza" era o `FundoDosCreditos` vazio durante a frase; saiu, os créditos rolam com contorno desde o 1º segundo e citam os packs (teste `teste_creditos.gd`); clipes de voo com os braços fora da horizontal, malha igual | feito |
 | 6 | aviso de conquista no topo com fila | a fazer |
 | 7 | sons novos: chefe_orbe, raios, ventania | a fazer |
 | 8 | auditoria "parece beta", verificação, revisão, docs | a fazer |
 
-**Próximo passo (agente):** bloco 5 (tela final: créditos, quadrado cinza, clipes de voo prontos em `C:\Users\DarkOS\Dev\tests\icarus-polimento-2026-11-16\blender\saida\icaro.glb`).
+**Próximo passo (agente):** bloco 6 (aviso de conquista: teste `teste_fila_de_conquistas.gd` já escrito, vermelho; a vista está em `/tmp/claude-1000/sc/aviso_de_conquista.gd` desta sessão).
 
 ## Reta final (G-030 a G-035), em andamento
 

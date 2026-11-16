@@ -2,7 +2,9 @@ extends Node3D
 ## O final secreto (docs/REWORK.md, "Chefe Sol"): Ícaro aguentou a supernova com as 3 relíquias,
 ## venceu o Sol e ganhou as asas de ouro. Ele voa livre ao fundo, no céu do jogo, enquanto os
 ## créditos sobem ao lado. Não há modo jogável depois: no fim dos créditos (ou com um clique)
-## aparece "Voltar ao início". Composição e frase são proposta (G-050).
+## aparece "Voltar ao início". Composição e frase são proposta (G-050). Desde 2026-11-16 (G-054)
+## não há painel atrás dos créditos (era o "quadrado cinza" que ficava vazio durante a frase): o
+## texto tem contorno e começa a subir já na entrada; a frase fica na metade de Ícaro.
 
 @onready var _icaro: Node3D = $Icaro
 @onready var _modelo: ModeloDoIcaro = $Icaro/Visual
@@ -35,23 +37,25 @@ func _ready() -> void:
 	Sons.tocar("asas")
 	await get_tree().process_frame
 	_modelo.tocar(AnimacaoDoIcaro.PLANAR)
+	_rolo.position.y = _janela.size.y * 0.55
+	_rolando = true
 	var frase := create_tween()
 	frase.tween_property(_frase, "modulate:a", 1.0, 0.8)
 	frase.tween_interval(Ajustes.TEMPO_DA_FRASE_FINAL)
 	frase.tween_property(_frase, "modulate:a", 0.0, 0.8)
-	await frase.finished
-	if not is_inside_tree():
-		return
-	_rolo.position.y = _janela.size.y
-	_rolando = true
 
 
 func _process(delta: float) -> void:
 	_tempo += delta
 	# voa livre: um oito largo e lento, subindo e descendo, as asas trocando entre planar e bater
 	_icaro.position = Vector3(-2.2 + sin(_tempo * 0.35) * 1.6, 0.4 + sin(_tempo * 0.7) * 0.8, 0.0)
-	_icaro.rotation.z = cos(_tempo * 0.35) * 0.18
-	_modelo.tocar(AnimacaoDoIcaro.SUBINDO if cos(_tempo * 0.7) > 0.6 else AnimacaoDoIcaro.PLANAR)
+	_icaro.rotation.z = cos(_tempo * 0.35) * 0.12
+	# bate as asas só na subida do oito, com folga para não ficar trocando de clipe
+	var subindo := cos(_tempo * 0.7)
+	if subindo > 0.75:
+		_modelo.tocar(AnimacaoDoIcaro.SUBINDO)
+	elif subindo < 0.45:
+		_modelo.tocar(AnimacaoDoIcaro.PLANAR)
 	_fundo.acompanhar(Ajustes.ALTURA_DO_CEU + _tempo * 2.0)
 	if not _rolando:
 		return

@@ -223,11 +223,11 @@ const DESLOCAMENTO_DA_COLUNA := 1.0       ## do centro da plataforma para o lado
 const VIDAS_DO_SUN_LORD := {"mao_esq": 35, "mao_dir": 35, "olho": 50, "nucleo": 65}
 const INTERVALO_DOS_ATAQUES_DO_SOL := 3.0 ## ritmo-base: cada parte ataca a cada ritmo × isto (ChefeSol.RITMO)
 ## Onde ficam as partes, em volta do núcleo (metros)
-const LUGAR_DO_OLHO := Vector3(0.0, 2.7, 0.0)
+const LUGAR_DO_OLHO := Vector3(0.0, 2.5, 0.0)
 const LUGAR_DAS_MAOS := Vector3(7.6, -0.6, 0.0)   ## a esquerda espelha o x
 const TAMANHO_DA_MAO := 5.4
 const TAMANHO_DO_OLHO := 5.0
-const ALTURA_DO_SOL_NA_ARENA := 6.4       ## metros acima do chão da arena
+const ALTURA_DO_SOL_NA_ARENA := 6.0       ## metros acima do chão da arena
 const TEMPO_DO_AVISO_DAS_LANCAS := 0.9    ## a linha das lanças (com a trava da mira nos últimos TRAVA_DA_MIRA)
 const LANCAS_NO_LEQUE := 3
 const ABERTURA_DO_LEQUE := 14.0           ## graus entre uma lança e a próxima

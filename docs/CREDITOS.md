@@ -5,7 +5,7 @@ novo só entra com uma linha aqui.
 
 | Asset | Arquivo | Autor | Licença / origem |
 |---|---|---|---|
-| modelo de Ícaro | `assets/models/icaro.glb` | Guilherme Falcucci | feito por ele quando o jogo era trabalho do grupo; a malha é a dele, sem alteração; pontos de giro refeitos na etapa 0 e os 5 clipes (`Parado`, `Andar`, `Subindo`, `Caindo`, `Planar`) em G-027, por script no Blender |
+| modelo de Ícaro | `assets/models/icaro.glb` | Guilherme Falcucci | feito por ele quando o jogo era trabalho do grupo; a malha é a dele, sem alteração; pontos de giro refeitos na etapa 0 e os 5 clipes (`Parado`, `Andar`, `Subindo`, `Caindo`, `Planar`) em G-027, por script no Blender; em 2026-11-16 os braços dos 3 clipes de voo saíram da horizontal (G-054), malha conferida igual (15 malhas, mesmos vértices) |
 | música tema | `assets/audio/musica_tema.ogg` | Gabriel (FL Studio) | autoral |
 | fonte Cinzel (títulos e botões) | `assets/fonts/Cinzel.ttf` (variável) | Natanael Gama (The Cinzel Project Authors) | SIL Open Font License 1.1 (`assets/fonts/Cinzel-OFL.txt`); baixada de `google/fonts`, pasta `ofl/cinzel`, commit `3dd7884`, em 2026-11-13, sem alteração |
 | fonte Alegreya Sans (texto) | `assets/fonts/AlegreyaSans-Medium.ttf`, `AlegreyaSans-Bold.ttf` | Juan Pablo del Peral, Huerta Tipográfica (The Alegreya Sans Project Authors) | SIL Open Font License 1.1 (`assets/fonts/AlegreyaSans-OFL.txt`); `google/fonts`, pasta `ofl/alegreyasans`, mesmo commit, sem alteração |

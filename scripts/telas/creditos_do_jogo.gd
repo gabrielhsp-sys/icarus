@@ -14,7 +14,7 @@ static func blocos() -> Array:
 		["Icarus", "Um jogo de Gabriel Henrique Silva Pereira:\ndesign, programação, modelos, interface e música tema"],
 		["Ícaro", "Modelo de Guilherme Falcucci"],
 		["Começo", "O jogo nasceu como trabalho de grupo da disciplina de Computação Gráfica,\ncom Danilo, Luiz, Diogo, Gabriela, Gabriel e Guilherme Falcucci"],
-		["Modelos de terceiros", "Guarda e baú: Kenney, Mini Dungeon (CC0)"],
+		["Modelos e efeitos de terceiros", "Kenney (CC0): Mini Dungeon (guarda e baú), Platformer Kit (plataformas, mola, flecha),\nNature Kit (coluna, altar, árvores), Retro Fantasy Kit (torre),\nParticle Pack (o Senhor do Sol)\nQuaternius (CC0): Animal Pack Vol.2 (harpia e fênix),\nAnimated Monster Pack (grifo e espírito de fogo)"],
 		["Fontes", "Cinzel, de Natanael Gama (SIL OFL 1.1)\nAlegreya Sans, de Juan Pablo del Peral e Huerta Tipográfica (SIL OFL 1.1)"],
 		["Sons", "Freesound.org, CC0 1.0, de muitos autores (lista em docs/CREDITOS.md)"],
 	]
@@ -43,16 +43,22 @@ static func sons_com_atribuicao() -> Array:
 
 
 ## Monta os créditos dentro de `rolo` (um VBoxContainer), com os tamanhos do tema.
+## Os textos têm contorno de figura negra: rolam sobre o céu, sem painel por trás (2026-11-16).
 static func montar(rolo: Container, cor_do_titulo := Paleta.DOURADO_CLARO) -> void:
 	for bloco: Array in blocos():
 		var titulo := Label.new()
+		titulo.add_theme_color_override("font_outline_color", Paleta.FIGURA_NEGRA)
+		titulo.add_theme_constant_override("outline_size", TemaDoJogo.CONTORNO_DO_TEXTO)
 		titulo.text = bloco[0]
 		titulo.theme_type_variation = &"Titulo"
 		titulo.add_theme_font_size_override("font_size", TemaDoJogo.SUBTITULO)
 		titulo.add_theme_color_override("font_color", cor_do_titulo)
 		titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # sem quebra, o título alargava o rolo e cortava o texto
 		rolo.add_child(titulo)
 		var texto := Label.new()
+		texto.add_theme_color_override("font_outline_color", Paleta.FIGURA_NEGRA)
+		texto.add_theme_constant_override("outline_size", TemaDoJogo.CONTORNO_DO_TEXTO)
 		texto.text = bloco[1]
 		texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

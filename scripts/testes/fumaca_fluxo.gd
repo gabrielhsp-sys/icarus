@@ -739,6 +739,10 @@ func _final_secreto_pelo_f1() -> void:
 		"a flecha no Sol exausto vence: final secreto, Ícaro voa livre")
 	confere(Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("asas_de_ouro"), "o final secreto dá a conquista \"Asas de ouro\"")
 	await create_timer(1.0).timeout
+	var janela: Control = current_scene.get_node("Tela/Janela")
+	var rolo: Control = current_scene.get_node("Tela/Janela/Rolo")
+	confere(current_scene.get_node_or_null("Tela/FundoDosCreditos") == null and rolo.position.y < janela.size.y * 0.6,
+		"no voo livre os créditos já aparecem no primeiro segundo, sem painel atrás (G-054)")
 	confere("Kenney" in _texto_de(current_scene.get_node("Tela/Janela/Rolo")), "os créditos sobem no voo livre")
 	current_scene._mostrar_voltar()
 	current_scene.get_node("Tela/Voltar").pressed.emit()
