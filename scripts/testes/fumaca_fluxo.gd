@@ -622,6 +622,12 @@ func _batalha_ate_o_final_verdadeiro() -> void:
 	partida.invencivel = true   # os ataques acertam Ícaro parado; aqui se conferem os atos
 	confere(partida.em_andamento and partida.chegou_ao_chefe, "a partida continua na batalha do chefe")
 	confere(batalha.get_node_or_null("LuzESombra") != null, "Luz e Sombra existe na batalha do chefe (G-030)")
+	var aviso_de_conquista: Node = root.get_node("Telas").aviso_de_conquista
+	await _esperar(func() -> bool: return aviso_de_conquista.fila.mostrando() != "", 3.0)
+	confere(aviso_de_conquista.fila.mostrando() != "" and aviso_de_conquista.get_child(0).position.y < 200.0
+		and ("cara_a_cara" in aviso_de_conquista.mostradas or aviso_de_conquista.fila.na_fila("cara_a_cara")),
+		"chegar ao Sol mostra o aviso de conquista no topo da tela, uma de cada vez (G-053; vistas: %s, agora: %s, na fila: %d)" % [
+			aviso_de_conquista.mostradas, aviso_de_conquista.fila.mostrando(), aviso_de_conquista.fila.esperando()])
 	var sol: Node3D = batalha.get_node("Sol")
 	var partes: Dictionary = batalha._partes
 	var barra: ProgressBar = batalha.get_node("BarraDoSol/Centro/Linhas/Vida")

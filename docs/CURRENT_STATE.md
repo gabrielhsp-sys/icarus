@@ -16,11 +16,11 @@ blocos com commit, branch `rework/teste-amigos` (sem push). Prints, plano e down
 | 3 | 16 dos 27 modelos feitos por script trocados por Kenney (Platformer, Nature, Retro Fantasy) e Quaternius (Eagle, Dragon, Bat), na paleta pelo nome do material; voadores tocam o clipe `voar`; ficam do projeto nuvem, espinhos, templo, ânfora, autômato, elmo, banca, boneco e relíquias (nenhum pack livre serviu) | feito |
 | 4 | Sun Lord (G-052): núcleo, olho e duas mãos, cada parte no seu ritmo, fúria; raios de luz com volume (`RaioDeLuz`); robô `sonda_do_chefe.gd`: ingênuo 0 de 5 (morre em ~14 s), atento 4 de 10 (vence em 74–79 s) | feito |
 | 5 | tela final (G-054): o "quadrado cinza" era o `FundoDosCreditos` vazio durante a frase; saiu, os créditos rolam com contorno desde o 1º segundo e citam os packs (teste `teste_creditos.gd`); clipes de voo com os braços fora da horizontal, malha igual | feito |
-| 6 | aviso de conquista no topo com fila | a fazer |
+| 6 | aviso de conquista no topo direito (G-053): medalhão, nome e penas douradas, desce e sobe sozinho, fila uma de cada vez (`FilaDeConquistas`, 5 testes), no autoload Telas; fumaça confere | feito |
 | 7 | sons novos: chefe_orbe, raios, ventania | a fazer |
 | 8 | auditoria "parece beta", verificação, revisão, docs | a fazer |
 
-**Próximo passo (agente):** bloco 6 (aviso de conquista: teste `teste_fila_de_conquistas.gd` já escrito, vermelho; a vista está em `/tmp/claude-1000/sc/aviso_de_conquista.gd` desta sessão).
+**Próximo passo (agente):** bloco 7 (sons: chefe_orbe, ações dos raios, ventania).
 
 ## Reta final (G-030 a G-035), em andamento
 

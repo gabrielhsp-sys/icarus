@@ -15,6 +15,8 @@ const ABERTURA := "res://scenes/cutscene/abertura.tscn"
 var _preto := ColorRect.new()
 var _texto := Label.new()
 var _trocando := false
+## O aviso de conquista no topo (G-053): fica aqui para atravessar as trocas de cena.
+var aviso_de_conquista: AvisoDeConquista
 
 
 func _ready() -> void:
@@ -33,6 +35,9 @@ func _ready() -> void:
 	_texto.modulate.a = 0.0
 	_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_texto)
+	aviso_de_conquista = AvisoDeConquista.new()
+	add_child(aviso_de_conquista)
+	Partida.conquista_ganha.connect(aviso_de_conquista.mostrar)
 
 
 func trocar_para(caminho_da_cena: String) -> void:
