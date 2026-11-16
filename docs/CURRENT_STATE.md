@@ -2,7 +2,29 @@
 
 Atualizado em: 2026-11-16
 
-## Polimento depois do teste do Gabriel (2026-11-16), em andamento
+## Sun Lord, efeitos, acessibilidade e cutscene (2026-11-16, decisões A–L de Gabriel), em andamento
+
+Pedido de 2026-11-16 (segunda sessão): modelos voltam ao de `9ce027d`, bloco 8 do polimento,
+efeitos (linha de mira, chuva de raios, bolas de fogo), Sun Lord redesenhado (Moon Lord + Radiance),
+acessibilidade (tutorial visual, Como jogar, opções, pulo automático), dificuldade em 3 modos e
+cutscene de abertura. Branch `rework/teste-amigos`, sem push. Prints, plano e downloads fora do repo
+em `C:\Users\DarkOS\Dev\tests\icarus-sun-lord-acessibilidade-2026-11-16\`.
+
+| Bloco | O quê | Situação |
+|---|---|---|
+| 0 | linha de base em `34a3e5c`: 249 testes, fumaça 207 etapas; sonda ingênuo 372/353/401 m, atirador 851/898/898 m (sementes 1 2 3); chefe ingênuo 0 de 3, atento 1 de 8 (5 quedas aos 16–17 s); prints "antes" | feito |
+| 1 | modelos voltam ao de `9ce027d` (decisão A) | a fazer |
+| 2 | fechar o bloco 8 do polimento | a fazer |
+| 3 | efeitos: linha de mira, chuva de raios, bolas de fogo | a fazer |
+| 4 | Sun Lord redesenhado | a fazer |
+| 5 | acessibilidade | a fazer |
+| 6 | dificuldade em 3 modos | a fazer |
+| 7 | cutscene de abertura | a fazer |
+| 8 | verificação, auditoria, revisão, docs | a fazer |
+
+**Próximo passo (agente):** bloco 1.
+
+## Polimento depois do teste do Gabriel (2026-11-16), concluído até o bloco 7 (o 8 entrou na sessão acima)
 
 Pedido de 2026-11-16 (Sun Lord, arte de packs, sons, tela final, conquistas, linha de ataque), em
 blocos com commit, branch `rework/teste-amigos` (sem push). Prints, plano e downloads fora do repo em
