@@ -25,7 +25,6 @@ var _renascendo := 0.0
 var _tempo := 0.0
 var _virado := 1.0
 var _asas: Array[Node3D] = []
-var _animacao: AnimationPlayer       ## modelo de pack com o clipe "voar" (2026-11-16): bate as asas sozinho
 var _cheio: MeshInstance3D
 var _barra: Node3D
 var _linha: AvisoDeAtaque
@@ -49,12 +48,6 @@ func _ready() -> void:
 		var asa := _visual.find_child(nome, true, false) as Node3D
 		if asa != null:
 			_asas.append(asa)
-	var tocadores := _visual.find_children("*", "AnimationPlayer", true, false)
-	_animacao = tocadores.front() if not tocadores.is_empty() else null
-	if _animacao != null and _animacao.has_animation("voar"):
-		_animacao.get_animation("voar").loop_mode = Animation.LOOP_LINEAR
-		_animacao.play("voar")
-		_animacao.seek(randf() * _animacao.current_animation_length)
 	_montar_barra()
 	_montar_linha()
 	_tempo = randf() * TAU
@@ -169,8 +162,6 @@ func _virar(delta: float) -> void:
 
 func _bater_asas() -> void:
 	var rapido := 2.0 if atacando else 1.0
-	if _animacao != null:
-		_animacao.speed_scale = rapido
 	var a := sin(_tempo * Ajustes.BATIDA_DAS_ASAS_DOS_VOADORES * rapido) * 0.7 + 0.15
 	for asa in _asas:
 		asa.rotation.x = a if asa.name == "Asa_Esq" else -a

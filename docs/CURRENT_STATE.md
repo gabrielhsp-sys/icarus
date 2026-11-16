@@ -13,7 +13,7 @@ em `C:\Users\DarkOS\Dev\tests\icarus-sun-lord-acessibilidade-2026-11-16\`.
 | Bloco | O quê | Situação |
 |---|---|---|
 | 0 | linha de base em `34a3e5c`: 249 testes, fumaça 207 etapas; sonda ingênuo 372/353/401 m, atirador 851/898/898 m (sementes 1 2 3); chefe ingênuo 0 de 3, atento 1 de 8 (5 quedas aos 16–17 s); prints "antes" | feito |
-| 1 | modelos voltam ao de `9ce027d` (decisão A) | a fazer |
+| 1 | os 16 `.glb` de G-056 voltaram ao de `9ce027d` (iguais byte a byte; a torre serve ao guarda e à abertura); `inimigo_voador.gd` sem o clipe `voar`; créditos sem Platformer, Nature, Retro Fantasy e Quaternius (`teste_creditos`); `rodar_testes.gd -- <prefixo>` roda só alguns arquivos | feito |
 | 2 | fechar o bloco 8 do polimento | a fazer |
 | 3 | efeitos: linha de mira, chuva de raios, bolas de fogo | a fazer |
 | 4 | Sun Lord redesenhado | a fazer |
@@ -22,7 +22,7 @@ em `C:\Users\DarkOS\Dev\tests\icarus-sun-lord-acessibilidade-2026-11-16\`.
 | 7 | cutscene de abertura | a fazer |
 | 8 | verificação, auditoria, revisão, docs | a fazer |
 
-**Próximo passo (agente):** bloco 1.
+**Próximo passo (agente):** bloco 2.
 
 ## Polimento depois do teste do Gabriel (2026-11-16), concluído até o bloco 7 (o 8 entrou na sessão acima)
 
