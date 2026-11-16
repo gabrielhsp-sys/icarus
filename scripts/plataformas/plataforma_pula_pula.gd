@@ -2,7 +2,7 @@ class_name PlataformaPulaPula
 extends Plataforma
 ## Plataforma pula-pula ("jump de impulso", G-007): o salto sai mais forte.
 
-const COR_DO_ANEL := Color(1.0, 0.4, 0.8, 0.9)
+const COR_DO_ANEL := Color(Paleta.DOURADO_CLARO, 0.9)
 
 
 func multiplicador_do_salto() -> float:

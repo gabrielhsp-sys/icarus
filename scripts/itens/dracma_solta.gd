@@ -2,7 +2,7 @@ class_name DracmaSolta
 extends Area3D
 ## Dracma solta num lugar arriscado do pedaço (G-029): ao encostar, Ícaro ganha dracmas.
 
-const COR := Color(1.0, 0.8, 0.25)
+const COR := Paleta.DOURADO
 
 var _tempo := 0.0
 

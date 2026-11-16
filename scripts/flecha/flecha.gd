@@ -4,7 +4,7 @@ extends Area3D
 ## (G-008, G-027) ou, com escudo, bloqueia a que vem de frente. Para no que é sólido (G-029, Solido).
 
 const PONTA := 0.4   ## do centro da flecha até a ponta
-const COR_DA_BATIDA := Color(1.0, 0.97, 0.9, 0.85)
+const COR_DA_BATIDA := Color(Paleta.NUVEM, 0.85)
 
 var _direcao := Vector3.UP
 var _vida := 0.0

@@ -14,7 +14,7 @@ em `C:\Users\DarkOS\Dev\tests\icarus-sun-lord-acessibilidade-2026-11-16\`.
 |---|---|---|
 | 0 | linha de base em `34a3e5c`: 249 testes, fumaça 207 etapas; sonda ingênuo 372/353/401 m, atirador 851/898/898 m (sementes 1 2 3); chefe ingênuo 0 de 3, atento 1 de 8 (5 quedas aos 16–17 s); prints "antes" | feito |
 | 1 | os 16 `.glb` de G-056 voltaram ao de `9ce027d` (iguais byte a byte; a torre serve ao guarda e à abertura); `inimigo_voador.gd` sem o clipe `voar`; créditos sem Platformer, Nature, Retro Fantasy e Quaternius (`teste_creditos`); `rodar_testes.gd -- <prefixo>` roda só alguns arquivos | feito |
-| 2 | fechar o bloco 8 do polimento | a fazer |
+| 2 | bloco 8 do polimento: "menos clarões" vale para raio de luz, raio de Zeus e bloom da supernova e do olhar (`teste_menos_claroes`); o aviso de conquista espera a faixa da fase sair; 38 cores soltas passaram para a `Paleta`; `PontaDaLinha` (a ponta segue Ícaro suave, sem salto; travada, desliza até onde a flecha vai) no lugar do teste tautológico de `LinhaDeAviso.ponta`; voadores mostram a trava (a mira nascia sem ela). Robô atento caindo aos 16 s: defeito da arena (o golpe desliga as plataformas e o chão da arena é de plataformas), conserto no bloco 4 | feito |
 | 3 | efeitos: linha de mira, chuva de raios, bolas de fogo | a fazer |
 | 4 | Sun Lord redesenhado | a fazer |
 | 5 | acessibilidade | a fazer |
@@ -22,7 +22,7 @@ em `C:\Users\DarkOS\Dev\tests\icarus-sun-lord-acessibilidade-2026-11-16\`.
 | 7 | cutscene de abertura | a fazer |
 | 8 | verificação, auditoria, revisão, docs | a fazer |
 
-**Próximo passo (agente):** bloco 2.
+**Próximo passo (agente):** bloco 3.
 
 ## Polimento depois do teste do Gabriel (2026-11-16), concluído até o bloco 7 (o 8 entrou na sessão acima)
 

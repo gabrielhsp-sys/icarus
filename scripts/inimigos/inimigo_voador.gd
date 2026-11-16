@@ -8,7 +8,7 @@ extends Area3D
 ## mais. O boneco de cera (Alvo) atrai o ataque. Cada tipo muda _ve, _comecar_ataque,
 ## _mover_atacando e _mover_vigiando.
 
-const COR_DO_OURO := Color(1.0, 0.78, 0.15)
+const COR_DO_OURO := Paleta.DOURADO
 const Estado := MiraDoGuarda.Estado
 
 @export var tipo := "harpia"
@@ -28,6 +28,7 @@ var _asas: Array[Node3D] = []
 var _cheio: MeshInstance3D
 var _barra: Node3D
 var _linha: AvisoDeAtaque
+var _ponta_da_linha := PontaDaLinha.new()   ## onde a linha termina, suave (decisão F)
 var _ponto := Vector3.ZERO      ## onde o alvo está agora (Ícaro ou a isca)
 var _alvo_do_ataque := Vector3.ZERO
 
@@ -38,7 +39,7 @@ func _ready() -> void:
 	add_to_group(Inimigo.GRUPO)
 	ninho = global_position
 	vida = TiposDeInimigo.vida(tipo, elite)
-	ataque = MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER)
+	ataque = _nova_mira()
 	if elite:
 		_visual.scale *= Ajustes.ESCALA_DA_ELITE
 		EstiloToon.aplicar(_visual, COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO_DOS_PERSONAGENS * 1.8)
@@ -133,8 +134,19 @@ func _mostrar_aviso() -> void:
 		_visual.position = Vector3.ZERO
 	if not avisando or not Ajustes.MIRA_ANUNCIADA:
 		_linha.esconder()
+		_ponta_da_linha.reiniciar()
 		return
-	_linha.mostrar(_comeco_da_linha(), _fim_da_linha(), ataque.progresso(), false, _largura_da_faixa())
+	# A trava só muda o desenho (vai sair agora): o golpe vai aonde a linha aponta no disparo.
+	var fim := _fim_da_linha()
+	var ponta := _ponta_da_linha.atualizar(fim, fim, ataque.travada(), get_physics_process_delta_time())
+	_linha.mostrar(_comeco_da_linha(), ponta, ataque.progresso(), ataque.travada(), _largura_da_faixa())
+
+
+## A mira do ataque. A trava (TRAVA_DA_MIRA, como a do guarda) só aparece na linha: `passo` não a
+## usa, então o ataque e a subida não mudam (bloco 8 do polimento: a linha dos voadores não
+## mostrava a trava porque a mira nascia sem ela e a linha recebia `false` fixo).
+func _nova_mira() -> MiraDoGuarda:
+	return MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER, Ajustes.TRAVA_DA_MIRA)
 
 
 ## De onde a linha do aviso sai (o grifo marca a faixa desde onde está).
@@ -209,20 +221,20 @@ func _cair() -> void:
 
 
 func _cor_do_estouro() -> Color:
-	return Color(0.6, 0.35, 0.65)
+	return Paleta.VINHO
 
 
 ## A fênix: some em brasa por TEMPO_DO_RENASCIMENTO_DA_FENIX, sem encostar nem levar flecha.
 func _comecar_renascimento() -> void:
 	_renascendo = Ajustes.TEMPO_DO_RENASCIMENTO_DA_FENIX
 	atacando = false
-	ataque = MiraDoGuarda.new(_tempo_de_aviso(), _recarga(), Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER)
+	ataque = _nova_mira()
 	_visual.visible = false
 	_linha.esconder()
 	remove_from_group(Inimigo.GRUPO)
 	Sons.tocar("fenix_cinzas")
 	if Ajustes.ESTOURO_DO_INIMIGO:
-		Efeitos.estouro(centro(), Color(1.0, 0.45, 0.08), 30, 3.0)
+		Efeitos.estouro(centro(), Paleta.BRASA, 30, 3.0)
 	_atualizar_barra()
 
 
@@ -233,7 +245,7 @@ func _renascer(delta: float) -> void:
 	_visual.visible = true
 	add_to_group(Inimigo.GRUPO)
 	Sons.tocar("fenix_renasce")
-	Efeitos.anel(centro(), Color(1.0, 0.6, 0.15, 0.95), 3.0)
+	Efeitos.anel(centro(), Color(Paleta.DOURADO, 0.95), 3.0)
 
 
 ## Renascendo (o teste de fumaça olha isto).
@@ -253,10 +265,10 @@ func _montar_barra() -> void:
 	_barra.position = Vector3(0.0, 2.1, 0.4)
 	add_child(_barra)
 	var fundo := MeshInstance3D.new()
-	fundo.mesh = _quad(Vector2(0.9, 0.16), Color(0.09, 0.05, 0.04))
+	fundo.mesh = _quad(Vector2(0.9, 0.16), Paleta.FIGURA_NEGRA)
 	_barra.add_child(fundo)
 	_cheio = MeshInstance3D.new()
-	_cheio.mesh = _quad(Vector2(0.8, 0.09), COR_DO_OURO if elite else Color(0.85, 0.2, 0.12))
+	_cheio.mesh = _quad(Vector2(0.8, 0.09), COR_DO_OURO if elite else Paleta.VERMELHAO)
 	_cheio.position.z = 0.01
 	_barra.add_child(_cheio)
 	_barra.visible = vida.mostra_barra()

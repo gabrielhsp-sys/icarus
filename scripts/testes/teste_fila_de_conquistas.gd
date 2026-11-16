@@ -62,3 +62,23 @@ func teste_um_quadro_longo_nao_pula_a_proxima() -> void:
 	fila.entrar("o_mito")
 	fila.avancar(10.0)
 	igual(fila.mostrando(), "o_mito", "a segunda aparece depois do tropeço")
+
+
+func teste_com_o_titulo_da_fase_na_tela_a_conquista_espera_para_descer() -> void:
+	# Bloco 8 do polimento: o aviso não cobre o título da fase. Conquista que chega com a faixa da
+	# fase na tela (chegar à Cidade, por exemplo) só desce quando a faixa some.
+	var fila := _nova()
+	fila.entrar("primeiro_voo")
+	fila.avancar(1.0, true)
+	quase_igual(fila.descida(), 0.0, "segurada, fica escondida")
+	igual(fila.mostrando(), "primeiro_voo", "mas continua a próxima da fila")
+	fila.avancar(ENTRAR, false)
+	quase_igual(fila.descida(), 1.0, "a faixa saiu: desce inteira no tempo de entrar")
+
+
+func teste_a_que_ja_desceu_nao_e_segurada() -> void:
+	var fila := _nova()
+	fila.entrar("primeiro_voo")
+	fila.avancar(ENTRAR)
+	fila.avancar(PARADO + SAIR + 0.01, true)
+	igual(fila.mostrando(), "", "a que já estava na tela termina normalmente")

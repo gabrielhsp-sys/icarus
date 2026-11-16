@@ -54,4 +54,4 @@ func _largura_da_faixa() -> float:
 
 
 func _cor_do_estouro() -> Color:
-	return Color(0.85, 0.62, 0.3)
+	return Paleta.TERRACOTA_CLARA

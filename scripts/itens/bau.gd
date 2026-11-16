@@ -22,11 +22,11 @@ func _ao_encostar(corpo: Node3D) -> void:
 	set_deferred("monitoring", false)
 	Sons.tocar("bau")
 	_animacao.play("open")
-	Efeitos.estouro(global_position + Vector3(0.0, 0.7, 0.0), Color(1.0, 0.8, 0.3), 24, 4.0)
+	Efeitos.estouro(global_position + Vector3(0.0, 0.7, 0.0), Paleta.DOURADO, 24, 4.0)
 	var faltando := Partida.engenhocas.faltando()
 	if faltando.is_empty():
 		return
 	var tipo: Engenhocas.Tipo = faltando[randi_range(0, faltando.size() - 1)]
 	var espaco := Partida.engenhocas.receber(tipo)
 	Partida.engenhoca_recebida.emit(tipo, espaco)
-	Efeitos.numero_flutuante(global_position + Vector3(0.0, 1.6, 0.5), Textos.NOMES_DAS_ENGENHOCAS[tipo], Color(1.0, 0.85, 0.4))
+	Efeitos.numero_flutuante(global_position + Vector3(0.0, 1.6, 0.5), Textos.NOMES_DAS_ENGENHOCAS[tipo], Paleta.DOURADO_CLARO)

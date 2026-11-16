@@ -47,7 +47,7 @@ func marcar(x: float) -> Dictionary:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(1.0, 0.95, 0.5, 0.3)
+	material.albedo_color = Color(Paleta.DOURADO_CLARO, 0.3)
 	coluna.material_override = material
 	coluna.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	coluna.top_level = true

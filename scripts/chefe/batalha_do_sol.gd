@@ -280,7 +280,7 @@ func _supernova() -> void:
 	_hud.avisar(Textos.AVISO_DA_SUPERNOVA)
 	_sol.crescer(1.9, 3.0, Ajustes.TEMPO_DA_SUPERNOVA)
 	var clarao := create_tween()
-	clarao.tween_method(func(v: float) -> void: _ambiente.brilho_extra = v, 0.0, Ajustes.BLOOM_DA_EXPLOSAO * 1.5, Ajustes.TEMPO_DA_SUPERNOVA)
+	clarao.tween_method(func(v: float) -> void: _ambiente.brilho_extra = v, 0.0, Efeitos.brilho_do_ambiente(Ajustes.BLOOM_DA_EXPLOSAO * 1.5), Ajustes.TEMPO_DA_SUPERNOVA)
 	await get_tree().create_timer(Ajustes.TEMPO_DA_SUPERNOVA).timeout
 	if not is_inside_tree():
 		return
@@ -297,7 +297,7 @@ func _supernova() -> void:
 			_sol.voltar_ao_tamanho(1.0)
 			_sol.olhar(false)
 			_sol.definir_exausto(true)
-			create_tween().tween_method(func(v: float) -> void: _ambiente.brilho_extra = v, Ajustes.BLOOM_DA_EXPLOSAO * 1.5, 0.0, 1.0)
+			create_tween().tween_method(func(v: float) -> void: _ambiente.brilho_extra = v, Efeitos.brilho_do_ambiente(Ajustes.BLOOM_DA_EXPLOSAO * 1.5), 0.0, 1.0)
 			_hud.avisar(Textos.AVISO_RELIQUIAS_PROTEGEM)
 	_atualizar_barra()
 

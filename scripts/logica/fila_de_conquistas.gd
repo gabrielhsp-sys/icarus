@@ -30,8 +30,10 @@ func entrar(id: String) -> void:
 
 
 ## Passa o tempo. Um quadro longo termina a de agora e chama a próxima (que começa do zero).
-func avancar(delta: float) -> void:
-	if _atual == "":
+## `segurar` (a faixa com o título da fase está na tela): a que ainda não começou a descer espera;
+## a que já desceu segue normalmente.
+func avancar(delta: float, segurar := false) -> void:
+	if _atual == "" or (segurar and _tempo == 0.0):
 		return
 	_tempo += delta
 	if _tempo >= _entrar + _parado + _sair:

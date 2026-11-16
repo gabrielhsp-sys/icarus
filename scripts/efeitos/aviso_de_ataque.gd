@@ -12,6 +12,7 @@ var _linha: MeshInstance3D
 var _marca: MeshInstance3D
 var _de := Vector3.ZERO
 var _ate := Vector3.ZERO
+var _travada := false
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _ready() -> void:
 func mostrar(de: Vector3, ate: Vector3, progresso: float, travada := false, faixa := 0.0) -> void:
 	_de = de
 	_ate = ate
+	_travada = travada
 	var aparencia := LinhaDeAviso.aparencia(progresso, travada)
 	var largura := faixa if faixa > 0.0 else aparencia.largura
 	_linha.global_transform = LinhaDeAviso.transformacao(de, ate, largura)
@@ -43,6 +45,11 @@ func mostrar(de: Vector3, ate: Vector3, progresso: float, travada := false, faix
 	_marca.visible = faixa <= 0.0
 	_marca.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * TAMANHO_DA_MARCA * (1.25 if travada else 1.0)), ate)
 	visible = true
+
+
+## A linha está desenhada travada (a fumaça confere a trava dos voadores).
+func esta_travada() -> bool:
+	return visible and _travada
 
 
 func esconder() -> void:

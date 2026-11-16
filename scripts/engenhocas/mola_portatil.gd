@@ -17,7 +17,7 @@ func segura() -> bool:
 func _sumir() -> void:
 	$Colisao.set_deferred("disabled", true)
 	$Cobertura.desligar()
-	Efeitos.poeira(global_position, Color(0.75, 0.5, 0.2, 0.8))
+	Efeitos.poeira(global_position, Color(Paleta.BRONZE, 0.8))
 	var some := create_tween()
 	some.tween_property($Visual, "scale", Vector3(0.1, 0.1, 0.1), 0.25)
 	await some.finished

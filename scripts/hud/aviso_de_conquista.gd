@@ -87,12 +87,20 @@ func _ready() -> void:
 	_cartao.visible = false
 
 
+## A faixa com o título da fase (HUD, grupo "titulo_da_fase") ainda aparece: o aviso espera.
+func _titulo_da_fase_na_tela() -> bool:
+	for faixa: CanvasItem in get_tree().get_nodes_in_group("titulo_da_fase"):
+		if faixa.is_visible_in_tree() and faixa.modulate.a > 0.01:
+			return true
+	return false
+
+
 func mostrar(id: String) -> void:
 	fila.entrar(id)
 
 
 func _process(delta: float) -> void:
-	fila.avancar(delta)
+	fila.avancar(delta, _titulo_da_fase_na_tela())
 	var id := fila.mostrando()
 	if id != _mostrando:
 		_mostrando = id

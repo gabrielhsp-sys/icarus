@@ -29,4 +29,4 @@ func _mover_vigiando(delta: float) -> void:
 
 
 func _cor_do_estouro() -> Color:
-	return Color(1.0, 0.45, 0.08)
+	return Paleta.BRASA

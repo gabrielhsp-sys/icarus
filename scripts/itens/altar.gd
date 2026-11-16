@@ -29,7 +29,7 @@ func _ao_encostar(corpo: Node3D) -> void:
 	_usado = true
 	set_deferred("monitoring", false)
 	_chama.visible = false
-	Efeitos.estouro(global_position + Vector3(0.0, 1.2, 0.0), Color(1.0, 0.85, 0.4), 30, 5.0)
+	Efeitos.estouro(global_position + Vector3(0.0, 1.2, 0.0), Paleta.DOURADO_CLARO, 30, 5.0)
 	var sorteio := RandomNumberGenerator.new()
 	sorteio.randomize()
 	escolha.oferecer(Partida.bencaos.sortear_oferta(sorteio, Ajustes.BENCAOS_NO_ALTAR))

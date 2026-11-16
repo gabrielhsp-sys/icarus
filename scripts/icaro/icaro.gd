@@ -188,7 +188,7 @@ func ultima_plataforma_segura(altura_minima: float) -> Plataforma:
 ## O fio de Ariadne puxa Ícaro até em cima da plataforma (chamado pela cena do jogo).
 func puxar_pelo_fio(plataforma: Plataforma) -> void:
 	Sons.tocar("fio")
-	await _puxar_ate(plataforma, Ajustes.TEMPO_DO_FIO, Color(1.0, 0.85, 0.3), Tween.EASE_OUT)
+	await _puxar_ate(plataforma, Ajustes.TEMPO_DO_FIO, Paleta.DOURADO, Tween.EASE_OUT)
 	cargas.pousou()
 
 
@@ -341,7 +341,7 @@ func _alvo_do_gancho() -> Plataforma:
 
 func _puxar_pelo_gancho(plataforma: Plataforma) -> void:
 	Sons.tocar("gancho")
-	_puxar_ate(plataforma, Ajustes.TEMPO_DO_GANCHO, Color(0.55, 0.4, 0.25), Tween.EASE_IN)
+	_puxar_ate(plataforma, Ajustes.TEMPO_DO_GANCHO, Paleta.BRONZE, Tween.EASE_IN)
 
 
 func _velocidade_do_dash() -> float:

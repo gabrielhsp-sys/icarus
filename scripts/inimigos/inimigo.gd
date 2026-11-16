@@ -4,7 +4,7 @@ extends Area3D
 ## Tipo, quantidade e movimento dos inimigos ainda vão ser decididos pela equipe de
 ## Modelos 3D (pendência do grupo). Para trocar o movimento, mude só _mover().
 
-const COR_DO_ESTOURO := Color(0.95, 0.2, 0.35)
+const COR_DO_ESTOURO := Paleta.VERMELHAO
 const GRUPO := "inimigos"   ## tudo o que a flecha de Ícaro atinge (tem atingido())
 
 var velocidade := Ajustes.VELOCIDADE_DO_INIMIGO_NO_COMECO

@@ -106,7 +106,7 @@ func _physics_process(delta: float) -> void:
 			OlharDoSol.Efeito.BLOQUEADO_POR_ATENA:
 				Partida.bloqueios_de_atena = olhar.bloqueios_de_atena
 				Sons.tocar("luz_bloqueada")
-				Efeitos.anel(icaro.centro(), Color(0.75, 0.85, 1.0, 0.9), 3.0)
+				Efeitos.anel(icaro.centro(), Color(Paleta.EGEU_CLARO, 0.9), 3.0)
 	icaro.mostrar_exposicao(exposto and estado != OlharDoSol.Estado.CALMO)
 
 
@@ -120,7 +120,7 @@ func _process(delta: float) -> void:
 	var no_fundo := aviso * 0.4 + _explosao * Ajustes.BRILHO_DA_LUZ_NA_EXPLOSAO
 	_material_do_fundo.set_shader_parameter("olhar", no_fundo)
 	if ambiente != null and Ajustes.BLOOM_NA_EXPLOSAO:
-		ambiente.brilho_extra = _explosao * Ajustes.BLOOM_DA_EXPLOSAO
+		ambiente.brilho_extra = Efeitos.brilho_do_ambiente(_explosao * Ajustes.BLOOM_DA_EXPLOSAO)
 
 
 func _mudou(estado: OlharDoSol.Estado) -> void:

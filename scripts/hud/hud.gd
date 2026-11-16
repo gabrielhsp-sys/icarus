@@ -43,6 +43,7 @@ func _ready() -> void:
 	_score.add_theme_color_override("font_color", Paleta.DOURADO_CLARO)
 	linha.add_child(_dracmas)
 	_faixa.modulate.a = 0.0
+	_faixa.add_to_group("titulo_da_fase")   # o aviso de conquista espera a faixa sair (não a cobre)
 	_aviso.modulate.a = 0.0
 	_recorde.visible = Ajustes.RECORDE and Partida.recorde.melhor_score > 0
 	_recorde.text = Textos.RECORDE_NO_HUD % roundi(Partida.recorde.melhor_altura)

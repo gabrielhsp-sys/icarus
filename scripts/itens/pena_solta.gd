@@ -29,9 +29,9 @@ func _ao_encostar(corpo: Node3D) -> void:
 	if not corpo is Icaro or not Partida.repor_pena():
 		return
 	Sons.tocar("pena_reposta")
-	Efeitos.numero_flutuante(global_position + Vector3(0.0, 0.8, 0.5), "+1", Color(1.0, 0.9, 0.45))
+	Efeitos.numero_flutuante(global_position + Vector3(0.0, 0.8, 0.5), "+1", Paleta.DOURADO_CLARO)
 	if Ajustes.POP_NA_COLETA:
 		Efeitos.estouro(global_position, FormaDePena.COR_DA_PENA, 14, 3.0)
-		Efeitos.anel(global_position, Color(1.0, 0.95, 0.7, 0.9), 2.0)
+		Efeitos.anel(global_position, Color(Paleta.CREME, 0.9), 2.0)
 	set_deferred("monitoring", false)
 	queue_free()

@@ -59,6 +59,16 @@ func forca_do_flash(forca: float) -> float:
 	return forca * Ajustes.FATOR_DOS_FLASHES_REDUZIDOS if Ajustes.REDUZIR_FLASHES or Sons.opcoes.menos_claroes else forca
 
 
+## Brilho (bloom) somado ao ambiente num clarão (supernova, olhar do Sol), com "menos clarões".
+func brilho_do_ambiente(forca: float) -> float:
+	return forca_do_flash(forca)
+
+
+## Energia (emissão) da linha do raio de Zeus, com "menos clarões".
+func energia_do_raio_de_zeus() -> float:
+	return forca_do_flash(3.0)
+
+
 ## Estouro de partículas coloridas (inimigo atingido, item coletado, marca superada).
 func estouro(posicao: Vector3, cor: Color, quantidade := 24, forca := 5.0) -> void:
 	var particulas := _particulas(posicao, quantidade, 0.6)
@@ -133,7 +143,7 @@ func anel(posicao: Vector3, cor: Color, tamanho := 1.6) -> void:
 
 
 ## Fio de Ariadne: uma linha dourada de `de` até o nó que ele puxa, que some no fim.
-func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float, cor := Color(1.0, 0.85, 0.3)) -> void:
+func fio_de_ariadne(de: Vector3, puxado: Node3D, duracao: float, cor := Paleta.DOURADO) -> void:
 	var cena := get_tree().current_scene
 	if not Ajustes.LINHA_DO_FIO or cena == null:
 		return
@@ -176,9 +186,9 @@ func raio(de: Vector3, ate: Vector3) -> void:
 	var malha := ImmediateMesh.new()
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(0.75, 0.9, 1.0)
+	material.albedo_color = Paleta.EGEU_CLARO
 	material.emission_enabled = true
-	material.emission = Color(0.6, 0.85, 1.0) * 3.0
+	material.emission = Paleta.EGEU_CLARO * energia_do_raio_de_zeus()
 	malha.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, material)
 	var passos := 8
 	for i in passos + 1:
@@ -195,7 +205,7 @@ func raio(de: Vector3, ate: Vector3) -> void:
 	var some := linha.create_tween()
 	some.tween_property(material, "albedo_color:a", 0.0, 0.25).set_delay(0.08)
 	some.tween_callback(linha.queue_free)
-	estouro(ate, Color(0.7, 0.9, 1.0), 12, 4.0)
+	estouro(ate, Paleta.EGEU_CLARO, 12, 4.0)
 
 
 ## Dash: um rastro de partículas para trás.
@@ -221,7 +231,7 @@ func bater_de_asas(posicao: Vector3) -> void:
 		return
 	var particulas := _particulas(posicao, 10, 0.7)
 	particulas.mesh = _malha_do_estouro
-	particulas.color_ramp = _desbotar(Color(1.0, 0.97, 0.9, 0.9))
+	particulas.color_ramp = _desbotar(Color(Paleta.NUVEM, 0.9))
 	particulas.direction = Vector3(0.0, -1.0, 0.0)
 	particulas.spread = 60.0
 	particulas.initial_velocity_min = 1.5
@@ -252,7 +262,7 @@ func pena_arrancada(posicao: Vector3) -> void:
 	voo.chain().tween_property(pena, "position:y", -3.0, 0.9).as_relative().set_trans(Tween.TRANS_SINE)
 	voo.tween_property(pena, "scale", Vector3.ONE * 0.2, 0.9)
 	voo.chain().tween_callback(pena.queue_free)
-	estouro(posicao, Color(1.0, 0.95, 0.85, 0.9), 8, 2.5)
+	estouro(posicao, Color(Paleta.NUVEM, 0.9), 8, 2.5)
 
 
 ## Texto que sobe e some ("+1" ao repor uma pena).

@@ -3,7 +3,7 @@ extends Plataforma
 ## Coluna grega que desmorona (Cidade, G-028): pisada, treme por TEMPO_PARA_DESMORONAR (dá
 ## tempo de correr e pular da borda, diferente da instável) e cai em pedaços. Não volta.
 
-const COR_DOS_PEDACOS := Color(0.93, 0.89, 0.8)
+const COR_DOS_PEDACOS := Paleta.MARMORE
 
 var _pisada := false
 var _tremendo := 0.0

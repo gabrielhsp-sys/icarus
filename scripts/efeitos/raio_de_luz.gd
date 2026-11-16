@@ -6,6 +6,7 @@ extends MeshInstance3D
 ## passa da borda). Liga/desliga junto com os efeitos de raio: Ajustes.RAIO_DE_ZEUS_VISIVEL.
 
 const SHADER := preload("res://assets/shaders/raio_de_luz.gdshader")
+const INTENSIDADE := 1.4   ## >1 passa do branco no bloom; "menos clarões" reduz (Efeitos.forca_do_flash)
 
 var _material: ShaderMaterial
 
@@ -35,6 +36,7 @@ func _init() -> void:
 	_material.set_shader_parameter("miolo", Color(Paleta.CREME, 1.0))
 	_material.set_shader_parameter("corpo", Color(Paleta.DOURADO, 1.0))
 	_material.set_shader_parameter("halo", Color(Paleta.BRASA, 1.0))
+	_material.set_shader_parameter("intensidade", Efeitos.forca_do_flash(INTENSIDADE))
 	material_override = _material
 
 

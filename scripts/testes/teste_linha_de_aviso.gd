@@ -84,15 +84,60 @@ func teste_o_aviso_fica_mais_forte_ate_o_ataque() -> void:
 	verdadeiro(comeco.cor.a >= 0.35, "legível desde o começo")
 
 
+const QUADRO := 1.0 / 60.0
+
+
+## Ícaro correndo a `velocidade` m/s por `segundos`; devolve [maior distância da ponta ao peito
+## depois de `assentar` s, maior passo da ponta num quadro].
+func _correr(ponta: PontaDaLinha, peito: Vector3, velocidade: Vector3, segundos: float, assentar: float) -> Array:
+	var longe := 0.0
+	var maior_passo := 0.0
+	var tempo := 0.0
+	var anterior := ponta.atualizar(peito, peito + Vector3(3.0, 1.0, 0.0), false, QUADRO)
+	while tempo < segundos:
+		tempo += QUADRO
+		peito += velocidade * QUADRO
+		var agora := ponta.atualizar(peito, peito + Vector3(3.0, 1.0, 0.0), false, QUADRO)
+		maior_passo = maxf(maior_passo, agora.distance_to(anterior))
+		anterior = agora
+		if tempo >= assentar:
+			longe = maxf(longe, agora.distance_to(peito))
+	return [longe, maior_passo]
+
+
 func teste_seguindo_a_linha_termina_no_icaro_mesmo_com_ele_correndo() -> void:
 	# Polimento 2026-11-16: com Ícaro se mexendo a linha terminava até 3,5 m fora dele, no ponto
-	# antecipado da flecha. Seguindo, ela vai ao peito; a flecha continua mirando adiante.
-	var peito := Vector3(2.0, 3.15, 0.0)
-	var flecha_vai_para := Vector3(3.6, 4.9, 0.0)
-	_perto(LinhaDeAviso.ponta(peito, flecha_vai_para, false), peito, "seguindo: no peito")
+	# antecipado da flecha. Seguindo, ela vai ao peito (com um atraso pequeno, que deixa o
+	# movimento suave); a flecha continua mirando adiante.
+	var ponta := PontaDaLinha.new()
+	var medido := _correr(ponta, Vector3(2.0, 3.15, 0.0), Vector3(7.0, 0.0, 0.0), 1.0, 0.3)
+	verdadeiro(medido[0] <= 0.35, "correndo a 7 m/s, a ponta fica a %.2f m do peito (até 0,35)" % medido[0])
 
 
-func teste_travada_a_linha_mostra_o_caminho_da_flecha() -> void:
+func teste_a_ponta_aparece_no_alvo_e_nao_no_inimigo() -> void:
+	var ponta := PontaDaLinha.new()
 	var peito := Vector3(2.0, 3.15, 0.0)
-	var flecha_vai_para := Vector3(3.6, 4.9, 0.0)
-	_perto(LinhaDeAviso.ponta(peito, flecha_vai_para, true), flecha_vai_para, "travada: onde a flecha vai")
+	_perto(ponta.atualizar(peito, peito, false, QUADRO), peito, "o primeiro quadro já termina no peito")
+
+
+func teste_a_ponta_nao_salta_mesmo_quando_icaro_cai_de_repente() -> void:
+	# Decisão F (2026-11-16): a linha segue Ícaro suavemente, sem saltos. Ícaro caindo a 18 m/s.
+	var ponta := PontaDaLinha.new()
+	var medido := _correr(ponta, Vector3.ZERO, Vector3(0.0, -18.0, 0.0), 0.5, 0.0)
+	verdadeiro(medido[1] <= PontaDaLinha.PASSO_MAXIMO * QUADRO + 0.0001, "maior passo num quadro: %.2f m" % medido[1])
+
+
+func teste_travada_a_ponta_desliza_ate_o_caminho_da_flecha_sem_saltar() -> void:
+	var ponta := PontaDaLinha.new()
+	var peito := Vector3(2.0, 3.15, 0.0)
+	var flecha_vai_para := Vector3(3.6, 4.9, 0.0)    # 2,37 m adiante
+	var anterior := ponta.atualizar(peito, flecha_vai_para, false, QUADRO)
+	var maior_passo := 0.0
+	var tempo := 0.0
+	while tempo < 0.15:
+		tempo += QUADRO
+		var agora := ponta.atualizar(peito, flecha_vai_para, true, QUADRO)
+		maior_passo = maxf(maior_passo, agora.distance_to(anterior))
+		anterior = agora
+	verdadeiro(anterior.distance_to(flecha_vai_para) < 0.05, "em 0,15 s de trava a linha mostra onde a flecha vai (%.3f m)" % anterior.distance_to(flecha_vai_para))
+	verdadeiro(maior_passo < flecha_vai_para.distance_to(peito) * 0.5, "sem salto: maior passo %.2f m" % maior_passo)

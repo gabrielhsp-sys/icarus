@@ -10,7 +10,7 @@ const MODELOS := {
 	"subida": preload("res://assets/models/grecia/reliquia_esquadro.glb"),
 	"nuvens": preload("res://assets/models/grecia/reliquia_pena_de_bronze.glb"),
 }
-const COR := Color(1.0, 0.82, 0.3)
+const COR := Paleta.DOURADO
 
 var id := "cidade"
 var desafio: Array = []   ## [y do começo, y do fim] ou []
@@ -25,7 +25,7 @@ func _ready() -> void:
 	_visual.name = "Visual"
 	_visual.scale = Vector3.ONE * 1.6
 	add_child(_visual)
-	EstiloToon.aplicar(_visual, Color(0.45, 0.28, 0.05), Ajustes.ESPESSURA_DO_CONTORNO * 1.5)
+	EstiloToon.aplicar(_visual, Paleta.BRONZE_ESCURO, Ajustes.ESPESSURA_DO_CONTORNO * 1.5)
 	body_entered.connect(_ao_encostar)
 	if not desafio.is_empty():
 		regra = DesafioSemGolpe.new(desafio[0], desafio[1])

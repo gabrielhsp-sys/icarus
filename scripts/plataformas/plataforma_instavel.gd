@@ -3,7 +3,7 @@ extends Plataforma
 ## Plataforma instável: treme e quebra logo depois de ser pisada.
 ## A quebra em pedaços é provisória; a animação de verdade é da equipe de Modelos 3D (G-023).
 
-const COR_DOS_PEDACOS := Color(0.95, 0.6, 0.2)
+const COR_DOS_PEDACOS := Paleta.BRASA
 
 var _pisada := false
 var _tremendo := false

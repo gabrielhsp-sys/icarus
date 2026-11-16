@@ -67,9 +67,9 @@ func _mostrar_frase_final() -> void:
 ## As asas do modelo (Asa_Dir e Asa_Esq) ficam cor de fogo.
 func _queimar_asas() -> void:
 	var fogo := StandardMaterial3D.new()
-	fogo.albedo_color = Color(1.0, 0.35, 0.05)
+	fogo.albedo_color = Paleta.BRASA
 	fogo.emission_enabled = true
-	fogo.emission = Color(1.0, 0.3, 0.0)
+	fogo.emission = Paleta.BRASA
 	fogo.emission_energy_multiplier = 1.5
 	for asa in _icaro.find_children("Asa_*", "MeshInstance3D", true, false):
 		(asa as MeshInstance3D).material_override = fogo

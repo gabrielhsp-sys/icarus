@@ -9,7 +9,7 @@ extends AnimatableBody3D
 
 const FOLGA := 0.05
 
-const COR_DA_POEIRA := Color(1.0, 0.97, 0.9, 0.85)
+const COR_DA_POEIRA := Color(Paleta.NUVEM, 0.85)
 const LARGURA_DA_CENA := 3.0   ## as cenas têm 3 m; a largura da fase (G-028) encolhe na hora
 
 ## Largura em metros (G-028: menores nas fases altas). Definida antes de entrar na árvore.

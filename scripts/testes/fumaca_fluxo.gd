@@ -885,6 +885,9 @@ func _inimigos_das_fases_altas(jogo: Node, icaro: Node3D, partida: Node, piso: N
 	confere(harpia._linha.visible and not harpia.atacando and partida.penas.atual() == penas_antes,
 		"a harpia avisa com a linha vermelha antes de mergulhar, mesmo com uma plataforma logo acima de Ícaro")
 	abrigo.queue_free()
+	await _esperar(func() -> bool: return harpia._linha.esta_travada() or harpia.atacando, Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + 0.5)
+	confere(harpia._linha.esta_travada() and not harpia.atacando,
+		"nos últimos instantes do aviso a linha da harpia mostra a trava (bloco 8 do polimento)")
 	await _esperar(func() -> bool: return partida.penas.atual() < penas_antes, Ajustes.TEMPO_DO_AVISO_DOS_VOADORES + Ajustes.TEMPO_MAXIMO_DO_MERGULHO + 0.5)
 	confere(partida.penas.atual() < penas_antes, "o mergulho da harpia acerta Ícaro parado")
 	piso.queue_free()

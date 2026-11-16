@@ -45,12 +45,6 @@ static func transformacao(de: Vector3, ate: Vector3, largura: float) -> Transfor
 	return Transform3D(Basis(direcao * comprimento, de_lado * largura, frente), (de + ate) / 2.0)
 
 
-## Onde a linha termina: seguindo, no alvo (o peito de Ícaro ou a isca), mesmo com ele correndo;
-## travada, no ponto aonde a flecha vai (adiantado, G-029): é dali que é preciso sair.
-static func ponta(alvo_agora: Vector3, ponto_da_flecha: Vector3, travada: bool) -> Vector3:
-	return ponto_da_flecha if travada else alvo_agora
-
-
 ## Como a linha aparece: `progresso` de 0 (o aviso começou) a 1 (o ataque sai); `travada` quando
 ## a mira parou de seguir o alvo.
 static func aparencia(progresso: float, travada: bool) -> Aparencia:

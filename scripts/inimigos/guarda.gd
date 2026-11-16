@@ -11,8 +11,8 @@ extends Area3D
 ## dracmas; o boneco de cera (Alvo) atrai a mira.
 
 const CENA_DA_FLECHA := preload("res://scenes/inimigos/flecha_inimiga.tscn")
-const COR_DO_ESTOURO := Color(0.75, 0.15, 0.12)
-const COR_DO_BRONZE := Color(1.0, 0.75, 0.35, 0.95)
+const COR_DO_ESTOURO := Paleta.VERMELHAO
+const COR_DO_BRONZE := Color(Paleta.DOURADO, 0.95)
 const OLHO := Vector3(0.0, 1.35, 0.0)
 const Estado := MiraDoGuarda.Estado
 const CENA_DA_TORRE := preload("res://assets/models/grecia/torre.glb")
@@ -31,6 +31,7 @@ var vida: VidaDoInimigo
 var _icaro: Icaro
 var _virado := 1.0
 var _piscando := 0.0
+var _ponta_da_mira := PontaDaLinha.new()   ## onde a linha termina, suave (decisão F)
 var _ponto_travado: Variant = null   ## para onde a flecha vai, depois que a mira trava (G-029)
 
 @onready var _visual: Node3D = $Visual
@@ -227,6 +228,8 @@ func _piscar(delta: float) -> void:
 func _mostrar_mira() -> void:
 	if mira.estado != MiraDoGuarda.Estado.MIRANDO or not Ajustes.MIRA_ANUNCIADA:
 		_mira.esconder()
+		_ponta_da_mira.reiniciar()
 		return
 	var de := global_position + OLHO
-	_mira.mostrar(de, LinhaDeAviso.ponta(_alvo(), _para_onde_atirar(de), mira.travada()), mira.progresso(), mira.travada())
+	var ponta := _ponta_da_mira.atualizar(_alvo(), _para_onde_atirar(de), mira.travada(), get_physics_process_delta_time())
+	_mira.mostrar(de, ponta, mira.progresso(), mira.travada())

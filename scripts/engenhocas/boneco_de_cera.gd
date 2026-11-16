@@ -13,7 +13,7 @@ func _ready() -> void:
 
 func _derreter() -> void:
 	remove_from_group(Alvo.GRUPO_DA_ISCA)
-	Efeitos.poeira(global_position, Color(0.98, 0.86, 0.6, 0.9))
+	Efeitos.poeira(global_position, Color(Paleta.DOURADO_CLARO, 0.9))
 	var derrete := create_tween()
 	derrete.tween_property($Visual, "scale", Vector3(1.3, 0.05, 1.3), 0.6)
 	await derrete.finished
