@@ -1,8 +1,9 @@
 class_name Tempestade
 extends Node3D
 ## Tempestade de Zeus (evento do Céu, G-028): enquanto Ícaro está na faixa de altura dela, de
-## tempos em tempos um raio é marcado num ponto perto dele (coluna piscando e o som de carga,
-## TEMPO_DO_AVISO_DO_RAIO) e depois cai ali. Ícaro dentro da coluna, sem cobertura em cima
+## tempos em tempos um raio é marcado num ponto perto dele (desde 2026-11-17, Relampago.avisar: a
+## nuvem escura se fecha no alto e faíscas estalam no ponto, com o som de carga,
+## TEMPO_DO_AVISO_DO_RAIO) e depois cai ali (Relampago.cair: o relâmpago com galhos e o clarão). Ícaro dentro da coluna, sem cobertura em cima
 ## (plataforma, nuvem de Poseidon, escudo de bronze), leva um golpe: o raio vem do céu (G-039).
 
 var altura := 30.0
@@ -31,28 +32,16 @@ func _physics_process(delta: float) -> void:
 			marcar(_icaro.global_position.x + randf_range(-Ajustes.ESPALHAMENTO_DOS_RAIOS, Ajustes.ESPALHAMENTO_DOS_RAIOS))
 	for marca in _marcas.duplicate():
 		marca["falta"] -= delta
-		var coluna: MeshInstance3D = marca["coluna"]
-		coluna.global_position = Vector3(marca["x"], _icaro.global_position.y + 4.0, -0.3)
-		(coluna.material_override as StandardMaterial3D).albedo_color.a = 0.15 + 0.35 * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.03))
+		var pe := _icaro.global_position.y
+		Relampago.mostrar_aviso(marca["aviso"], marca["x"], pe + Ajustes.NUVEM_DO_RAIO_ACIMA_DE_ICARO, pe,
+			1.0 - marca["falta"] / Ajustes.TEMPO_DO_AVISO_DO_RAIO)
 		if marca["falta"] <= 0.0:
 			_cair(marca)
 
 
 ## Marca um raio no x dado (o menu de teste e a fumaça chamam direto). Devolve a marca.
 func marcar(x: float) -> Dictionary:
-	var coluna := MeshInstance3D.new()
-	var malha := BoxMesh.new()
-	malha.size = Vector3(Ajustes.LARGURA_DO_RAIO, 16.0, 0.05)
-	coluna.mesh = malha
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(Paleta.DOURADO_CLARO, 0.3)
-	coluna.material_override = material
-	coluna.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	coluna.top_level = true
-	add_child(coluna)
-	var marca := {"x": x, "falta": Ajustes.TEMPO_DO_AVISO_DO_RAIO, "coluna": coluna}
+	var marca := {"x": x, "falta": Ajustes.TEMPO_DO_AVISO_DO_RAIO, "aviso": Relampago.avisar(self)}
 	_marcas.append(marca)
 	Sons.tocar("raio_aviso")
 	return marca
@@ -64,11 +53,11 @@ func marcas() -> int:
 
 func _cair(marca: Dictionary) -> void:
 	_marcas.erase(marca)
-	(marca["coluna"] as Node).queue_free()
+	(marca["aviso"] as Node).queue_free()
 	var x: float = marca["x"]
 	var chao := _icaro.global_position.y - 2.0
 	var ceu := _icaro.global_position.y + 14.0
-	Efeitos.raio(Vector3(x, ceu, 0.3), Vector3(x, chao, 0.3))
+	Relampago.cair(Vector3(x, ceu, 0.3), Vector3(x, chao, 0.3))
 	Efeitos.tremer(Ajustes.TRAUMA_NA_EXPLOSAO)
 	Sons.tocar("trovao")
 	if absf(_icaro.global_position.x - x) <= Ajustes.LARGURA_DO_RAIO / 2.0 + 0.3:

@@ -201,6 +201,7 @@ const ALTURA_PARA_A_VENTANIA := 10.0      ## Ícaro passou mais que isto acima d
 ## Tempestade de Zeus (Céu): raios anunciados em pontos marcados perto de Ícaro.
 const INTERVALO_DOS_RAIOS := 2.0
 const TEMPO_DO_AVISO_DO_RAIO := 1.2
+const NUVEM_DO_RAIO_ACIMA_DE_ICARO := 8.0  ## o aviso do raio de Zeus: a nuvem escura fica isto acima de Ícaro (perto do topo da tela)
 const LARGURA_DO_RAIO := 1.4              ## metros: Ícaro dentro desta faixa leva o golpe
 const ESPALHAMENTO_DOS_RAIOS := 3.0       ## metros para os lados de Ícaro onde o raio é marcado
 ## Relíquias (G-028): a da Subida é um desafio: chegar ao alto sem levar golpe.
