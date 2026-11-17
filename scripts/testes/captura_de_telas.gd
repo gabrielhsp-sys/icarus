@@ -11,6 +11,10 @@ extends SceneTree
 ##   chefe   a batalha do Senhor do Sol (arena antes e no eclipse, cada fase e ataque, ascensão, alto, supernova),
 ##           a abertura, os dois finais e as telas fora da partida (fim, Oficina, Conquistas);
 ##   alvo    com Ícaro se mexendo, mede se a ponta da linha de aviso termina nele (roda sem janela);
+##   visual  os 12 itens de 2026-11-17 (integração do chefe e dos efeitos, câmera da arena, raio
+##           giratório, finais), em sequências de quadros para o que se mexe; um 3º argumento
+##           opcional filtra pelo nome do grupo (chefe, avisos, chuva, camera, feixes, vento,
+##           tempestade, finais);
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
 ##           quase brancos de cada um (para comparar o estouro de branco antes e depois).
 ## Usa arquivos próprios de recorde, tutorial, relíquias e opções (apagados no fim) e deixa o
@@ -20,7 +24,7 @@ extends SceneTree
 
 const ARQUIVOS := ["user://captura_recorde.cfg", "user://captura_tutorial.cfg", "user://captura_reliquias.cfg",
 	"user://captura_opcoes.cfg", "user://captura_escolhas.cfg", "user://captura_oficina.cfg", "user://captura_conquistas.cfg"]
-const LIMITE_DE_TEMPO := 240.0
+const LIMITE_DE_TEMPO := 420.0
 const CENA_DO_GUARDA := "res://scenes/inimigos/guarda.tscn"
 const CENA_DO_GRIFO := "res://scenes/inimigos/grifo.tscn"
 const CENA_DA_HARPIA := "res://scenes/inimigos/harpia.tscn"
@@ -68,6 +72,8 @@ func _rodar() -> void:
 			await _acessibilidade()
 		"chefe":
 			await _chefe()
+		"visual":
+			await _visual(args[2] if args.size() > 2 else "")
 		"alvo":
 			await _alvo()
 		"medir":
@@ -566,3 +572,134 @@ func _chefe() -> void:
 	await _trocar(telas.TELA_INICIAL, "TelaInicial")
 	await create_timer(1.5).timeout
 	await _foto("C25_tela_inicial")
+
+
+# --- visual (2026-11-17): os 12 itens, em sequências de quadros ------------------------------
+
+## Uma sequência de `quantos` quadros, um a cada `passo` segundos.
+func _sequencia(nome: String, quantos: int, passo: float) -> void:
+	for i in quantos:
+		await _foto("%s_%d" % [nome, i + 1])
+		await create_timer(passo).timeout
+
+
+func _visual(filtro: String) -> void:
+	var quer := func(grupo: String) -> bool: return filtro == "" or filtro == grupo
+	if quer.call("chefe") or quer.call("avisos") or quer.call("chuva") or quer.call("camera") or quer.call("feixes"):
+		await _visual_do_chefe(quer)
+	if quer.call("vento") or quer.call("tempestade"):
+		await _visual_da_subida(quer)
+	if quer.call("finais"):
+		await _visual_dos_finais()
+
+
+func _visual_do_chefe(quer: Callable) -> void:
+	partida.nova_partida()
+	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true
+	var chefe: RefCounted = batalha.chefe
+	chefe.adiar_ataques(999.0)
+	var ataques: Node = batalha.get_node("Ataques")
+	var icaro: Node3D = batalha.get_node("Icaro")
+	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.8).timeout
+	if quer.call("chefe"):
+		await _foto("V02_chefe_mãos_no_eclipse")
+	if quer.call("avisos"):
+		# item 1: o aviso antes do leque (a palma), um quadro a cada 0,15 s
+		ataques.comecar("abrir", "mao_dir")
+		await _sequencia("V01_aviso_do_leque", 5, 0.15)
+		ataques.comecar("leque", "mao_dir")
+		await _sequencia("V01_leque", 3, 0.15)
+		ataques.parar()
+	if quer.call("camera"):
+		# item 5: Ícaro pula e bate as asas três vezes na arena
+		icaro.global_position = Vector3(0.0, 0.3, 0.0)
+		await create_timer(0.6).timeout
+		for i in 3:
+			icaro.velocity.y = 11.0
+			await create_timer(0.35).timeout
+		await _sequencia("V05_camera_pulando_na_arena", 6, 0.3)
+	await _derrubar(batalha, ["mao_esq", "mao_dir"])
+	chefe.adiar_ataques(999.0)
+	await create_timer(1.2).timeout
+	if quer.call("chefe"):
+		await _foto("V04_chefe_mascara")
+	if quer.call("avisos"):
+		ataques.comecar("raio_da_morte", "mascara")
+		await _sequencia("V01_aviso_do_raio_da_morte", 5, Ajustes.AVISO_DO_RAIO_DA_MORTE / 5.0)
+		await _sequencia("V01_raio_da_morte", 3, 0.5)
+		await create_timer(1.2).timeout
+	if quer.call("chuva"):
+		# item 3: a chuva com Ícaro pulando (a câmera sobe no meio do raio)
+		ataques.comecar("lancas", "mascara")
+		await _sequencia("V03_chuva_aviso", 3, Ajustes.TEMPO_DO_AVISO_DA_CHUVA / 3.0)
+		icaro.velocity.y = 11.0
+		await _sequencia("V03_chuva_raio", 4, 0.08)
+		ataques.parar()
+		await create_timer(1.0).timeout
+	await _derrubar(batalha, ["mascara"])
+	chefe.adiar_ataques(999.0)
+	await create_timer(1.4).timeout
+	if quer.call("chefe"):
+		await _foto("V06_chefe_coracao")
+	if quer.call("avisos"):
+		ataques.comecar("olhos_do_sol", "coracao")
+		ataques.comecar("orbes", "coracao")
+		await _sequencia("V01_olhos_e_orbes", 6, 0.4)
+		ataques.parar()
+	while chefe.fase == 2:   # CORACAO
+		chefe.abrir("coracao")
+		batalha._flechado("coracao")
+	if quer.call("feixes"):
+		await create_timer(0.4).timeout
+		icaro.velocity = Vector3.ZERO
+		icaro.global_position = Vector3(4.5, 2.0 * 2.8 + 0.4, 0.0)
+		await _sequencia("V10_feixes", 6, 0.5)
+		await _sequencia("V10_feixes_girando", 6, 1.0)
+	if quer.call("chefe"):
+		batalha.pular_para_o_fim()
+		await create_timer(2.0).timeout
+		await _foto("V07_chefe_no_alto")
+
+
+func _visual_da_subida(quer: Callable) -> void:
+	var jogo := await _abrir_o_jogo()
+	await _ir_para(jogo, 90.0)
+	var icaro: Node3D = jogo.get_node("Icaro")
+	if quer.call("vento"):
+		# item 8: a corrente de vento (à esquerda) e a ventania (soprando) lado a lado
+		var corrente := _por(jogo, "res://scenes/obstaculos/corrente_de_vento.tscn", icaro.global_position + Vector3(-5.0, -1.0, 0.0))
+		var ventania: Node3D = (load("res://scenes/eventos/ventania.tscn") as PackedScene).instantiate()
+		jogo.add_child(ventania)
+		ventania.global_position = icaro.global_position
+		ventania.lado = 1.0
+		ventania.comecar()
+		await create_timer(Ajustes.TEMPO_DO_AVISO_DA_VENTANIA + 0.6).timeout
+		await _sequencia("V08_corrente_e_ventania", 4, 0.12)
+		corrente.queue_free()
+		ventania.queue_free()
+		await create_timer(2.0).timeout
+	if quer.call("tempestade"):
+		var tempestade: Node3D = (load("res://scenes/eventos/tempestade.tscn") as PackedScene).instantiate()
+		tempestade.set_physics_process(false)
+		jogo.add_child(tempestade)
+		tempestade.global_position = icaro.global_position - Vector3(0.0, 2.0, 0.0)
+		tempestade.set("_icaro", icaro)
+		tempestade.set_physics_process(true)
+		tempestade.set("_proximo", 999.0)
+		tempestade.marcar(icaro.global_position.x + 2.0)
+		await _sequencia("V09_tempestade_aviso", 4, Ajustes.TEMPO_DO_AVISO_DO_RAIO / 4.0)
+		await _sequencia("V09_tempestade_raio", 5, 0.05)
+
+
+func _visual_dos_finais() -> void:
+	partida.nova_partida()
+	var final := await _trocar("res://scenes/cutscene/cutscene_final.tscn", "CutsceneFinal")
+	await _sequencia("V11_final_verdadeiro", 6, 1.2)
+	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "Creditos", 25.0)
+	await create_timer(3.0).timeout
+	await _foto("V11_creditos")
+	partida.reliquias_para_teste = 3
+	await _trocar("res://scenes/cutscene/voo_livre.tscn", "VooLivre")
+	await _sequencia("V11_final_secreto", 6, 2.0)

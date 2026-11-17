@@ -1,6 +1,20 @@
 # Estado atual
 
-Atualizado em: 2026-11-16
+Atualizado em: 2026-11-17
+
+## Visual integrado (2026-11-17, o que Gabriel viu jogando), em andamento
+
+Pedido de 2026-11-17: 12 itens (linhas de "carregamento" fora, chefe e efeitos integrados ao céu,
+chuva de raios como em `34a3e5c`, câmera da arena, corrente de vento como a ventania, relâmpago da
+subida, raio giratório esquivável, finais e abertura em 2D fluidos). Branch `rework/teste-amigos`,
+sem push. Prints, vídeos e logs fora do repo em
+`C:\Users\DarkOS\Dev\tests\icarus-visual-integrado-2026-11-17\`.
+
+| Bloco | O quê | Situação |
+|---|---|---|
+| 0 | linha de base em `01d1f13`: 275 testes, fumaça 227 etapas; sonda ingênuo (uma semente por processo) 372/353/401 m; robô do chefe atento Fácil 6 de 6, Normal 3 de 6 (ontem 4 de 6: o robô varia), Difícil 0 de 6 (todas na ascensão), ingênuo 0 de 3; 77 prints "antes" (modo `visual` da captura) e o vídeo da abertura | feito |
+
+**Próximo passo (agente):** bloco 1 (integração visual do chefe).
 
 ## Sun Lord, efeitos, acessibilidade e cutscene (2026-11-16, decisões A–L de Gabriel), em andamento
 
