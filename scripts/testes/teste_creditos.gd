@@ -12,7 +12,7 @@ func _texto() -> String:
 
 func teste_os_creditos_tem_cada_autor_e_pack_de_terceiros() -> void:
 	var texto := _texto()
-	for nome in ["Guilherme Falcucci", "Kenney", "Mini Dungeon", "Particle Pack", "Input Prompts", "Metropolitan Museum", "Natanael Gama",
+	for nome in ["Guilherme Falcucci", "Kenney", "Mini Dungeon", "Particle Pack", "Input Prompts", "Natanael Gama",
 			"Juan Pablo del Peral", "Freesound"]:
 		verdadeiro(nome in texto, "os créditos citam %s" % nome)
 
@@ -20,8 +20,9 @@ func teste_os_creditos_tem_cada_autor_e_pack_de_terceiros() -> void:
 ## Decisão A de 2026-11-16: os modelos voltaram ao de 9ce027d; pack que nada mais usa sai dos créditos.
 func teste_os_creditos_nao_citam_pack_que_saiu_do_jogo() -> void:
 	var texto := _texto()
+	# 2026-11-17: os recortes de vasos do Met saíram da abertura (as figuras agora são silhuetas do projeto)
 	for nome in ["Platformer Kit", "Nature Kit", "Retro Fantasy Kit", "Quaternius", "Animal Pack Vol.2",
-			"Animated Monster Pack"]:
+			"Animated Monster Pack", "Metropolitan Museum"]:
 		verdadeiro(not (nome in texto), "os créditos não citam %s" % nome)
 
 
