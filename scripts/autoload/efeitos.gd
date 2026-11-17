@@ -18,7 +18,7 @@ var _malha_do_estilhaco: BoxMesh
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_malha_do_estouro = QuadMesh.new()
-	_malha_do_estouro.size = Vector2(0.22, 0.22)
+	_malha_do_estouro.size = Vector2(0.3, 0.3)
 	_malha_do_estouro.material = _material_de_particula(true)
 	_malha_do_estilhaco = BoxMesh.new()
 	_malha_do_estilhaco.size = Vector3(0.35, 0.18, 0.3)
@@ -323,4 +323,22 @@ func _material_de_particula(de_frente: bool) -> StandardMaterial3D:
 	material.vertex_color_use_as_albedo = true
 	if de_frente:
 		material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		# um ponto macio, não um quadrado chapado (2026-11-17: nada de borda reta de quad)
+		material.albedo_texture = ponto_macio()
 	return material
+
+
+## Um ponto de luz redondo e macio (centro cheio, borda em zero), para partículas e brilhos.
+static func ponto_macio() -> GradientTexture2D:
+	var gradiente := Gradient.new()
+	gradiente.set_color(0, Color(1, 1, 1, 1))
+	gradiente.add_point(0.45, Color(1, 1, 1, 0.75))
+	gradiente.set_color(gradiente.get_point_count() - 1, Color(1, 1, 1, 0))
+	var textura := GradientTexture2D.new()
+	textura.gradient = gradiente
+	textura.fill = GradientTexture2D.FILL_RADIAL
+	textura.fill_from = Vector2(0.5, 0.5)
+	textura.fill_to = Vector2(0.5, 0.0)
+	textura.width = 32
+	textura.height = 32
+	return textura

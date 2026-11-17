@@ -14,7 +14,9 @@ sem push. Prints, vídeos e logs fora do repo em
 |---|---|---|
 | 0 | linha de base em `01d1f13`: 275 testes, fumaça 227 etapas; sonda ingênuo (uma semente por processo) 372/353/401 m; robô do chefe atento Fácil 6 de 6, Normal 3 de 6 (ontem 4 de 6: o robô varia), Difícil 0 de 6 (todas na ascensão), ingênuo 0 de 3; 77 prints "antes" (modo `visual` da captura) e o vídeo da abertura | feito |
 
-**Próximo passo (agente):** bloco 1 (integração visual do chefe).
+| 1 | "PNG cortado": das três causas, as três eram reais e a visível era o brilho dentro do quad cortado na borda (o corpo de luz mostrava duas bordas verticais retas, achadas pelo laço `borda_reta.py` em x 122–128 e 1159–1167); a máscara das partes era quadrada; sem névoa nem tinta da cena; o shader nunca passava de 1,0 (limiar do glow), então o bloom nunca tocava o chefe. Agora cada parte tem matéria (mistura alfa, névoa, tinta do eclipse) e luz (aditiva em HDR, some em círculo antes da borda); malha 1,8 × a forma; partículas de estouro são pontos macios (não quadrados); o raio de luz some nas beiras e nas pontas; "menos clarões" reduz a luz | feito |
+
+**Próximo passo (agente):** bloco 2 (efeitos: itens 1, 3, 8 e 9).
 
 ## Sun Lord, efeitos, acessibilidade e cutscene (2026-11-16, decisões A–L de Gabriel), em andamento
 

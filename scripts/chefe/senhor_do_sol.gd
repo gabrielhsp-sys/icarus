@@ -61,8 +61,15 @@ func voltar_ao_tamanho(tempo: float) -> void:
 ## Exausto (final secreto): a luz baixa e o coração fica aberto, pulsando devagar.
 func definir_exausto(sim: bool) -> void:
 	if _corpo != null:
-		var quadro := _corpo.get_child(_corpo.get_child_count() - 1) as MeshInstance3D
-		create_tween().tween_property(quadro, "transparency", 0.55 if sim else 0.0, 1.2)
+		create_tween().tween_method(_corpo.definir_luz, 1.0 if sim else 0.45, 0.45 if sim else 1.0, 1.2)
+
+
+## O eclipse (0 dia, 1 noite): a matéria que não brilha (contorno, bronze) escurece com o céu; a
+## luz do Senhor do Sol, não.
+func definir_eclipse(quanto: float) -> void:
+	var tinta := Color.WHITE.lerp(Ajustes.TINTA_DO_ECLIPSE, clampf(quanto, 0.0, 1.0))
+	for parte: ParteDoSol in partes.values():
+		parte.definir_tinta(tinta)
 
 
 func _escalar(valor: float) -> void:

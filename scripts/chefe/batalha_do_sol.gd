@@ -66,6 +66,7 @@ func _escurecer(quanto: float) -> void:
 	_fundo.definir_eclipse(quanto)
 	_ambiente.definir_eclipse(quanto)
 	($LuzESombra as LuzESombra).definir_eclipse(quanto)
+	_senhor.definir_eclipse(quanto)
 
 
 ## Ícaro ganha a bênção (menu de teste): a regra é de Partida; aqui só o aviso.

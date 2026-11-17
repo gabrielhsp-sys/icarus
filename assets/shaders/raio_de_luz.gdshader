@@ -59,6 +59,9 @@ void fragment() {
 	float apaga = 1.0 - smoothstep(0.85, 1.0, vida);
 	vec3 luz = miolo.rgb * m * 1.3 + corpo.rgb * c * energia + halo.rgb * h;
 	luz += corpo.rgb * pontas * (c + h);
-	ALBEDO = luz * chegou * apaga * intensidade;
+	// sem borda reta (2026-11-17): o halo some antes da beira da malha e as pontas somem em 0,4 m
+	float beiras = 1.0 - smoothstep(0.7, 1.0, abs(de_lado));
+	float extremos = smoothstep(0.0, 0.4, metros) * smoothstep(0.0, 0.4, comprimento - metros);
+	ALBEDO = luz * chegou * apaga * intensidade * beiras * extremos;
 	ALPHA = 1.0;
 }
