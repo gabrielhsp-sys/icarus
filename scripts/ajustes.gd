@@ -237,6 +237,8 @@ const TAMANHO_DA_MAO := 3.6
 const TAMANHO_DO_CORACAO := 3.4
 const TAMANHO_DO_CORPO_DE_LUZ := Vector2(30.0, 26.0)   ## a figura de luz atrás da arena
 const ENERGIA_DA_LUZ_DO_SOL := 1.7       ## a luz do Senhor do Sol (aditiva) passa do branco nisto: o bloom da cena faz o brilho
+const TOM_NO_COMECO_DO_AVISO := 0.85      ## o som do aviso na fonte começa neste tom
+const TOM_NO_FIM_DO_AVISO := 1.4          ## e sobe até este no golpe
 const TINTA_DO_ECLIPSE := Color(0.62, 0.55, 0.62)   ## no eclipse, o contorno e o bronze do Senhor do Sol levam esta luz
 const ESCURIDAO_DO_ECLIPSE := 0.85        ## 0 = céu do dia, 1 = noite; o eclipse chega a isto
 const TEMPO_DO_ECLIPSE := 3.0             ## o céu escurece no começo da luta

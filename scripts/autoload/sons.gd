@@ -118,6 +118,22 @@ func tocar(nome: String) -> void:
 	tocador.play()
 
 
+## Toca o som com o tom subindo durante `duracao` segundos (o aviso na fonte dos golpes do Senhor do
+## Sol, 2026-11-17): quanto mais agudo, mais perto do golpe.
+func tocar_subindo(nome: String, duracao: float) -> void:
+	if not nome in NOMES or _sons.get(nome) == null:
+		return
+	var tocador := AudioStreamPlayer.new()
+	tocador.stream = _sons[nome]
+	tocador.bus = BARRAMENTO_DOS_EFEITOS
+	tocador.pitch_scale = Ajustes.TOM_NO_COMECO_DO_AVISO
+	add_child(tocador)
+	tocador.finished.connect(tocador.queue_free)
+	tocador.play()
+	tocador.create_tween().tween_property(tocador, "pitch_scale", Ajustes.TOM_NO_FIM_DO_AVISO, maxf(0.05, duracao)) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
 ## Toca o som repetindo até parar_loop(nome) (o vento de planar). Chamar de novo não reinicia.
 func tocar_em_loop(nome: String) -> void:
 	if _em_loop.has(nome) or not nome in NOMES or _sons.get(nome) == null:

@@ -1,17 +1,18 @@
 class_name AtaquesDoSol
 extends Node3D
 ## Os ataques do Senhor do Sol (decisão E de 2026-11-16). Cada um é pedido pela batalha (ChefeSol
-## diz qual e de que parte) e todo golpe é telegrafado no estilo Radiance: brilho e linha BRANCA
-## fina antes, nunca faixa vermelha. O golpe de luz é desenhado por RaioDeLuz e o fogo por Cometa.
-##   abrir/leque     a palma brilha e mostra as linhas do leque; aberta, solta as bolas de fogo;
-##   lancas          chuva de lanças de luz (RaioDoCeu): brilho no alto, fio branco, o raio cai;
-##   raio_da_morte   o olho da máscara mira um lado (fio branco), depois o raio VARRE a arena até
-##                   o outro; o que faz sombra (as colunas, as plataformas) protege; as sombras
-##                   aparecem desenhadas no chão durante o aviso;
-##   olhos_do_sol    Olhos do Sol orbitam o coração; cada um avisa (fio branco) e atira uma bola;
+## diz qual e de que parte). Desde 2026-11-17 (Gabriel: "as linhas brancas de carregamento devem
+## sair") o aviso fica NA PRÓPRIA FONTE e no tempo, nunca numa linha ou faixa no caminho: a parte
+## que vai atacar acende em branco e pulsa (ParteDoSol.avisar) e um som curto sobe de tom
+## (Sons.tocar_subindo) durante o aviso. O golpe de luz é desenhado por RaioDeLuz e o fogo por Cometa.
+##   abrir/leque     a palma acende e pulsa; aberta, solta as bolas de fogo;
+##   lancas          chuva de raios (RaioDoCeu): o céu acende no alto, no x de cada raio, e o raio cai;
+##   raio_da_morte   o olho da máscara acende, depois o raio VARRE a arena de um lado ao outro; o
+##                   que faz sombra (as colunas, as plataformas) protege; as sombras aparecem
+##                   desenhadas no chão durante o aviso (mostram o abrigo, não o caminho do raio);
+##   olhos_do_sol    Olhos do Sol orbitam o coração; cada um acende e pulsa e atira uma bola;
 ##   orbes           orbes de fogo que perseguem (o aviso é o orbe nascendo);
-##   feixes          feixes que giram em volta do coração (ascensão e alto); avisados por fios
-##                   brancos antes de acender.
+##   feixes          feixes que giram em volta do coração (ascensão e alto); o coração acende antes.
 ## Tudo o que é de luz dá o golpe de luz (Icaro.luz_acertou); o fogo é golpe de inimigo.
 
 signal raio_da_morte_comecou
@@ -26,13 +27,12 @@ var chao_y := 0.0                 ## a altura do chão onde o raio da morte bate
 var _vivos := 0                   ## ataques em andamento (a batalha espera acabarem antes da supernova)
 ## Sobe a cada parar(): o ataque que começou numa geração anterior sai do laço na hora.
 var _geracao := 0
-var _leques := {}                 ## mão -> [direções] mostradas no aviso e usadas no tiro
-var _avisos_do_leque := {}        ## mão -> [AvisoDeAtaque]
+var _leques := {}                 ## mão -> [direções] do tiro, miradas quando a mão acende (quem se mexe escapa)
 var _olhos: Array[ParteDoSol] = []
 var _angulo_dos_olhos := 0.0
 var _relogio_dos_olhos: Array[float] = []
 var _feixes: Array[RaioDeLuz] = []
-var _avisos_dos_feixes: Array[AvisoDeAtaque] = []
+var _feixes_avisando := false
 var _angulo_dos_feixes := 0.0
 var _feixes_acesos := false
 var _aviso_dos_feixes := 0.0
@@ -78,11 +78,10 @@ func parar() -> void:
 	varrendo = false
 	_raio_da_morte_no_ar = false
 	_leques.clear()
-	_avisos_do_leque.clear()
 	_olhos.clear()
 	_relogio_dos_olhos.clear()
 	_feixes.clear()
-	_avisos_dos_feixes.clear()
+	_feixes_avisando = false
 	_feixes_acesos = false
 	for filho in get_children():
 		filho.queue_free()
@@ -122,12 +121,6 @@ func _terminou(geracao: int) -> void:
 		_vivos = maxi(0, _vivos - 1)
 
 
-func _aviso_branco() -> AvisoDeAtaque:
-	var aviso := AvisoDeAtaque.new()
-	add_child(aviso)
-	return aviso
-
-
 # --- as mãos: o leque de bolas de fogo ------------------------------------------------------
 
 func _direcoes_do_leque(de: Vector3) -> Array:
@@ -141,25 +134,17 @@ func _direcoes_do_leque(de: Vector3) -> Array:
 
 func _abrir(parte: String, origem: ParteDoSol) -> void:
 	origem.avisar()
-	var direcoes := _direcoes_do_leque(origem.centro())
-	_leques[parte] = direcoes
-	var avisos: Array[AvisoDeAtaque] = []
-	for direcao: Vector3 in direcoes:
-		avisos.append(_aviso_branco())
-	_avisos_do_leque[parte] = avisos
-	Sons.tocar("chefe_orbe")
+	_leques[parte] = _direcoes_do_leque(origem.centro())
+	Sons.tocar_subindo("chefe_orbe", Ajustes.TEMPOS_DO_SENHOR_DO_SOL["mao_abrindo"])
 
 
+## O leque sai para onde Ícaro estava quando a mão acendeu (sem linha: a mão acesa é o aviso).
 func _leque(parte: String, origem: ParteDoSol) -> void:
 	var direcoes: Array = _leques.get(parte, _direcoes_do_leque(origem.centro()))
-	for aviso: AvisoDeAtaque in _avisos_do_leque.get(parte, []):
-		if is_instance_valid(aviso):
-			aviso.queue_free()
 	_leques.erase(parte)
-	_avisos_do_leque.erase(parte)
 	for direcao: Vector3 in direcoes:
 		_atirar_bola(origem.centro(), direcao, Ajustes.VELOCIDADE_DA_BOLA_DO_LEQUE)
-	Sons.tocar("chefe_lancas")
+	Sons.tocar("chefe_fogo")
 
 
 func _atirar_bola(de: Vector3, direcao: Vector3, velocidade: float) -> void:
@@ -199,7 +184,7 @@ func _chuva() -> void:
 			continue
 		if colunas.all(func(outra: float) -> bool: return absf(outra - x) > Ajustes.LARGURA_DA_COLUNA_DE_LUZ * 1.6):
 			colunas.append(x)
-	# Decisão G: sem faixa no chão; um brilho no alto e um fio branco, depois o raio vindo do céu.
+	# Decisão G: sem faixa no chão nem fio; o céu acende no alto (a fonte), depois o raio vindo do céu.
 	var raios: Array[RaioDoCeu] = []
 	for x in colunas:
 		var raio := RaioDoCeu.avisar(x, _chao_embaixo(x, topo), Ajustes.LARGURA_DA_COLUNA_DE_LUZ,
@@ -261,10 +246,9 @@ func _raio_da_morte(origem: ParteDoSol) -> void:
 	var lado := -signf(icaro.global_position.x) if absf(icaro.global_position.x) > 0.5 else (1.0 if randf() < 0.5 else -1.0)
 	var comeco := Vector3(lado * (Ajustes.LIMITE_LATERAL + 1.0), chao_y - 1.0, 0.0)
 	var fim := Vector3(-lado * (Ajustes.LIMITE_LATERAL + 1.0), chao_y - 1.0, 0.0)
-	var fio := _aviso_branco()
 	var sombras := SombrasDoRaio.new()
 	add_child(sombras)
-	Sons.tocar("chefe_feixe_aviso")
+	Sons.tocar_subindo("chefe_feixe_aviso", Ajustes.AVISO_DO_RAIO_DA_MORTE)
 	var passado := 0.0
 	while _vale(geracao) and passado < Ajustes.AVISO_DO_RAIO_DA_MORTE:
 		await get_tree().physics_frame
@@ -272,11 +256,8 @@ func _raio_da_morte(origem: ParteDoSol) -> void:
 			return
 		passado += get_physics_process_delta_time()
 		var olho := senhor.olho_da_mascara()
-		fio.mostrar(olho, _ponta_do_raio(olho, comeco), passado / Ajustes.AVISO_DO_RAIO_DA_MORTE, true)
 		sombras.desenhar(olho, chao_y, Cobertura.caixas(get_tree()), passado / Ajustes.AVISO_DO_RAIO_DA_MORTE)
 		origem.avisar()
-	if is_instance_valid(fio):
-		fio.queue_free()
 	var acertou := false
 	var raio: RaioDeLuz = null
 	if _vale(geracao):
@@ -362,28 +343,20 @@ func _olhos_do_sol(delta: float) -> void:
 			_relogio_dos_olhos[i] += Ajustes.TIRO_DOS_OLHOS
 
 
-## O olho avisa (fio branco que segue Ícaro e trava no fim) e atira uma bola de fogo.
+## O olho acende e pulsa (o aviso na fonte; trava a mira no fim) e atira uma bola de fogo.
 func _mirar_e_atirar(olho: ParteDoSol) -> void:
 	var geracao := _geracao
-	var fio := _aviso_branco()
-	var ponta := PontaDaLinha.new()
 	var passado := 0.0
-	olho.avisar()
 	var travado := Vector3.ZERO
+	Sons.tocar_subindo("chefe_orbe", Ajustes.AVISO_DO_TIRO_DOS_OLHOS)
 	while _vale(geracao) and is_instance_valid(olho) and passado < Ajustes.AVISO_DO_TIRO_DOS_OLHOS:
+		olho.avisar()
 		await get_tree().physics_frame
 		if geracao != _geracao or not is_instance_valid(olho):
-			if is_instance_valid(fio):
-				fio.queue_free()
 			return
 		passado += get_physics_process_delta_time()
-		var trava := passado >= Ajustes.AVISO_DO_TIRO_DOS_OLHOS - Ajustes.TRAVA_DA_MIRA
-		if trava and travado == Vector3.ZERO:
+		if passado >= Ajustes.AVISO_DO_TIRO_DOS_OLHOS - Ajustes.TRAVA_DA_MIRA and travado == Vector3.ZERO:
 			travado = icaro.centro()
-		var fim := ponta.atualizar(icaro.centro(), travado if trava else icaro.centro(), trava, get_physics_process_delta_time())
-		fio.mostrar(olho.centro(), fim, passado / Ajustes.AVISO_DO_TIRO_DOS_OLHOS, true)   # fio branco o tempo todo (decisão E)
-	if is_instance_valid(fio):
-		fio.queue_free()
 	if _vale(geracao) and is_instance_valid(olho):
 		var alvo := travado if travado != Vector3.ZERO else icaro.centro()
 		_atirar_bola(olho.centro(), (alvo - olho.centro()).normalized(), Ajustes.VELOCIDADE_DA_BOLA_DOS_OLHOS)
@@ -395,25 +368,22 @@ func _mirar_e_atirar(olho: ParteDoSol) -> void:
 func _comecar_os_feixes() -> void:
 	_aviso_dos_feixes = Ajustes.AVISO_DOS_FEIXES
 	_feixes_acesos = false
-	for i in Ajustes.FEIXES_GIRANDO:
-		_avisos_dos_feixes.append(_aviso_branco())
-	Sons.tocar("chefe_feixe_aviso")
+	_feixes_avisando = true
+	Sons.tocar_subindo("chefe_feixe_aviso", Ajustes.AVISO_DOS_FEIXES)
 
 
 func _girar_os_feixes(delta: float) -> void:
-	if _avisos_dos_feixes.is_empty() and _feixes.is_empty():
+	if not _feixes_avisando and _feixes.is_empty():
 		return
 	_angulo_dos_feixes += Ajustes.GIRO_DOS_FEIXES * delta
 	var segmentos := segmentos_dos_feixes()
 	if not _feixes_acesos:
 		_aviso_dos_feixes -= delta
-		var progresso := 1.0 - _aviso_dos_feixes / Ajustes.AVISO_DOS_FEIXES
-		for i in _avisos_dos_feixes.size():
-			_avisos_dos_feixes[i].mostrar(segmentos[i][0], segmentos[i][1], progresso, true)
+		var coracao: ParteDoSol = senhor.partes.get("coracao")
+		if coracao != null:
+			coracao.avisar()
 		if _aviso_dos_feixes <= 0.0:
-			for aviso in _avisos_dos_feixes:
-				aviso.queue_free()
-			_avisos_dos_feixes.clear()
+			_feixes_avisando = false
 			for i in Ajustes.FEIXES_GIRANDO:
 				_feixes.append(_raio_aceso(Paleta.LUZ_DO_AVISO, Paleta.DOURADO, Paleta.DOURADO_CLARO))
 			_feixes_acesos = true
@@ -445,10 +415,5 @@ func _physics_process(delta: float) -> void:
 		return
 	_olhos_do_sol(delta)
 	_girar_os_feixes(delta)
-	for parte: String in _avisos_do_leque:
-		var origem: ParteDoSol = senhor.partes[parte]
-		var direcoes: Array = _leques[parte]
-		var avisos: Array = _avisos_do_leque[parte]
-		for i in avisos.size():
-			if is_instance_valid(avisos[i]):
-				avisos[i].mostrar(origem.centro(), origem.centro() + (direcoes[i] as Vector3) * 9.0, 0.6, true)
+	for parte: String in _leques:   # a mão que vai atirar fica acesa, pulsando
+		(senhor.partes[parte] as ParteDoSol).avisar()
