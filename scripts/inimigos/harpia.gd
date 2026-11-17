@@ -20,7 +20,7 @@ func _comecar_ataque() -> void:
 func _mover_atacando(delta: float) -> bool:
 	_mergulho += delta
 	var rumo := (_alvo_do_ataque - centro())
-	var passo := Ajustes.VELOCIDADE_DO_MERGULHO * delta
+	var passo := Ajustes.VELOCIDADE_DO_MERGULHO * Partida.modo.velocidade * delta
 	if rumo.length() <= passo or _mergulho >= Ajustes.TEMPO_MAXIMO_DO_MERGULHO:
 		return false
 	global_position += rumo.normalized() * passo

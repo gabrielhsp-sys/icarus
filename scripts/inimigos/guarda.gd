@@ -26,7 +26,7 @@ const ESCALA_DO_ELMO := 1.9
 var tipo := ""
 var elite := false
 
-var mira := MiraDoGuarda.new(Ajustes.TEMPO_DE_MIRA, Ajustes.RECARGA_DO_GUARDA, Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER, Ajustes.TRAVA_DA_MIRA)
+var mira := MiraDoGuarda.new(Partida.modo.tempo_de_aviso(Ajustes.TEMPO_DE_MIRA), Ajustes.RECARGA_DO_GUARDA, Ajustes.MEMORIA_DA_MIRA, Ajustes.TEMPO_PARA_VER, Ajustes.TRAVA_DA_MIRA)
 var vida: VidaDoInimigo
 var _icaro: Icaro
 var _virado := 1.0
@@ -196,7 +196,7 @@ func _ponto_previsto(saida: Vector3) -> Vector3:
 	if _isca() != null:
 		return _alvo()
 	var adiante := _alvo() + _icaro.velocity * Ajustes.TRAVA_DA_MIRA * Ajustes.ANTECIPACAO_DA_MIRA
-	return MiraDoGuarda.ponto_previsto(saida, adiante, _icaro.velocity, Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA, Ajustes.ANTECIPACAO_DA_MIRA)
+	return MiraDoGuarda.ponto_previsto(saida, adiante, _icaro.velocity, Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA * Partida.modo.velocidade, Ajustes.ANTECIPACAO_DA_MIRA)
 
 
 func _material_dourado() -> StandardMaterial3D:

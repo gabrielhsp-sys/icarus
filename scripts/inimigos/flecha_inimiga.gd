@@ -5,7 +5,7 @@ extends Area3D
 
 const PONTA := 0.35   ## do centro da flecha até a ponta
 
-var velocidade := Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA   ## a bola de fogo do espírito é mais lenta
+var velocidade := Ajustes.VELOCIDADE_DA_FLECHA_INIMIGA * Partida.modo.velocidade   ## (modo de dificuldade) a bola de fogo do espírito é mais lenta
 var _direcao := Vector3.RIGHT
 var _vida := 0.0
 

@@ -36,7 +36,8 @@ func _ready() -> void:
 	if not Partida.em_andamento:   # atalho de teste: veio direto, sem a subida
 		Partida.nova_partida()
 	Sons.tocar_musica()
-	chefe = ChefeSol.new(Ajustes.VIDAS_DO_SENHOR_DO_SOL, Ajustes.TEMPOS_DO_SENHOR_DO_SOL, Partida.reliquias_no_chefe())
+	chefe = ChefeSol.new(Partida.modo.vidas_do_chefe(Ajustes.VIDAS_DO_SENHOR_DO_SOL),
+		Partida.modo.tempos_do_chefe(Ajustes.TEMPOS_DO_SENHOR_DO_SOL), Partida.reliquias_no_chefe())
 	$Hud/Tutorial.margem_do_rodape = 170.0
 	_ataques.icaro = _icaro
 	_ataques.senhor = _senhor

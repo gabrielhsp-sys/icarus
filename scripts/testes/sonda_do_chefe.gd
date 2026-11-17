@@ -32,6 +32,7 @@ var _caminho: Array = []
 var _passo := 0
 var _no_ar := 0.0
 var _parado := 0.0
+var _laje_do_pulo := INF     ## a laje para onde o pulo foi (no ar, o robô não muda de ideia)
 
 
 func _initialize() -> void:
@@ -80,6 +81,7 @@ func _uma_batalha(partida: Node, semente: int) -> Dictionary:
 	_golpes = 0
 	_caminho = []
 	_causas = {}
+	_laje_do_pulo = INF
 	partida.nova_partida()
 	var conta := func() -> void:
 		_golpes += 1
@@ -159,6 +161,15 @@ func _pilotar(batalha: Node, icaro: Node3D, delta: float) -> void:
 	var laje_de_icaro: float = _laje_mais_perto(x)
 	if laje_do_alvo != laje_de_icaro and absf(x - laje_de_icaro) > 1.0:
 		pular = true
+		if icaro.is_on_floor():
+			_laje_do_pulo = laje_do_alvo
+	# Bloco 6: no ar, mudar de alvo no meio do pulo jogava o robô no vão entre as lajes (a "queda"
+	# do Difícil). Pulou para uma laje, vai até ela.
+	if icaro.is_on_floor():
+		if absf(x - _laje_do_pulo) < 1.6:
+			_laje_do_pulo = INF
+	elif _laje_do_pulo != INF:
+		alvo_x = _laje_do_pulo
 	_andar_para(x, alvo_x)
 	_pular(icaro, pular, delta)
 

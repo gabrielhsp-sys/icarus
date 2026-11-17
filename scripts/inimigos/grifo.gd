@@ -29,7 +29,7 @@ func _comecar_ataque() -> void:
 
 
 func _mover_atacando(delta: float) -> bool:
-	global_position.x = move_toward(global_position.x, _destino_x, Ajustes.VELOCIDADE_DA_INVESTIDA * delta)
+	global_position.x = move_toward(global_position.x, _destino_x, Ajustes.VELOCIDADE_DA_INVESTIDA * Partida.modo.velocidade * delta)
 	if is_equal_approx(global_position.x, _destino_x):
 		ninho.x = _destino_x - signf(_destino_x) * 1.5
 		return false

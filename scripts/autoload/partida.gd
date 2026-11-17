@@ -4,6 +4,7 @@ extends Node
 ## encerrar() no fim; depois do fim, altura e golpes não mudam mais nada.
 
 signal pena_perdida   ## o HUD escuta e solta a pena
+signal golpe_absorvido   ## Fácil: o golpe não tirou pena (o HUD pode mostrar)
 signal pena_reposta
 signal engenhoca_recebida(tipo: Engenhocas.Tipo, espaco: int)   ## o tutorial ensina a engenhoca
 signal engenhoca_usada(espaco: int)
@@ -24,6 +25,10 @@ var _caminho_do_tutorial := Tutorial.CAMINHO_PADRAO
 var placar := Placar.new(Ajustes.PONTOS_POR_METRO)
 var poderes := Poderes.new(Ajustes.DURACAO_DOS_PODERES)
 var penas := Penas.new(Ajustes.PENAS_NO_COMECO)
+## O modo de dificuldade desta partida (decisão J): lido de Sons.opcoes em nova_partida.
+var modo := ModoDeDificuldade.de("normal")
+var _modo_de_teste := ""     ## as sondas fixam o modo sem mexer no arquivo de opções
+var _golpes_da_partida := 0
 var fio := FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO)
 var engenhocas := Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
 var bencaos := Bencaos.new()
@@ -178,7 +183,9 @@ func usar_arquivo_de_recorde(caminho: String) -> void:
 func nova_partida() -> void:
 	placar = Placar.new(Ajustes.PONTOS_POR_METRO)
 	poderes = Poderes.new(Ajustes.DURACAO_DOS_PODERES)
-	penas = Penas.new(Ajustes.PENAS_NO_COMECO + oficina.penas_a_mais())
+	modo = ModoDeDificuldade.de(_modo_de_teste if _modo_de_teste != "" else Sons.opcoes.dificuldade)
+	_golpes_da_partida = 0
+	penas = Penas.new(modo.penas(Ajustes.PENAS_NO_COMECO) + oficina.penas_a_mais())
 	fio = FioDeAriadne.new(Ajustes.CARRETEIS_NO_COMECO + oficina.carreteis_a_mais())
 	engenhocas = Engenhocas.new(Ajustes.RECARGA_DAS_ENGENHOCAS)
 	bencaos = Bencaos.new()
@@ -265,10 +272,19 @@ func registrar_altura(altura: float) -> void:
 func arrancar_pena() -> bool:
 	if not em_andamento or invencivel:
 		return false
+	_golpes_da_partida += 1
+	if modo.absorve(_golpes_da_partida):   # Fácil: golpe sim, golpe não (a pena fica)
+		golpe_absorvido.emit()
+		return false
 	penas.arrancar()
 	feitos.levou_golpe()
 	pena_perdida.emit()
 	return penas.acabaram()
+
+
+## As sondas (dificuldade e chefe) fixam o modo sem mexer em user://opcoes.cfg ("" = o das opções).
+func definir_dificuldade_para_teste(qual: String) -> void:
+	_modo_de_teste = qual
 
 
 func ganhar_dracmas(quantas: int) -> void:

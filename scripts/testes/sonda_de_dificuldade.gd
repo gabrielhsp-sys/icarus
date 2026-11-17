@@ -10,6 +10,7 @@ extends SceneTree
 ## "ingenuo" e "sombra" como "atirador", para repetir os mesmos comandos de antes.
 ## Uso (não faz parte dos testes; leva uns 2 a 3 min por partida):
 ##   godot --headless --path . --script res://scripts/testes/sonda_de_dificuldade.gd -- ingenuo 1 2 3
+## Com "modo=facil" ou "modo=dificil" entre os argumentos, joga nesse modo (padrão: Normal).
 ## Imprime, por partida: altura alcançada, fase, tempo e quantos golpes. Não grava nada (usa
 ## arquivos próprios de recorde, tutorial e relíquias, apagados no fim).
 
@@ -19,12 +20,17 @@ const ESPERA_DA_MOVEL := 0.75
 var _arquivos: Array[String] = []   ## preenchido por Partida.usar_arquivos_de_teste
 
 var _robo := "ingenuo"
+var _modo := ""
 var _golpes := {}
 var _tiro := 0.0
 
 
 func _initialize() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := Array(OS.get_cmdline_user_args())
+	for a: String in args.duplicate():
+		if a.begins_with("modo="):   # bloco 6 (decisão J): facil, normal ou dificil, sem mexer nas opções
+			_modo = a.trim_prefix("modo=")
+			args.erase(a)
 	_robo = args[0] if args.size() > 0 else "ingenuo"
 	_robo = {"so_sombra": "ingenuo", "sombra": "atirador"}.get(_robo, _robo)
 	var sementes := []
@@ -38,6 +44,7 @@ func _initialize() -> void:
 func _rodar(sementes: Array) -> void:
 	var partida: Node = root.get_node("Partida")
 	_arquivos = partida.usar_arquivos_de_teste("sonda")   # recorde, tutorial, relíquias, Oficina e Conquistas próprios
+	partida.definir_dificuldade_para_teste(_modo if _modo != "" else "normal")
 	Engine.time_scale = ACELERAR
 	Engine.physics_ticks_per_second = int(60 * ACELERAR)
 	Engine.max_physics_steps_per_frame = 64

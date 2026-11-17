@@ -15,14 +15,14 @@ func _comecar_ataque() -> void:
 	var bola: FlechaInimiga = CENA_DA_BOLA.instantiate()
 	bola.get_node("Visual").add_child(Cometa.criar(0.32, 1.7))   # decisão H: cometa, não disco
 	get_parent().add_child(bola)
-	bola.velocidade = Ajustes.VELOCIDADE_DA_BOLA_DE_FOGO
+	bola.velocidade = Ajustes.VELOCIDADE_DA_BOLA_DE_FOGO * Partida.modo.velocidade
 	bola.lancar(centro(), (_alvo_do_ataque - centro()).normalized())
 	Sons.tocar("espirito_de_fogo_ataque")
 
 
 ## Persegue devagar.
 func _mover_vigiando(delta: float) -> void:
-	var rapidez := Ajustes.VELOCIDADE_DO_ESPIRITO
+	var rapidez := Ajustes.VELOCIDADE_DO_ESPIRITO * Partida.modo.velocidade
 	var alvo := _ponto - Vector3(0.0, 0.8, 0.0) + Vector3(0.0, 1.5, 0.0)
 	if global_position.distance_to(alvo) > 2.5:
 		global_position = global_position.move_toward(alvo, rapidez * delta)
