@@ -27,7 +27,7 @@ const QUADROS := [
 		"figuras": [["dedalo_trabalhando", Vector2(840, 610), 500.0, false], ["icaro_menino", Vector2(560, 640), 420.0, false]],
 		"particulas": "penas"},
 	{"ceu": [Paleta.DOURADO, Paleta.EGEU, 0.0], "luz": [0.5, 0.12, 0.9], "cenario": "mar", "sol": 80.0,
-		"figuras": [["dedalo_com_asas", Vector2(720, 520), 400.0, false], ["icaro_com_asas", Vector2(1210, 540), 360.0, true]],
+		"figuras": [["dedalo_com_asas", Vector2(700, 510), 440.0, false], ["icaro_com_asas", Vector2(1230, 580), 300.0, true]],
 		"particulas": ""},
 	{"ceu": [Paleta.FIGURA_NEGRA, Paleta.FIGURA_NEGRA, 0.6], "luz": [0.5, 0.42, 0.6], "cenario": "",
 		"figuras": [], "particulas": "brasas", "mascara": true},

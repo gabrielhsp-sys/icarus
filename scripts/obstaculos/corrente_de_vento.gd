@@ -18,6 +18,7 @@ func _ready() -> void:
 	$Colisao.position.y = altura / 2.0
 	_riscos_em_shader()
 	var particulas := $Particulas as CPUParticles3D
+	particulas.color = Color(Paleta.LUZ_DO_AVISO, 0.8)   # a cor não mexe no sorteio
 	particulas.emission_box_extents = Vector3(Ajustes.LARGURA_DA_CORRENTE / 2.0, 0.1, 0.3)
 	particulas.lifetime = altura / particulas.initial_velocity_min
 
@@ -46,5 +47,6 @@ func _riscos_em_shader() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://assets/shaders/riscos_de_vento.gdshader")
 	material.set_shader_parameter("tamanho", malha.size)
+	material.set_shader_parameter("cor", Color(Paleta.LUZ_DO_AVISO, 1.0))
 	riscos.material_override = material
 	add_child(riscos)

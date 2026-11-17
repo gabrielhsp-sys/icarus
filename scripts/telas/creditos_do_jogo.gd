@@ -16,13 +16,29 @@ static func blocos() -> Array:
 		["Começo", "O jogo nasceu como trabalho de grupo da disciplina de Computação Gráfica,\ncom Danilo, Luiz, Diogo, Gabriela, Gabriel e Guilherme Falcucci"],
 		["Modelos e efeitos de terceiros", "Kenney (CC0): Mini Dungeon (guarda e baú),\nParticle Pack (o medalhão das conquistas),\nInput Prompts (as teclas A, D, Q, E e o mouse)"],
 		["Fontes", "Cinzel, de Natanael Gama (SIL OFL 1.1)\nAlegreya Sans, de Juan Pablo del Peral e Huerta Tipográfica (SIL OFL 1.1)"],
-		["Sons", "Freesound.org, CC0 1.0, de muitos autores (lista em docs/CREDITOS.md)"],
 	]
+	var cc0 := autores_dos_sons_cc0()
+	if not cc0.is_empty():   # todos, como em docs/CREDITOS.md (2026-11-17: "tudo de CREDITOS.md")
+		lista.append(["Sons (Freesound.org, CC0 1.0)", ", ".join(cc0)])
 	var cc_by := sons_com_atribuicao()
 	if not cc_by.is_empty():
 		lista.append(["Sons com atribuição (CC-BY)", "\n".join(cc_by)])
 	lista.append(["Feito com", "Godot 4.7.2 e Blender\nComputação Gráfica, UNIFAL-MG"])
 	return lista
+
+
+## Os autores dos sons CC0 (Freesound), em ordem, sem repetir.
+static func autores_dos_sons_cc0() -> Array:
+	var arquivo := ConfigFile.new()
+	var autores := []
+	if arquivo.load(FONTES_DOS_SONS) != OK:
+		return autores
+	for secao in arquivo.get_sections():
+		var autor := str(arquivo.get_value(secao, "autor", ""))
+		if str(arquivo.get_value(secao, "licenca", "")).begins_with("CC0") and autor != "" and not autor in autores:
+			autores.append(autor)
+	autores.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
+	return autores
 
 
 ## "Título, de autor (licença)", um por som CC-BY, sem repetir.

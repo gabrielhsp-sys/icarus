@@ -25,6 +25,7 @@ const DOURADO_ESCURO := Color("b07a1e")
 # --- apoio ---------------------------------------------------------------------------------
 const FIGURA_NEGRA := Color("1d1311")           ## o preto quente da cerâmica de figuras negras
 const CREME := Color("f6e9c9")                  ## texto claro e engobe
+const TINTA_DO_ECLIPSE := Color("9e8c9e")       ## no eclipse, a luz sobre o contorno e o bronze do Senhor do Sol (G-064)
 const BRONZE := Color("b3742b")
 const BRONZE_ESCURO := Color("6f4418")
 const OLIVA := Color("6d7c3a")

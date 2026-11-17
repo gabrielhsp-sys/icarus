@@ -67,7 +67,7 @@ func definir_exausto(sim: bool) -> void:
 ## O eclipse (0 dia, 1 noite): a matéria que não brilha (contorno, bronze) escurece com o céu; a
 ## luz do Senhor do Sol, não.
 func definir_eclipse(quanto: float) -> void:
-	var tinta := Color.WHITE.lerp(Ajustes.TINTA_DO_ECLIPSE, clampf(quanto, 0.0, 1.0))
+	var tinta := Color.WHITE.lerp(Paleta.TINTA_DO_ECLIPSE, clampf(quanto, 0.0, 1.0))
 	for parte: ParteDoSol in partes.values():
 		parte.definir_tinta(tinta)
 

@@ -61,9 +61,13 @@ static func avisar(pai: Node) -> Node3D:
 	aviso.top_level = true
 	pai.add_child(aviso)
 	var semente := float(aviso.get_instance_id() % 97)
-	aviso.add_child(_quadro("Nuvem", TAMANHO_DA_NUVEM, SHADER_DA_NUVEM, semente))
+	var nuvem := _quadro("Nuvem", TAMANHO_DA_NUVEM, SHADER_DA_NUVEM, semente)
+	(nuvem.material_override as ShaderMaterial).set_shader_parameter("escura", Color(Paleta.EGEU_FUNDO, 1.0))
+	(nuvem.material_override as ShaderMaterial).set_shader_parameter("clara", Color(Paleta.EGEU_CLARO, 1.0))
+	aviso.add_child(nuvem)
 	var faiscas := _quadro("Faiscas", Vector2.ONE * TAMANHO_DAS_FAISCAS, SHADER_DAS_FAISCAS, semente)
 	(faiscas.material_override as ShaderMaterial).set_shader_parameter("intensidade", Efeitos.forca_do_flash(1.6))
+	(faiscas.material_override as ShaderMaterial).set_shader_parameter("cor", Color(Paleta.EGEU_CLARO, 1.0))
 	aviso.add_child(faiscas)
 	return aviso
 
@@ -127,6 +131,7 @@ func _desenhar(malha: ImmediateMesh) -> void:
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	_material.render_priority = 3
+	_material.set_shader_parameter("miolo", Color(Paleta.LUZ_DO_AVISO, 1.0))
 	_material.set_shader_parameter("corpo", Color(Paleta.EGEU_CLARO, 1.0))
 	_material.set_shader_parameter("intensidade", Efeitos.forca_do_flash(2.2))
 	desenho.material_override = _material

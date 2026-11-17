@@ -25,7 +25,7 @@ const CENA_DA_BOLA := preload("res://scenes/inimigos/bola_de_fogo.tscn")
 
 var icaro: Icaro
 var senhor: SenhorDoSol
-var camera: Camera3D
+var camera: CameraDaSubida
 var chao_y := 0.0                 ## a altura do chão onde o raio da morte bate (a batalha atualiza)
 var _vivos := 0                   ## ataques em andamento (a batalha espera acabarem antes da supernova)
 ## Sobe a cada parar(): o ataque que começou numa geração anterior sai do laço na hora.
@@ -440,7 +440,7 @@ func _girar_os_feixes(delta: float) -> void:
 		# a origem é o lugar para onde o coração está indo (a batalha não o muda durante a janela):
 		# no aviso ele chega lá, e o lugar seguro foi escolhido com ele lá
 		_centro_da_janela = Vector3(senhor.lugar.x, senhor.lugar.y, 0.0)
-		var piso: float = camera.piso if "piso" in camera else icaro.global_position.y
+		var piso: float = camera.piso
 		var lugares := FeixesDoSol.lugares_perto(piso, _plataformas_dos_feixes(), Plataforma.LARGURA_DA_CENA)
 		lugares.append(icaro.centro())
 		_angulo_da_janela = FeixesDoSol.escolher_angulo(_sorteio_dos_feixes, _centro_da_janela, lugares)

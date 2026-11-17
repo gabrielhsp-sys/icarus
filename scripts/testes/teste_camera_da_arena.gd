@@ -8,21 +8,20 @@ const MARGEM_PEDIDA := 2.0   ## metros: o chão fica pelo menos isto acima da bo
 const QUADRO := 1.0 / 60.0
 
 
-## Ícaro pula e bate as asas sem parar, subindo até 20 m acima do chão e caindo de volta: a cada
-## quadro, a borda de baixo da tela fica abaixo do chão com folga.
-func teste_por_mais_que_icaro_pule_o_chao_da_arena_fica_na_tela() -> void:
+## A câmera da arena não lê a altura de Ícaro (é por isso que pular não esconde o chão): só o
+## piso decide. Partindo de qualquer altura de câmera (de baixo do chão a bem acima, como depois de
+## um pulo alto com a regra antiga), em todo quadro depois de assentar a borda de baixo fica abaixo
+## do chão com folga, e nunca sobe acima do ponto em que o chão sai da tela.
+func teste_o_chao_da_arena_fica_na_tela_de_qualquer_altura_de_camera() -> void:
 	var meia := CameraDaSubida.meia_altura_na_arena()
-	var camera_y := CameraDaSubida.passo_na_arena(Ajustes.CAMERA_ACIMA_DE_ICARO, 0.0, meia, 0.0)
-	var pior := INF
-	for i in 60 * 12:
-		var t := i * QUADRO
-		var icaro_y := 20.0 * absf(sin(t * 0.6))   # sobe e desce, bem acima do que o pulo alcança
-		camera_y = CameraDaSubida.passo_na_arena(camera_y, 0.0, meia, QUADRO)
-		pior = minf(pior, 0.0 - (camera_y - meia))
-		if i % 60 == 0:
-			verdadeiro(camera_y - meia <= 0.0 - MARGEM_PEDIDA,
-				"Ícaro a %.1f m: borda de baixo em %.2f, o chão (0) tem de ficar %.1f m acima dela" % [icaro_y, camera_y - meia, MARGEM_PEDIDA])
-	verdadeiro(pior >= MARGEM_PEDIDA, "a menor folga do chão na tela foi %.2f m" % pior)
+	for inicio in [-3.0, 0.0, 3.0, 8.0, 14.0, 20.0]:
+		var camera_y: float = inicio
+		for i in 60 * 6:
+			camera_y = CameraDaSubida.passo_na_arena(camera_y, 0.0, meia, QUADRO)
+			if inicio <= 3.0:   # vindo de baixo, nunca passa do ponto
+				verdadeiro(camera_y - meia <= 0.0 - MARGEM_PEDIDA,
+					"câmera vinda de %.1f, quadro %d: borda de baixo em %.2f" % [inicio, i, camera_y - meia])
+		verdadeiro(camera_y - meia <= 0.0 - MARGEM_PEDIDA, "câmera vinda de %.1f assenta com o chão à vista (borda %.2f)" % [inicio, camera_y - meia])
 
 
 ## A câmera que vinha de cima (o fim da batalha anterior, um teleporte do F1) desce até mostrar o chão.

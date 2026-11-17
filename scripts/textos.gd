@@ -315,6 +315,19 @@ const ABERTURA_SEGURE_PARA_PULAR := "Segure para pular"
 const ABERTURA_TITULO := "ICARUS"
 const ABERTURA_PULAR := "Espaço ou clique: pular"
 const FRASE_DO_FINAL_SECRETO := "Desta vez, a cera aguentou. Ícaro voa livre."
+## Os dois finais em quadros (2026-11-17, PROPOSTA G-068): um texto por quadro; o último é a frase
+## final de cada um.
+const FINAL_DO_MITO := [
+	"Ícaro subiu mais alto do que qualquer um antes dele.",
+	"Perto do Sol, a cera amoleceu e as penas se soltaram.",
+	"E o céu o devolveu ao mar.",
+	FRASE_FINAL,
+]
+const FINAL_DAS_ASAS := [
+	"As relíquias de Dédalo seguraram a luz do Sol.",
+	"O Sol se apagou devagar, e a cera não derreteu.",
+	FRASE_DO_FINAL_SECRETO,
+]
 # --- Fora da partida -----------------------------------------------------------------------
 const FIM_TITULO := "A cera não aguentou"
 const FIM_ALTURA := "Você chegou a %d m, em %s"

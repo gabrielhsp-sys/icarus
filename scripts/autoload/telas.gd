@@ -5,7 +5,6 @@ extends CanvasLayer
 const TELA_INICIAL := "res://scenes/telas/tela_inicial.tscn"
 const JOGO := "res://scenes/jogo/jogo.tscn"
 const CUTSCENE_FINAL := "res://scenes/cutscene/cutscene_final.tscn"
-const CREDITOS := "res://scenes/telas/creditos.tscn"
 const CHEFE := "res://scenes/chefe/batalha_do_sol.tscn"
 const FIM_DE_PARTIDA := "res://scenes/telas/fim_de_partida.tscn"
 const OFICINA := "res://scenes/telas/oficina.tscn"

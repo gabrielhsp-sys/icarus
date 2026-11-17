@@ -598,8 +598,11 @@ func _rodar() -> void:
 		and final.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DO_MITO.size() and final.get_node_or_null("Animacao") is AnimationPlayer,
 		"o final verdadeiro é uma cutscene 2D em %d quadros, sem o modelo 3D de Ícaro" % Ajustes.TEMPOS_DO_FINAL_DO_MITO.size())
 	await create_timer(1.0).timeout
-	final._mostrar_voltar()   # segurar para pular: vai aos créditos
-	await create_timer(2.0).timeout
+	Input.action_press("ui_accept")   # segurar para pular: vai aos créditos
+	await create_timer(QuadrosNarrados.TEMPO_PARA_PULAR + 0.4).timeout
+	Input.action_release("ui_accept")
+	confere(final._rolando and not final.get_node("Tela/Voltar").visible, "segurar durante os quadros do final pula aos créditos")
+	await create_timer(1.6).timeout
 	confere(Engine.time_scale == 1.0, "nenhuma câmera lenta fica para trás")
 	var score_final: int = partida.placar.score()
 	confere(final.get_node("Tela/Topo/Score").text.ends_with(str(score_final)), "os créditos mostram o score (%d)" % score_final)

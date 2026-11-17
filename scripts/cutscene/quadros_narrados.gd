@@ -52,7 +52,8 @@ var _msaa_antes := Viewport.MSAA_DISABLED
 ## A subclasse preenche `quadros` e `tempos` e chama isto no _ready.
 func montar() -> void:
 	_msaa_antes = get_viewport().msaa_2d
-	get_viewport().msaa_2d = Viewport.MSAA_4X
+	if Ajustes.SUAVIZAR_AS_CUTSCENES:
+		get_viewport().msaa_2d = Viewport.MSAA_4X
 	tree_exiting.connect(func() -> void: get_viewport().msaa_2d = _msaa_antes)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -391,13 +392,14 @@ func _montar_animacao(total: float) -> void:
 		else:
 			_chaves(anim, caminho + ":modulate:a", [[maxf(0.0, de - TRANSICAO * 0.5), 0.0], [de + TRANSICAO * 0.5, 1.0],
 				[ate - TRANSICAO * 0.5, 1.0], [ate + TRANSICAO * 0.5, 0.0]])
-		_chaves(anim, caminho + ":scale", [[de, Vector2.ONE], [ate + TRANSICAO * 0.5, Vector2.ONE * Ajustes.APROXIMACAO_DA_ABERTURA]])
-		_chaves(anim, caminho + ":position", [[de, CENTRO + Vector2(lado * 24.0, 0.0)], [ate + TRANSICAO * 0.5, CENTRO + Vector2(-lado * 24.0, -10.0)]])
-		_chaves(anim, caminho + "/Cenario:position", [[de, -CENTRO + Vector2(lado * 30.0, 8.0)], [ate, -CENTRO + Vector2(-lado * 30.0, 0.0)]])
-		_chaves(anim, caminho + "/Figuras:position", [[de, -CENTRO + Vector2(lado * 60.0, 0.0)], [ate, -CENTRO + Vector2(-lado * 60.0, -6.0)]])
+		var movimento := 1.0 if Ajustes.MOVIMENTO_NAS_CUTSCENES else 0.0
+		_chaves(anim, caminho + ":scale", [[de, Vector2.ONE], [ate + TRANSICAO * 0.5, Vector2.ONE.lerp(Vector2.ONE * Ajustes.APROXIMACAO_DA_ABERTURA, movimento)]])
+		_chaves(anim, caminho + ":position", [[de, CENTRO + Vector2(lado * 24.0, 0.0) * movimento], [ate + TRANSICAO * 0.5, CENTRO + Vector2(-lado * 24.0, -10.0) * movimento]])
+		_chaves(anim, caminho + "/Cenario:position", [[de, -CENTRO + Vector2(lado * 30.0, 8.0) * movimento], [ate, -CENTRO + Vector2(-lado * 30.0, 0.0) * movimento]])
+		_chaves(anim, caminho + "/Figuras:position", [[de, -CENTRO + Vector2(lado * 60.0, 0.0) * movimento], [ate, -CENTRO + Vector2(-lado * 60.0, -6.0) * movimento]])
 		for k in q["figuras"].size():
 			_chaves(anim, caminho + "/Figuras/Figura%d:modulate:a" % k, [[de + 0.2 + k * 0.3, 0.0], [de + 1.6 + k * 0.3, 1.0]])
-		if q["particulas"] != "":
+		if q["particulas"] != "" and Ajustes.PARTICULAS_NAS_CUTSCENES:
 			_chave_discreta(anim, caminho + "/Particulas:emitting", maxf(0.0, de - 0.5), true)
 		var fim_do_texto := de + _tempo(i)
 		_chave_discreta(anim, "Texto:text", de, q.get("texto", ""))
@@ -416,6 +418,11 @@ func _montar_animacao(total: float) -> void:
 	var biblioteca := AnimationLibrary.new()
 	biblioteca.add_animation("quadros", anim)
 	_animacao.add_animation_library("", biblioteca)
+
+
+## Os finais pulam duas vezes (aos créditos, depois ao "Voltar ao início").
+func _deixar_pular_de_novo() -> void:
+	_pulou = false
 
 
 ## Os finais: os quadros acabaram, o último fica e os créditos sobem.

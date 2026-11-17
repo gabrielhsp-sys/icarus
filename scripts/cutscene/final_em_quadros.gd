@@ -13,21 +13,21 @@ extends QuadrosNarrados
 
 const QUADROS_DO_MITO := [
 	{"ceu": [Paleta.DOURADO_CLARO, Paleta.TERRACOTA_CLARA, 0.0], "luz": [0.66, 0.24, 1.0], "cenario": "ceu", "sol": 150.0,
-		"figuras": [["icaro_voando", Vector2(820, 470), 380.0, false]], "particulas": "", "texto": "Ícaro subiu mais alto do que qualquer um antes dele."},
+		"figuras": [["icaro_voando", Vector2(820, 470), 380.0, false]], "particulas": ""},
 	{"ceu": [Paleta.DOURADO, Paleta.BRASA, 0.0], "luz": [0.6, 0.2, 1.0], "cenario": "ceu", "sol": 220.0,
-		"figuras": [["icaro_voando", Vector2(900, 520), 380.0, false]], "particulas": "penas", "texto": "Perto do Sol, a cera amoleceu e as penas se soltaram."},
+		"figuras": [["icaro_voando", Vector2(900, 520), 380.0, false]], "particulas": "penas"},
 	{"ceu": [Paleta.TERRACOTA, Paleta.EGEU, 0.0], "luz": [0.5, 0.06, 0.6], "cenario": "mar", "sol": 0.0,
-		"figuras": [["icaro_caindo", Vector2(960, 470), 420.0, false]], "particulas": "penas", "texto": "E o céu o devolveu ao mar."},
+		"figuras": [["icaro_caindo", Vector2(960, 470), 420.0, false]], "particulas": "penas"},
 	{"ceu": [Paleta.TERRACOTA_ESCURA, Paleta.EGEU_FUNDO, 0.2], "luz": [0.3, 0.32, 0.45], "cenario": "mar_alto", "sol": 0.0,
-		"figuras": [["dedalo_voando", Vector2(600, 330), 300.0, false]], "particulas": "", "texto": Textos.FRASE_FINAL},
+		"figuras": [["dedalo_voando", Vector2(600, 330), 300.0, false]], "particulas": ""},
 ]
 const QUADROS_DAS_ASAS := [
 	{"ceu": [Paleta.EGEU_FUNDO, Paleta.TERRACOTA_ESCURA, 0.3], "luz": [0.64, 0.3, 0.8], "cenario": "ceu", "sol": 170.0,
-		"figuras": [["icaro_com_asas", Vector2(720, 560), 400.0, false, true]], "particulas": "brasas", "texto": "As relíquias de Dédalo seguraram a luz do Sol."},
+		"figuras": [["icaro_com_asas", Vector2(720, 560), 400.0, false, true]], "particulas": "brasas"},
 	{"ceu": [Paleta.TERRACOTA_CLARA, Paleta.TERRACOTA, 0.0], "luz": [0.62, 0.3, 0.45], "cenario": "ceu", "sol": 110.0,
-		"figuras": [["icaro_saltando", Vector2(820, 480), 380.0, false, true]], "particulas": "penas_de_ouro", "texto": "O Sol se apagou devagar, e a cera não derreteu."},
+		"figuras": [["icaro_saltando", Vector2(820, 480), 380.0, false, true]], "particulas": "penas_de_ouro"},
 	{"ceu": [Paleta.EGEU_CLARO, Paleta.MARMORE, 0.0], "luz": [0.2, 0.2, 0.5], "cenario": "mar", "sol": 60.0,
-		"figuras": [["icaro_voando", Vector2(560, 420), 300.0, false, true]], "particulas": "penas_de_ouro", "texto": Textos.FRASE_DO_FINAL_SECRETO},
+		"figuras": [["icaro_voando", Vector2(560, 420), 300.0, false, true]], "particulas": "penas_de_ouro"},
 ]
 const LARGURA_DOS_CREDITOS := 760.0
 
@@ -46,11 +46,13 @@ func _ready() -> void:
 	manter_o_ultimo = true
 	var lista: Array = QUADROS_DAS_ASAS if tipo == "asas_de_ouro" else QUADROS_DO_MITO
 	tempos = Ajustes.TEMPOS_DO_FINAL_DAS_ASAS if tipo == "asas_de_ouro" else Ajustes.TEMPOS_DO_FINAL_DO_MITO
-	for q: Dictionary in lista:
+	var textos: Array = Textos.FINAL_DAS_ASAS if tipo == "asas_de_ouro" else Textos.FINAL_DO_MITO
+	for i in lista.size():
+		var q: Dictionary = lista[i].duplicate()
+		q["texto"] = textos[i]
 		quadros.append(q)
 	pulou.connect(_mostrar_voltar)
 	montar()
-	Engine.time_scale = 1.0
 	Sons.tocar_musica()
 	tocar()
 
@@ -97,6 +99,15 @@ func _montar_extras() -> void:
 	_score.add_theme_color_override("font_outline_color", Paleta.FIGURA_NEGRA)
 	_score.add_theme_constant_override("outline_size", 10)
 	topo.add_child(_score)
+	if Ajustes.RECORDE:   # como na tela de créditos de antes
+		var recorde := Label.new()
+		recorde.name = "Recorde"
+		recorde.text = Textos.NOVO_RECORDE if Partida.ultima_foi_recorde else Textos.RECORDE_NOS_CREDITOS % Partida.recorde.melhor_score
+		recorde.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		recorde.add_theme_color_override("font_color", Paleta.CREME)
+		recorde.add_theme_color_override("font_outline_color", Paleta.FIGURA_NEGRA)
+		recorde.add_theme_constant_override("outline_size", 6)
+		topo.add_child(recorde)
 	_janela = Control.new()
 	_janela.name = "Janela"
 	_janela.clip_contents = true
@@ -152,7 +163,7 @@ func _process(delta: float) -> void:
 ## Segurou para pular: durante os quadros, vai aos créditos; nos créditos, mostra "Voltar ao início".
 func _mostrar_voltar() -> void:
 	if not _rolando:
-		_pulou = false
+		_deixar_pular_de_novo()
 		ir_para(duracao_dos_quadros() - 0.3)
 		_quadros_acabaram()
 		return
@@ -166,6 +177,3 @@ func duracao_dos_quadros() -> float:
 		total += t
 	return total
 
-
-func _exit_tree() -> void:
-	Engine.time_scale = 1.0

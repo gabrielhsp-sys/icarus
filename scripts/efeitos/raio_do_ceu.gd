@@ -34,7 +34,7 @@ static func meia_altura_visivel(fov: float, distancia: float) -> float:
 	return distancia * tan(deg_to_rad(fov) / 2.0)
 
 
-## Cria o aviso na cena atual (o brilho no alto e o fio branco). `aviso` em segundos; depois cai
+## Cria o aviso na cena atual (o céu acendendo no alto, no x do raio). `aviso` em segundos; depois cai
 ## o raio. Devolve o nó (ou null com os efeitos de raio desligados).
 static func avisar(x_: float, chao_y: float, largura_: float, aviso: float, duracao: float, pai: Node = null) -> RaioDoCeu:
 	var cena := pai if pai != null else (Engine.get_main_loop() as SceneTree).current_scene
