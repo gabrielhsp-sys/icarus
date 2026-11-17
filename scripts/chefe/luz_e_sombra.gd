@@ -32,6 +32,18 @@ static func da_cena(no: Node) -> LuzESombra:
 	return no.get_tree().get_first_node_in_group(GRUPO) as LuzESombra
 
 
+## O eclipse (decisão E): o fundo de luz e sombra do Sol do dia some e a luz dele baixa; a sombra
+## que vale na luta é a das coberturas contra o raio da morte (SombrasDoRaio).
+func definir_eclipse(quanto: float) -> void:
+	_material_do_fundo.set_shader_parameter("opacidade", Ajustes.OPACIDADE_DA_LUZ_E_SOMBRA * (1.0 - clampf(quanto, 0.0, 1.0)))
+	_fundo.visible = quanto < 0.99
+	var luz := get_node_or_null("Sol") as DirectionalLight3D
+	if luz != null:
+		if not has_meta("energia_do_dia"):
+			set_meta("energia_do_dia", luz.light_energy)
+		luz.light_energy = float(get_meta("energia_do_dia")) * (1.0 - 0.6 * quanto)
+
+
 func _ready() -> void:
 	add_to_group(GRUPO)
 	olhar.bloqueios_de_atena = Partida.bloqueios_de_atena

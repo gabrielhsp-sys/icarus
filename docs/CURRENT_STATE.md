@@ -16,13 +16,13 @@ em `C:\Users\DarkOS\Dev\tests\icarus-sun-lord-acessibilidade-2026-11-16\`.
 | 1 | os 16 `.glb` de G-056 voltaram ao de `9ce027d` (iguais byte a byte; a torre serve ao guarda e à abertura); `inimigo_voador.gd` sem o clipe `voar`; créditos sem Platformer, Nature, Retro Fantasy e Quaternius (`teste_creditos`); `rodar_testes.gd -- <prefixo>` roda só alguns arquivos | feito |
 | 2 | bloco 8 do polimento: "menos clarões" vale para raio de luz, raio de Zeus e bloom da supernova e do olhar (`teste_menos_claroes`); o aviso de conquista espera a faixa da fase sair; 38 cores soltas passaram para a `Paleta`; `PontaDaLinha` (a ponta segue Ícaro suave, sem salto; travada, desliza até onde a flecha vai) no lugar do teste tautológico de `LinhaDeAviso.ponta`; voadores mostram a trava (a mira nascia sem ela). Robô atento caindo aos 16 s: defeito da arena (o golpe desliga as plataformas e o chão da arena é de plataformas), conserto no bloco 4 | feito |
 | 3 | linha de mira fina e contínua, dourada → branca na trava, sem setas (captura `alvo`: ponta sobre o corpo de Ícaro em todo movimento); chuva com `RaioDoCeu` (brilho no alto + fio branco, raio que nasce acima da tela e acompanha a câmera; `teste_raio_do_ceu`); bolas de fogo e orbes em `Cometa` (shader); G-058 PROPOSTA. Subida: a volta dos modelos (A) muda a sonda (sementes 3 e atirador 2); a referência do Normal passa a ser a medida no bloco 3 (`diagnostico/SUBIDA_POS_DECISAO_A.md` na pasta de saída) | feito |
-| 4 | Sun Lord redesenhado | a fazer |
+| 4 | Senhor do Sol novo (decisão E, detalhes G-059): máscara de Hélios, mãos com olho na palma, coração com casca de 6 placas, corpo de luz, tudo em `senhor_do_sol.gdshader` (só formas); fases mãos → máscara (raio da morte que varre; a coluna protege, sombras desenhadas) → coração (Olhos do Sol, orbes) → ascensão (chão some, feixes girando) → alto → supernova e os dois finais; eclipse; telegrafia branca; chão firme (o golpe não derruba Ícaro pela arena); 18 testes de regra, fumaça 211 etapas; robô: ingênuo 0 de 3 (morre na máscara), atento 1 de 6 (morre no coração 3×, ascensão 2×); o "olhar do Sol" saiu; sol.gd, fogo e lança de luz e 4 texturas do Particle Pack saíram | feito |
 | 5 | acessibilidade | a fazer |
 | 6 | dificuldade em 3 modos | a fazer |
 | 7 | cutscene de abertura | a fazer |
 | 8 | verificação, auditoria, revisão, docs | a fazer |
 
-**Próximo passo (agente):** bloco 4 (Sun Lord). Referência da subida no Normal: ingênuo 372/353/406 m, atirador 851/898/898 m (sementes 1 2 3).
+**Próximo passo (agente):** bloco 5 (acessibilidade; ícones Kenney Input Prompts já baixados na pasta de saída). Referência da subida no Normal: ingênuo 372/353/406 m, atirador 851/898/898 m (sementes 1 2 3).
 
 ## Polimento depois do teste do Gabriel (2026-11-16), concluído até o bloco 7 (o 8 entrou na sessão acima)
 

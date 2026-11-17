@@ -81,14 +81,6 @@ func repor_penas() -> void:
 		pass
 
 
-## Só na batalha do chefe (G-030): na subida não há olhar e o botão nem aparece.
-func forcar_olhar() -> void:
-	var luz := LuzESombra.da_cena(self)
-	if luz != null:
-		luz.olhar_agora()
-	alternar()
-
-
 ## Recomeça a partida na entrada da fase (0 = Creta … 4 = Céu).
 func ir_para_a_fase(fase: int) -> void:
 	alternar()
@@ -276,7 +268,6 @@ func _montar_colunas(esquerda: VBoxContainer, direita: VBoxContainer) -> void:
 		_botao(elites, Textos.MENU_DE_TESTE_INIMIGOS[tipo], criar_elite.bind(tipo))
 	_secao(direita, Textos.MENU_DE_TESTE_SECOES[3])
 	if LuzESombra.da_cena(self) != null:   # só na batalha do chefe
-		_botao(direita, Textos.MENU_DE_TESTE_OLHAR, forcar_olhar)
 		_botao_da_sombra = _botao(direita, Textos.MENU_DE_TESTE_SOMBRA[0], mostrar_sombra)
 	_botao(direita, Textos.MENU_DE_TESTE_GALERIA, abrir_galeria)
 

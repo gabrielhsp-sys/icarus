@@ -12,6 +12,8 @@ extends WorldEnvironment
 ## Brilho (glow) somado por fora: a explosão do olhar do Sol, na batalha do chefe (LuzESombra).
 var brilho_extra := 0.0
 var _brilho_da_subida := 0.0
+var _eclipse := 0.0
+var _altura := 0.0
 
 
 func _ready() -> void:
@@ -43,8 +45,15 @@ func _ready() -> void:
 	atualizar(0.0)
 
 
+## O eclipse da batalha do chefe (decisão E): 0 = dia, 1 = noite.
+func definir_eclipse(quanto: float) -> void:
+	_eclipse = clampf(quanto, 0.0, 1.0)
+	atualizar(_altura)
+
+
 ## Chamado pela cena do jogo a cada quadro, com a maior altura alcançada.
 func atualizar(altura: float) -> void:
+	_altura = altura
 	var fator := clampf(altura / Ajustes.ALTURA_DO_CEU, 0.0, 1.0)
 	if Ajustes.PALETA_POR_CENARIO:
 		environment.fog_light_color = Paleta.por_altura(Paleta.NEVOA, fator)
@@ -56,5 +65,10 @@ func atualizar(altura: float) -> void:
 	if Ajustes.BLOOM_PERTO_DO_CEU:
 		_brilho_da_subida = Ajustes.BLOOM_NO_CEU * smoothstep(Ajustes.BLOOM_COMECA_EM, 1.0, fator)
 	environment.glow_intensity = _brilho_da_subida + brilho_extra
+	# eclipse (batalha do chefe): a luz do mundo baixa; o que brilha é o Senhor do Sol e os golpes
+	environment.ambient_light_energy = Ajustes.ENERGIA_DA_LUZ_AMBIENTE * (1.0 - 0.35 * _eclipse)
+	environment.fog_light_energy = 1.0 - 0.7 * _eclipse
+	if sol != null:
+		sol.light_energy *= 1.0 - 0.45 * _eclipse
 	if particulas != null and Ajustes.PARTICULAS_AMBIENTE:
 		particulas.color = Paleta.por_altura(Paleta.PARTICULAS, fator)

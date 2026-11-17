@@ -48,6 +48,11 @@ func crescer_o_sol(quanto: float) -> void:
 	_material.set_shader_parameter("sol_extra", quanto)
 
 
+## O eclipse da batalha do chefe (decisão E): 0 = dia, 1 = noite.
+func definir_eclipse(quanto: float) -> void:
+	_material.set_shader_parameter("eclipse", clampf(quanto, 0.0, 1.0))
+
+
 func _vetores(cores: Array) -> PackedVector3Array:
 	var lista := PackedVector3Array()
 	for cor: Color in cores:

@@ -8,9 +8,8 @@
 [ext_resource type="Script" path="res://scripts/efeitos/ambiente_da_subida.gd" id="7_ambiente"]
 [ext_resource type="PackedScene" path="res://scenes/efeitos/vinheta.tscn" id="8_vinheta"]
 [ext_resource type="PackedScene" path="res://scenes/chefe/luz_e_sombra.tscn" id="9_luz"]
-[ext_resource type="Script" path="res://scripts/chefe/sol.gd" id="10_sol"]
+[ext_resource type="Script" path="res://scripts/chefe/senhor_do_sol.gd" id="10_sol"]
 [ext_resource type="Script" path="res://scripts/chefe/ataques_do_sol.gd" id="11_ataques"]
-[ext_resource type="Script" path="res://scripts/chefe/fogo_que_sobe.gd" id="12_fogo"]
 [ext_resource type="Script" path="res://scripts/hud/menu_de_teste.gd" id="13_menu"]
 [ext_resource type="Script" path="res://scripts/hud/menu_de_pausa.gd" id="20_pausa"]
 
@@ -46,14 +45,11 @@ light_cull_mask = 4294966271
 
 [node name="Plataformas" type="Node3D" parent="."]
 
-[node name="Sol" type="Area3D" parent="."]
+[node name="SenhorDoSol" type="Node3D" parent="."]
 script = ExtResource("10_sol")
 
 [node name="Ataques" type="Node3D" parent="."]
 script = ExtResource("11_ataques")
-
-[node name="Fogo" type="MeshInstance3D" parent="."]
-script = ExtResource("12_fogo")
 
 [node name="Icaro" parent="." instance=ExtResource("5_icaro")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

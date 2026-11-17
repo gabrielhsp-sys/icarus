@@ -219,37 +219,55 @@ const DESLOCAMENTO_DA_COLUNA := 1.0       ## do centro da plataforma para o lado
 
 # --- Chefe Sol (docs/REWORK.md, "Chefe Sol"; regras em scripts/logica/chefe_sol.gd) --------
 ## Números iniciais, para ajustar jogando (a dificuldade está adiada, G-034).
-## Sun Lord (PROPOSTA G-052): flechas de cada parte; as mãos na arena, o olho e o núcleo no alto.
-const VIDAS_DO_SUN_LORD := {"mao_esq": 35, "mao_dir": 35, "olho": 50, "nucleo": 65}
-const INTERVALO_DOS_ATAQUES_DO_SOL := 3.0 ## ritmo-base: cada parte ataca a cada ritmo × isto (ChefeSol.RITMO)
-## Onde ficam as partes, em volta do núcleo (metros)
-const LUGAR_DO_OLHO := Vector3(0.0, 2.5, 0.0)
-const LUGAR_DAS_MAOS := Vector3(7.6, -0.6, 0.0)   ## a esquerda espelha o x
-const TAMANHO_DA_MAO := 5.4
-const TAMANHO_DO_OLHO := 5.0
-const ALTURA_DO_SOL_NA_ARENA := 6.0       ## metros acima do chão da arena
-const TEMPO_DO_AVISO_DAS_LANCAS := 0.9    ## a linha das lanças (com a trava da mira nos últimos TRAVA_DA_MIRA)
-const LANCAS_NO_LEQUE := 3
-const ABERTURA_DO_LEQUE := 14.0           ## graus entre uma lança e a próxima
-const VELOCIDADE_DA_LANCA_DE_LUZ := 16.0
-const DURACAO_DA_LANCA_DE_LUZ := 3.0
+## Senhor do Sol (decisão E de 2026-11-16; números: PROPOSTA G-059, medidos com o robô
+## sonda_do_chefe.gd). Flechas de cada parte; "alto" é o que o coração guarda para o golpe final.
+const VIDAS_DO_SENHOR_DO_SOL := {"mao_esq": 12, "mao_dir": 12, "mascara": 22, "coracao": 12, "alto": 10}
+## Tempos (segundos) das fases, lidos por ChefeSol: o olho da palma fechado, abrindo (o aviso) e
+## aberto (leva dano); o coração pulsando do mesmo jeito; o raio da morte, as lanças e os orbes.
+const TEMPOS_DO_SENHOR_DO_SOL := {"mao_fechada": 2.6, "mao_abrindo": 0.8, "mao_aberta": 2.4,
+	"coracao_fechado": 2.2, "coracao_abrindo": 0.7, "coracao_aberto": 2.6,
+	"raio_da_morte": 8.5, "primeiro_raio_da_morte": 2.5, "duracao_do_raio_da_morte": 3.8,
+	"lancas": 2.8, "orbes": 6.5}
+## Onde fica cada parte, em relação ao coração (o coração fica ALTURA_DO_CORACAO acima do chão)
+const ALTURA_DO_CORACAO := 6.2
+const LUGAR_DA_MASCARA := Vector3(0.0, 4.0, 0.0)
+const LUGAR_DAS_MAOS := Vector3(8.4, 0.0, 0.0)     ## a esquerda espelha o x
+const TAMANHO_DA_MASCARA := 4.6
+const TAMANHO_DA_MAO := 3.6
+const TAMANHO_DO_CORACAO := 3.4
+const TAMANHO_DO_CORPO_DE_LUZ := Vector2(30.0, 26.0)   ## a figura de luz atrás da arena
+const ESCURIDAO_DO_ECLIPSE := 0.85        ## 0 = céu do dia, 1 = noite; o eclipse chega a isto
+const TEMPO_DO_ECLIPSE := 3.0             ## o céu escurece no começo da luta
+## Mãos: o leque de bolas de fogo que sai da palma aberta (o aviso: linhas brancas na palma abrindo)
+const BOLAS_NO_LEQUE := 3
+const ABERTURA_DO_LEQUE := 18.0           ## graus entre uma bola e a próxima
+const VELOCIDADE_DA_BOLA_DO_LEQUE := 6.5
+## Máscara: o raio da morte (aviso + varredura = "duracao_do_raio_da_morte") e a chuva de lanças de luz
+const AVISO_DO_RAIO_DA_MORTE := 1.4
+const VARREDURA_DO_RAIO_DA_MORTE := 2.4
+const LARGURA_DO_RAIO_DA_MORTE := 1.1
 const COLUNAS_DA_CHUVA := 3               ## a primeira cai onde Ícaro está
 const TEMPO_DO_AVISO_DA_CHUVA := 1.1
-const LARGURA_DA_COLUNA_DE_LUZ := 1.5
+const LARGURA_DA_COLUNA_DE_LUZ := 1.3
 const DURACAO_DO_RAIO_DA_CHUVA := 0.6     ## o raio nasce, arde e some (RaioDeLuz)
-const FEIXES_RADIAIS := 5
-const ABERTURA_DOS_FEIXES := 24.0         ## graus entre um feixe e o próximo
-const TEMPO_DO_AVISO_DOS_FEIXES := 1.2
-const DURACAO_DOS_FEIXES := 0.6
-const LARGURA_DO_FEIXE := 0.9
+## Coração: os Olhos do Sol que orbitam e atiram, e os orbes que perseguem
+const OLHOS_DO_SOL := 2
+const RAIO_DA_ORBITA := 4.2
+const VOLTA_DOS_OLHOS := 0.45             ## radianos por segundo
+const TIRO_DOS_OLHOS := 4.2               ## cada olho atira a cada isto (defasados)
+const AVISO_DO_TIRO_DOS_OLHOS := 0.7      ## a linha branca antes do tiro
+const VELOCIDADE_DA_BOLA_DOS_OLHOS := 8.0
 const ORBES_POR_ATAQUE := 2
 const TEMPO_DO_AVISO_DO_ORBE := 0.8       ## o orbe nasce crescendo, parado: é o aviso
 const DURACAO_DO_ORBE := 5.0
 const VELOCIDADE_DO_ORBE := 2.4
-const VELOCIDADE_DO_FOGO := 1.2           ## m/s com que o fogo da subida sobe
-const IMPULSO_DO_FOGO := 11.0             ## quem encosta no fogo é lançado para cima a esta velocidade
-const TEMPO_DO_AVISO_DAS_PLATAFORMAS := 1.2   ## a laje pisca antes de sumir (G-046)
-const TEMPO_SEM_A_PLATAFORMA := 3.0          ## quanto tempo a laje fica sumida
+## Ascensão e alto: os feixes que giram em volta do coração
+const FEIXES_GIRANDO := 4
+const GIRO_DOS_FEIXES := 0.26             ## radianos por segundo
+const AVISO_DOS_FEIXES := 1.6             ## linhas brancas antes de acenderem
+const LARGURA_DO_FEIXE := 0.8
+const CORACAO_ACIMA_DO_ALTO := 7.0        ## na ascensão, o coração sobe e espera acima do alto
+const AVISO_DO_CHAO_SUMINDO := 1.6        ## as lajes da arena piscam antes de sumir
 const TEMPO_DA_SUPERNOVA := 3.0           ## o Sol cresce e explode em luz total
 const TEMPO_DO_RESPIRO_ANTES_DO_FINAL := 1.6
 

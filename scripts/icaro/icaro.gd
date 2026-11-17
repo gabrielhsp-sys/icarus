@@ -12,6 +12,9 @@ const CENA_DA_NUVEM := preload("res://scenes/cenario/nuvem_de_sombra.tscn")
 const CENA_DA_MOLA := preload("res://scenes/engenhocas/mola_portatil.tscn")
 const CENA_DO_BONECO := preload("res://scenes/engenhocas/boneco_de_cera.tscn")
 const CAMADA_DAS_PLATAFORMAS := 2
+## O chão da arena do chefe (e as lajes do alto): segura Ícaro mesmo logo depois do dano, quando
+## as plataformas deixam ele passar (bloco 2 de 2026-11-16: sem isso, todo golpe na arena virava queda).
+const CAMADA_DO_CHAO_FIRME := 7
 const ALCANCE_DA_PREVISAO := 4.0   ## metros do raio para baixo que prevê o pouso (G-028)
 
 signal acao_de_asa(nome: String)   ## "dash", "asas" ou "planar" (o tutorial escuta)
@@ -94,6 +97,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = 0.0
 	# Logo depois do dano, as plataformas não seguram Ícaro: o empurrão leva ele para baixo.
 	set_collision_mask_value(CAMADA_DAS_PLATAFORMAS, contato.pode_quicar() and not caido)
+	set_collision_mask_value(CAMADA_DO_CHAO_FIRME, not caido)
 	move_and_slide()
 
 	var no_chao := is_on_floor() and contato.pode_quicar()
@@ -271,7 +275,8 @@ func _pouso_previsto() -> bool:
 	if _no_chao or velocity.y > 0.0:
 		return false
 	var de := global_position + Vector3(0.0, 0.05, 0.0)
-	var raio := PhysicsRayQueryParameters3D.create(de, de + Vector3(0.0, -ALCANCE_DA_PREVISAO, 0.0), 1 << (CAMADA_DAS_PLATAFORMAS - 1))
+	var raio := PhysicsRayQueryParameters3D.create(de, de + Vector3(0.0, -ALCANCE_DA_PREVISAO, 0.0),
+		(1 << (CAMADA_DAS_PLATAFORMAS - 1)) | (1 << (CAMADA_DO_CHAO_FIRME - 1)))
 	var bateu := get_world_3d().direct_space_state.intersect_ray(raio)
 	if bateu.is_empty():
 		return false

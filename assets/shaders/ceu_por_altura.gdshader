@@ -13,6 +13,7 @@ uniform float lado_do_sol = -1.0;
 uniform float aspecto = 1.7778;
 uniform float parallax = 1.0;            // 0 = camadas paradas
 uniform float sol_extra = 0.0;           // a batalha do chefe faz o Sol crescer além da subida
+uniform float eclipse = 0.0;             // a batalha do chefe: 0 = dia, 1 = noite de eclipse (decisão E)
 
 uniform vec3 ceu_no_alto[5];
 uniform vec3 ceu_no_meio[5];
@@ -234,5 +235,15 @@ void fragment() {
 		cor = mix(cor, flocos_de_nuvem, corpo * 0.85);
 	}
 
+	// eclipse (decisão E de 2026-11-16): o céu vira noite de bronze escuro, com um anel de coroa
+	// onde o Sol estava; a luz do Senhor do Sol e dos ataques passa a ler bem por cima.
+	if (eclipse > 0.0) {
+		vec3 noite = mix(vec3(0.05, 0.035, 0.07), vec3(0.16, 0.08, 0.12), smoothstep(0.0, 1.0, uv.y));
+		float coroa = exp(-abs(d - 0.11) * 60.0) * 0.8 + exp(-max(d - 0.11, 0.0) * 9.0) * 0.18;
+		float disco = 1.0 - smoothstep(0.1, 0.11, d);
+		vec3 com_eclipse = mix(noite, dourado, coroa);
+		com_eclipse = mix(com_eclipse, vec3(0.02, 0.015, 0.02), disco);
+		cor = mix(cor, com_eclipse, eclipse);
+	}
 	COLOR = vec4(cor, 1.0);
 }

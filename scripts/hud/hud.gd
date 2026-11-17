@@ -86,6 +86,7 @@ func mostrar_cenario(nome: String, frase: String) -> void:
 	_frase_do_cenario.text = frase
 	_frase_do_cenario.visible = frase != ""
 	_faixa.position.y = -24.0
+	_faixa.modulate.a = 0.02   # já conta como na tela: o aviso de conquista espera desde este quadro
 	var entrada := create_tween()
 	entrada.set_parallel()
 	entrada.tween_property(_faixa, "modulate:a", 1.0, 0.3)

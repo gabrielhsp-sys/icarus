@@ -8,7 +8,7 @@ extends SceneTree
 ##           imprime as pontas desenhadas contra as esperadas;
 ##   fases   as 5 fases, embaixo, no meio e no topo de cada uma, com os inimigos sorteados;
 ##   interface  tela inicial, começo com tutorial, HUD cheio, pausa, loja, altar, F1 e queda;
-##   chefe   a batalha do chefe Sol (arena, cada ataque, olhar, subida com fogo, alto, supernova),
+##   chefe   a batalha do Senhor do Sol (arena antes e no eclipse, cada fase e ataque, ascensão, alto, supernova),
 ##           a abertura, os dois finais e as telas fora da partida (fim, Oficina, Conquistas);
 ##   alvo    com Ícaro se mexendo, mede se a ponta da linha de aviso termina nele (roda sem janela);
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
@@ -411,6 +411,18 @@ func _trocar(cena: String, nome: String) -> Node:
 	return current_scene
 
 
+## Flecha as partes até caírem, esperando o olho abrir (pela batalha: com faísca e queda).
+func _derrubar(batalha: Node, partes_: Array) -> void:
+	for parte: String in partes_:
+		var limite := 2000
+		while batalha.chefe.viva(parte) and limite > 0:
+			limite -= 1
+			if not batalha.chefe.vulneravel(parte):
+				batalha.chefe.abrir(parte)
+			batalha._flechado(parte)
+		await process_frame
+
+
 func _chefe() -> void:
 	# a abertura, um quadro de cada vez
 	var abertura := await _trocar(telas.ABERTURA, "Abertura")
@@ -418,52 +430,71 @@ func _chefe() -> void:
 		await create_timer(1.6 if i == 0 else Ajustes.TEMPO_DE_CADA_QUADRO_DA_ABERTURA + 0.7).timeout
 		await _foto("C0%d_abertura_quadro_%d" % [i + 1, i + 1])
 	abertura.set_process(false)
-	# a batalha: a arena parada, cada ataque anunciado e a meio caminho
+	# a batalha do Senhor do Sol (decisão E): a arena antes e durante o eclipse e cada fase
 	partida.nova_partida()
 	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")
 	batalha.reiniciar_ao_cair = false
 	partida.invencivel = true
-	batalha.chefe.adiar_ataques(999.0)
-	await create_timer(1.2).timeout
-	await _foto("C04_arena")
+	var chefe: RefCounted = batalha.chefe
+	chefe.adiar_ataques(999.0)
+	await create_timer(0.15).timeout
+	await _foto("S01_arena_antes_do_eclipse")
+	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.6).timeout
+	await _foto("S02_arena_no_eclipse")
 	var ataques: Node = batalha.get_node("Ataques")
-	var n := 5
-	var origem_do_ataque := {"lancas": "mao_esq", "chuva": "nucleo", "feixes": "olho", "orbes": "mao_dir"}
-	for ataque in ["lancas", "chuva", "feixes", "orbes"]:
-		ataques.comecar(ataque, batalha._partes[origem_do_ataque[ataque]])
-		await create_timer(0.5).timeout
-		await _foto("C%02d_ataque_%s_aviso" % [n, ataque])
-		await create_timer(0.75 if ataque == "chuva" else 0.9).timeout
-		await _foto("C%02d_ataque_%s" % [n + 1, ataque])
-		ataques.parar()
-		await create_timer(0.6).timeout
-		n += 2
-	batalha.get_node("LuzESombra").olhar_agora()
-	batalha.get_node("Sol").olhar(true)
-	await create_timer(Ajustes.TEMPO_DO_AVISO_DO_OLHAR * 0.6).timeout
-	await _foto("C13_olhar_do_sol_aviso")
-	await create_timer(Ajustes.TEMPO_DO_AVISO_DO_OLHAR * 0.5).timeout
-	await _foto("C14_olhar_do_sol")
-	await create_timer(1.5).timeout
-	# a subida com o fogo
-	var sol: Node = batalha.get_node("Sol")
-	while batalha.chefe.ato == 0:   # ARENA: as duas mãos caem
-		for mao in ["mao_esq", "mao_dir"]:
-			batalha._partes[mao].atingido()
-	batalha.chefe.adiar_ataques(999.0)
+	# 1) mãos: a palma avisa (linhas brancas) e solta o leque
+	ataques.comecar("abrir", "mao_dir")
+	await create_timer(0.5).timeout
+	await _foto("S03_maos_aviso_do_leque")
+	ataques.comecar("leque", "mao_dir")
+	await create_timer(0.45).timeout
+	await _foto("S04_maos_leque")
+	ataques.parar()
+	await _derrubar(batalha, ["mao_esq", "mao_dir"])
+	chefe.adiar_ataques(999.0)
+	await create_timer(1.0).timeout
+	await _foto("S05_mascara")
+	# 2) máscara: o raio da morte (aviso com as sombras, depois a varredura) e as lanças
+	ataques.comecar("raio_da_morte", "mascara")
+	await create_timer(Ajustes.AVISO_DO_RAIO_DA_MORTE * 0.7).timeout
+	await _foto("S06_raio_da_morte_aviso")
+	await create_timer(Ajustes.AVISO_DO_RAIO_DA_MORTE * 0.3 + Ajustes.VARREDURA_DO_RAIO_DA_MORTE * 0.4).timeout
+	await _foto("S07_raio_da_morte_varrendo")
+	await create_timer(Ajustes.VARREDURA_DO_RAIO_DA_MORTE * 0.6 + 0.4).timeout
+	ataques.comecar("lancas", "mascara")
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DA_CHUVA * 0.6).timeout
+	await _foto("S08_lancas_aviso")
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DA_CHUVA * 0.4 + 0.12).timeout
+	await _foto("S09_lancas")
+	ataques.parar()
+	await _derrubar(batalha, ["mascara"])
+	chefe.adiar_ataques(999.0)
+	await create_timer(1.2).timeout
+	await _foto("S10_coracao_sem_casca")
+	# 3) coração: Olhos do Sol e orbes
+	ataques.comecar("olhos_do_sol", "coracao")
+	ataques.comecar("orbes", "coracao")
+	await create_timer(2.4).timeout
+	await _foto("S11_coracao_olhos_e_orbes")
+	ataques.parar()
+	# 4) ascensão: o chão some, os feixes giram
+	while chefe.fase == 2:   # CORACAO
+		chefe.abrir("coracao")
+		batalha._flechado("coracao")
+	await create_timer(0.8).timeout
+	await _foto("S12_ascensao_aviso")
 	var icaro: Node3D = batalha.get_node("Icaro")
 	icaro.velocity = Vector3.ZERO
-	icaro.global_position = Vector3(-5.0, 2.0 * 2.8 + 0.4, 0.0)
-	await create_timer(2.5).timeout
-	await _foto("C15_subida_com_fogo")
+	icaro.global_position = Vector3(4.5, 3.0 * 2.8 + 0.4, 0.0)
+	await create_timer(2.6).timeout
+	await _foto("S13_ascensao_feixes")
 	# o alto e a supernova (sem relíquias)
 	batalha.pular_para_o_fim()
-	batalha.chefe.adiar_ataques(999.0)
-	await create_timer(1.2).timeout
-	await _foto("C16_alto")
-	sol.atingido()
+	await create_timer(1.6).timeout
+	await _foto("S14_alto")
+	batalha.get_node("SenhorDoSol").partes["coracao"].atingido()
 	await create_timer(Ajustes.TEMPO_DA_SUPERNOVA * 0.7).timeout
-	await _foto("C17_supernova")
+	await _foto("S15_supernova")
 	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "CutsceneFinal", 10.0)
 	await create_timer(2.0).timeout
 	await _foto("C18_final_verdadeiro_queda")

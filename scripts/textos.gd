@@ -98,7 +98,7 @@ const LICOES := {
 	"dash": ["Shift", "Dash para o lado"],
 	"asas": ["Espaço", "No ar, aperte de novo: bata as asas"],
 	"planar": ["Espaço", "Caindo, segure: plane devagar"],
-	"sombra": ["sol", "O Sol vai olhar! Fique na sombra"],
+	"sombra": ["sol", "O raio vai varrer! Fique atrás da coluna"],
 	"fio": ["fio", "O fio de Ariadne te puxou de volta"],
 	"altar": ["altar", "Toque no altar: escolha uma bênção"],
 }
@@ -226,7 +226,6 @@ const MENU_DE_TESTE := "Menu de teste (F1)"
 const MENU_DE_TESTE_BENCAO := "Bênção: %s"
 const MENU_DE_TESTE_ENGENHOCA := "Engenhoca: %s"
 const MENU_DE_TESTE_PENAS := "Repor as penas"
-const MENU_DE_TESTE_OLHAR := "Forçar um olhar do Sol"
 const MENU_DE_TESTE_SOMBRA := ["Mostrar o teste de sombra", "Esconder o teste de sombra"]
 const MENU_DE_TESTE_SECOES := ["Bênçãos", "Engenhocas e penas", "Ir para a fase", "Sol, sombra e sons", "Relíquias",
 	"Loja e eventos (perto de Ícaro)", "Inimigo de elite"]
@@ -247,14 +246,17 @@ const MENU_DE_TESTE_GALERIA := "Galeria de sons"
 const BENCAOS_NO_HUD := "Bênçãos: %s"
 const BENCAO_GANHA := "Bênção: %s"
 # --- Chefe Sol e finais --------------------------------------------------------------------
-const NOME_DO_CHEFE := "O Senhor do Sol"   ## o Sun Lord (PROPOSTA G-052)
-const NOME_DA_FURIA_DO_CHEFE := "O Senhor do Sol: fúria"
-const AVISO_DA_FURIA_DO_CHEFE := "O olho caiu. O núcleo está exposto!"
+const NOME_DO_CHEFE := "O Senhor do Sol"   ## decisão E (2026-11-16)
 const FRASE_DO_CHEFE := "Ele te viu chegar."
-const ATOS_DO_CHEFE := {ChefeSol.Ato.ARENA: "O Senhor do Sol: as mãos", ChefeSol.Ato.SUBIDA: "O Senhor do Sol: suba antes do fogo",
-	ChefeSol.Ato.ALTO: "O Senhor do Sol: o olho", ChefeSol.Ato.SUPERNOVA: "Supernova", ChefeSol.Ato.EXAUSTO: "O Sol está exausto",
-	ChefeSol.Ato.VENCIDO: "O Sol foi vencido", ChefeSol.Ato.ICARO_CAIU: "O Sol"}
-const AVISO_DA_SUBIDA_DO_CHEFE := "O fogo sobe! Suba!"
+const FASES_DO_CHEFE := {ChefeSol.Fase.MAOS: "O Senhor do Sol: acerte o olho das mãos quando abrir",
+	ChefeSol.Fase.MASCARA: "O Senhor do Sol: a máscara (o raio varre; fique atrás da coluna)",
+	ChefeSol.Fase.CORACAO: "O Senhor do Sol: o coração (acerte quando ele abrir)",
+	ChefeSol.Fase.ASCENSAO: "O Senhor do Sol: suba!", ChefeSol.Fase.ALTO: "O Senhor do Sol: o golpe final",
+	ChefeSol.Fase.SUPERNOVA: "Supernova", ChefeSol.Fase.EXAUSTO: "O Sol está exausto",
+	ChefeSol.Fase.VENCIDO: "O Sol foi vencido", ChefeSol.Fase.ICARO_CAIU: "O Sol"}
+const AVISO_DA_MASCARA := "Atrás da coluna, o raio não te alcança!"
+const AVISO_DO_CORACAO := "A casca se partiu! Acerte o coração quando ele abrir."
+const AVISO_DA_ASCENSAO := "O chão vai sumir! Suba!"
 const AVISO_DO_ALTO_DO_CHEFE := "Lá no alto. Termine isto."
 const AVISO_DA_SUPERNOVA := "Supernova!"
 const AVISO_ICARO_CAI := "A cera derrete..."

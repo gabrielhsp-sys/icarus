@@ -87,3 +87,4 @@ menu_de_teste={
 3d_physics/layer_4="flechas"
 3d_physics/layer_5="itens_de_poder"
 3d_physics/layer_6="solidos"
+3d_physics/layer_7="chao_firme"

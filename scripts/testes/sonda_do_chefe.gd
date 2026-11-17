@@ -1,38 +1,48 @@
 extends SceneTree
-## Sonda do chefe (2026-11-16, PROPOSTA G-052): não faz parte dos testes. Um robô luta a batalha
-## do Sun Lord de verdade (Ícaro com a física e as teclas do jogo, os ataques sorteados) e diz se
-## venceu, em quanto tempo e quantos golpes levou. Serve para ver a direção de um ajuste do chefe:
-## a meta é "mais difícil que a subida, vencível em 1 a 3 tentativas por quem chegou nele".
-##   ingenuo  mira e atira na parte que leva dano, sobe a subida com o fogo, mas ignora os avisos;
-##   atento   o mesmo, e respeita os avisos: sai das linhas e colunas marcadas, vai para a sombra
-##            quando o Sol vai olhar, foge dos orbes e sai da laje que pisca.
+## Sonda do chefe (decisão E de 2026-11-16; números: PROPOSTA G-059): não faz parte dos testes. Um
+## robô luta a batalha do Senhor do Sol de verdade (Ícaro com a física e as teclas do jogo, os
+## ataques da cena) e diz se venceu (chegou à supernova), em quanto tempo, quantos golpes levou e
+## em que fase morreu. Serve para ver a direção de um ajuste do chefe: a meta é "vencível em 1 a 3
+## tentativas por quem já chegou nele, no Normal".
+##   ingenuo  atira na parte que leva dano, sobe a ascensão, mas ignora os avisos;
+##   atento   o mesmo, e respeita os avisos: atrás da coluna no raio da morte, fora das lanças,
+##            dos fios do leque, das bolas e dos orbes; na ascensão, espera o feixe passar.
 ## Começa com as penas cheias (5), sem bênção nem engenhoca, 1 carretel: o melhor caso de quem chega.
 ##   godot --headless --path . --script res://scripts/testes/sonda_do_chefe.gd -- atento 1 2 3 4 5
-## Rode uma instância do Godot de cada vez.
+## Opcional: "modo=facil|normal|dificil" entre os argumentos (bloco 6). Rode uma instância do Godot de cada vez.
 ##
 ## Como a fumaça, não cita os tipos do jogo: este script é compilado antes dos autoloads.
 
 const ACELERAR := 3.0
-const LIMITE := 480.0            ## segundos de jogo por batalha
-const MARGEM_DA_LINHA := 0.75    ## metros além da metade da largura da linha marcada
+const LIMITE := 420.0            ## segundos de jogo por batalha
+const MARGEM := 0.7              ## metros além da metade da largura de um golpe marcado
 const PERTO_DO_ORBE := 2.6
+const FASES := ["mãos", "máscara", "coração", "ascensão", "alto", "supernova", "exausto", "vencido", "caiu"]
+const LAJES := [-6.5, 0.0, 6.5]
 
 var _robo := "ingenuo"
+var _modo := ""
 var _arquivos: Array = []
 var _golpes := 0
 var _causas := {}
 var _batalha: Node
 var _tiro := 0.0
 var _pulando := 0.0
-var _lajes_piscando := {}
+var _caminho: Array = []
+var _passo := 0
+var _no_ar := 0.0
+var _parado := 0.0
 
 
 func _initialize() -> void:
-	var args := OS.get_cmdline_user_args()
-	_robo = args[0] if args.size() > 0 else "ingenuo"
 	var sementes := []
-	for a in args.slice(1):
-		sementes.append(int(a))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("modo="):
+			_modo = a.trim_prefix("modo=")
+		elif a.is_valid_int():
+			sementes.append(int(a))
+		else:
+			_robo = a
 	if sementes.is_empty():
 		sementes = [1]
 	_rodar.call_deferred(sementes)
@@ -41,19 +51,24 @@ func _initialize() -> void:
 func _rodar(sementes: Array) -> void:
 	var partida: Node = root.get_node("Partida")
 	_arquivos = partida.usar_arquivos_de_teste("sonda_chefe")
+	if _modo != "" and partida.has_method("definir_dificuldade_para_teste"):
+		partida.definir_dificuldade_para_teste(_modo)
 	AudioServer.set_bus_mute(0, true)
 	Engine.time_scale = ACELERAR
 	Engine.physics_ticks_per_second = int(60 * ACELERAR)
 	Engine.max_physics_steps_per_frame = 64
-	print("[chefe] robô %s" % _robo)
+	print("[chefe] robô %s%s" % [_robo, (" | modo " + _modo) if _modo != "" else ""])
 	var vitorias := 0
+	var mortes := {}
 	for semente in sementes:
 		var r := await _uma_batalha(partida, semente)
 		if r["venceu"]:
 			vitorias += 1
-		print("[chefe] semente %d: %s (%s) em %.0f s | golpes %d %s | ato final %s | vida %d/%d | partes de pé %s" % [
-			semente, "VENCEU" if r["venceu"] else "perdeu", r["fim"], r["tempo"], r["golpes"], r["causas"], r["ato"], r["vida"], r["vida_cheia"], r["partes"]])
-	print("[chefe] %s: venceu %d de %d" % [_robo, vitorias, sementes.size()])
+		else:
+			mortes[r["fase"]] = mortes.get(r["fase"], 0) + 1
+		print("[chefe] semente %d: %s (%s) em %.0f s | golpes %d %s | fase %s | vida %d/%d" % [
+			semente, "VENCEU" if r["venceu"] else "perdeu", r["fim"], r["tempo"], r["golpes"], r["causas"], r["fase"], r["vida"], r["vida_cheia"]])
+	print("[chefe] %s: venceu %d de %d | derrotas por fase %s" % [_robo, vitorias, sementes.size(), mortes])
 	for arquivo: String in _arquivos:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo))
 	Engine.time_scale = 1.0
@@ -63,10 +78,9 @@ func _rodar(sementes: Array) -> void:
 func _uma_batalha(partida: Node, semente: int) -> Dictionary:
 	seed(semente)
 	_golpes = 0
-	_lajes_piscando = {}
 	_caminho = []
-	partida.nova_partida()
 	_causas = {}
+	partida.nova_partida()
 	var conta := func() -> void:
 		_golpes += 1
 		var causa := _causa_provavel()
@@ -77,7 +91,6 @@ func _uma_batalha(partida: Node, semente: int) -> Dictionary:
 	current_scene = batalha
 	_batalha = batalha
 	await process_frame
-	batalha._sorteio.seed = semente
 	var icaro: Node3D = batalha.get_node("Icaro")
 	var tempo := 0.0
 	var venceu := false
@@ -86,18 +99,16 @@ func _uma_batalha(partida: Node, semente: int) -> Dictionary:
 		Engine.time_scale = ACELERAR   # o hit stop do jogo devolve a escala para 1: o robô a reimpõe
 		var delta := 1.0 / 60.0
 		tempo += delta
-		var ato: int = batalha.chefe.ato
-		if ato >= 3:   # SUPERNOVA em diante: chegou ao fim da luta
+		if batalha.chefe.fase >= 5:   # SUPERNOVA em diante: chegou ao fim da luta
 			venceu = true
 			break
 		if batalha._acabou or partida.penas.acabaram() or not is_instance_valid(icaro):
 			break
 		_pilotar(batalha, icaro, delta)
 	_soltar_tudo()
-	var fim := "vitória" if venceu else ("tempo" if tempo >= LIMITE else ("penas" if partida.penas.acabaram() else "queda"))
-	var r := {"fim": fim, "causas": _causas.duplicate(), "venceu": venceu, "tempo": tempo, "golpes": _golpes, "ato": ["arena", "subida", "alto", "supernova", "exausto", "vencido", "caiu"][batalha.chefe.ato],
-		"vida": batalha.chefe.vida, "vida_cheia": batalha.chefe.vida_cheia,
-		"partes": ["mao_esq", "mao_dir", "olho", "nucleo"].filter(func(p: String) -> bool: return batalha.chefe.viva(p))}
+	var fim := "supernova" if venceu else ("tempo" if tempo >= LIMITE else ("penas" if partida.penas.acabaram() else "queda"))
+	var r := {"fim": fim, "causas": _causas.duplicate(), "venceu": venceu, "tempo": tempo, "golpes": _golpes,
+		"fase": FASES[batalha.chefe.fase], "vida": batalha.chefe.vida, "vida_cheia": batalha.chefe.vida_cheia}
 	partida.pena_perdida.disconnect(conta)
 	partida.encerrar()
 	batalha.queue_free()
@@ -106,78 +117,70 @@ func _uma_batalha(partida: Node, semente: int) -> Dictionary:
 	return r
 
 
-## O que estava no ar quando Ícaro levou o golpe (o mais provável primeiro).
+## O que estava no ar quando Ícaro levou o golpe.
 func _causa_provavel() -> String:
 	if _batalha == null:
 		return "?"
-	if _batalha.chefe.ato == 1 and _batalha.get_node("Fogo").queima(_batalha.get_node("Icaro").global_position + Vector3(0.0, 0.3, 0.0)):
-		return "fogo"
-	if _batalha.get_node("LuzESombra").olhando():
-		return "olhar"
+	var ataques: Node = _batalha.get_node("Ataques")
+	var icaro: Node3D = _batalha.get_node("Icaro")
+	if ataques.varrendo:
+		return FASES[_batalha.chefe.fase] + ":raio_da_morte"
+	if ataques.feixes_acesos() and ataques.feixe_em(icaro.centro()):
+		return FASES[_batalha.chefe.fase] + ":feixe"
 	var tipos := {}
-	for no in _batalha.get_node("Ataques").get_children():
-		if no.has_method("nascendo"):
+	for no in ataques.get_children():
+		if no.has_method("nascendo") and no.global_position.distance_to(icaro.centro()) < 2.5:
 			tipos["orbe"] = true
-		elif no.has_method("lancar"):
+		elif no.has_method("lancar") and no.global_position.distance_to(icaro.centro()) < 2.5:
+			tipos["bola"] = true
+		elif no.has_method("largura") and no.has_method("pontas") and "x" in no and absf(no.x - icaro.global_position.x) < 1.5:
 			tipos["lanca"] = true
-	for no in _batalha.get_tree().current_scene.find_children("*", "RaioDeLuz", true, false):
-		tipos["raio"] = true
-	return "+".join(tipos.keys()) if not tipos.is_empty() else "outro"
+	return FASES[_batalha.chefe.fase] + ":" + ("+".join(tipos.keys()) if not tipos.is_empty() else "outro")
 
 
 # --- o piloto ------------------------------------------------------------------------------
 
 func _pilotar(batalha: Node, icaro: Node3D, delta: float) -> void:
 	_atirar(batalha, icaro, delta)
-	var x: float = icaro.global_position.x
-	var alvo_x := _onde_ficar(batalha, icaro)
-	var pular := false
-	if batalha.chefe.ato == 1:   # SUBIDA: o caminho é subir
+	if batalha.chefe.fase == 3:   # ASCENSÃO: o caminho é subir
 		_soltar_tudo()
 		_subir(batalha, icaro, delta)
 		return
+	var x: float = icaro.global_position.x
+	var alvo_x := 0.0
+	var pular := false
 	if _robo == "atento":
-		var fuga := _fugir(batalha, icaro, alvo_x)
+		var fuga := _fugir(batalha, icaro)
 		alvo_x = fuga[0]
-		pular = pular or fuga[1]
+		pular = fuga[1]
 	# só pisa nas lajes: o alvo vai para a laje mais perto; mudar de laje é com pulo
-	var lajes := [-6.5, 0.0, 6.5]
-	var laje_do_alvo: float = lajes[0]
-	for l: float in lajes:
-		if absf(l - alvo_x) < absf(laje_do_alvo - alvo_x):
-			laje_do_alvo = l
+	var laje_do_alvo: float = _laje_mais_perto(alvo_x)
 	alvo_x = clampf(alvo_x, laje_do_alvo - 1.4, laje_do_alvo + 1.4)
-	var laje_de_icaro: float = lajes[0]
-	for l: float in lajes:
-		if absf(l - x) < absf(laje_de_icaro - x):
-			laje_de_icaro = l
-	if laje_do_alvo != laje_de_icaro and absf(x - laje_de_icaro) > 1.2:
+	var laje_de_icaro: float = _laje_mais_perto(x)
+	if laje_do_alvo != laje_de_icaro and absf(x - laje_de_icaro) > 1.0:
 		pular = true
 	_andar_para(x, alvo_x)
 	_pular(icaro, pular, delta)
 
 
-## Parado no meio da arena (ou do alto), de onde as partes ficam a tiro.
-func _onde_ficar(_batalha: Node, _icaro: Node3D) -> float:
-	return 0.0
+func _laje_mais_perto(x: float) -> float:
+	var melhor: float = LAJES[0]
+	for l: float in LAJES:
+		if absf(l - x) < absf(melhor - x):
+			melhor = l
+	return melhor
 
 
-## Na subida, como na sonda de dificuldade, o robô não erra pulo: vai de plataforma em plataforma
-## em arcos no tempo de voo da física (Alcance), com uma pausa em cada uma. O fogo, a chuva e os
-## orbes acertam do mesmo jeito. O atento espera na plataforma se a próxima está numa coluna marcada.
-var _caminho: Array = []
-var _passo := 0
-var _no_ar := 0.0
-var _parado := 0.0
-
-
+## Na ascensão, como na sonda de dificuldade, o robô não erra pulo: vai de plataforma em plataforma
+## em arcos no tempo de voo da física (Alcance), com uma pausa em cada uma. O atento espera na
+## plataforma se um feixe vai passar pelo caminho durante o pulo.
 func _subir(batalha: Node, icaro: Node3D, delta: float) -> void:
 	icaro.contato.avancar(delta)
 	if _caminho.is_empty():
 		icaro.set_physics_process(false)
 		icaro.velocity = Vector3.ZERO
-		_caminho = [{"tipo": "fixa", "x": icaro.global_position.x, "y": 0.0}]
-		_caminho.append_array(ChefeSol.plataformas_da_subida())
+		_caminho = [{"tipo": "fixa", "x": icaro.global_position.x, "y": maxf(icaro.global_position.y - 0.3, 0.0)}]
+		_caminho.append_array(ChefeSol.plataformas_da_ascensao())
 		_caminho.append({"tipo": "fixa", "x": 0.0, "y": batalha.ALTURA_DO_ALTO})
 		_passo = 0
 		_no_ar = -1.0
@@ -186,13 +189,14 @@ func _subir(batalha: Node, icaro: Node3D, delta: float) -> void:
 		return
 	var de: Dictionary = _caminho[_passo]
 	var para: Dictionary = _caminho[_passo + 1]
+	var voo: float = Alcance.do_jogo().tempo_de_voo(de, para)
 	if _no_ar < 0.0:
 		_parado -= delta
-		var esperar := _robo == "atento" and _marcado(batalha, para["x"]) and not _marcado(batalha, de["x"])
+		icaro.global_position = Vector3(de["x"], de["y"] + 0.05, 0.0)
+		var esperar := _robo == "atento" and _feixe_no_caminho(batalha, de, para, voo)
 		if _parado <= 0.0 and not esperar:
 			_no_ar = 0.0
 		return
-	var voo: float = Alcance.do_jogo().tempo_de_voo(de, para)
 	_no_ar = minf(voo, _no_ar + delta)
 	var t := _no_ar
 	icaro.global_position = Vector3(lerpf(de["x"], para["x"], t / voo), de["y"] + Ajustes.VELOCIDADE_DO_SALTO * t - Ajustes.GRAVIDADE * t * t / 2.0, 0.0)
@@ -205,56 +209,59 @@ func _subir(batalha: Node, icaro: Node3D, delta: float) -> void:
 			icaro.set_physics_process(true)
 
 
-## Há uma coluna de chuva (ou feixe) marcada em `x`, na altura de Ícaro?
-func _marcado(batalha: Node, x: float) -> bool:
-	for aviso in batalha.get_node("Ataques").get_children():
-		if aviso.has_method("pontas") and aviso.visible:
-			var pontas: Array = aviso.pontas()
-			if absf((pontas[0] as Vector3).x - (pontas[1] as Vector3).x) < 0.5 and absf((pontas[0] as Vector3).x - x) < aviso.largura() / 2.0 + 1.6:
+## Algum feixe passa pelo arco de `de` a `para` nos próximos `voo` segundos (com a volta que dá)?
+func _feixe_no_caminho(batalha: Node, de: Dictionary, para: Dictionary, voo: float) -> bool:
+	var ataques: Node = batalha.get_node("Ataques")
+	if ataques.segmentos_dos_feixes().is_empty():
+		return false
+	var centro: Vector3 = batalha.get_node("SenhorDoSol").centro()
+	for i in 7:
+		var t := voo * i / 6.0 + 0.1
+		var p := Vector3(lerpf(de["x"], para["x"], t / voo), de["y"] + Ajustes.VELOCIDADE_DO_SALTO * t - Ajustes.GRAVIDADE * t * t / 2.0 + 0.9, 0.0)
+		var giro: float = ataques._angulo_dos_feixes + Ajustes.GIRO_DOS_FEIXES * t
+		for k in Ajustes.FEIXES_GIRANDO:
+			var angulo := giro + TAU * k / Ajustes.FEIXES_GIRANDO
+			var rumo := Vector3(cos(angulo), sin(angulo), 0.0)
+			var ao_longo := (p - centro).dot(rumo)
+			if ao_longo > 0.0 and (p - centro - rumo * ao_longo).length() < Ajustes.LARGURA_DO_FEIXE / 2.0 + 0.9:
 				return true
 	return false
 
 
-## O robô atento: desvia do que está marcado. Devolve [x, pular].
-func _fugir(batalha: Node, icaro: Node3D, alvo_x: float) -> Array:
+## O robô atento: desvia do que está avisado. Devolve [x, pular].
+func _fugir(batalha: Node, icaro: Node3D) -> Array:
 	var centro: Vector3 = icaro.centro()
-	var pular := false
-	# a laje que pisca: ir para a do lado
-	for laje in batalha._lajes_do_alto:
-		var visual: Node3D = laje.get_node("Visual")
-		if not visual.visible:   # piscando ou já sumida
-			_lajes_piscando[laje] = 0.6
-	for laje in _lajes_piscando.keys():
-		_lajes_piscando[laje] -= 1.0 / 60.0
-		if _lajes_piscando[laje] <= 0.0:
-			_lajes_piscando.erase(laje)
-		elif absf(laje.global_position.x - centro.x) < 2.2 and absf(laje.global_position.y - icaro.global_position.y) < 1.5:
-			var outra: float = laje.global_position.x + (6.5 if laje.global_position.x <= 0.0 else -6.5)
-			return [outra, false]   # sair da laje que vai sumir vem antes de tudo
-	var luz: Node = batalha.get_node("LuzESombra")
-	# o Sol vai olhar: a sombra mais perto no mesmo andar
-	if luz.olhando():
+	var ataques: Node = batalha.get_node("Ataques")
+	var chefe: RefCounted = batalha.chefe
+	# no alto: fica onde o feixe não está (lajes do alto)
+	# o raio da morte: atrás da coluna mais perto, do lado de fora (a sombra)
+	var sombra := false
+	for no in ataques.get_children():
+		if no.has_method("desenhar"):
+			sombra = true
+	if sombra or ataques.varrendo:
 		var melhor := INF
-		var achou := alvo_x
-		for i in range(-40, 41):
-			var cx := i * 0.25
-			if absf(cx) > Ajustes.LIMITE_LATERAL - 0.5:
-				continue
-			if luz.na_sombra(Vector3(cx, centro.y, 0.0)) and absf(cx - centro.x) < melhor:
-				melhor = absf(cx - centro.x)
-				achou = cx
-		alvo_x = achou
-		return [alvo_x, false]   # no olhar, a sombra manda (os outros ataques esperam)
-	# linhas e colunas marcadas (lanças, chuva, feixes) e orbes: entre os lugares das lajes, o mais
-	# perto que não está em nenhuma faixa nem perto de orbe (se o de agora já é seguro, fica).
+		var abrigo := 0.0
+		for coluna_x: float in batalha.COLUNAS_DA_ARENA:
+			var x: float = coluna_x + Ajustes.LADO_DO_SOL * 0.6
+			var fora: float = x + signf(x) * 1.0
+			if absf(fora - centro.x) < melhor:
+				melhor = absf(fora - centro.x)
+				abrigo = fora
+		return [abrigo, false]
+	# o resto: o lugar mais perto, entre as lajes, sem golpe marcado nem bola chegando
 	var faixas := []
-	for aviso in batalha.get_node("Ataques").get_children():
-		if aviso.has_method("pontas") and aviso.visible:
-			faixas.append([aviso.pontas(), aviso.largura() / 2.0 + MARGEM_DA_LINHA])
+	var bolas := []
 	var orbes := []
-	for no in batalha.get_node("Ataques").get_children():
-		if no.has_method("nascendo"):
+	for no in ataques.get_children():
+		if no.has_method("largura") and no.has_method("pontas"):
+			var p: Array = no.pontas()
+			var largura: float = no.largura() if "x" in no else 0.3
+			faixas.append([p, largura / 2.0 + MARGEM])
+		elif no.has_method("nascendo"):
 			orbes.append(no.global_position)
+		elif no.has_method("lancar") and "_direcao" in no:
+			bolas.append([no.global_position, no._direcao * no.velocidade])
 	var perigo := func(px: float) -> float:
 		var p := Vector3(px, centro.y, 0.0)
 		var d := 0.0
@@ -262,15 +269,24 @@ func _fugir(batalha: Node, icaro: Node3D, alvo_x: float) -> Array:
 			var perto := Geometry3D.get_closest_point_to_segment(p, f[0][0], f[0][1])
 			if perto.distance_to(p) < f[1] + 0.35:
 				d += 10.0
+		for b: Array in bolas:
+			for i in 5:
+				var onde: Vector3 = b[0] + b[1] * (0.15 * i)
+				if onde.distance_to(p) < 1.3:
+					d += 6.0
 		for o: Vector3 in orbes:
 			var dist := o.distance_to(p)
 			if dist < PERTO_DO_ORBE + 1.0:
 				d += (PERTO_DO_ORBE + 1.0 - dist) * 3.0
+		if chefe.fase == 4 and ataques.feixe_em(p + Vector3(0.0, 0.0, 0.0)):
+			d += 12.0
 		return d
-	if not faixas.is_empty() or not orbes.is_empty():
+	var alvo_x := centro.x if absf(centro.x) < 9.0 else 0.0
+	var pular := false
+	if not faixas.is_empty() or not bolas.is_empty() or not orbes.is_empty() or chefe.fase == 4:
 		var melhor_x := alvo_x
 		var melhor := INF
-		for laje_x in [-6.5, 0.0, 6.5]:
+		for laje_x: float in LAJES:
 			for i in range(-6, 7):
 				var cx: float = laje_x + i * 0.25
 				var custo: float = perigo.call(cx) + absf(cx - centro.x) * 0.15 + (8.0 if absf(laje_x - centro.x) > 2.2 else 0.0)
@@ -278,6 +294,10 @@ func _fugir(batalha: Node, icaro: Node3D, alvo_x: float) -> Array:
 					melhor = custo
 					melhor_x = cx
 		alvo_x = melhor_x
+		for b: Array in bolas:
+			var vem: Vector3 = b[0] + b[1] * 0.25
+			if vem.distance_to(centro) < 1.2 and (b[1] as Vector3).y < 0.0:
+				pular = true
 		for o: Vector3 in orbes:
 			if o.distance_to(centro) < 1.6 and o.y <= centro.y + 0.5:
 				pular = true
@@ -314,11 +334,19 @@ func _soltar_tudo() -> void:
 func _atirar(batalha: Node, icaro: Node3D, delta: float) -> void:
 	_tiro -= delta
 	var partes: Array = batalha.chefe.partes_vulneraveis()
-	if _tiro > 0.0 or partes.is_empty():
+	if _tiro > 0.0 or (partes.is_empty() and _robo != "atento"):
 		return
+	if partes.is_empty():
+		partes = ["coracao"]
 	_tiro = Ajustes.INTERVALO_ENTRE_FLECHAS
-	var alvo: Node3D = batalha._partes[partes[0]]
+	var alvo: Node3D = batalha.get_node("SenhorDoSol").partes[partes[0]]
+	if _robo == "atento":   # o orbe que chega perto vem antes (uma flecha o apaga, como no jogo)
+		for no in batalha.get_node("Ataques").get_children():
+			if no.has_method("nascendo") and not no.nascendo() and no.global_position.distance_to(icaro.centro()) < 6.0:
+				alvo = no
+				break
 	var flecha: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
 	batalha.add_child(flecha)
 	var saida: Vector3 = icaro.global_position + Vector3(0.0, 1.1, 0.0)
-	flecha.lancar(saida, (alvo.centro() - saida).normalized())
+	var mira: Vector3 = alvo.centro() if alvo.has_method("centro") else alvo.global_position
+	flecha.lancar(saida, (mira - saida).normalized())

@@ -485,9 +485,8 @@ func _rodar() -> void:
 	Input.parse_input_event(f1)
 	await process_frame
 	await process_frame
-	confere(menu._botao_da_sombra == null, "na subida o F1 não tem os botões do olhar do Sol e do teste de sombra (G-030)")
-	menu.forcar_olhar()
-	confere(not menu.aberto() and not paused, "sem Luz e Sombra na cena, forçar o olhar só fecha o menu")
+	confere(menu._botao_da_sombra == null, "na subida o F1 não tem o botão do teste de sombra (G-030)")
+	menu.alternar()
 	partida.repor_pena()
 
 	# Pausa (G-027): ESC pausa e abre o menu; o volume muda e fica guardado; ESC de novo continua.
@@ -612,8 +611,9 @@ func _rodar() -> void:
 	_terminar()
 
 
-## A batalha do chefe Sol de ponta a ponta, sem relíquias: a flecha fere, a arena vira a subida
-## com o fogo, o alto, a supernova e o final verdadeiro (a cutscene da queda).
+## A batalha do Senhor do Sol de ponta a ponta, sem relíquias (decisão E): eclipse, casca, mãos,
+## máscara e raio da morte (a coluna protege), coração, ascensão com feixes, alto, supernova e o
+## final verdadeiro (a cutscene da queda).
 func _batalha_ate_o_final_verdadeiro() -> void:
 	var batalha := current_scene
 	if batalha == null or batalha.name != "BatalhaDoSol":
@@ -628,72 +628,108 @@ func _batalha_ate_o_final_verdadeiro() -> void:
 		and ("cara_a_cara" in aviso_de_conquista.mostradas or aviso_de_conquista.fila.na_fila("cara_a_cara")),
 		"chegar ao Sol mostra o aviso de conquista no topo da tela, uma de cada vez (G-053; vistas: %s, agora: %s, na fila: %d)" % [
 			aviso_de_conquista.mostradas, aviso_de_conquista.fila.mostrando(), aviso_de_conquista.fila.esperando()])
-	var sol: Node3D = batalha.get_node("Sol")
-	var partes: Dictionary = batalha._partes
+	var senhor: Node3D = batalha.get_node("SenhorDoSol")
+	var partes: Dictionary = senhor.partes
+	var chefe: RefCounted = batalha.chefe
 	var barra: ProgressBar = batalha.get_node("BarraDoSol/Centro/Linhas/Vida")
-	confere(partes.has("mao_esq") and partes.has("mao_dir") and partes.has("olho") and partes["nucleo"] == sol,
-		"o Senhor do Sol tem núcleo, olho e duas mãos (G-052)")
-	var vida_antes: int = batalha.chefe.vida
-	sol.atingido()
-	confere(batalha.chefe.vida == vida_antes, "na arena, a flecha no núcleo bate na casca e não fere")
-	confere(partes["mao_esq"].collision_layer == 4 and partes["olho"].collision_layer == 0 and sol.collision_layer == 0,
-		"na arena, só as mãos são alvo de flecha")
+	confere(partes.has("mao_esq") and partes.has("mao_dir") and partes.has("mascara") and partes.has("coracao"),
+		"o Senhor do Sol tem máscara, duas mãos e coração (decisão E)")
+	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.3).timeout
+	confere(batalha.eclipse >= Ajustes.ESCURIDAO_DO_ECLIPSE - 0.01, "a arena entra em eclipse (o céu escurece)")
+	chefe.adiar_ataques(999.0)
+	var vida_antes: int = chefe.vida
+	partes["coracao"].atingido()
+	confere(chefe.vida == vida_antes and chefe.placas() == ChefeSol.PLACAS_DA_CASCA, "a flecha no coração bate na casca e ricocheteia")
 	partes["mao_esq"].atingido()
-	confere(batalha.chefe.vida == vida_antes - 1 and is_equal_approx(barra.value, vida_antes - 1),
-		"a flecha fere a mão e a barra de vida desce (%d → %d)" % [vida_antes, batalha.chefe.vida])
-	var fim_dos_ataques := Time.get_ticks_msec() + int((Ajustes.INTERVALO_DOS_ATAQUES_DO_SOL * 2.5) * 1000.0)
-	while Time.get_ticks_msec() < fim_dos_ataques:
-		await physics_frame
-	var ultimos: Dictionary = batalha.chefe.ultimos_ataques()
-	confere(ultimos.size() >= 3, "as partes atacam sozinhas na arena, cada uma no seu ritmo (%s)" % [ultimos])
-	# parar no meio de um ataque (mudança de ato, supernova): nenhum aviso liberado é desenhado depois
+	confere(chefe.vida == vida_antes, "com o olho da palma fechado, a mão não leva dano")
+	chefe.abrir("mao_esq")
+	partes["mao_esq"].atingido()
+	confere(chefe.vida == vida_antes - 1 and is_equal_approx(barra.value, vida_antes - 1),
+		"com o olho aberto, a flecha fere a mão e a barra desce (%d → %d)" % [vida_antes, chefe.vida])
+	# Ícaro em pé na arena leva um golpe e não atravessa o chão (bloco 2: o chão é firme)
+	var icaro: Node3D = batalha.get_node("Icaro")
+	partida.invencivel = false
+	icaro.inimigo_encostou()
+	await create_timer(0.6).timeout
+	confere(icaro.global_position.y > -0.5, "um golpe na arena não derruba Ícaro pelo chão (y = %.2f)" % icaro.global_position.y)
+	partida.repor_pena()
+	partida.invencivel = true
+	# parar no meio de um ataque (troca de fase, supernova): nada que foi liberado é desenhado depois
 	var ataques_do_sol: Node = batalha.get_node("Ataques")
-	batalha.chefe.adiar_ataques(999.0)
-	for ataque in ["lancas", "chuva", "feixes"]:
-		ataques_do_sol.comecar(ataque, partes["mao_esq"])
+	for pedido in [["abrir", "mao_dir"], ["lancas", "mascara"], ["raio_da_morte", "mascara"], ["olhos_do_sol", "coracao"], ["feixes", "coracao"]]:
+		ataques_do_sol.comecar(pedido[0], pedido[1])
 	await create_timer(0.3).timeout
 	var erros_antes := _erros.erros.size()
 	ataques_do_sol.parar()
 	await create_timer(1.0).timeout
 	confere(not ataques_do_sol.em_andamento() and _erros.erros.size() == erros_antes,
 		"parar no meio dos ataques encerra todos, sem erro (%d erro(s) novo(s))" % (_erros.erros.size() - erros_antes))
-	ataques_do_sol.comecar("chuva", sol)
-	await create_timer(Ajustes.TEMPO_DO_AVISO_DA_CHUVA + 0.1).timeout
-	confere(current_scene.find_children("*", "RaioDeLuz", true, false).size() > 0, "a chuva cai como raios de luz com volume (RaioDeLuz)")
-	while batalha.chefe.viva("mao_esq"):
-		partes["mao_esq"].atingido()
-	confere(partes["mao_esq"].caida() and batalha.chefe.ato == ChefeSol.Ato.ARENA, "a mão esquerda cai; a arena continua com a outra")
-	while batalha.chefe.ato == ChefeSol.Ato.ARENA:
-		partes["mao_dir"].atingido()
-	confere(batalha.chefe.ato == ChefeSol.Ato.SUBIDA, "as duas mãos caídas: começa a subida com o fogo")
-	await create_timer(0.5).timeout
-	confere(batalha.get_node("Fogo").subindo, "o fogo sobe por baixo")
-	var antes: int = batalha.chefe.vida
-	sol.atingido()
-	partes["olho"].atingido()
-	confere(batalha.chefe.vida == antes, "na subida nenhuma parte leva dano")
-	var icaro: Node3D = batalha.get_node("Icaro")
+	ataques_do_sol.comecar("lancas", "mascara")
+	await create_timer(0.4).timeout
+	var fios: Array = ataques_do_sol.find_children("*", "AvisoDeAtaque", true, false)
+	confere(ataques_do_sol.find_children("*", "RaioDoCeu", true, false).size() > 0 and not fios.is_empty()
+		and fios.all(func(f: Node) -> bool: return f.esta_travada() and f.largura() < 0.2),
+		"a chuva de lanças avisa com brilho e fio branco fino, sem faixa (decisão G)")
+	await create_timer(Ajustes.TEMPO_DO_AVISO_DA_CHUVA).timeout
+	confere(current_scene.find_children("*", "RaioDeLuz", true, false).size() > 0, "e cai como raio de luz")
+	ataques_do_sol.parar()
+	# as mãos caem: a máscara (o raio da morte; atrás da coluna, a luz não alcança)
+	for mao in ["mao_esq", "mao_dir"]:
+		while chefe.viva(mao):
+			chefe.abrir(mao)
+			partes[mao].atingido()
+	confere(chefe.fase == ChefeSol.Fase.MASCARA and partes["mao_esq"].caida() and chefe.placas() == ChefeSol.PLACAS_DA_CASCA / 3,
+		"as duas mãos caídas: a máscara, e a casca perde placas")
+	chefe.adiar_ataques(999.0)
+	var coluna := Vector3(batalha.COLUNAS_DA_ARENA[1] + Ajustes.LADO_DO_SOL * 0.6, 0.0, 0.0)
 	icaro.velocity = Vector3.ZERO
-	icaro.global_position = Vector3(0.0, (ChefeSol.ALTURA_DA_SUBIDA + ChefeSol.DEGRAU_DA_SUBIDA) + 0.4, 0.0)
-	batalha.get_node("Camera").position.y = (ChefeSol.ALTURA_DA_SUBIDA + ChefeSol.DEGRAU_DA_SUBIDA) + Ajustes.CAMERA_ACIMA_DE_ICARO
-	await _esperar(func() -> bool: return batalha.chefe.ato == ChefeSol.Ato.ALTO, 3.0)
-	confere(batalha.chefe.ato == ChefeSol.Ato.ALTO, "pousar no alto começa o ato final")
-	confere(partes["olho"].collision_layer == 4 and sol.collision_layer == 0,
-		"no alto, o olho é alvo de flecha e o núcleo fechado deixa a flecha passar até ele")
-	batalha.chefe.adiar_ataques(999.0)
-	batalha._sumir_uma_laje()
-	await create_timer(Ajustes.TEMPO_DO_AVISO_DAS_PLATAFORMAS + 0.3).timeout
-	var laje_de_icaro: Node3D = batalha._lajes_do_alto[1]
-	confere(laje_de_icaro.get_node("Colisao").disabled and not laje_de_icaro.get_node("Visual").visible,
-		"no alto, a laje de Ícaro pisca e some (plataformas que somem)")
-	await create_timer(Ajustes.TEMPO_SEM_A_PLATAFORMA + 0.3).timeout
-	confere(not laje_de_icaro.get_node("Colisao").disabled and laje_de_icaro.get_node("Visual").visible, "e depois a laje volta")
-	while batalha.chefe.viva("olho"):
-		partes["olho"].atingido()
-	confere(batalha.chefe.em_furia() and batalha.chefe.vulneravel("nucleo"), "o olho caído expõe o núcleo: fúria")
-	while batalha.chefe.ato == ChefeSol.Ato.ALTO:
-		sol.atingido()
-	confere(batalha.chefe.ato == ChefeSol.Ato.SUPERNOVA and batalha.chefe.vida_da("nucleo") == 1, "o núcleo a um golpe da vitória solta a supernova")
+	icaro.global_position = Vector3(coluna.x + 1.1, 0.3, 0.0)   # atrás da coluna, longe do olho
+	partida.invencivel = false
+	var penas_antes: int = partida.penas.atual()
+	var acertou := [null]
+	ataques_do_sol.raio_da_morte_terminou.connect(func(a: bool) -> void: acertou[0] = a, CONNECT_ONE_SHOT)
+	ataques_do_sol.comecar("raio_da_morte", "mascara")
+	await _esperar(func() -> bool: return acertou[0] != null, Ajustes.AVISO_DO_RAIO_DA_MORTE + Ajustes.VARREDURA_DO_RAIO_DA_MORTE + 1.0)
+	confere(acertou[0] == false and partida.penas.atual() == penas_antes, "atrás da coluna, o raio da morte não acerta Ícaro")
+	icaro.global_position = Vector3(0.0, 0.3, 0.0)   # no meio, sem sombra
+	await create_timer(1.6).timeout
+	acertou[0] = null
+	ataques_do_sol.raio_da_morte_terminou.connect(func(a: bool) -> void: acertou[0] = a, CONNECT_ONE_SHOT)
+	ataques_do_sol.comecar("raio_da_morte", "mascara")
+	await _esperar(func() -> bool: return acertou[0] != null, Ajustes.AVISO_DO_RAIO_DA_MORTE + Ajustes.VARREDURA_DO_RAIO_DA_MORTE + 1.0)
+	confere(acertou[0] == true and partida.penas.atual() < penas_antes, "no meio da arena, o raio da morte varre e acerta")
+	partida.repor_pena()
+	partida.invencivel = true
+	while chefe.viva("mascara"):
+		partes["mascara"].atingido()
+	confere(chefe.fase == ChefeSol.Fase.CORACAO and chefe.placas() == 0, "a máscara caída: a casca se parte, o coração")
+	chefe.adiar_ataques(999.0)
+	vida_antes = chefe.vida
+	partes["coracao"].atingido()
+	confere(chefe.vida == vida_antes, "o coração fechado não leva dano")
+	ataques_do_sol.comecar("olhos_do_sol", "coracao")
+	await create_timer(0.5).timeout
+	confere(ataques_do_sol._olhos.size() == Ajustes.OLHOS_DO_SOL, "os Olhos do Sol saem e orbitam o coração")
+	# o coração até a vida do alto: a ascensão
+	while chefe.fase == ChefeSol.Fase.CORACAO:
+		chefe.abrir("coracao")
+		partes["coracao"].atingido()
+	confere(chefe.fase == ChefeSol.Fase.ASCENSAO, "o coração ferido começa a ascensão")
+	await create_timer(Ajustes.AVISO_DO_CHAO_SUMINDO + 0.8).timeout
+	confere(batalha._chao_da_arena.is_empty(), "o chão da arena some")
+	await create_timer(Ajustes.AVISO_DOS_FEIXES + 0.3).timeout
+	confere(ataques_do_sol.feixes_acesos(), "os feixes acendem e giram")
+	vida_antes = chefe.vida
+	partes["coracao"].atingido()
+	confere(chefe.vida == vida_antes, "na ascensão nada leva dano")
+	icaro.velocity = Vector3.ZERO
+	icaro.global_position = Vector3(0.0, batalha.ALTURA_DO_ALTO + 0.4, 0.0)
+	batalha.get_node("Camera").position.y = batalha.ALTURA_DO_ALTO + Ajustes.CAMERA_ACIMA_DE_ICARO
+	await _esperar(func() -> bool: return chefe.fase == ChefeSol.Fase.ALTO, 3.0)
+	confere(chefe.fase == ChefeSol.Fase.ALTO, "pousar no alto começa o golpe final")
+	while chefe.fase == ChefeSol.Fase.ALTO:
+		partes["coracao"].atingido()
+	confere(chefe.fase == ChefeSol.Fase.SUPERNOVA and chefe.vida_da("coracao") == 1, "o coração a um golpe solta a supernova")
 	partida.invencivel = false
 	var chegou := await _esperar_cena("CutsceneFinal", Ajustes.TEMPO_DA_SUPERNOVA + Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0)
 	confere(chegou and partida.final == Finais.Final.VERDADEIRO, "sem as 3 relíquias, Ícaro cai: final verdadeiro, a cutscene da queda")
@@ -735,12 +771,13 @@ func _final_secreto_pelo_f1() -> void:
 	menu.alternar()
 	await process_frame
 	menu.sol_a_um_golpe()
-	confere(not paused and batalha.chefe.ato == ChefeSol.Ato.ALTO and batalha.chefe.vida_da("nucleo") == 2, "F1: o Sol a um golpe da supernova")
+	confere(not paused and batalha.chefe.fase == ChefeSol.Fase.ALTO and batalha.chefe.vida_da("coracao") == 2, "F1: o Sol a um golpe da supernova")
+	var coracao: Node = batalha.get_node("SenhorDoSol").partes["coracao"]
+	coracao.atingido()
 	partida.invencivel = false
-	batalha.get_node("Sol").atingido()
-	await _esperar(func() -> bool: return batalha.chefe.ato == ChefeSol.Ato.EXAUSTO, Ajustes.TEMPO_DA_SUPERNOVA + 1.5)
-	confere(batalha.chefe.ato == ChefeSol.Ato.EXAUSTO and not partida.penas.acabaram(), "com as 3 relíquias, Ícaro aguenta a supernova e o Sol fica exausto")
-	batalha.get_node("Sol").atingido()
+	await _esperar(func() -> bool: return batalha.chefe.fase == ChefeSol.Fase.EXAUSTO, Ajustes.TEMPO_DA_SUPERNOVA + 1.5)
+	confere(batalha.chefe.fase == ChefeSol.Fase.EXAUSTO and not partida.penas.acabaram(), "com as 3 relíquias, Ícaro aguenta a supernova e o Sol fica exausto")
+	coracao.atingido()
 	confere(await _esperar_cena("VooLivre", Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0) and partida.final == Finais.Final.SECRETO,
 		"a flecha no Sol exausto vence: final secreto, Ícaro voa livre")
 	confere(Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("asas_de_ouro"), "o final secreto dá a conquista \"Asas de ouro\"")

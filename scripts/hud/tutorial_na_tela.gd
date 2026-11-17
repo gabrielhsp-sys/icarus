@@ -42,10 +42,11 @@ func _process(delta: float) -> void:
 			_icaro.andou.connect(_aprendeu.bind("andar"))
 			_icaro.atirou.connect(_aprendeu.bind("atirar"))
 			_icaro.acao_de_asa.connect(_aprendeu)
-			var luz := LuzESombra.da_cena(self)
-			if luz != null:
-				luz.olhar_comecou.connect(func() -> void: _pedir("sombra"))
-				luz.olhar_terminou.connect(_ao_terminar_o_olhar)
+			# Na batalha do chefe, a lição da sombra vem com o raio da morte (decisão E).
+			var ataques := get_tree().get_first_node_in_group("ataques_do_sol")
+			if ataques != null:
+				ataques.raio_da_morte_comecou.connect(func() -> void: _pedir("sombra"))
+				ataques.raio_da_morte_terminou.connect(_ao_terminar_o_olhar)
 			for licao in LICOES_DO_COMECO:
 				_pedir(licao)
 	_tempo += delta
@@ -65,8 +66,8 @@ func _ao_pular() -> void:
 		_pedir("planar")
 
 
-## A lição da sombra só é aprendida quando Ícaro passa um olhar inteiro sem o golpe da luz; se
-## levou o golpe, o painel sai e volta no próximo olhar.
+## A lição da sombra só é aprendida quando Ícaro passa um raio da morte inteiro sem o golpe da luz;
+## se levou o golpe, o painel sai e volta no próximo.
 func _ao_terminar_o_olhar(acertou: bool) -> void:
 	if not acertou:
 		_aprendeu("sombra")
