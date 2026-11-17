@@ -21,7 +21,7 @@ var _acabou := false
 var _chao_da_arena: Array[Plataforma] = []
 
 @onready var _icaro: Icaro = $Icaro
-@onready var _camera: Camera3D = $Camera
+@onready var _camera: CameraDaSubida = $Camera
 @onready var _plataformas: Node3D = $Plataformas
 @onready var _senhor: SenhorDoSol = $SenhorDoSol
 @onready var _ataques: AtaquesDoSol = $Ataques
@@ -51,6 +51,11 @@ func _ready() -> void:
 	_fundo.acompanhar(Ajustes.ALTURA_DO_CEU)
 	_fundo.crescer_o_sol(0.25)
 	_icaro.position = Vector3(0.0, 0.3, 0.0)
+	# item 5 de 2026-11-17: a câmera da arena enquadra pelo chão, por mais que Ícaro pule
+	_camera.na_arena = true
+	_camera.piso = 0.0
+	_camera.position = Vector3(0.0, CameraDaSubida.passo_na_arena(0.0, 0.0, CameraDaSubida.meia_altura_na_arena(), 0.0),
+		Ajustes.DISTANCIA_DA_CAMERA_NA_ARENA)
 	_atualizar_partes()
 	_atualizar_barra()
 	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT) \
@@ -84,7 +89,8 @@ func pular_para_o_fim() -> void:
 	_sumir_o_chao(false)
 	_icaro.velocity = Vector3.ZERO
 	_icaro.global_position = Vector3(0.0, ALTURA_DO_ALTO + 0.3, 0.0)
-	_camera.position.y = ALTURA_DO_ALTO + Ajustes.CAMERA_ACIMA_DE_ICARO
+	_camera.piso = ALTURA_DO_ALTO
+	_camera.position.y = CameraDaSubida.passo_na_arena(0.0, ALTURA_DO_ALTO, CameraDaSubida.meia_altura_na_arena(), 0.0)
 	chefe.pular_para_o_fim()
 	for parte: String in ["mao_esq", "mao_dir", "mascara"]:
 		_senhor.partes[parte].cair()
@@ -101,6 +107,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var borda_de_baixo: float = _camera.borda_de_baixo()
 	_fundo.acompanhar(Ajustes.ALTURA_DO_CEU + maxf(0.0, _camera.position.y - Ajustes.CAMERA_ACIMA_DE_ICARO) * 0.3)
+	if chefe.fase >= ChefeSol.Fase.ASCENSAO and _icaro.is_on_floor() and not _icaro.sendo_puxado:
+		_camera.piso = _icaro.global_position.y   # a plataforma de onde ele sai nunca some da tela
 	if chefe.fase == ChefeSol.Fase.ASCENSAO:
 		# o coração sobe junto, um pouco acima da tela vista (a origem dos feixes não some), até o alto
 		_senhor.lugar.y = minf(ALTURA_DO_ALTO + Ajustes.CORACAO_ACIMA_DO_ALTO, _camera.position.y + Ajustes.CORACAO_ACIMA_DA_CAMERA)

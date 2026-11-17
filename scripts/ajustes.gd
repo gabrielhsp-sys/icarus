@@ -342,6 +342,8 @@ const MARGEM_DA_QUEDA := 1.0                 ## Ícaro abaixo da borda de baixo 
 const CAMPO_DE_VISAO_DA_CAMERA := 55.0   ## graus, perspectiva
 const DISTANCIA_DA_CAMERA := 14.0
 const CAMERA_ACIMA_DE_ICARO := 3.0       ## a câmera mira um pouco acima de Ícaro
+const DISTANCIA_DA_CAMERA_NA_ARENA := 15.5  ## na arena do Senhor do Sol a câmera fica mais longe: cabem o chão e a máscara
+const MARGEM_DO_CHAO_NA_ARENA := 2.5        ## o chão da arena (ou, na ascensão, a última plataforma pisada) fica isto acima da borda de baixo
 const SUAVIDADE_DA_CAMERA := 2.5
 
 # --- Telas, fundos e cutscene -----------------------------------------------------------
