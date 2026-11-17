@@ -18,8 +18,6 @@ signal raio_da_morte_comecou
 signal raio_da_morte_terminou(acertou: bool)
 
 const CENA_DA_BOLA := preload("res://scenes/inimigos/bola_de_fogo.tscn")
-const ALCANCE := 40.0
-const RAIO_DO_ICARO := 0.35
 
 var icaro: Icaro
 var senhor: SenhorDoSol
@@ -38,7 +36,8 @@ var _avisos_dos_feixes: Array[AvisoDeAtaque] = []
 var _angulo_dos_feixes := 0.0
 var _feixes_acesos := false
 var _aviso_dos_feixes := 0.0
-var varrendo := false             ## o raio da morte está no ar (a sonda e a captura leem)
+var varrendo := false             ## o raio da morte está varrendo (a sonda e a captura leem)
+var _raio_da_morte_no_ar := false   ## do aviso ao fim da varredura
 var raio_da_morte_ponta := Vector3.ZERO
 
 
@@ -77,6 +76,7 @@ func parar() -> void:
 	_geracao += 1
 	_vivos = 0
 	varrendo = false
+	_raio_da_morte_no_ar = false
 	_leques.clear()
 	_avisos_do_leque.clear()
 	_olhos.clear()
@@ -109,7 +109,7 @@ func segmentos_dos_feixes() -> Array:
 		return lista
 	for i in Ajustes.FEIXES_GIRANDO:
 		var angulo := _angulo_dos_feixes + TAU * i / Ajustes.FEIXES_GIRANDO
-		lista.append([senhor.centro(), senhor.centro() + Vector3(cos(angulo), sin(angulo), 0.0) * ALCANCE])
+		lista.append([senhor.centro(), senhor.centro() + Vector3(cos(angulo), sin(angulo), 0.0) * Ajustes.ALCANCE_DOS_FEIXES])
 	return lista
 
 
@@ -184,12 +184,19 @@ func _chao_embaixo(x: float, topo: float) -> float:
 func _chuva() -> void:
 	_vivos += 1
 	var geracao := _geracao
-	var topo := camera.position.y + 9.0
-	var colunas: Array[float] = [icaro.global_position.x]
+	var topo := camera.position.y + Ajustes.CHUVA_ACIMA_DA_CAMERA
+	# Durante o raio da morte as lanças continuam (decisão E), mas não caem nos abrigos atrás das
+	# colunas nem miram Ícaro: o único lugar seguro não vira armadilha (revisão do bloco 8, G-059).
+	var com_o_raio := _raio_da_morte_no_ar
+	var colunas: Array[float] = []
+	if not com_o_raio:
+		colunas.append(icaro.global_position.x)
 	var tentativas := 0
 	while colunas.size() < Ajustes.COLUNAS_DA_CHUVA and tentativas < 40:
 		tentativas += 1
 		var x := randf_range(-Ajustes.LIMITE_LATERAL + 1.0, Ajustes.LIMITE_LATERAL - 1.0)
+		if com_o_raio and _perto_de_um_abrigo(x):
+			continue
 		if colunas.all(func(outra: float) -> bool: return absf(outra - x) > Ajustes.LARGURA_DA_COLUNA_DE_LUZ * 1.6):
 			colunas.append(x)
 	# Decisão G: sem faixa no chão; um brilho no alto e um fio branco, depois o raio vindo do céu.
@@ -210,7 +217,7 @@ func _chuva() -> void:
 		Sons.tocar("chefe_chuva")
 		Efeitos.tremer(Ajustes.TRAUMA_NA_EXPLOSAO * 0.5)
 		for x in colunas:
-			if absf(icaro.global_position.x - x) <= Ajustes.LARGURA_DA_COLUNA_DE_LUZ / 2.0 + 0.3 \
+			if absf(icaro.global_position.x - x) <= Ajustes.LARGURA_DA_COLUNA_DE_LUZ / 2.0 + Ajustes.FOLGA_DA_CHUVA \
 					and not Cobertura.no_caminho(Vector3(x, topo, 0.0), icaro.centro(), Cobertura.caixas(get_tree())):
 				icaro.luz_acertou()
 	else:
@@ -218,6 +225,16 @@ func _chuva() -> void:
 			if is_instance_valid(raio):
 				raio.queue_free()
 	_terminou(geracao)
+
+
+## `x` fica no abrigo atrás de uma coluna da arena (do lado de fora dela)?
+func _perto_de_um_abrigo(x: float) -> bool:
+	for coluna_x: float in Ajustes.COLUNAS_DA_ARENA:
+		var coluna := coluna_x + Ajustes.LADO_DO_SOL * 0.6
+		var abrigo := coluna + signf(coluna) * 1.0
+		if absf(x - abrigo) < Ajustes.LARGURA_DA_COLUNA_DE_LUZ + 0.8:
+			return true
+	return false
 
 
 ## Onde o raio da morte, do olho até `alvo`, para: no primeiro que faz sombra no caminho.
@@ -239,6 +256,7 @@ func _raio_da_morte(origem: ParteDoSol) -> void:
 	_vivos += 1
 	var geracao := _geracao
 	raio_da_morte_comecou.emit()
+	_raio_da_morte_no_ar = true
 	origem.avisar()
 	var lado := -signf(icaro.global_position.x) if absf(icaro.global_position.x) > 0.5 else (1.0 if randf() < 0.5 else -1.0)
 	var comeco := Vector3(lado * (Ajustes.LIMITE_LATERAL + 1.0), chao_y - 1.0, 0.0)
@@ -283,6 +301,7 @@ func _raio_da_morte(origem: ParteDoSol) -> void:
 			acertou = true
 			icaro.luz_acertou()
 	varrendo = false
+	_raio_da_morte_no_ar = false
 	if is_instance_valid(raio):
 		raio.viver(0.25)
 	if is_instance_valid(sombras):
@@ -322,7 +341,7 @@ func _orbes(origem: ParteDoSol) -> void:
 		var orbe := OrbeDeFogo.criar()
 		add_child(orbe)
 		var lado := -1.0 if i % 2 == 0 else 1.0
-		orbe.global_position = origem.centro() + Vector3(lado * 2.4, -1.0 - i * 0.4, 0.0)
+		orbe.global_position = origem.centro() + Vector3(lado * Ajustes.ORBES_AO_LADO_DO_CORACAO, -1.0 - i * 0.4, 0.0)
 
 
 func _olhos_do_sol(delta: float) -> void:
@@ -362,7 +381,7 @@ func _mirar_e_atirar(olho: ParteDoSol) -> void:
 		if trava and travado == Vector3.ZERO:
 			travado = icaro.centro()
 		var fim := ponta.atualizar(icaro.centro(), travado if trava else icaro.centro(), trava, get_physics_process_delta_time())
-		fio.mostrar(olho.centro(), fim, passado / Ajustes.AVISO_DO_TIRO_DOS_OLHOS, trava)
+		fio.mostrar(olho.centro(), fim, passado / Ajustes.AVISO_DO_TIRO_DOS_OLHOS, true)   # fio branco o tempo todo (decisão E)
 	if is_instance_valid(fio):
 		fio.queue_free()
 	if _vale(geracao) and is_instance_valid(olho):
@@ -412,7 +431,7 @@ func _algum_feixe_em(ponto: Vector3) -> bool:
 		var de: Vector3 = segmento[0]
 		var ate: Vector3 = segmento[1]
 		var t := clampf((ponto - de).dot(ate - de) / (ate - de).length_squared(), 0.0, 1.0)
-		if ponto.distance_to(de + (ate - de) * t) <= Ajustes.LARGURA_DO_FEIXE / 2.0 + RAIO_DO_ICARO:
+		if ponto.distance_to(de + (ate - de) * t) <= Ajustes.LARGURA_DO_FEIXE / 2.0 + Ajustes.RAIO_DO_ICARO:
 			return true
 	return false
 

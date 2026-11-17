@@ -9,9 +9,9 @@ extends Node3D
 
 const CENA_DA_PLATAFORMA := preload("res://scenes/plataformas/plataforma_fixa.tscn")
 const CENA_DA_COLUNA := preload("res://scenes/cenario/coluna.tscn")
-const CHAO_DA_ARENA := [-6.5, 0.0, 6.5]      ## x das três lajes do chão da arena
-const LARGURA_DO_CHAO := 3.6
-const COLUNAS_DA_ARENA := [-6.5, 6.5]       ## colunas nas lajes das pontas: sombra contra o raio da morte
+const CHAO_DA_ARENA := Ajustes.CHAO_DA_ARENA          ## x das três lajes do chão da arena
+const LARGURA_DO_CHAO := Ajustes.LARGURA_DO_CHAO_DA_ARENA
+const COLUNAS_DA_ARENA := Ajustes.COLUNAS_DA_ARENA    ## colunas nas lajes das pontas: sombra contra o raio da morte
 const ALTURA_DO_ALTO := ChefeSol.ALTURA_DA_ASCENSAO + ChefeSol.DEGRAU_DA_ASCENSAO
 
 var chefe: ChefeSol
@@ -100,6 +100,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var borda_de_baixo: float = _camera.borda_de_baixo()
 	_fundo.acompanhar(Ajustes.ALTURA_DO_CEU + maxf(0.0, _camera.position.y - Ajustes.CAMERA_ACIMA_DE_ICARO) * 0.3)
+	if chefe.fase == ChefeSol.Fase.ASCENSAO:
+		# o coração sobe junto, um pouco acima da tela vista (a origem dos feixes não some), até o alto
+		_senhor.lugar.y = minf(ALTURA_DO_ALTO + Ajustes.CORACAO_ACIMA_DO_ALTO, _camera.position.y + Ajustes.CORACAO_ACIMA_DA_CAMERA)
 	if chefe.fase == ChefeSol.Fase.ASCENSAO and _icaro.is_on_floor() \
 			and _icaro.global_position.y >= ALTURA_DO_ALTO - 0.5 and chefe.chegou_ao_alto():
 		_comecar_o_alto()
@@ -211,7 +214,6 @@ func _comecar_a_ascensao() -> void:
 	_hud.avisar(Textos.AVISO_DA_ASCENSAO)
 	Sons.tocar("chefe_fogo")
 	Efeitos.tremer(0.5)
-	_senhor.lugar = Vector3(0.0, ALTURA_DO_ALTO + Ajustes.CORACAO_ACIMA_DO_ALTO, 0.0)
 	_sumir_o_chao(true)
 
 

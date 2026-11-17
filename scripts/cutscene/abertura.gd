@@ -12,31 +12,33 @@ extends Control
 
 const LARGURA := 1920.0
 const ALTURA := 1080.0
-const TEMPO_PARA_PULAR := 0.9
-const TRANSICAO := 0.9
+const TEMPO_PARA_PULAR := Ajustes.TEMPO_PARA_PULAR_A_ABERTURA
+const TRANSICAO := Ajustes.TRANSICAO_DA_ABERTURA
 const PASTA := "res://assets/textures/abertura/"
 const ACOES_DE_PULAR := ["ui_accept", "ui_cancel", "asas", "atirar"]
 
-## Cada quadro: duração, céu (alto, baixo, estrelas), luz (x, y, força), cenário, figuras
-## (textura, centro em 1920 × 1080, altura, inverter = figuras vermelhas) e partículas.
+## Cada quadro: céu (alto, baixo, estrelas), luz (x, y, força), cenário, figuras (textura, centro
+## em 1920 × 1080, altura, inverter = figuras vermelhas, espelhar) e partículas. Os tempos ficam em
+## Ajustes.TEMPOS_DOS_QUADROS_DA_ABERTURA; as cores, na Paleta.
 const QUADROS := [
-	{"tempo": 8.0, "ceu": ["12406b", "1d1311", 1.0], "luz": [0.5, 0.43, 0.95], "cenario": "creta",
-		"figuras": [["labirinto_teseu_e_minotauro", Vector2(960, 470), 470.0, false]], "particulas": "poeira"},
-	{"tempo": 10.0, "ceu": ["e39a6b", "c8643c", 0.0], "luz": [0.6, 0.4, 0.35], "cenario": "labirinto",
-		"figuras": [["minos_no_trono", Vector2(960, 460), 640.0, false]], "particulas": "poeira"},
-	{"tempo": 8.0, "ceu": ["e9967a", "8f3d24", 0.0], "luz": [0.25, 0.25, 0.4], "cenario": "torre",
-		"figuras": [["dedalo", Vector2(640, 470), 560.0, false]], "particulas": "poeira"},
-	{"tempo": 6.5, "ceu": ["5fb4d0", "efe6d2", 0.0], "luz": [0.5, 0.1, 0.5], "cenario": "mar",
-		"figuras": [["passaro", Vector2(560, 300), 260.0, false], ["passaro", Vector2(1240, 220), 190.0, false],
-			["passaro", Vector2(1560, 420), 150.0, false], ["dedalo", Vector2(960, 700), 420.0, false]], "particulas": ""},
-	{"tempo": 6.5, "ceu": ["e39a6b", "8f3d24", 0.0], "luz": [0.5, 0.45, 0.45], "cenario": "",
-		"figuras": [["asas_de_nike", Vector2(960, 520), 760.0, true]], "particulas": "penas"},
-	{"tempo": 10.0, "ceu": ["f0b232", "1f6f9c", 0.0], "luz": [0.5, 0.12, 0.9], "cenario": "mar",
-		"figuras": [["helios_no_carro", Vector2(960, 400), 560.0, false]], "particulas": "poeira"},
-	{"tempo": 8.0, "ceu": ["1d1311", "000000", 0.6], "luz": [0.5, 0.45, 0.6], "cenario": "",
+	{"ceu": [Paleta.EGEU_FUNDO, Paleta.FIGURA_NEGRA, 1.0], "luz": [0.5, 0.43, 0.95], "cenario": "creta",
+		"figuras": [["labirinto_teseu_e_minotauro", Vector2(960, 470), 470.0, false, false]], "particulas": "poeira"},
+	{"ceu": [Paleta.TERRACOTA_CLARA, Paleta.TERRACOTA, 0.0], "luz": [0.6, 0.4, 0.35], "cenario": "labirinto",
+		"figuras": [["minos_no_trono", Vector2(960, 460), 640.0, false, false]], "particulas": "poeira"},
+	{"ceu": [Paleta.TERRACOTA_CLARA, Paleta.TERRACOTA_ESCURA, 0.0], "luz": [0.25, 0.25, 0.4], "cenario": "torre",
+		"figuras": [["figura_de_pe", Vector2(1310, 395), 270.0, false, false], ["figura_de_pe", Vector2(1450, 420), 210.0, false, true]],
+		"particulas": "poeira"},
+	{"ceu": [Paleta.EGEU_CLARO, Paleta.MARMORE, 0.0], "luz": [0.5, 0.1, 0.5], "cenario": "mar",
+		"figuras": [["passaro", Vector2(560, 300), 260.0, false, false], ["passaro", Vector2(1240, 220), 190.0, false, true],
+			["passaro", Vector2(1560, 420), 150.0, false, false], ["dedalo", Vector2(960, 700), 420.0, false, false]], "particulas": ""},
+	{"ceu": [Paleta.TERRACOTA_CLARA, Paleta.TERRACOTA_ESCURA, 0.0], "luz": [0.5, 0.45, 0.45], "cenario": "",
+		"figuras": [["asas_de_nike", Vector2(960, 520), 760.0, true, false]], "particulas": "penas"},
+	{"ceu": [Paleta.DOURADO, Paleta.EGEU, 0.0], "luz": [0.5, 0.12, 0.9], "cenario": "mar",
+		"figuras": [["helios_no_carro", Vector2(960, 400), 560.0, false, false]], "particulas": "poeira"},
+	{"ceu": [Paleta.FIGURA_NEGRA, Paleta.FIGURA_NEGRA, 0.6], "luz": [0.5, 0.45, 0.6], "cenario": "",
 		"figuras": [], "particulas": "brasas", "mascara": true},
-	{"tempo": 11.0, "ceu": ["ffdd8a", "e39a6b", 0.0], "luz": [0.75, 0.2, 0.7], "cenario": "beira",
-		"figuras": [["asas_de_nike", Vector2(330, 360), 300.0, true]], "particulas": "penas", "titulo": true},
+	{"ceu": [Paleta.DOURADO_CLARO, Paleta.TERRACOTA_CLARA, 0.0], "luz": [0.75, 0.2, 0.7], "cenario": "beira",
+		"figuras": [["asas_de_nike", Vector2(330, 360), 300.0, true, false]], "particulas": "penas", "titulo": true},
 ]
 
 var _pulou := false
@@ -61,13 +63,17 @@ func _ready() -> void:
 	for i in QUADROS.size():
 		_inicios.append(tempo)
 		_palco.add_child(_montar_quadro(i, QUADROS[i]))
-		tempo += QUADROS[i]["tempo"]
+		tempo += _tempo(i)
 	_montar_tela()
 	_montar_animacao(tempo)
 	resized.connect(_encaixar)
 	_encaixar()
 	Sons.tocar_musica()
 	_animacao.play("abertura")
+
+
+func _tempo(i: int) -> float:
+	return Ajustes.TEMPOS_DOS_QUADROS_DA_ABERTURA[i]
 
 
 ## O palco é desenhado em 1920 × 1080 e encaixa na janela (sem esticar).
@@ -132,8 +138,8 @@ func _montar_quadro(i: int, q: Dictionary) -> Control:
 	ceu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var material_do_ceu := ShaderMaterial.new()
 	material_do_ceu.shader = preload("res://assets/shaders/ceu_da_abertura.gdshader")
-	material_do_ceu.set_shader_parameter("alto", Color(q["ceu"][0]))
-	material_do_ceu.set_shader_parameter("baixo", Color(q["ceu"][1]))
+	material_do_ceu.set_shader_parameter("alto", q["ceu"][0])
+	material_do_ceu.set_shader_parameter("baixo", q["ceu"][1])
 	material_do_ceu.set_shader_parameter("estrelas", q["ceu"][2])
 	material_do_ceu.set_shader_parameter("luz", Vector2(q["luz"][0], q["luz"][1]))
 	material_do_ceu.set_shader_parameter("forca_da_luz", q["luz"][2])
@@ -152,7 +158,7 @@ func _montar_quadro(i: int, q: Dictionary) -> Control:
 	quadro.add_child(figuras)
 	for k in q["figuras"].size():
 		var f: Array = q["figuras"][k]
-		figuras.add_child(_figura("Figura%d" % k, f[0], f[1], f[2], f[3]))
+		figuras.add_child(_figura("Figura%d" % k, f[0], f[1], f[2], f[3], f[4]))
 	if q.get("mascara", false):
 		quadro.add_child(_montar_mascara())
 	if q["particulas"] != "":
@@ -160,13 +166,14 @@ func _montar_quadro(i: int, q: Dictionary) -> Control:
 	return quadro
 
 
-func _figura(nome: String, arquivo: String, centro: Vector2, altura: float, inverter: bool) -> TextureRect:
+func _figura(nome: String, arquivo: String, centro: Vector2, altura: float, inverter: bool, espelhar: bool) -> TextureRect:
 	var textura: Texture2D = load(PASTA + arquivo + ".png")
 	var figura := TextureRect.new()
 	figura.name = nome
 	figura.texture = textura
 	figura.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	figura.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	figura.flip_h = espelhar
 	var largura := altura * textura.get_width() / textura.get_height()
 	figura.size = Vector2(largura, altura)
 	figura.position = centro - figura.size / 2.0
@@ -199,6 +206,7 @@ func _montar_mascara() -> Control:
 	camera.position = Vector3(0.0, 0.0, 6.0)
 	mundo.add_child(camera)
 	_mascara = ParteDoSol.criar("mascara", 5.0)
+	_mascara.parada = true   # personagem parado, como num vaso: só o olho abre (decisão L)
 	mundo.add_child(_mascara)
 	_mascara.definir_abertura(0.0)
 	return vista
@@ -344,12 +352,12 @@ func _montar_animacao(total: float) -> void:
 	for i in QUADROS.size():
 		var q: Dictionary = QUADROS[i]
 		var de: float = _inicios[i]
-		var ate: float = de + q["tempo"]
+		var ate: float = de + _tempo(i)
 		var caminho := "Palco/Quadro%d" % i
 		var lado := -1.0 if i % 2 == 0 else 1.0
 		_chaves(anim, caminho + ":modulate:a", [[maxf(0.0, de - TRANSICAO * 0.5), 0.0], [de + TRANSICAO * 0.5, 1.0],
 			[ate - TRANSICAO * 0.5, 1.0], [ate + TRANSICAO * 0.5, 0.0]])
-		_chaves(anim, caminho + ":scale", [[de, Vector2.ONE], [ate + TRANSICAO * 0.5, Vector2.ONE * 1.09]])
+		_chaves(anim, caminho + ":scale", [[de, Vector2.ONE], [ate + TRANSICAO * 0.5, Vector2.ONE * Ajustes.APROXIMACAO_DA_ABERTURA]])
 		_chaves(anim, caminho + ":position", [[de, Vector2(lado * 24.0, 0.0)], [ate + TRANSICAO * 0.5, Vector2(-lado * 24.0, -10.0)]])
 		_chaves(anim, caminho + "/Cenario:position", [[de, Vector2(lado * 30.0, 8.0)], [ate, Vector2(-lado * 30.0, 0.0)]])
 		_chaves(anim, caminho + "/Figuras:position", [[de, Vector2(lado * 70.0, 0.0)], [ate, Vector2(-lado * 70.0, -6.0)]])
@@ -361,7 +369,7 @@ func _montar_animacao(total: float) -> void:
 		if q.get("mascara", false):
 			var metodo := anim.add_track(Animation.TYPE_METHOD)
 			anim.track_set_path(metodo, NodePath("."))
-			anim.track_insert_key(metodo, de + q["tempo"] * 0.45, {"method": "_abrir_o_olho", "args": []})
+			anim.track_insert_key(metodo, de + _tempo(i) * 0.45, {"method": "_abrir_o_olho", "args": []})
 		# o texto do quadro
 		_chave_discreta(anim, "Texto:text", de, Textos.ABERTURA[i])
 		_chaves(anim, "Texto:modulate:a", [[de + 0.4, 0.0], [de + 1.2, 1.0], [ate - 0.6, 1.0], [ate - 0.1, 0.0]])

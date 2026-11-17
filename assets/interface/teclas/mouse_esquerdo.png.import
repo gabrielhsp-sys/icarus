@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cr3i5usrg6tfw"
-path="res://.godot/imported/mouse_left.png-d0967a2132a2a549dbc05c419e3c81e8.ctex"
+uid="uid://bh87mo1fttnsq"
+path="res://.godot/imported/mouse_esquerdo.png-623771ad69e5040f61ae44a17ea2a551.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/interface/teclas/mouse_left.png"
-dest_files=["res://.godot/imported/mouse_left.png-d0967a2132a2a549dbc05c419e3c81e8.ctex"]
+source_file="res://assets/interface/teclas/mouse_esquerdo.png"
+dest_files=["res://.godot/imported/mouse_esquerdo.png-623771ad69e5040f61ae44a17ea2a551.ctex"]
 
 [params]
 

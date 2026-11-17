@@ -8,7 +8,7 @@ extends RefCounted
 ##   MAOS      o olho de cada palma abre (aviso), atira um leque de bolas de fogo e fecha; só
 ##             aberto leva dano; a mão que sobra abre mais seguido;
 ##   MASCARA   o olho da máscara dispara o RAIO DA MORTE, que varre a arena (as colunas protegem:
-##             Luz e Sombra, só aqui), e chove lanças de luz (que esperam o raio da morte);
+##             Luz e Sombra, só aqui), e ao mesmo tempo chove lanças de luz;
 ##   CORACAO   a casca se parte; o coração solta os Olhos do Sol (orbitam e atiram) e orbes que
 ##             perseguem; só leva dano quando pulsa aberto;
 ##   ASCENSAO  o coração chega à vida do alto: o chão some e Ícaro sobe por plataformas enquanto
@@ -25,15 +25,9 @@ enum Olho { FECHADO, ABRINDO, ABERTO }
 
 const PARTES := ["mao_esq", "mao_dir", "mascara", "coracao"]
 const PLACAS_DA_CASCA := 6
-const RITMO_DA_MAO_SOZINHA := 0.7          ## a mão que sobra fica fechada só isto do tempo
-const DEFASAGEM_DA_MAO_DIREITA := 0.5      ## a direita começa meio ciclo depois: não abrem juntas
-const PRIMEIRA_LANCA := 0.8                ## segundos depois do começo da máscara
-const PRIMEIROS_ORBES := 2.5               ## segundos depois do começo do coração
-const OLHOS_DO_SOL_DEPOIS_DE := 0.6
-## A ascensão: metros do chão da arena até o alto e o degrau entre as plataformas (em ziguezague).
-const ALTURA_DA_ASCENSAO := 22.4
-const DEGRAU_DA_ASCENSAO := 2.8
-const LADOS_DA_ASCENSAO := [-4.5, 0.0, 4.5, 0.0]
+## A ascensão (os números ficam em Ajustes).
+const ALTURA_DA_ASCENSAO := Ajustes.ALTURA_DA_ASCENSAO
+const DEGRAU_DA_ASCENSAO := Ajustes.DEGRAU_DA_ASCENSAO
 
 var fase := Fase.MAOS
 var vida: int            ## soma das vidas das partes (a barra)
@@ -67,7 +61,7 @@ func _init(vidas: Dictionary, tempos: Dictionary, reliquias: int) -> void:
 		_no_olho[parte] = 0.0
 	# a direita começa adiantada no ciclo fechado: abre meio ciclo depois da esquerda
 	_no_olho["mao_esq"] = 0.0
-	_no_olho["mao_dir"] = -_ciclo_da_mao() * DEFASAGEM_DA_MAO_DIREITA
+	_no_olho["mao_dir"] = -_ciclo_da_mao() * Ajustes.DEFASAGEM_DA_MAO_DIREITA
 
 
 func vida_da(parte: String) -> int:
@@ -149,14 +143,14 @@ func flechada(parte: String) -> Flechada:
 		return Flechada.FERIU
 	if fase == Fase.MAOS and not viva("mao_esq") and not viva("mao_dir"):
 		fase = Fase.MASCARA
-		_relogio = {"raio_da_morte": _tempos["primeiro_raio_da_morte"], "lancas": PRIMEIRA_LANCA}
+		_relogio = {"raio_da_morte": _tempos["primeiro_raio_da_morte"], "lancas": Ajustes.PRIMEIRA_LANCA}
 		return Flechada.MUDOU_DE_FASE
 	if parte == "mascara":
 		fase = Fase.CORACAO
 		_olhos["coracao"] = Olho.FECHADO
 		_no_olho["coracao"] = 0.0
 		_soltou_os_olhos = false
-		_relogio = {"olhos_do_sol": OLHOS_DO_SOL_DEPOIS_DE, "orbes": PRIMEIROS_ORBES}
+		_relogio = {"olhos_do_sol": Ajustes.OLHOS_DO_SOL_DEPOIS_DE, "orbes": Ajustes.PRIMEIROS_ORBES}
 		return Flechada.MUDOU_DE_FASE
 	return Flechada.PARTE_CAIU
 
@@ -210,10 +204,8 @@ func avancar(delta: float) -> Array:
 		Fase.MASCARA:
 			if _vence("lancas", delta, _tempos["lancas"]):
 				comecam.append({"ataque": "lancas", "parte": "mascara"})
-			if _vence("raio_da_morte", delta, _tempos["raio_da_morte"]):
+			if _vence("raio_da_morte", delta, _tempos["raio_da_morte"]):   # e as lanças seguem caindo (decisão E)
 				comecam.append({"ataque": "raio_da_morte", "parte": "mascara"})
-				# as lanças esperam o raio da morte passar (um ataque grande por vez)
-				_relogio["lancas"] = maxf(_relogio["lancas"], _tempos["duracao_do_raio_da_morte"])
 		Fase.CORACAO:
 			comecam.append_array(_ciclo_do_olho("coracao", delta, "pulsar", "",
 				_tempos["coracao_fechado"], _tempos["coracao_abrindo"], _tempos["coracao_aberto"]))
@@ -259,7 +251,7 @@ static func raio_da_morte_acerta(olho_: Vector3, chao: Vector3, alvo: Vector3, l
 	var caminho := chao - olho_
 	var t := clampf((alvo - olho_).dot(caminho) / caminho.length_squared(), 0.0, 1.0)
 	var perto := olho_ + caminho * t
-	if Vector2(alvo.x - perto.x, alvo.y - perto.y).length() > largura / 2.0 + 0.35:
+	if Vector2(alvo.x - perto.x, alvo.y - perto.y).length() > largura / 2.0 + Ajustes.RAIO_DO_ICARO:
 		return false
 	return not Cobertura.no_caminho(olho_, alvo, caixas)
 
@@ -270,7 +262,7 @@ static func plataformas_da_ascensao() -> Array:
 	var lista := []
 	var quantas := floori(ALTURA_DA_ASCENSAO / DEGRAU_DA_ASCENSAO)
 	for i in range(1, quantas + 1):
-		lista.append({"tipo": "fixa", "x": LADOS_DA_ASCENSAO[(i - 1) % LADOS_DA_ASCENSAO.size()], "y": i * DEGRAU_DA_ASCENSAO})
+		lista.append({"tipo": "fixa", "x": Ajustes.LADOS_DA_ASCENSAO[(i - 1) % Ajustes.LADOS_DA_ASCENSAO.size()], "y": i * DEGRAU_DA_ASCENSAO})
 	return lista
 
 
@@ -281,7 +273,7 @@ func _ciclo_da_mao() -> float:
 
 
 func _ritmo_da_mao() -> float:
-	return 1.0 if viva("mao_esq") and viva("mao_dir") else RITMO_DA_MAO_SOZINHA
+	return 1.0 if viva("mao_esq") and viva("mao_dir") else Ajustes.RITMO_DA_MAO_SOZINHA
 
 
 ## Fechado → abrindo (devolve `aviso`) → aberto (devolve `ataque`, se houver) → fechado.

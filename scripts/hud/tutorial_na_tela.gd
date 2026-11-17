@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 			var ataques := get_tree().get_first_node_in_group("ataques_do_sol")
 			if ataques != null:
 				ataques.raio_da_morte_comecou.connect(func() -> void: _pedir("sombra"))
-				ataques.raio_da_morte_terminou.connect(_ao_terminar_o_olhar)
+				ataques.raio_da_morte_terminou.connect(_ao_terminar_o_raio_da_morte)
 			for licao in LICOES_DO_COMECO:
 				_pedir(licao)
 	_tempo += delta
@@ -68,7 +68,7 @@ func _ao_pular() -> void:
 
 ## A lição da sombra só é aprendida quando Ícaro passa um raio da morte inteiro sem o golpe da luz;
 ## se levou o golpe, o painel sai e volta no próximo.
-func _ao_terminar_o_olhar(acertou: bool) -> void:
+func _ao_terminar_o_raio_da_morte(acertou: bool) -> void:
 	if not acertou:
 		_aprendeu("sombra")
 	elif licao_atual == "sombra":

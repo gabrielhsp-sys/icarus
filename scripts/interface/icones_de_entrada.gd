@@ -8,15 +8,15 @@ extends RefCounted
 const PASTA := "res://assets/interface/teclas/"
 ## A ação do jogo -> os ícones que a mostram (na ordem em que aparecem).
 const DAS_ACOES := {
-	"andar": ["keyboard_a", "keyboard_d"],
+	"andar": ["tecla_a", "tecla_d"],
 	"pular": ["Espaço"],
 	"asas": ["Espaço"],
 	"planar": ["Espaço"],
-	"atirar": ["mouse_left"],
+	"atirar": ["mouse_esquerdo"],
 	"dash": ["Shift"],
-	"engenhoca": ["keyboard_q", "keyboard_e"],
-	"engenhoca_q": ["keyboard_q"],
-	"engenhoca_e": ["keyboard_e"],
+	"engenhoca": ["tecla_q", "tecla_e"],
+	"engenhoca_q": ["tecla_q"],
+	"engenhoca_e": ["tecla_e"],
 	"pausar": ["Esc"],
 }
 ## Ações em que a tecla fica apertada (o desenho mostra a barra enchendo) e em que se aperta de novo.

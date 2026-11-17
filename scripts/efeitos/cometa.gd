@@ -8,12 +8,10 @@ extends MeshInstance3D
 const SHADER := preload("res://assets/shaders/cometa.gdshader")
 
 var _material: ShaderMaterial
-var _raio: float
 
 
 static func criar(raio: float, comprimento: float) -> Cometa:
 	var cometa := Cometa.new()
-	cometa._raio = raio
 	var quadrado := QuadMesh.new()
 	var tamanho := Vector2(comprimento, raio * 2.6)
 	quadrado.size = tamanho

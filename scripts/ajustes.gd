@@ -226,7 +226,7 @@ const VIDAS_DO_SENHOR_DO_SOL := {"mao_esq": 12, "mao_dir": 12, "mascara": 22, "c
 ## aberto (leva dano); o coração pulsando do mesmo jeito; o raio da morte, as lanças e os orbes.
 const TEMPOS_DO_SENHOR_DO_SOL := {"mao_fechada": 2.6, "mao_abrindo": 0.8, "mao_aberta": 2.4,
 	"coracao_fechado": 2.2, "coracao_abrindo": 0.7, "coracao_aberto": 2.6,
-	"raio_da_morte": 8.5, "primeiro_raio_da_morte": 2.5, "duracao_do_raio_da_morte": 3.8,
+	"raio_da_morte": 8.5, "primeiro_raio_da_morte": 2.5,
 	"lancas": 2.8, "orbes": 6.5}
 ## Onde fica cada parte, em relação ao coração (o coração fica ALTURA_DO_CORACAO acima do chão)
 const ALTURA_DO_CORACAO := 6.2
@@ -242,7 +242,7 @@ const TEMPO_DO_ECLIPSE := 3.0             ## o céu escurece no começo da luta
 const BOLAS_NO_LEQUE := 3
 const ABERTURA_DO_LEQUE := 18.0           ## graus entre uma bola e a próxima
 const VELOCIDADE_DA_BOLA_DO_LEQUE := 6.5
-## Máscara: o raio da morte (aviso + varredura = "duracao_do_raio_da_morte") e a chuva de lanças de luz
+## Máscara: o raio da morte (aviso e varredura) e, ao mesmo tempo, a chuva de lanças de luz
 const AVISO_DO_RAIO_DA_MORTE := 1.4
 const VARREDURA_DO_RAIO_DA_MORTE := 2.4
 const LARGURA_DO_RAIO_DA_MORTE := 1.1
@@ -262,12 +262,34 @@ const TEMPO_DO_AVISO_DO_ORBE := 0.8       ## o orbe nasce crescendo, parado: é 
 const DURACAO_DO_ORBE := 5.0
 const VELOCIDADE_DO_ORBE := 2.4
 ## Ascensão e alto: os feixes que giram em volta do coração
-const FEIXES_GIRANDO := 4
+const FEIXES_GIRANDO := 3
 const GIRO_DOS_FEIXES := 0.26             ## radianos por segundo
 const AVISO_DOS_FEIXES := 1.6             ## linhas brancas antes de acenderem
 const LARGURA_DO_FEIXE := 0.8
 const CORACAO_ACIMA_DO_ALTO := 7.0        ## na ascensão, o coração sobe e espera acima do alto
+const CORACAO_ACIMA_DA_CAMERA := 6.0      ## e, enquanto Ícaro sobe, fica isto acima da câmera (à vista)
 const AVISO_DO_CHAO_SUMINDO := 1.6        ## as lajes da arena piscam antes de sumir
+## Regras do ritmo (ChefeSol): a mão que sobra fica fechada só esta fração do tempo; a direita
+## começa esta fração do ciclo atrás da esquerda; o primeiro ataque de cada fase
+const RITMO_DA_MAO_SOZINHA := 0.7
+const DEFASAGEM_DA_MAO_DIREITA := 0.5
+const PRIMEIRA_LANCA := 0.8
+const PRIMEIROS_ORBES := 2.5
+const OLHOS_DO_SOL_DEPOIS_DE := 0.6
+## A ascensão: metros do chão da arena até o alto, o degrau e o x de cada plataforma (ziguezague)
+const ALTURA_DA_ASCENSAO := 22.4
+const DEGRAU_DA_ASCENSAO := 2.8
+const LADOS_DA_ASCENSAO := [-4.5, 0.0, 4.5, 0.0]
+## A arena: x das três lajes do chão, a largura delas e as colunas (sombra contra o raio da morte)
+const CHAO_DA_ARENA := [-6.5, 0.0, 6.5]
+const LARGURA_DO_CHAO_DA_ARENA := 3.6
+const COLUNAS_DA_ARENA := [-6.5, 6.5]
+## Acertos dos ataques do chefe: o raio de Ícaro, o alcance dos feixes, a folga da chuva e o lugar dos orbes
+const RAIO_DO_ICARO := 0.35
+const ALCANCE_DOS_FEIXES := 40.0
+const FOLGA_DA_CHUVA := 0.3
+const CHUVA_ACIMA_DA_CAMERA := 9.0
+const ORBES_AO_LADO_DO_CORACAO := 2.4
 const TEMPO_DA_SUPERNOVA := 3.0           ## o Sol cresce e explode em luz total
 const TEMPO_DO_RESPIRO_ANTES_DO_FINAL := 1.6
 
@@ -472,4 +494,20 @@ const CAMERA_ACOMPANHA_A_QUEDA := true
 const SUAVIDADE_DA_CAMERA_DA_CUTSCENE := 2.5
 const SOL_CRESCE_NA_CUTSCENE := true
 const TEMPO_DA_FRASE_FINAL := 2.5
+
+# --- Modos de dificuldade (decisão J; PROPOSTA G-061; lidos por ModoDeDificuldade) -----------
+## penas: somadas às do começo; absorve: golpe sim, golpe não; velocidade: dos ataques inimigos
+## (o aviso deles dura 1/velocidade); vida_do_chefe e ritmo_do_chefe: multiplicam as vidas e os
+## tempos do Senhor do Sol. No Normal, tudo neutro: a subida não muda.
+const MODOS_DE_DIFICULDADE := {
+	"facil": {"penas": 2, "absorve": true, "velocidade": 0.8, "vida_do_chefe": 0.75, "ritmo_do_chefe": 1.2},
+	"normal": {"penas": 0, "absorve": false, "velocidade": 1.0, "vida_do_chefe": 1.0, "ritmo_do_chefe": 1.0},
+	"dificil": {"penas": -1, "absorve": false, "velocidade": 1.2, "vida_do_chefe": 1.25, "ritmo_do_chefe": 0.85},
+}
+
+# --- Abertura (decisão L; PROPOSTA G-062; scripts/cutscene/abertura.gd) ------------------------
+const TEMPOS_DOS_QUADROS_DA_ABERTURA := [8.0, 10.0, 8.0, 6.5, 6.5, 10.0, 8.0, 11.0]   ## segundos de cada quadro (~69 s)
+const TRANSICAO_DA_ABERTURA := 0.9        ## segundos da passagem entre dois quadros
+const TEMPO_PARA_PULAR_A_ABERTURA := 0.9  ## segurar Espaço, Enter, Esc ou o clique por isto pula
+const APROXIMACAO_DA_ABERTURA := 1.09     ## a câmera de cada quadro aproxima até isto
 

@@ -15,7 +15,7 @@ var musica := 1.0
 var efeitos := 1.0
 var menos_claroes := false   ## clarões de dano, do olhar do Sol e da supernova bem mais fracos
 var menos_tremor := false    ## tremor de tela bem mais fraco
-var dificuldade := "normal"  ## decisão J: "facil", "normal" ou "dificil" (Dificuldade lê)
+var dificuldade := "normal"  ## decisão J: "facil", "normal" ou "dificil" (ModoDeDificuldade lê)
 var pulo_automatico := false ## decisão K: Ícaro pula sozinho ao pousar
 
 

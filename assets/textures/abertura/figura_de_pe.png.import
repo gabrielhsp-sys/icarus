@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://plsc0jpwn0ra"
-path="res://.godot/imported/keyboard_q.png-f81d6670491ac575905cae459265191f.ctex"
+uid="uid://bt008e4qq5pso"
+path="res://.godot/imported/figura_de_pe.png-e4461e2d201cca87943ba409eb582f4e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/interface/teclas/keyboard_q.png"
-dest_files=["res://.godot/imported/keyboard_q.png-f81d6670491ac575905cae459265191f.ctex"]
+source_file="res://assets/textures/abertura/figura_de_pe.png"
+dest_files=["res://.godot/imported/figura_de_pe.png-e4461e2d201cca87943ba409eb582f4e.ctex"]
 
 [params]
 

@@ -32,7 +32,7 @@ func _draw() -> void:
 			_grega(Rect2(0, 860, LARGURA, 220), 8)
 		"torre":
 			_mar(900.0, 1.0)
-			_torre(Vector2(1380, 1080), 300.0, 820.0)
+			_torre(Vector2(1380, 1080), 360.0, 560.0)
 		"mar":
 			_mar(820.0, 1.0)
 		"beira":

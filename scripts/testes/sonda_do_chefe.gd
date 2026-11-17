@@ -292,7 +292,7 @@ func _fugir(batalha: Node, icaro: Node3D) -> Array:
 		if chefe.fase == 4 and ataques.feixe_em(p + Vector3(0.0, 0.0, 0.0)):
 			d += 12.0
 		return d
-	var alvo_x := centro.x if absf(centro.x) < 9.0 else 0.0
+	var alvo_x := 0.0   # sem perigo, volta ao meio: dali as flechas passam por cima das colunas
 	var pular := false
 	if not faixas.is_empty() or not bolas.is_empty() or not orbes.is_empty() or chefe.fase == 4:
 		var melhor_x := alvo_x

@@ -18,6 +18,7 @@ var parte := "mascara"
 var raio := 1.2                 ## metros: o círculo que leva flechada
 var alvo: Node3D                ## para onde o olho olha (Ícaro)
 var lugar := Vector3.ZERO       ## onde a parte quer ficar (em relação ao Senhor do Sol)
+var parada := false             ## a abertura usa a máscara parada (personagem sem animação, decisão L)
 var _material: ShaderMaterial
 var _quadro: MeshInstance3D
 var _ferido := 0.0
@@ -134,7 +135,7 @@ func centro() -> Vector3:
 func _process(delta: float) -> void:
 	_tempo += delta
 	var respira := sin(_tempo * TAU * RESPIRA + _fase)
-	var deriva := Vector3(sin(_tempo * 0.7 + _fase) * 0.25, respira * 0.3, 0.0) if not _caiu else Vector3.ZERO
+	var deriva := Vector3(sin(_tempo * 0.7 + _fase) * 0.25, respira * 0.3, 0.0) if not (_caiu or parada) else Vector3.ZERO
 	position = position.lerp(lugar + deriva, 1.0 - exp(-SEGUE * delta))
 	_ferido = maxf(0.0, _ferido - delta * 4.0)
 	_aviso = maxf(0.0, _aviso - delta * 0.8)

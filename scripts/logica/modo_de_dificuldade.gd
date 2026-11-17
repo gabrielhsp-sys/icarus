@@ -8,11 +8,7 @@ extends RefCounted
 ##            e com aviso mais longo, o chefe com menos vida e atacando mais espaçado;
 ##   Difícil  o contrário: menos penas, inimigos mais rápidos, o chefe com mais vida e mais seguido.
 
-const MODOS := {
-	"facil": {"penas": 2, "absorve": true, "velocidade": 0.8, "vida_do_chefe": 0.75, "ritmo_do_chefe": 1.2},
-	"normal": {"penas": 0, "absorve": false, "velocidade": 1.0, "vida_do_chefe": 1.0, "ritmo_do_chefe": 1.0},
-	"dificil": {"penas": -1, "absorve": false, "velocidade": 1.2, "vida_do_chefe": 1.25, "ritmo_do_chefe": 0.85},
-}
+const MODOS := Ajustes.MODOS_DE_DIFICULDADE   ## os números de cada modo ficam em Ajustes
 
 var nome := "normal"
 var velocidade := 1.0      ## multiplica a velocidade dos ataques inimigos (flechas, mergulhos, bolas)

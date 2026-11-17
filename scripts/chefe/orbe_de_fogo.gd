@@ -7,6 +7,7 @@ extends Area3D
 var _idade := 0.0
 var _icaro: Icaro
 var _visual: Cometa
+var _fio: AvisoDeAtaque   ## o aviso: um fio branco curto apontando para Ícaro enquanto o orbe nasce
 var _encostou := false
 
 
@@ -21,6 +22,8 @@ static func criar() -> OrbeDeFogo:
 	orbe.add_child(colisao)
 	# decisão H: cometa (núcleo branco → laranja → borda transparente, rastro e brasas)
 	orbe._visual = Cometa.criar(0.42, 2.0)
+	orbe._fio = AvisoDeAtaque.new()
+	orbe.add_child(orbe._fio)
 	orbe.add_child(orbe._visual)
 	return orbe
 
@@ -45,7 +48,11 @@ func _physics_process(delta: float) -> void:
 		var nasce := _idade / Ajustes.TEMPO_DO_AVISO_DO_ORBE
 		_visual.scale = Vector3.ONE * lerpf(0.2, 1.0, nasce)
 		_visual.definir_forca(lerpf(0.35, 1.0, nasce))
+		if _icaro != null:
+			var rumo := (_icaro.centro() - global_position).normalized()
+			_fio.mostrar(global_position + rumo * 0.5, global_position + rumo * 3.0, nasce, true)
 		return
+	_fio.esconder()
 	_visual.definir_forca(1.0)
 	_visual.scale = Vector3.ONE * (1.0 + 0.08 * sin(_idade * 9.0))
 	if _idade > Ajustes.TEMPO_DO_AVISO_DO_ORBE + Ajustes.DURACAO_DO_ORBE or not Partida.em_andamento:

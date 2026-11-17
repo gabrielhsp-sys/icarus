@@ -23,6 +23,10 @@
   constante da subida mudou e a sonda (uma semente por processo) bate com a base
 - **abertura (L, G-062):** 8 quadros narrados (~69 s) com recortes de vasos do Met em figura negra,
   câmera lenta, parallax e partículas; segurar para pular
+- **verificação (bloco 8):** `--quit` 0; 275 testes; fumaça 227 etapas; subida no Normal igual à
+  base (uma semente por processo); chefe, robô atento: Fácil 6/6, Normal 4/6, Difícil 0/6; revisão
+  em dois eixos e auditoria de interface aplicadas (números em `ajustes.gd`, lanças ao mesmo tempo que
+  o raio da morte sem cair no abrigo, fios brancos, coração à vista na ascensão, 3 feixes)
 
 ## 2026-11-14 — reta final, bloco 6 (verificação e revisão)
 

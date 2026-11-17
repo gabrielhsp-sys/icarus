@@ -64,7 +64,7 @@ func _draw() -> void:
 		brilho.set_corner_radius_all(int(lado * 0.25))
 		draw_style_box(brilho, caixa.grow(lado * 0.07))
 	if _textura != null:
-		if nome.begins_with("mouse"):
+		if nome.begins_with("mouse_"):
 			# o mouse sem tinta sobre um fundo escuro: o botão destacado continua visível
 			draw_circle(size / 2.0, lado * 0.46, cor)
 			draw_texture_rect(_textura, caixa, false)

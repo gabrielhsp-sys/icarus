@@ -13,7 +13,7 @@ const O := ChefeSol.Olho
 const VIDAS := {"mao_esq": 4, "mao_dir": 4, "mascara": 6, "coracao": 8, "alto": 3}
 const TEMPOS := {"mao_fechada": 2.0, "mao_abrindo": 0.5, "mao_aberta": 2.0,
 	"coracao_fechado": 2.0, "coracao_abrindo": 0.5, "coracao_aberto": 1.5,
-	"raio_da_morte": 7.0, "primeiro_raio_da_morte": 2.0, "duracao_do_raio_da_morte": 3.5,
+	"raio_da_morte": 7.0, "primeiro_raio_da_morte": 2.0,
 	"lancas": 2.5, "orbes": 4.0}
 
 
@@ -205,7 +205,8 @@ func teste_a_mao_que_sobra_abre_mais_seguido() -> void:
 	verdadeiro(leques_sozinha > leques_antes, "sozinha: %d leques em 20 s contra %.1f de cada uma" % [leques_sozinha, leques_antes])
 
 
-func teste_a_mascara_dispara_o_raio_da_morte_e_as_lancas_esperam_por_ele() -> void:
+func teste_a_mascara_dispara_o_raio_da_morte_e_chove_lancas_ao_mesmo_tempo() -> void:
+	# Decisão E, fase 2: "o raio da morte VARRE a arena [...] ao mesmo tempo, chuva de lanças de luz".
 	var chefe := _novo()
 	_derrubar(chefe, "mao_esq")
 	_derrubar(chefe, "mao_dir")
@@ -217,13 +218,9 @@ func teste_a_mascara_dispara_o_raio_da_morte_e_as_lancas_esperam_por_ele() -> vo
 			linha.append([tempo, a["ataque"]])
 	var raios := linha.filter(func(x: Array) -> bool: return x[1] == "raio_da_morte")
 	verdadeiro(raios.size() >= 2, "o raio da morte volta (%d em 20 s)" % raios.size())
-	verdadeiro(linha.any(func(x: Array) -> bool: return x[1] == "lancas"), "chove lanças de luz")
-	for raio: Array in raios:
-		for x: Array in linha:
-			if x[1] == "lancas":
-				verdadeiro(x[0] <= raio[0] or x[0] >= raio[0] + TEMPOS["duracao_do_raio_da_morte"] - 0.001,
-					"nenhuma lança durante o raio da morte (lança em %.2f, raio em %.2f)" % [x[0], raio[0]])
-
+	var durante := linha.filter(func(x: Array) -> bool:
+		return x[1] == "lancas" and raios.any(func(r: Array) -> bool: return x[0] > r[0] and x[0] < r[0] + 3.5))
+	verdadeiro(not durante.is_empty(), "chovem lanças enquanto o raio da morte varre (%d)" % durante.size())
 
 func teste_o_coracao_solta_os_olhos_do_sol_uma_vez_e_orbes_seguidos() -> void:
 	var chefe := _novo()
