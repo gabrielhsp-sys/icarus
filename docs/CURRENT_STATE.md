@@ -16,7 +16,33 @@ sem push. Prints, vídeos e logs fora do repo em
 
 | 1 | "PNG cortado": das três causas, as três eram reais e a visível era o brilho dentro do quad cortado na borda (o corpo de luz mostrava duas bordas verticais retas, achadas pelo laço `borda_reta.py` em x 122–128 e 1159–1167); a máscara das partes era quadrada; sem névoa nem tinta da cena; o shader nunca passava de 1,0 (limiar do glow), então o bloom nunca tocava o chefe. Agora cada parte tem matéria (mistura alfa, névoa, tinta do eclipse) e luz (aditiva em HDR, some em círculo antes da borda); malha 1,8 × a forma; partículas de estouro são pontos macios (não quadrados); o raio de luz some nas beiras e nas pontas; "menos clarões" reduz a luz | feito |
 
-**Próximo passo (agente):** bloco 2 (efeitos: itens 1, 3, 8 e 9).
+| 2 | item 1: sem linhas brancas; o aviso é a fonte acesa e pulsando e o som subindo de tom (G-063). Item 3: chuva de volta ao `RaioDeLuz` de `34a3e5c`, de cima a baixo da tela, sem marca vermelha nem fio (G-065). Item 8: corrente de vento com os riscos da ventania. Item 9: relâmpago com galhos e clarão de luz; aviso com nuvem escura e faíscas | feito |
+| 3 | item 5: câmera da arena enquadra pelo piso (chão nas fases 1 a 3; última plataforma pisada na ascensão e no alto), 2,5 m de folga embaixo, a 15,5 m (G-066); teste da regra | feito |
+| 4 | item 10: feixes em janelas (aviso na fonte 1,6 s, acesos 1,6 s, apagados 1,2 s), cada janela deixa um lugar seguro a um pulo (G-067); teste do caminho seguro e do aviso mínimo (as duas regras caem com mutação) | feito |
+| 5 | item 11: os dois finais em 2D (QuadrosNarrados, FiguraDeVaso), créditos subindo sobre o último quadro com score e recorde (G-068); a tela de créditos separada saiu | feito |
+| 6 | item 12: abertura fluida (camadas Node2D, curvas suaves, MSAA 2D: no vídeo, 75 → 8 quadros parados em 179), uma cena por frase, texto sobre faixa escura (G-069) | feito |
+| 7 | verificação: `--quit` 0; 281 testes; fumaça 229 etapas; sonda no Normal (uma semente por processo): ingênuo 372/353/401 m (= base), atirador 898/898/898 m (a semente 1 varia de 851 a 898 m também na base `01d1f13`: 851/885/851 em 3 rodadas); robô atento (6 sementes): Fácil 6/6, Normal 6/6, Difícil 4/6 (base 6/6, 3/6, 0/6); ingênuo 0/3 nos três modos; auditoria de interface das cutscenes e revisão em dois eixos aplicadas | feito |
+
+Tabela da abertura e dos finais (quadro → frase → imagem → fonte; toda imagem é silhueta desenhada no
+projeto, `FiguraDeVaso` + `SilhuetasDaAbertura`, sem asset de terceiros):
+
+| Quadro | Frase | Imagem |
+|---|---|---|
+| abertura 1 | Antes do céu, havia o Labirinto. | Creta à noite, os muros do Labirinto na ilha, lua |
+| abertura 2 | Dédalo o construiu para o rei Minos… trancado nele com seu filho. | o salão de Minos (colunas cretenses): Minos no trono, Dédalo e Ícaro menino diante dele |
+| abertura 3 | Nenhuma porta se abre para quem conhece todas. | dentro do Labirinto, muros e portas escuras; Dédalo e Ícaro |
+| abertura 4 | Então Dédalo olhou para cima. | Dédalo no alto da torre, olhando os pássaros |
+| abertura 5 | Penas, fio e cera. | a oficina: Dédalo prendendo penas numa asa, a vela, as penas, asas penduradas; Ícaro olhando |
+| abertura 6 | Nem perto demais do mar… Nem perto demais do Sol… | Dédalo e Ícaro com as asas abertas sobre o mar, o Sol no alto |
+| abertura 7 | E lá no alto, alguém ouviu. | a máscara do Senhor do Sol abre o olho (2D) |
+| abertura 8 | Voe, Ícaro. | Ícaro salta da beira da torre, Dédalo atrás; título ICARUS |
+| mito 1–4 | Ícaro subiu… / Perto do Sol, a cera amoleceu… / E o céu o devolveu ao mar. / Quem voa perto demais do sol… | Ícaro voando perto do Sol; penas soltas; Ícaro caindo; o mar e Dédalo voando sozinho, créditos |
+| asas 1–3 | As relíquias de Dédalo seguraram a luz… / O Sol se apagou devagar… / Desta vez, a cera aguentou. Ícaro voa livre. | Ícaro de asas de ouro diante do Sol; saltando; voando sobre o mar, créditos |
+
+**Próximo passo (Gabriel):** jogar o chefe (as janelas dos feixes, a câmera, o aviso na fonte), a
+tempestade, a abertura e os dois finais; confirmar ou trocar G-063 a G-069. Decidir: as pontas curtas
+de luz no aviso dos feixes e as sombras desenhadas no chão do raio da morte contam como "linha no
+caminho"? Folhas: `folhas/FOLHA_1_itens_1_a_7.png` e `FOLHA_2_itens_8_a_12.png`. Sem push.
 
 ## Sun Lord, efeitos, acessibilidade e cutscene (2026-11-16, decisões A–L de Gabriel), em andamento
 

@@ -8,7 +8,7 @@ mexer no resto.
 
 Nomes de arquivos, cenas, nós, variáveis e funções em **português, sem acento**, com as mesmas
 palavras do README: `plataforma_pula_pula`, `plataforma_instavel`, `item_de_poder`,
-`cutscene_final`, `tela_inicial`, `creditos`. Comentários em português normal. O que vem do Godot
+`cutscene_final`, `tela_inicial`, `quadros_narrados`. Comentários em português normal. O que vem do Godot
 (`CharacterBody3D`, `_physics_process`…) continua em inglês.
 
 ## Mapa das cenas
@@ -18,10 +18,10 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | Cena | O que é | Script |
 |---|---|---|
 | `scenes/telas/tela_inicial.tscn` | tela inicial com "Jogar", "Oficina", "Conquistas" e "Sair"; é a primeira cena do jogo | `scripts/telas/tela_inicial.gd` |
-| `scenes/cutscene/abertura.tscn` | abertura (decisão L, G-062): cena 2D, 8 quadros narrados (~69 s) num AnimationPlayer; recortes de vasos do Met em figura negra (`figura_de_vaso.gdshader`), silhuetas de cenário (`silhuetas_da_abertura.gd`), câmera lenta, parallax, partículas; segurar Espaço/Enter/Esc/clique pula | `scripts/cutscene/abertura.gd` |
+| `scenes/cutscene/abertura.tscn` | abertura (decisão L; refeita em 2026-11-17, G-069): 8 quadros narrados (~69 s) sobre `QuadrosNarrados` (cena 2D, AnimationPlayer, camadas em Node2D, chaves com curva suave, MSAA 2D durante a cena); figuras de vaso desenhadas e paradas (`FiguraDeVaso`), cenário em silhueta (`SilhuetasDaAbertura`), texto sobre faixa escura; a máscara do Sol em 2D (`mascara_do_sol_2d.gdshader`); segurar para pular | `scripts/cutscene/abertura.gd` |
 | `scenes/jogo/jogo.tscn` | a partida: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o fim | `scripts/jogo/jogo.gd` |
 | `scenes/icaro/icaro.tscn` | Ícaro: A e D, pulo no Espaço (regras em `ControleDoPulo`), dash, asas, planar, flechas | `scripts/icaro/icaro.gd` |
-| `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro.glb`) no tamanho da colisão, com as animações em loop; usado no jogo, na cutscene e na tela inicial | `scripts/icaro/modelo_do_icaro.gd` |
+| `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro.glb`) no tamanho da colisão, com as animações em loop; usado no jogo e na tela inicial (as cutscenes são 2D desde 2026-11-17) | `scripts/icaro/modelo_do_icaro.gd` |
 | `scenes/plataformas/plataforma_fixa.tscn` | plataforma fixa | `scripts/plataformas/plataforma.gd` |
 | `scenes/plataformas/plataforma_movel.tscn` | plataforma móvel (vai e volta) | `scripts/plataformas/plataforma_movel.gd` |
 | `scenes/plataformas/plataforma_instavel.tscn` | plataforma instável (quebra depois de pisada) | `scripts/plataformas/plataforma_instavel.gd` |
@@ -33,9 +33,8 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/fundo/fundo.tscn` | fundo 2D dos 5 cenários, com fade | `scripts/fundo/fundo.gd` |
 | `scenes/chefe/batalha_do_sol.tscn` | batalha do Senhor do Sol (decisão E, G-059), depois do Céu, na mesma partida: arena de chão firme com duas colunas, eclipse, fases mãos → máscara → coração → ascensão → alto, supernova; decide o final pelas relíquias. Regras em `scripts/logica/chefe_sol.gd`; o corpo e as partes em `senhor_do_sol.gd` e `parte_do_sol.gd` (desenho: `assets/shaders/senhor_do_sol.gdshader`); os ataques em `ataques_do_sol.gd` (leque, lanças com `RaioDoCeu`, raio da morte com `SombrasDoRaio`, Olhos do Sol, orbes em `Cometa`, feixes girando com `RaioDeLuz`) | `scripts/chefe/batalha_do_sol.gd` |
 | `scenes/chefe/luz_e_sombra.tscn` | Luz e Sombra, só no chefe (G-030): a luz do Sol, o rumo do Sol (nuvem de Poseidon, escudo de bronze) e o fundo de luz e sombra, que some no eclipse; desde a decisão E o "olhar do Sol" não é mais ataque: a sombra que vale é a das coberturas contra o raio da morte | `scripts/chefe/luz_e_sombra.gd` |
-| `scenes/cutscene/cutscene_final.tscn` | final verdadeiro: Ícaro caindo de costas, asas queimando; depois os créditos | `scripts/cutscene/cutscene_final.gd` |
-| `scenes/cutscene/voo_livre.tscn` | final secreto (G-050): Ícaro com asas de ouro voa livre, créditos ao lado | `scripts/cutscene/voo_livre.gd` |
-| `scenes/telas/creditos.tscn` | créditos rolando, score e recorde; "Voltar ao início". O texto (também do voo livre) vem de `scripts/telas/creditos_do_jogo.gd` | `scripts/telas/creditos.gd` |
+| `scenes/cutscene/cutscene_final.tscn` | final verdadeiro (2026-11-17, G-068): cutscene 2D em 4 quadros (o mito), depois os créditos rolando sobre o último quadro, com o score; "Voltar ao início" | `scripts/cutscene/final_em_quadros.gd` (`tipo = "mito"`) |
+| `scenes/cutscene/voo_livre.tscn` | final secreto (G-050; 2D desde 2026-11-17, G-068): 3 quadros das asas de ouro, créditos rolando sobre o último | `scripts/cutscene/final_em_quadros.gd` (`tipo = "asas_de_ouro"`) |
 | `scenes/telas/fim_de_partida.tscn` | ao morrer: altura, recorde, penas douradas e conquistas da partida; jogar de novo, Oficina ou início | `scripts/telas/fim_de_partida.gd` (base `scripts/interface/tela_de_ceramica.gd`) |
 | `scenes/telas/oficina.tscn` | Oficina de Dédalo: melhorias permanentes com penas douradas (G-047) | `scripts/telas/oficina_na_tela.gd` |
 | `scenes/telas/conquistas.tscn` | as 12 conquistas, ganhas e por ganhar (G-048) | `scripts/telas/conquistas_na_tela.gd` |
@@ -64,6 +63,33 @@ Na cena do jogo também ficam `EscolhaDeBencao`
 (`scripts/hud/escolha_de_bencao.gd`) e `MenuDeTeste` (`scripts/hud/menu_de_teste.gd`, F1, só em
 build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos e o tutorial
 (`scripts/hud/`).
+
+### Sessão de 2026-11-17 (visual integrado): onde fica cada coisa nova
+
+- **Senhor do Sol integrado ao céu** (G-064): cada `ParteDoSol` tem duas malhas: a matéria
+  (`assets/shaders/senhor_do_sol.gdshader`, mistura alfa, névoa, `tinta` do eclipse) e a luz
+  (`senhor_do_sol_luz.gdshader`, aditiva em HDR para o bloom da cena; some em círculo antes da
+  borda); o desenho comum fica em `senhor_do_sol.gdshaderinc`. Números: `ENERGIA_DA_LUZ_DO_SOL`,
+  `TINTA_DO_ECLIPSE`. "Menos clarões" reduz a luz (`Efeitos.forca_do_flash`).
+- **Aviso na fonte** (G-063): `AtaquesDoSol` não cria mais `AvisoDeAtaque`; a parte acende
+  (`ParteDoSol.avisar`) e o som sobe de tom (`Sons.tocar_subindo`, `TOM_NO_COMECO_DO_AVISO`,
+  `TOM_NO_FIM_DO_AVISO`). `AtaquesDoSol.miras_avisadas()` diz para onde a fonte acesa mira (o robô lê).
+- **Chuva de raios** (G-065): `RaioDoCeu` volta ao `RaioDeLuz` de `34a3e5c`, de cima a baixo da tela
+  (`RaioDoCeu.extensao`, com teste); `RaioDeLuz.apagar` apaga sem nascer de novo.
+- **Raio de Zeus da subida** (G-065): `scripts/efeitos/relampago.gd` (`Relampago.cair`,
+  `Relampago.avisar`), shaders `relampago`, `nuvem_de_tempestade`, `faiscas`; o tronco consome os
+  mesmos 14 sorteios do raio antigo (a subida não muda). `NUVEM_DO_RAIO_ACIMA_DE_ICARO`.
+- **Corrente de vento** (G-065): riscos como os da ventania (`riscos_de_vento.gdshader` e as
+  partículas de sempre, com a mesma quantidade, vida e velocidade mínima).
+- **Câmera da arena** (G-066): `CameraDaSubida.na_arena`, `piso`, `passo_na_arena`;
+  `DISTANCIA_DA_CAMERA_NA_ARENA`, `MARGEM_DO_CHAO_NA_ARENA`; teste `teste_camera_da_arena.gd`.
+- **Feixes em janelas** (G-067): `scripts/logica/feixes_do_sol.gd` (`FeixesDoSol`: ciclo aviso →
+  aceso → apagado, ângulo que deixa um lugar seguro a um pulo); `FEIXES_ACESOS`, `FEIXES_APAGADOS`,
+  `ESPERA_DOS_FEIXES`, `PONTA_DO_AVISO_DOS_FEIXES`, `FOLGA_DOS_FEIXES`; teste `teste_feixes_do_sol.gd`.
+- **Cutscenes 2D** (G-068, G-069): `scripts/cutscene/quadros_narrados.gd` (a base),
+  `figura_de_vaso.gd` (as poses), `silhuetas_da_abertura.gd` (os cenários), `final_em_quadros.gd`
+  (os dois finais) e `abertura.gd`. O modelo 3D de Ícaro não entra em nenhuma.
+- **Captura**: `captura_de_telas.gd -- visual <pasta> [grupo]` grava os 12 itens em sequências.
 
 ### Sessão de 2026-11-16 (decisões A–L): onde fica cada coisa nova
 
@@ -265,7 +291,8 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | parallax das camadas do fundo | `PARALLAX_DO_FUNDO` | `assets/shaders/ceu_por_altura.gdshader` |
 | tutorial (refazer: `REFAZER_TUTORIAL`) | `TUTORIAL` | `scripts/hud/tutorial_na_tela.gd` |
 | rastro do dash, penugem das asas | `RASTRO_DO_DASH`, `PENUGEM_DAS_ASAS` | `Efeitos.rastro_do_dash()`, `Efeitos.bater_de_asas()` |
-| linha do fio e do gancho, zigue-zague do raio de Zeus | `LINHA_DO_FIO`, `RAIO_DE_ZEUS_VISIVEL` | `Efeitos.fio_de_ariadne()`, `Efeitos.raio()` |
+| linha do fio e do gancho; o relâmpago da tempestade, a chuva e os raios do chefe | `LINHA_DO_FIO`, `RAIO_DE_ZEUS_VISIVEL` | `Efeitos.fio_de_ariadne()`, `Relampago`, `RaioDoCeu`, `RaioDeLuz` (o zigue-zague de `Efeitos.raio()` fica para a flecha de Zeus) |
+| cutscenes (abertura e finais): câmera e parallax, partículas, suavização (MSAA 2D) | `MOVIMENTO_NAS_CUTSCENES`, `PARTICULAS_NAS_CUTSCENES`, `SUAVIZAR_AS_CUTSCENES` | `scripts/cutscene/quadros_narrados.gd` |
 | pena arrancada saindo voando | `PENA_ARRANCADA_VOANDO` | `Efeitos.pena_arrancada()` |
 | "pop" na coleta do item | `POP_NA_COLETA` | `scripts/itens/item_de_poder.gd` |
 | barra de tempo do poder | `BARRA_DO_PODER` | `scripts/hud/hud.gd` |
@@ -276,18 +303,17 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | texto sobre a tela preta (**para o grupo aprovar**) | `TEXTO_NA_TELA_PRETA` | `scripts/autoload/telas.gd`, `Textos.tela_preta()` |
 | frases do mito | `FRASES` | `scripts/textos.gd` |
 | score em contagem animada | `CONTAGEM_DO_SCORE` | `scripts/hud/hud.gd` |
-| créditos rolando | `CREDITOS_ROLANDO` | `scripts/telas/creditos.gd` |
 | botões que respondem ao mouse | `BOTOES_VIVOS` | `scripts/interface/botao_vivo.gd` |
 | título e Ícaro animados na tela inicial | `TELA_INICIAL_ANIMADA` | `scripts/telas/tela_inicial.gd` |
 | música tema | `MUSICA` (volume em `VOLUME_DA_MUSICA`) | `scripts/autoload/sons.gd` |
-| câmera lenta, clarão, sol crescendo e câmera que acompanha a queda na cutscene | `CAMERA_LENTA_NA_CUTSCENE` (1 = sem câmera lenta), `CLARAO_DO_SOL`, `SOL_CRESCE_NA_CUTSCENE`, `CAMERA_ACOMPANHA_A_QUEDA` | `scripts/cutscene/cutscene_final.gd` |
+| créditos dos finais subindo (velocidade) | `VELOCIDADE_DOS_CREDITOS`; tempos dos quadros em `TEMPOS_DO_FINAL_DO_MITO`, `TEMPOS_DO_FINAL_DAS_ASAS` | `scripts/cutscene/final_em_quadros.gd` |
 
 Os `.glb` que a equipe 3D mandar também ganham o toon e o contorno sozinhos: o estilo lê a cor e a
 textura do material de cada peça. Malha com `material_override` fica com o material dela.
 
 A antecipação e o tremor da câmera só deslocam a imagem: a altura da câmera que decide a queda e
-gera as plataformas é a mesma com ou sem esses efeitos. Na cutscene, a câmera lenta faz a queda
-durar `DURACAO_DA_CUTSCENE_FINAL / CAMERA_LENTA_NA_CUTSCENE` segundos reais, mais a frase final.
+gera as plataformas é a mesma com ou sem esses efeitos. Na arena do Senhor do Sol a câmera não segue
+a altura de Ícaro: enquadra pelo piso (`CameraDaSubida.passo_na_arena`, G-066).
 
 ## Textos, fonte e tema
 

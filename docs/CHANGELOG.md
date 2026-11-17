@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-17 — Visual integrado (o que Gabriel viu jogando, 12 itens)
+
+- **sem linhas de carregamento (item 1, G-063):** os poderes do Senhor do Sol avisam na fonte (a
+  parte acende e pulsa, o som sobe de tom); nenhuma linha ou faixa no caminho
+- **chefe integrado ao céu (itens 2, 4, 6, 7, G-064):** matéria com névoa e tinta do eclipse, luz
+  aditiva em HDR para o bloom, halo que some antes da borda (o corpo de luz mostrava um quadrado);
+  partículas redondas e macias; raio de luz sem borda reta
+- **efeitos (itens 3, 8, 9, G-065):** chuva de raios de volta ao desenho de `34a3e5c`, de cima a baixo
+  da tela, sem marca vermelha; relâmpago com galhos e clarão na tempestade, com nuvem escura e
+  faíscas de aviso; corrente de vento com os riscos da ventania
+- **câmera da arena (item 5, G-066):** enquadra pelo chão (ou pela última plataforma pisada) com
+  2,5 m de folga, por mais que Ícaro pule
+- **feixes esquiváveis (item 10, G-067):** acendem em janelas com aviso na fonte, e cada janela deixa
+  um lugar seguro a um pulo (teste)
+- **finais em 2D (item 11, G-068):** o mito e as asas de ouro como cutscenes em quadros, com os
+  créditos subindo sobre o último quadro; sem o modelo 3D de Ícaro; a tela de créditos separada saiu
+- **abertura (item 12, G-069):** fluida (camadas em Node2D, curvas suaves, MSAA 2D), uma cena
+  desenhada por frase no estilo dos vasos, texto sobre faixa escura; saem os recortes do Met
+- **também:** o HUD de penas não desenha além do que cresceu (erro no modo Fácil); a fumaça confere
+  os poderes do chefe sem linha e os dois finais em 2D
+
 ## 2026-11-16 — Sun Lord, efeitos, acessibilidade e abertura (decisões A–L de Gabriel, G-057)
 
 - **modelos (A):** os 16 `.glb` trocados por packs voltaram aos feitos por script de `9ce027d`;
