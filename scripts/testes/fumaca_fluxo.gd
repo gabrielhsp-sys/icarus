@@ -105,7 +105,16 @@ func _rodar() -> void:
 	janela.fechar()
 	await process_frame
 	confere(inicial.get_node("Centro/Linhas/Dificuldade/Facil").button_pressed, "a tela inicial mostra a dificuldade escolhida")
-	inicial.get_node("Centro/Linhas/Dificuldade/Normal").button_pressed = true
+	# os três modos (decisão J): a partida nova lê o modo escolhido
+	var penas_no_modo := {}
+	for modo in ["facil", "dificil", "normal"]:
+		inicial.get_node("Centro/Linhas/Dificuldade/" + modo.capitalize()).button_pressed = true
+		partida.nova_partida()
+		penas_no_modo[modo] = partida.penas.atual()
+		confere(partida.modo.nome == modo, "a partida nova joga no modo escolhido (%s)" % modo)
+		partida.encerrar()
+	confere(penas_no_modo["facil"] > penas_no_modo["normal"] and penas_no_modo["dificil"] < penas_no_modo["normal"],
+		"Fácil começa com mais penas e Difícil com menos (%s)" % [penas_no_modo])
 	confere(Opcoes.ler(ARQUIVO_DAS_OPCOES).dificuldade == "normal", "e volta ao Normal pelos botões da tela inicial")
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
 	confere(await _esperar_cena("Abertura"), "na primeira vez, \"Jogar\" abre a abertura")
