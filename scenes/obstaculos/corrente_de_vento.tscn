@@ -5,25 +5,15 @@
 [sub_resource type="BoxShape3D" id="forma"]
 size = Vector3(2, 7, 1.5)
 
-[sub_resource type="StandardMaterial3D" id="ar"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.85, 0.95, 1, 0.12)
-
-[sub_resource type="QuadMesh" id="malha"]
-material = SubResource("ar")
-size = Vector2(2, 7)
-
 [sub_resource type="StandardMaterial3D" id="risco"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-billboard_mode = 3
-albedo_color = Color(1, 1, 1, 0.7)
+albedo_color = Color(1, 1, 1, 0.8)
 
 [sub_resource type="QuadMesh" id="risco_malha"]
 material = SubResource("risco")
-size = Vector2(0.06, 0.7)
+size = Vector2(0.05, 1.6)
 
 [node name="CorrenteDeVento" type="Area3D"]
 collision_layer = 0
@@ -33,11 +23,6 @@ script = ExtResource("1_script")
 [node name="Colisao" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
 shape = SubResource("forma")
-
-[node name="Coluna" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -0.4)
-cast_shadow = 0
-mesh = SubResource("malha")
 
 [node name="Particulas" type="CPUParticles3D" parent="."]
 amount = 24
@@ -50,4 +35,4 @@ spread = 4.0
 gravity = Vector3(0, 0, 0)
 initial_velocity_min = 7.0
 initial_velocity_max = 9.0
-color = Color(1, 1, 1, 0.75)
+color = Color(1, 1, 1, 0.8)
