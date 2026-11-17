@@ -183,24 +183,36 @@ func _coroa(c: Vector2) -> void:
 		draw_colored_polygon(PackedVector2Array([c + Vector2(x - 4, -12), c + Vector2(x, -26), c + Vector2(x + 4, -12)]), tinta)
 
 
-## Uma asa de penas e cera: um leque de penas compridas a partir de `raiz`, apontando `angulo`
-## graus (0 = para +x, positivo = para baixo), com `tamanho` de comprimento.
+## Uma asa de penas e cera, como nos vasos: o corpo cheio da asa (o braço e as penas curtas) e as
+## penas longas na borda de fuga, a partir de `raiz`, apontando `angulo` graus (0 = para +x,
+## positivo = para baixo), com `tamanho` de comprimento e `abertura` (1 = leque normal).
 func _asa(raiz: Vector2, angulo: float, tamanho: float, abertura: float, de_ouro: bool) -> void:
 	var cor := Paleta.DOURADO if de_ouro else tinta
 	var risco := Paleta.DOURADO_CLARO if de_ouro else inciso
-	var penas := 6
+	var penas := 7
 	var base := Vector2.RIGHT.rotated(deg_to_rad(angulo))
+	var de := -8.0 * abertura
+	var ate := 58.0 * abertura
+	# o corpo da asa: um setor cheio até 55% do comprimento
+	var corpo := PackedVector2Array([raiz])
+	for k in 9:
+		var rumo := base.rotated(deg_to_rad(lerpf(de, ate, k / 8.0)))
+		corpo.append(raiz + rumo * tamanho * lerpf(0.62, 0.42, k / 8.0))
+	draw_colored_polygon(corpo, cor)
+	# as penas longas, largas, saindo da borda do corpo
 	for i in penas:
 		var f := float(i) / (penas - 1)
-		var rumo := base.rotated(deg_to_rad(lerpf(-10.0, 55.0, f) * abertura))
-		var comprimento := tamanho * lerpf(1.0, 0.55, f)
-		var ponta := raiz + rumo * comprimento
-		var lado := rumo.orthogonal() * lerpf(13.0, 9.0, f) * clampf(tamanho / 110.0, 0.8, 1.4) / maxf(1.0, abertura * 0.8)
-		draw_colored_polygon(PackedVector2Array([raiz + lado * 0.4, raiz + rumo * comprimento * 0.5 + lado,
-			ponta, raiz + rumo * comprimento * 0.5 - lado, raiz - lado * 0.4]), cor)
-		draw_line(raiz + rumo * comprimento * 0.15, ponta - rumo * 6.0, risco, 1.5)   # a haste da pena
-	# a faixa de cera que prende as penas
-	draw_line(raiz, raiz + base.rotated(deg_to_rad(25.0 * abertura)) * tamanho * 0.32, risco, 3.0)
+		var rumo := base.rotated(deg_to_rad(lerpf(de, ate, f)))
+		var comprimento := tamanho * lerpf(1.0, 0.6, f)
+		var largura := tamanho * 0.085
+		var meio := raiz + rumo * comprimento * 0.55
+		var lado := rumo.orthogonal() * largura
+		draw_colored_polygon(PackedVector2Array([meio + lado, raiz + rumo * comprimento * 0.92 + lado * 0.7,
+			raiz + rumo * comprimento, raiz + rumo * comprimento * 0.92 - lado * 0.7, meio - lado]), cor)
+		draw_line(meio, raiz + rumo * (comprimento - 6.0), risco, 1.5)   # a haste
+	# a fileira de cera e as penas curtas, em inciso
+	for k in 3:
+		draw_arc(raiz, tamanho * (0.2 + 0.13 * k), deg_to_rad(angulo + de) , deg_to_rad(angulo + ate), 10, risco, 1.5)
 
 
 func _voando(c: Vector2, barba: bool, _forca: float) -> void:

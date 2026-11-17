@@ -19,7 +19,7 @@ const QUADROS_DO_MITO := [
 	{"ceu": [Paleta.TERRACOTA, Paleta.EGEU, 0.0], "luz": [0.5, 0.06, 0.6], "cenario": "mar", "sol": 0.0,
 		"figuras": [["icaro_caindo", Vector2(960, 470), 420.0, false]], "particulas": "penas", "texto": "E o céu o devolveu ao mar."},
 	{"ceu": [Paleta.TERRACOTA_ESCURA, Paleta.EGEU_FUNDO, 0.2], "luz": [0.3, 0.32, 0.45], "cenario": "mar_alto", "sol": 0.0,
-		"figuras": [["dedalo_voando", Vector2(560, 330), 220.0, false]], "particulas": "", "texto": Textos.FRASE_FINAL},
+		"figuras": [["dedalo_voando", Vector2(600, 330), 300.0, false]], "particulas": "", "texto": Textos.FRASE_FINAL},
 ]
 const QUADROS_DAS_ASAS := [
 	{"ceu": [Paleta.EGEU_FUNDO, Paleta.TERRACOTA_ESCURA, 0.3], "luz": [0.64, 0.3, 0.8], "cenario": "ceu", "sol": 170.0,

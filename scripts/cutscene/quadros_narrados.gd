@@ -321,6 +321,20 @@ func _montar_tela() -> void:
 	canto.alignment = BoxContainer.ALIGNMENT_END
 	canto.add_theme_constant_override("separation", 12)
 	canto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# uma pílula escura atrás do aviso: lê sobre céu claro (auditoria do bloco 7)
+	var pilula := Panel.new()
+	pilula.name = "FundoDoPular"
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(Paleta.FIGURA_NEGRA, 0.55)
+	estilo.set_corner_radius_all(28)
+	pilula.add_theme_stylebox_override("panel", estilo)
+	pilula.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	pilula.offset_left = -470.0
+	pilula.offset_top = 22.0
+	pilula.offset_right = -24.0
+	pilula.offset_bottom = 90.0
+	pilula.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(pilula)
 	add_child(canto)
 	_aviso_de_pular = Label.new()
 	_aviso_de_pular.name = "AvisoDePular"
