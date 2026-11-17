@@ -592,17 +592,27 @@ func _rodar() -> void:
 			% [partida.placar.altura_maxima(), icaro.position.y if is_instance_valid(icaro) else -1.0,
 			partida.em_andamento, current_scene.name])
 	await _batalha_ate_o_final_verdadeiro()
-	var duracao_da_cutscene := Ajustes.DURACAO_DA_CUTSCENE_FINAL / Ajustes.CAMERA_LENTA_NA_CUTSCENE \
-		+ Ajustes.TEMPO_DA_FRASE_FINAL + 4.0
-	confere(await _esperar_cena("Creditos", duracao_da_cutscene), "depois da cutscene vêm os créditos")
-	confere(Engine.time_scale == 1.0, "a câmera lenta da cutscene termina")
+	# 2026-11-17 (item 11): o final é uma cutscene 2D em quadros, com os créditos rolando no fim
+	var final := current_scene
+	confere(final.name == "CutsceneFinal" and final.find_children("*", "Node3D", true, false).is_empty() \
+		and final.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DO_MITO.size() and final.get_node_or_null("Animacao") is AnimationPlayer,
+		"o final verdadeiro é uma cutscene 2D em %d quadros, sem o modelo 3D de Ícaro" % Ajustes.TEMPOS_DO_FINAL_DO_MITO.size())
+	await create_timer(1.0).timeout
+	final._mostrar_voltar()   # segurar para pular: vai aos créditos
+	await create_timer(2.0).timeout
+	confere(Engine.time_scale == 1.0, "nenhuma câmera lenta fica para trás")
 	var score_final: int = partida.placar.score()
-	confere(current_scene.get_node("Topo/Score").text.ends_with(str(score_final)), "os créditos mostram o score (%d)" % score_final)
+	confere(final.get_node("Tela/Topo/Score").text.ends_with(str(score_final)), "os créditos mostram o score (%d)" % score_final)
 	confere(ArquivoDeRecorde.ler(ARQUIVO_DE_RECORDE).melhor_score == score_final, "o recorde foi salvo no arquivo")
-	var creditos := _texto_de(current_scene.get_node("Janela/Rolo"))
+	var rolo: Control = final.get_node("Tela/Janela/Rolo")
+	var creditos := _texto_de(rolo)
 	confere("Kenney" in creditos and "CC-BY" in creditos and "Guilherme Falcucci" in creditos,
 		"os créditos citam o Kenney, os sons CC-BY e o modelo de Ícaro")
-	current_scene.get_node("Voltar").pressed.emit()
+	var antes := rolo.position.y
+	await create_timer(0.6).timeout
+	confere(rolo.position.y < antes, "os créditos sobem sobre o último quadro")
+	final._mostrar_voltar()
+	final.get_node("Tela/Voltar").pressed.emit()
 	confere(await _esperar_cena("TelaInicial"), "\"Voltar ao início\" leva à tela inicial")
 	await _oficina_e_conquistas()
 
@@ -720,12 +730,15 @@ func _batalha_ate_o_final_verdadeiro() -> void:
 	await create_timer(1.0).timeout
 	confere(not ataques_do_sol.em_andamento() and _erros.erros.size() == erros_antes,
 		"parar no meio dos ataques encerra todos, sem erro (%d erro(s) novo(s))" % (_erros.erros.size() - erros_antes))
+	# item 1 de 2026-11-17: nenhum poder do chefe mostra linha no caminho; o aviso é a fonte acesa
 	ataques_do_sol.comecar("lancas", "mascara")
+	ataques_do_sol.comecar("abrir", "mao_dir")
+	ataques_do_sol.comecar("olhos_do_sol", "coracao")
 	await create_timer(0.4).timeout
-	var fios: Array = ataques_do_sol.find_children("*", "AvisoDeAtaque", true, false)
-	confere(ataques_do_sol.find_children("*", "RaioDoCeu", true, false).size() > 0 and not fios.is_empty()
-		and fios.all(func(f: Node) -> bool: return f.esta_travada() and f.largura() < 0.2),
-		"a chuva de lanças avisa com brilho e fio branco fino, sem faixa (decisão G)")
+	confere(ataques_do_sol.find_children("*", "RaioDoCeu", true, false).size() > 0
+		and ataques_do_sol.find_children("*", "AvisoDeAtaque", true, false).is_empty()
+		and batalha.get_node("SenhorDoSol").partes["mao_dir"]._aviso > 0.5,
+		"os poderes do chefe avisam na fonte (a mão acende), sem linha ou faixa no caminho")
 	await create_timer(Ajustes.TEMPO_DO_AVISO_DA_CHUVA).timeout
 	confere(current_scene.find_children("*", "RaioDeLuz", true, false).size() > 0, "e cai como raio de luz")
 	ataques_do_sol.parar()
@@ -837,12 +850,14 @@ func _final_secreto_pelo_f1() -> void:
 	confere(await _esperar_cena("VooLivre", Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0) and partida.final == Finais.Final.SECRETO,
 		"a flecha no Sol exausto vence: final secreto, Ícaro voa livre")
 	confere(Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("asas_de_ouro"), "o final secreto dá a conquista \"Asas de ouro\"")
-	await create_timer(1.0).timeout
-	var janela: Control = current_scene.get_node("Tela/Janela")
-	var rolo: Control = current_scene.get_node("Tela/Janela/Rolo")
-	confere(current_scene.get_node_or_null("Tela/FundoDosCreditos") == null and rolo.position.y < janela.size.y * 0.6,
-		"no voo livre os créditos já aparecem no primeiro segundo, sem painel atrás (G-054)")
-	confere("Kenney" in _texto_de(current_scene.get_node("Tela/Janela/Rolo")), "os créditos sobem no voo livre")
+	confere(current_scene.find_children("*", "Node3D", true, false).is_empty() and current_scene.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size(),
+		"o final secreto é uma cutscene 2D em %d quadros (asas de ouro), sem o modelo 3D" % Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size())
+	current_scene._mostrar_voltar()   # vai aos créditos
+	await create_timer(2.0).timeout
+	var rolo_do_voo: Control = current_scene.get_node("Tela/Janela/Rolo")
+	var subiu_de := rolo_do_voo.position.y
+	await create_timer(0.6).timeout
+	confere("Kenney" in _texto_de(rolo_do_voo) and rolo_do_voo.position.y < subiu_de, "os créditos sobem no final secreto")
 	current_scene._mostrar_voltar()
 	current_scene.get_node("Tela/Voltar").pressed.emit()
 	confere(await _esperar_cena("TelaInicial"), "depois do voo livre, \"Voltar ao início\" (não há modo jogável depois)")

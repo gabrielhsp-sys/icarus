@@ -545,17 +545,18 @@ func _chefe() -> void:
 	await create_timer(Ajustes.TEMPO_DA_SUPERNOVA * 0.7).timeout
 	await _foto("S15_supernova")
 	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "CutsceneFinal", 10.0)
-	await create_timer(2.0).timeout
-	await _foto("C18_final_verdadeiro_queda")
-	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "Creditos", 20.0)
+	await create_timer(3.0).timeout
+	await _foto("C18_final_verdadeiro_quadro_1")
+	current_scene._mostrar_voltar()
 	await create_timer(4.0).timeout
-	await _foto("C19_creditos")
+	await _foto("C19_final_verdadeiro_creditos")
 	# o final secreto
 	partida.reliquias_para_teste = 3
 	var voo := await _trocar("res://scenes/cutscene/voo_livre.tscn", "VooLivre")
-	await create_timer(1.5).timeout
-	await _foto("C20_final_secreto_frase")
-	await create_timer(Ajustes.TEMPO_DA_FRASE_FINAL + 6.0).timeout
+	await create_timer(3.0).timeout
+	await _foto("C20_final_secreto_quadro_1")
+	voo._mostrar_voltar()
+	await create_timer(4.0).timeout
 	await _foto("C21_final_secreto_creditos")
 	voo._mostrar_voltar()
 	# fora da partida
@@ -694,12 +695,24 @@ func _visual_da_subida(quer: Callable) -> void:
 
 
 func _visual_dos_finais() -> void:
+	# item 11: cada quadro dos dois finais e os créditos rolando sobre o último
 	partida.nova_partida()
-	var final := await _trocar("res://scenes/cutscene/cutscene_final.tscn", "CutsceneFinal")
-	await _sequencia("V11_final_verdadeiro", 6, 1.2)
-	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "Creditos", 25.0)
-	await create_timer(3.0).timeout
-	await _foto("V11_creditos")
-	partida.reliquias_para_teste = 3
-	await _trocar("res://scenes/cutscene/voo_livre.tscn", "VooLivre")
-	await _sequencia("V11_final_secreto", 6, 2.0)
+	for cena: Array in [["res://scenes/cutscene/cutscene_final.tscn", "CutsceneFinal", "V11_final_verdadeiro"],
+			["res://scenes/cutscene/voo_livre.tscn", "VooLivre", "V11_final_secreto"]]:
+		var final := await _trocar(cena[0], cena[1])
+		for i in final.quantos_quadros():
+			final.ir_para(final.inicio_do_quadro(i) + 3.4)
+			await create_timer(0.4).timeout
+			await _foto("%s_quadro_%d" % [cena[2], i + 1])
+		final._mostrar_voltar()
+		await create_timer(3.0).timeout
+		await _foto(cena[2] + "_creditos_1")
+		await create_timer(6.0).timeout
+		await _foto(cena[2] + "_creditos_2")
+	# item 12: cada quadro da abertura (perto do fim de cada um: as figuras já apareceram)
+	var abertura := await _trocar(telas.ABERTURA, "Abertura")
+	for i in abertura.quantos_quadros():
+		abertura.ir_para(abertura.inicio_do_quadro(i) + (4.5 if i == 6 else 3.4) + (2.6 if i == 7 else 0.0))
+		await create_timer(0.4).timeout
+		await _foto("V12_abertura_quadro_%d" % (i + 1))
+	abertura.set_process(false)

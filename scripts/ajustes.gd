@@ -354,7 +354,6 @@ const SUAVIDADE_DA_CAMERA := 2.5
 # --- Telas, fundos e cutscene -----------------------------------------------------------
 const TEMPO_DA_TELA_PRETA := 0.4         ## escurecer e clarear ao trocar de tela (a queda usa TEMPO_DA_TELA_PRETA_AO_CAIR)
 const TEMPO_DO_FADE_DO_FUNDO := 1.5      ## troca entre cenários (G-022)
-const DURACAO_DA_CUTSCENE_FINAL := 6.0   ## G-019; tempo de jogo: com a câmera lenta, dura DURACAO / CAMERA_LENTA_NA_CUTSCENE segundos reais, mais a frase final
 
 
 # =======================================================================================
@@ -498,14 +497,7 @@ const MUSICA := true                     ## música tema em loop (assets/audio/m
 const VOLUME_DA_MUSICA := 0.0            ## em dB; 0 = volume do arquivo, negativo abaixa
 const FRACAO_PERTO_DO_SOL := 0.9         ## fração da subida em que aparece a frase "perto do sol"
 
-# --- Cutscene final ---------------------------------------------------------------------
-const CAMERA_LENTA_NA_CUTSCENE := 0.55   ## velocidade da queda (1 = normal)
-const CLARAO_DO_SOL := true
-const FORCA_DO_CLARAO := 0.9             ## 0 a 1
-const CAMERA_ACOMPANHA_A_QUEDA := true
-const SUAVIDADE_DA_CAMERA_DA_CUTSCENE := 2.5
-const SOL_CRESCE_NA_CUTSCENE := true
-const TEMPO_DA_FRASE_FINAL := 2.5
+# --- Finais (2026-11-17: cutscenes 2D em quadros, FinalEmQuadros; os tempos ficam com os da abertura)
 
 # --- Modos de dificuldade (decisão J; PROPOSTA G-061; lidos por ModoDeDificuldade) -----------
 ## penas: somadas às do começo; absorve: golpe sim, golpe não; velocidade: dos ataques inimigos
@@ -521,5 +513,8 @@ const MODOS_DE_DIFICULDADE := {
 const TEMPOS_DOS_QUADROS_DA_ABERTURA := [8.0, 10.0, 8.0, 6.5, 6.5, 10.0, 8.0, 11.0]   ## segundos de cada quadro (~69 s)
 const TRANSICAO_DA_ABERTURA := 0.9        ## segundos da passagem entre dois quadros
 const TEMPO_PARA_PULAR_A_ABERTURA := 0.9  ## segurar Espaço, Enter, Esc ou o clique por isto pula
+const DERIVA_DO_ULTIMO_QUADRO := 90.0     ## nos finais, a câmera segue deslizando no último quadro por isto, sob os créditos
+const TEMPOS_DO_FINAL_DO_MITO := [6.5, 6.5, 6.0, 7.0]       ## segundos de cada quadro do final verdadeiro
+const TEMPOS_DO_FINAL_DAS_ASAS := [6.5, 6.5, 7.0]           ## segundos de cada quadro do final secreto
 const APROXIMACAO_DA_ABERTURA := 1.09     ## a câmera de cada quadro aproxima até isto
 
