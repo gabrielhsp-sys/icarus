@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var atual := Partida.penas.atual()
-	for i in Partida.penas.maximo:
+	for i in mini(Partida.penas.maximo, _escala.size()):   # o máximo pode crescer antes do _process (modo Fácil)
 		var base := _base(i)
 		var forma := FormaDePena.contorno(base, TAMANHO * _escala[i], INCLINACAO)
 		if i < atual:
