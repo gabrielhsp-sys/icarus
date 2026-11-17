@@ -91,22 +91,22 @@ const RARIDADES := {
 ## Tutorial: a tecla (no desenho da tecla) e a frase curta de cada lição. "sol", "fio", "altar" e
 ## "clique" não são teclas: viram um desenho (TeclaDeCeramica).
 const LICOES := {
-	"andar": ["A  D", "Ande para os lados"],
-	"pular": ["Espaço", "Pule; segure para ir mais alto"],
-	"atirar": ["clique", "Atire na direção do mouse"],
+	"andar": ["A  D", "Andar"],
+	"pular": ["Espaço", "Pular · segure: mais alto"],
+	"atirar": ["clique", "Atirar"],
 	"pausar": ["Esc", "Pausa"],
-	"dash": ["Shift", "Dash para o lado"],
-	"asas": ["Espaço", "No ar, aperte de novo: bata as asas"],
-	"planar": ["Espaço", "Caindo, segure: plane devagar"],
-	"sombra": ["sol", "O raio vai varrer! Fique atrás da coluna"],
-	"fio": ["fio", "O fio de Ariadne te puxou de volta"],
-	"altar": ["altar", "Toque no altar: escolha uma bênção"],
+	"dash": ["Shift", "Dash"],
+	"asas": ["Espaço", "No ar: bater as asas"],
+	"planar": ["Espaço", "Caindo, segure: planar"],
+	"sombra": ["sol", "Atrás da coluna!"],
+	"fio": ["fio", "O fio de Ariadne te salvou"],
+	"altar": ["altar", "Toque no altar: bênção"],
 }
 const LICAO_DA_ENGENHOCA := {
-	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma na mira",
-	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze: abrigo do raio e do Sol",
-	Engenhocas.Tipo.MOLA: "Mola portátil: um pula-pula embaixo dos pés",
-	Engenhocas.Tipo.BONECO_DE_CERA: "Boneco de cera: os inimigos atacam ele",
+	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma",
+	Engenhocas.Tipo.ESCUDO_DE_BRONZE: "Escudo de bronze: abrigo",
+	Engenhocas.Tipo.MOLA: "Mola: um pula-pula",
+	Engenhocas.Tipo.BONECO_DE_CERA: "Boneco de cera: isca",
 }
 
 ## G-028: relíquias, loja de Hermes e eventos.
@@ -143,6 +143,43 @@ const PAUSA_MENOS_TREMOR := "Menos tremor de tela"
 const PAUSA_REFAZER_TUTORIAL := "Refazer o tutorial"
 const PAUSA_MENU_INICIAL := "Voltar ao menu inicial"
 const PAUSA_DICA := "Esc também continua"
+const PAUSA_COMO_JOGAR := "Como jogar"
+const PAUSA_OPCOES_NA_PROXIMA := "A dificuldade nova vale na próxima partida"
+
+## Opções (decisões I, J e K de 2026-11-16): na tela inicial e na pausa.
+const OPCOES := "Opções"
+const OPCOES_DIFICULDADE := "Dificuldade"
+const DIFICULDADES := {"facil": "Fácil", "normal": "Normal", "dificil": "Difícil"}
+const DIFICULDADES_FRASE := {
+	"facil": "Mais penas, golpes mais leves, inimigos mais lentos",
+	"normal": "O jogo como foi pensado",
+	"dificil": "Menos penas, inimigos mais rápidos, o Sol mais forte",
+}
+const OPCOES_PULO_AUTOMATICO := "Pulo automático (pula sozinho ao pousar)"
+const VOLTAR := "Voltar"
+
+## Como jogar (decisão I): quadros curtos, um ícone e uma linha cada.
+const COMO_JOGAR := "Como jogar"
+const COMO_JOGAR_CONTROLES := "Controles"
+const COMO_JOGAR_O_JOGO := "O jogo"
+const COMO_JOGAR_LINHAS_DOS_CONTROLES := [
+	["andar", "Andar"],
+	["pular", "Pular (segure: mais alto)"],
+	["asas", "No ar: bater as asas"],
+	["planar", "Caindo, segure: planar"],
+	["atirar", "Atirar para onde o mouse aponta"],
+	["dash", "Dash para o lado"],
+	["engenhoca", "Usar as engenhocas"],
+	["pausar", "Pausa"],
+]
+const COMO_JOGAR_LINHAS_DO_JOGO := [
+	["sol", "Suba até o Sol"],
+	["pena", "Penas são a vida: cada golpe arranca uma"],
+	["fio", "Caiu? O fio de Ariadne te puxa de volta"],
+	["bau", "Baús dão engenhocas: gancho, escudo, mola, boneco"],
+	["altar", "No altar, escolha a bênção de um deus"],
+	["dracma", "Na loja de Hermes, troque dracmas por ajuda"],
+]
 const GALERIA := "Galeria de sons"
 const GALERIA_DICA := "Ouça os candidatos e escolha um por ação. A escolha fica salva em assets/audio/escolha_dos_sons.cfg."
 const GALERIA_OUVIR := "Ouvir %d"
@@ -297,6 +334,8 @@ const CONQUISTA_GANHA := "Conquista: %s"
 const AVISO_DE_CONQUISTA_TITULO := "Conquista!"
 const AVISO_DE_CONQUISTA_PREMIO := "+%d penas douradas"
 const TELA_INICIAL_OFICINA := "Oficina"
+const TELA_INICIAL_COMO_JOGAR := "Como jogar"
+const TELA_INICIAL_OPCOES := "Opções"
 const TELA_INICIAL_CONQUISTAS := "Conquistas"
 const TITULO_DO_ALTAR := "Os deuses oferecem uma bênção"
 const DICA_DO_ALTAR := "Clique numa carta ou aperte 1, 2 ou 3"

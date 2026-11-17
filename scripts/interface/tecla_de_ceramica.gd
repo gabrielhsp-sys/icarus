@@ -1,9 +1,10 @@
 class_name TeclaDeCeramica
 extends Control
 ## A tecla do tutorial em figura negra: uma tecla preta com a letra em terracota. Os nomes
-## "sol", "fio", "altar" e "clique" (o mouse) viram um desenho em vez de uma tecla.
+## "sol", "fio", "altar", "clique" (o mouse), "pena", "bau" e "dracma" viram um desenho em vez de
+## uma tecla (desde 2026-11-16 as teclas de verdade são os ícones da Kenney, IconeDeTecla).
 
-const DESENHOS := ["sol", "fio", "altar", "clique"]
+const DESENHOS := ["sol", "fio", "altar", "clique", "pena", "bau", "dracma"]
 
 var tecla := ""
 
@@ -32,6 +33,18 @@ func _draw() -> void:
 			draw_rect(Rect2(c + Vector2(-26, 4), Vector2(52, 30)), preto)
 			draw_rect(Rect2(c + Vector2(-32, -4), Vector2(64, 10)), preto)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -6), c + Vector2(0, -38), c + Vector2(12, -6)]), preto)
+		"pena":
+			draw_line(c + Vector2(-18, 30), c + Vector2(18, -30), preto, 4.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(18, -32), c + Vector2(-6, -18), c + Vector2(-16, 14),
+				c + Vector2(-8, 18), c + Vector2(10, -4), c + Vector2(22, -26)]), preto)
+		"bau":
+			draw_rect(Rect2(c + Vector2(-30, -6), Vector2(60, 34)), preto)
+			draw_rect(Rect2(c + Vector2(-30, -26), Vector2(60, 16)), preto)
+			draw_rect(Rect2(c + Vector2(-6, -12), Vector2(12, 14)), terracota)
+		"dracma":
+			draw_circle(c, 30.0, preto)
+			draw_arc(c, 22.0, 0.0, TAU, 32, terracota, 3.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -14), c + Vector2(10, 10), c + Vector2(-10, 10)]), terracota)
 		"clique":
 			# O mouse, com o botão esquerdo pintado.
 			var corpo := Rect2(c + Vector2(-22, -34), Vector2(44, 68))
@@ -44,5 +57,5 @@ func _draw() -> void:
 			draw_rect(caixa, preto)
 			draw_rect(Rect2(caixa.position + Vector2(6, 6), caixa.size - Vector2(12, 16)), Color(Paleta.CREME, 0.08))
 			var fonte := get_theme_default_font()
-			var tamanho := TemaDoJogo.DESTAQUE if tecla.length() <= 1 else TemaDoJogo.LEGENDA
+			var tamanho := TemaDoJogo.DESTAQUE if tecla.length() <= 1 else TemaDoJogo.TEXTO
 			draw_string(fonte, Vector2(0, c.y + tamanho * 0.36), tecla, HORIZONTAL_ALIGNMENT_CENTER, size.x, tamanho, terracota)

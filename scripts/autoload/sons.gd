@@ -179,6 +179,13 @@ func definir_acessibilidade(menos_claroes: bool, menos_tremor: bool) -> void:
 	opcoes.salvar(_caminho_das_opcoes)
 
 
+## Jogo (tela inicial e pausa, decisões J e K): a dificuldade e o pulo automático; guarda no arquivo.
+func definir_jogo(dificuldade: String, pulo_automatico: bool) -> void:
+	opcoes.dificuldade = dificuldade if dificuldade in Opcoes.DIFICULDADES else "normal"
+	opcoes.pulo_automatico = pulo_automatico
+	opcoes.salvar(_caminho_das_opcoes)
+
+
 func _aplicar_volumes() -> void:
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BARRAMENTO_DA_MUSICA), Opcoes.em_decibeis(opcoes.musica))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BARRAMENTO_DOS_EFEITOS), Opcoes.em_decibeis(opcoes.efeitos))

@@ -249,6 +249,7 @@ func _usar_dash(direcao: float) -> void:
 ## O Espaço: pular, cortar a subida, bater as asas e planar (regras em ControleDoPulo).
 func _pular_e_bater_asas(delta: float) -> void:
 	var espaco := not caido and Input.is_action_pressed("asas")
+	controle.pulo_automatico = Sons.opcoes.pulo_automatico and not caido   # decisão K (opções)
 	match controle.passo(delta, _no_chao, espaco, velocity.y, espaco and _pouso_previsto()):
 		ControleDoPulo.Acao.PULAR:
 			_saltar()

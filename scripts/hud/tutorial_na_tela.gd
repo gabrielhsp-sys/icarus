@@ -1,7 +1,7 @@
 class_name TutorialNaTela
 extends Control
 ## O tutorial dentro do jogo (docs/REWORK.md): na primeira vez que cada mecânica é necessária,
-## um painel de cerâmica mostra a tecla e uma frase curta; ele some quando Ícaro usa a mecânica.
+## um painel de cerâmica mostra o ícone da tecla ou do mouse, pulsando, e uma frase curta (decisão I); ele some quando Ícaro usa a mecânica.
 ## O que já foi ensinado fica guardado (Partida.tutorial) e não volta nas próximas partidas.
 ## Uma lição por vez; as outras esperam a vez. Logo no começo (G-027): andar, pular, atirar e
 ## pausar, nesta ordem; depois as que aparecem quando a mecânica é necessária.
@@ -126,9 +126,15 @@ func _mostrar(licao: String) -> void:
 	linha.add_theme_constant_override("separation", 22)
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_painel.add_child(linha)
-	var desenho := TeclaDeCeramica.new()
-	desenho.tecla = tecla
-	linha.add_child(desenho)
+	# Decisão I: o ícone da tecla ou do mouse (Kenney Input Prompts), pulsando; desenhos de
+	# cerâmica para o que não é tecla (sol, fio, altar).
+	var icones: Array = IconesDeEntrada.da_acao(_acao_da_licao(licao))
+	if icones.is_empty():
+		icones = [tecla]
+	for nome: String in icones:
+		var icone := IconeDeTecla.criar(nome, true, licao in IconesDeEntrada.SEGURAR)
+		icone.dobrar = licao in IconesDeEntrada.DOBRAR
+		linha.add_child(icone)
 	var rotulo := Label.new()
 	rotulo.text = frase
 	rotulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -146,6 +152,13 @@ func _mostrar(licao: String) -> void:
 	entrada.tween_property(_painel, "position", destino, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	entrada.tween_property(_painel, "modulate:a", 1.0, 0.2)
 	Sons.tocar("tutorial")
+
+
+## A ação de entrada de uma lição (as de engenhoca dizem Q ou E no nome).
+func _acao_da_licao(licao: String) -> String:
+	if licao.begins_with("engenhoca_"):
+		return "engenhoca_q" if int(licao.split("_")[1]) == Engenhocas.Q else "engenhoca_e"
+	return licao
 
 
 func _esconder() -> void:

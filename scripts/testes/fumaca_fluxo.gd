@@ -86,6 +86,27 @@ func _rodar() -> void:
 	confere(not inicial.pergunta_aberta(), "\"Ficar\" fecha a pergunta")
 	confere(current_scene.get_node_or_null("Centro/Linhas/Fora/Oficina") != null and current_scene.get_node_or_null("Centro/Linhas/Fora/Conquistas") != null,
 		"a tela inicial tem a Oficina e as Conquistas")
+	# Acessibilidade (decisões I, J e K): Como jogar, Opções e a dificuldade antes de jogar
+	inicial.get_node("Centro/Linhas/Ajuda/ComoJogar").pressed.emit()
+	await process_frame
+	var janela: Node = inicial._janela
+	confere(is_instance_valid(janela) and janela.find_children("*", "IconeDeTecla", true, false).size() >= 10,
+		"a tela inicial abre \"Como jogar\", com os ícones das teclas e do mouse")
+	await _tecla(KEY_ESCAPE)
+	await process_frame
+	confere(not is_instance_valid(janela) and not inicial.pergunta_aberta(), "o ESC fecha \"Como jogar\" (sem perguntar se sai)")
+	inicial.get_node("Centro/Linhas/Ajuda/Opcoes").pressed.emit()
+	await process_frame
+	janela = inicial._janela
+	confere(is_instance_valid(janela) and not janela.painel.pulo_automatico.button_pressed and janela.painel.dificuldade["normal"].button_pressed,
+		"as Opções abrem com o Normal e o pulo automático desligado")
+	janela.painel.dificuldade["facil"].button_pressed = true
+	confere(Opcoes.ler(ARQUIVO_DAS_OPCOES).dificuldade == "facil", "escolher a dificuldade guarda em opcoes.cfg")
+	janela.fechar()
+	await process_frame
+	confere(inicial.get_node("Centro/Linhas/Dificuldade/Facil").button_pressed, "a tela inicial mostra a dificuldade escolhida")
+	inicial.get_node("Centro/Linhas/Dificuldade/Normal").button_pressed = true
+	confere(Opcoes.ler(ARQUIVO_DAS_OPCOES).dificuldade == "normal", "e volta ao Normal pelos botões da tela inicial")
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
 	confere(await _esperar_cena("Abertura"), "na primeira vez, \"Jogar\" abre a abertura (G-049)")
 	await create_timer(1.0).timeout
@@ -496,8 +517,26 @@ func _rodar() -> void:
 	pausa._efeitos.value = 0.4
 	confere(absf(Opcoes.ler(ARQUIVO_DAS_OPCOES).efeitos - 0.4) < 0.01 and AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Efeitos")) < -7.0,
 		"o volume dos efeitos muda e fica guardado")
+	pausa.abrir_como_jogar()
+	await process_frame
+	confere(is_instance_valid(pausa._como_jogar) and paused, "a pausa abre \"Como jogar\" por cima, com o jogo parado")
+	await _tecla(KEY_ESCAPE)
+	await process_frame
+	confere(not is_instance_valid(pausa._como_jogar) and pausa.aberto(), "ESC fecha \"Como jogar\" e volta à pausa")
 	await _tecla(KEY_ESCAPE)
 	confere(not pausa.aberto() and not paused, "ESC de novo continua")
+	# Pulo automático (decisão K): ligado, Ícaro pula sozinho ao pousar; desligado, fica parado
+	var sons_: Node = root.get_node("Sons")
+	await _esperar(func() -> bool: return icaro.is_on_floor(), 3.0)
+	sons_.definir_jogo("normal", true)
+	var altura_no_chao: float = icaro.global_position.y
+	await _esperar(func() -> bool: return icaro.global_position.y > altura_no_chao + 1.0, 1.5)
+	confere(icaro.global_position.y > altura_no_chao + 1.0 and Opcoes.ler(ARQUIVO_DAS_OPCOES).pulo_automatico,
+		"com o pulo automático ligado, Ícaro pula sozinho (e a opção fica guardada)")
+	sons_.definir_jogo("normal", false)
+	await _esperar(func() -> bool: return icaro.is_on_floor(), 4.0)
+	await create_timer(0.6).timeout
+	confere(icaro.is_on_floor(), "desligado, Ícaro volta a ficar parado no chão")
 
 	var item: Node3D = load("res://scenes/itens/item_de_poder.tscn").instantiate()
 	item.tipo = Poderes.Tipo.PULO_ALTO

@@ -217,3 +217,30 @@ func teste_toque_curto_pouco_antes_de_pousar_com_carga_pula_e_nao_bate_as_asas()
 	acoes.append(c.passo(Q, true, false, 0.0))
 	igual(acoes, [ControleDoPulo.Acao.PULAR], "pousou: pula, sem bater as asas antes")
 	verdadeiro(c.cargas.tem_asas(), "a carga de asa ficou")
+
+
+# --- pulo automático (decisão K de 2026-11-16) ---------------------------------------------
+
+func teste_o_pulo_automatico_comeca_desligado() -> void:
+	var c := _novo()
+	verdadeiro(not c.pulo_automatico, "desligado de começo")
+	igual(_passos(c, 10, true, false, 0.0), [], "no chão sem o Espaço, Ícaro fica parado")
+
+
+func teste_ligado_icaro_pula_sozinho_ao_pousar_e_a_subida_nao_e_cortada() -> void:
+	var c := _novo()
+	c.pulo_automatico = true
+	igual(c.passo(Q, true, false, 0.0), ControleDoPulo.Acao.PULAR, "no chão, sem o Espaço, pula sozinho")
+	igual(_passos(c, 10, false, false, 6.0), [], "subindo sem o Espaço: a subida não é cortada (pulo inteiro)")
+	_passos(c, 10, false, false, -6.0)
+	igual(c.passo(Q, true, false, 0.0), ControleDoPulo.Acao.PULAR, "pousou: pula de novo")
+
+
+func teste_ligado_o_resto_do_controle_nao_muda() -> void:
+	var c := _novo()
+	c.pulo_automatico = true
+	c.passo(Q, true, false, 0.0)
+	_passos(c, 5, false, false, 6.0)
+	igual(c.passo(Q, false, true, -1.0), ControleDoPulo.Acao.BATER_ASAS, "no ar, o aperto ainda bate as asas")
+	_passos(c, 12, false, true, -1.0)
+	verdadeiro(c.planando, "segurar ainda plana")

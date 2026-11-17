@@ -12,7 +12,7 @@ func _texto() -> String:
 
 func teste_os_creditos_tem_cada_autor_e_pack_de_terceiros() -> void:
 	var texto := _texto()
-	for nome in ["Guilherme Falcucci", "Kenney", "Mini Dungeon", "Particle Pack", "Natanael Gama",
+	for nome in ["Guilherme Falcucci", "Kenney", "Mini Dungeon", "Particle Pack", "Input Prompts", "Natanael Gama",
 			"Juan Pablo del Peral", "Freesound"]:
 		verdadeiro(nome in texto, "os créditos citam %s" % nome)
 

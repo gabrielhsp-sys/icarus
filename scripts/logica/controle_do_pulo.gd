@@ -6,6 +6,9 @@ extends RefCounted
 enum Acao { NADA, PULAR, CORTAR, BATER_ASAS }
 
 var cargas: CargasDeAsa
+## Decisão K (2026-11-16): ligado, Ícaro pula sozinho (pulo inteiro) sempre que está no chão; o
+## resto do controle (bater as asas, planar, dash) não muda. Começa desligado (Opcoes).
+var pulo_automatico := false
 ## Segurando um aperto feito no ar, já caindo: cai devagar. Planar não gasta carga.
 var planando := false
 var _tolerancia_da_borda: float
@@ -59,11 +62,12 @@ func _decidir(delta: float, no_chao: bool, espaco: bool, apertou: bool, vy: floa
 	if no_chao and not _no_chao_antes:
 		cargas.pousou()   # só no pouso: um dash gasto no chão volta no próximo pouso
 	_no_chao_antes = no_chao
-	var pede_pulo := apertou or (no_chao and _desde_o_toque <= _tolerancia_do_pouso)
+	var automatico := pulo_automatico and no_chao and not espaco
+	var pede_pulo := apertou or (no_chao and _desde_o_toque <= _tolerancia_do_pouso) or automatico
 	if pede_pulo and _fora_do_chao <= _tolerancia_da_borda:
 		_fora_do_chao = INF
 		_desde_o_toque = INF
-		_cortavel = true
+		_cortavel = not automatico   # o pulo automático é inteiro: soltar o Espaço não corta
 		_segurado_no_ar = -1.0
 		_asas_guardadas = false
 		return Acao.PULAR

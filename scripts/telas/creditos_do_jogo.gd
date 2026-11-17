@@ -14,7 +14,7 @@ static func blocos() -> Array:
 		["Icarus", "Um jogo de Gabriel Henrique Silva Pereira:\ndesign, programação, modelos, interface e música tema"],
 		["Ícaro", "Modelo de Guilherme Falcucci"],
 		["Começo", "O jogo nasceu como trabalho de grupo da disciplina de Computação Gráfica,\ncom Danilo, Luiz, Diogo, Gabriela, Gabriel e Guilherme Falcucci"],
-		["Modelos e efeitos de terceiros", "Kenney (CC0): Mini Dungeon (guarda e baú),\nParticle Pack (o medalhão das conquistas)"],
+		["Modelos e efeitos de terceiros", "Kenney (CC0): Mini Dungeon (guarda e baú),\nParticle Pack (o medalhão das conquistas),\nInput Prompts (as teclas A, D, Q, E e o mouse)"],
 		["Fontes", "Cinzel, de Natanael Gama (SIL OFL 1.1)\nAlegreya Sans, de Juan Pablo del Peral e Huerta Tipográfica (SIL OFL 1.1)"],
 		["Sons", "Freesound.org, CC0 1.0, de muitos autores (lista em docs/CREDITOS.md)"],
 	]

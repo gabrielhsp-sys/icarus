@@ -56,3 +56,31 @@ func teste_menos_claroes_e_menos_tremor_ficam_guardados() -> void:
 	verdadeiro(not lidas.menos_tremor, "menos tremor continua desligado")
 	quase_igual(lidas.musica, 1.0, "os volumes não mudam")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))
+
+
+# --- dificuldade e pulo automático (decisões I, J e K de 2026-11-16) -----------------------
+
+func teste_sem_arquivo_normal_e_sem_pulo_automatico() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))
+	var opcoes := Opcoes.ler(ARQUIVO)
+	igual(opcoes.dificuldade, "normal", "dificuldade padrão")
+	verdadeiro(not opcoes.pulo_automatico, "pulo automático desligado")
+
+
+func teste_dificuldade_e_pulo_automatico_ficam_guardados() -> void:
+	var opcoes := Opcoes.new()
+	opcoes.dificuldade = "dificil"
+	opcoes.pulo_automatico = true
+	igual(opcoes.salvar(ARQUIVO), OK, "salvou")
+	var lidas := Opcoes.ler(ARQUIVO)
+	igual(lidas.dificuldade, "dificil", "dificuldade lida")
+	verdadeiro(lidas.pulo_automatico, "pulo automático lido")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))
+
+
+func teste_dificuldade_desconhecida_no_arquivo_vira_normal() -> void:
+	var arquivo := ConfigFile.new()
+	arquivo.set_value("jogo", "dificuldade", "impossivel")
+	arquivo.save(ARQUIVO)
+	igual(Opcoes.ler(ARQUIVO).dificuldade, "normal", "valor estranho volta ao normal")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO))

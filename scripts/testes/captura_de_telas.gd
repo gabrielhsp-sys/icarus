@@ -64,6 +64,8 @@ func _rodar() -> void:
 			await _fases()
 		"interface":
 			await _interface()
+		"acessibilidade":
+			await _acessibilidade()
 		"chefe":
 			await _chefe()
 		"alvo":
@@ -352,6 +354,46 @@ func _fases() -> void:
 
 
 # --- modo interface ------------------------------------------------------------------------
+
+## Decisões I, J e K (2026-11-16): a tela inicial com a dificuldade, "Como jogar", as Opções, o
+## tutorial com os ícones pulsando (cada lição do começo) e a pausa com as opções.
+func _acessibilidade() -> void:
+	change_scene_to_file(telas.TELA_INICIAL)
+	await _esperar(func() -> bool: return current_scene != null and current_scene.name == "TelaInicial")
+	await create_timer(1.0).timeout
+	await _foto("A01_tela_inicial_dificuldade")
+	var janela: Node = current_scene.abrir_como_jogar()
+	await create_timer(0.6).timeout
+	await _foto("A02_como_jogar")
+	janela.fechar()
+	janela = current_scene.abrir_opcoes()
+	await create_timer(0.5).timeout
+	await _foto("A03_opcoes")
+	janela.fechar()
+	await create_timer(0.2).timeout
+	var jogo := await _abrir_o_jogo()
+	var tutorial: Node = jogo.get_node("Hud/Tutorial")
+	var n := 4
+	for licao in ["andar", "pular", "atirar", "pausar", "planar", "dash"]:
+		await _esperar(func() -> bool: return tutorial.mostrando(), 3.0)
+		if tutorial.licao_atual != licao:
+			tutorial._fila.erase(licao)
+			tutorial._fila.push_front(licao)
+			tutorial._aprendeu(tutorial.licao_atual)
+		await create_timer(0.7).timeout
+		await _foto("A%02d_tutorial_%s" % [n, licao])
+		n += 1
+		tutorial._aprendeu(licao)
+	var pausa: Node = jogo.get_node("MenuDePausa")
+	pausa.abrir()
+	await create_timer(0.4).timeout
+	await _foto("A%02d_pausa_com_opcoes" % n)
+	pausa.abrir_como_jogar()
+	await create_timer(0.5).timeout
+	await _foto("A%02d_pausa_como_jogar" % (n + 1))
+	pausa._como_jogar.fechar()
+	pausa.continuar()
+
 
 func _interface() -> void:
 	change_scene_to_file(telas.TELA_INICIAL)

@@ -1,18 +1,18 @@
 class_name MenuDePausa
 extends CanvasLayer
-## Menu de pausa (G-027): o ESC pausa a partida e abre este painel de cerâmica com continuar,
-## volume da música e dos efeitos (guardados entre partidas, Sons.definir_volume), refazer o
-## tutorial e voltar ao menu inicial. ESC de novo continua. Não abre por cima da escolha de
-## bênção nem do menu de teste, que já pausam o jogo.
+## Menu de pausa (G-027): o ESC pausa a partida e abre este painel de cerâmica: à esquerda
+## continuar, "Como jogar" (decisão I), refazer o tutorial e voltar ao menu inicial; à direita as
+## opções (PainelDeOpcoes: dificuldade, pulo automático, volumes, menos clarões e tremor), guardadas
+## entre partidas. ESC de novo continua. Não abre por cima da escolha de bênção nem do menu de
+## teste, que já pausam o jogo.
 
 const BOTAO_VIVO := preload("res://scripts/interface/botao_vivo.gd")
 
 var _raiz: Control
 var _continuar: Button
-var _musica: HSlider
-var _efeitos: HSlider
-var _menos_claroes: CheckButton
-var _menos_tremor: CheckButton
+var _efeitos: HSlider            ## a barra dos efeitos (a fumaça mexe nela)
+var opcoes: PainelDeOpcoes
+var _como_jogar: ComoJogar
 
 
 func _ready() -> void:
@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if not evento.is_action_pressed("pausar"):
+	if not evento.is_action_pressed("pausar") or is_instance_valid(_como_jogar):
 		return
 	if aberto():
 		get_viewport().set_input_as_handled()
@@ -38,10 +38,7 @@ func aberto() -> bool:
 
 
 func abrir() -> void:
-	_musica.set_value_no_signal(Sons.opcoes.musica)
-	_efeitos.set_value_no_signal(Sons.opcoes.efeitos)
-	_menos_claroes.set_pressed_no_signal(Sons.opcoes.menos_claroes)
-	_menos_tremor.set_pressed_no_signal(Sons.opcoes.menos_tremor)
+	opcoes.atualizar()
 	_raiz.visible = true
 	get_tree().paused = true
 	_continuar.grab_focus()
@@ -51,6 +48,12 @@ func abrir() -> void:
 func continuar() -> void:
 	_raiz.visible = false
 	get_tree().paused = false
+
+
+## "Como jogar" por cima da pausa (decisão I); fechar volta à pausa.
+func abrir_como_jogar() -> void:
+	_como_jogar = ComoJogar.abrir(self)
+	_como_jogar.fechou.connect(func() -> void: _continuar.grab_focus.call_deferred())
 
 
 func refazer_tutorial() -> void:
@@ -83,13 +86,22 @@ func _montar() -> void:
 	var titulo := _rotulo(Textos.PAUSA, TemaDoJogo.SUBTITULO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	linhas.add_child(titulo)
-	_continuar = _botao(linhas, Textos.PAUSA_CONTINUAR, continuar)
-	_musica = _volume(linhas, Textos.PAUSA_MUSICA, Sons.BARRAMENTO_DA_MUSICA)
-	_efeitos = _volume(linhas, Textos.PAUSA_EFEITOS, Sons.BARRAMENTO_DOS_EFEITOS)
-	_menos_claroes = _caixa_de_marcar(linhas, Textos.PAUSA_MENOS_CLAROES)
-	_menos_tremor = _caixa_de_marcar(linhas, Textos.PAUSA_MENOS_TREMOR)
-	_botao(linhas, Textos.PAUSA_REFAZER_TUTORIAL, refazer_tutorial)
-	_botao(linhas, Textos.PAUSA_MENU_INICIAL, voltar_ao_menu_inicial)
+	var colunas := HBoxContainer.new()
+	colunas.add_theme_constant_override("separation", 40)
+	linhas.add_child(colunas)
+	var botoes := VBoxContainer.new()
+	botoes.add_theme_constant_override("separation", 16)
+	colunas.add_child(botoes)
+	_continuar = _botao(botoes, Textos.PAUSA_CONTINUAR, continuar)
+	_botao(botoes, Textos.PAUSA_COMO_JOGAR, abrir_como_jogar)
+	_botao(botoes, Textos.PAUSA_REFAZER_TUTORIAL, refazer_tutorial)
+	_botao(botoes, Textos.PAUSA_MENU_INICIAL, voltar_ao_menu_inicial)
+	opcoes = PainelDeOpcoes.new()
+	colunas.add_child(opcoes)
+	_efeitos = opcoes.efeitos   # o painel já montou (entrou na árvore)
+	var aviso := _rotulo(Textos.PAUSA_OPCOES_NA_PROXIMA, TemaDoJogo.LEGENDA)
+	aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	linhas.add_child(aviso)
 	var dica := _rotulo(Textos.PAUSA_DICA, TemaDoJogo.LEGENDA)
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	linhas.add_child(dica)
@@ -107,50 +119,8 @@ func _botao(onde: Container, texto: String, acao: Callable) -> Button:
 	var botao := Button.new()
 	botao.set_script(BOTAO_VIVO)
 	botao.text = texto
-	botao.custom_minimum_size = Vector2(560, 84)
+	botao.custom_minimum_size = Vector2(440, 80)
 	botao.add_theme_font_size_override("font_size", TemaDoJogo.DESTAQUE)
 	botao.pressed.connect(acao)
 	onde.add_child(botao)
 	return botao
-
-
-## Uma opção de ligar e desligar (acessibilidade, G-031): guarda na hora.
-func _caixa_de_marcar(onde: Container, texto: String) -> CheckButton:
-	var caixa := CheckButton.new()
-	caixa.text = texto
-	caixa.theme_type_variation = &"BotaoPequeno"
-	caixa.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
-	caixa.toggled.connect(func(_ligado: bool) -> void:
-		Sons.definir_acessibilidade(_menos_claroes.button_pressed, _menos_tremor.button_pressed))
-	onde.add_child(caixa)
-	return caixa
-
-
-## Uma linha com o nome e a barra de volume (0 a 1); mexer na barra muda e guarda o volume.
-func _volume(onde: Container, texto: String, barramento: String) -> HSlider:
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 20)
-	onde.add_child(linha)
-	var rotulo := _rotulo(texto, TemaDoJogo.TEXTO)
-	rotulo.custom_minimum_size = Vector2(160, 0)
-	linha.add_child(rotulo)
-	var barra := HSlider.new()
-	barra.min_value = 0.0
-	barra.max_value = 1.0
-	barra.step = 0.05
-	barra.custom_minimum_size = Vector2(380, 48)
-	barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# Trilho preto e parte cheia creme: a barra fina do tema sumia na terracota.
-	var trilho := StyleBoxFlat.new()
-	trilho.bg_color = PainelDeCeramica.PRETO
-	trilho.content_margin_top = 7
-	trilho.content_margin_bottom = 7
-	trilho.set_corner_radius_all(4)
-	var cheio := trilho.duplicate()
-	cheio.bg_color = PainelDeCeramica.CREME
-	barra.add_theme_stylebox_override("slider", trilho)
-	barra.add_theme_stylebox_override("grabber_area", cheio)
-	barra.add_theme_stylebox_override("grabber_area_highlight", cheio)
-	barra.value_changed.connect(func(valor: float) -> void: Sons.definir_volume(barramento, valor))
-	linha.add_child(barra)
-	return barra
