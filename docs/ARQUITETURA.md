@@ -18,7 +18,7 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | Cena | O que é | Script |
 |---|---|---|
 | `scenes/telas/tela_inicial.tscn` | tela inicial com "Jogar", "Oficina", "Conquistas" e "Sair"; é a primeira cena do jogo | `scripts/telas/tela_inicial.gd` |
-| `scenes/cutscene/abertura.tscn` | abertura em figuras negras (G-049): três quadros, aparece no primeiro "Jogar" | `scripts/cutscene/abertura.gd` |
+| `scenes/cutscene/abertura.tscn` | abertura (decisão L, G-062): cena 2D, 8 quadros narrados (~69 s) num AnimationPlayer; recortes de vasos do Met em figura negra (`figura_de_vaso.gdshader`), silhuetas de cenário (`silhuetas_da_abertura.gd`), câmera lenta, parallax, partículas; segurar Espaço/Enter/Esc/clique pula | `scripts/cutscene/abertura.gd` |
 | `scenes/jogo/jogo.tscn` | a partida: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o fim | `scripts/jogo/jogo.gd` |
 | `scenes/icaro/icaro.tscn` | Ícaro: A e D, pulo no Espaço (regras em `ControleDoPulo`), dash, asas, planar, flechas | `scripts/icaro/icaro.gd` |
 | `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro.glb`) no tamanho da colisão, com as animações em loop; usado no jogo, na cutscene e na tela inicial | `scripts/icaro/modelo_do_icaro.gd` |
@@ -31,8 +31,8 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/itens/item_de_poder.tscn` | item de poder (velocidade, pulo alto ou escudo) | `scripts/itens/item_de_poder.gd` |
 | `scenes/hud/hud.tscn` | HUD: score e poder ativo | `scripts/hud/hud.gd` |
 | `scenes/fundo/fundo.tscn` | fundo 2D dos 5 cenários, com fade | `scripts/fundo/fundo.gd` |
-| `scenes/chefe/batalha_do_sol.tscn` | batalha do chefe Sol, depois do Céu, na mesma partida: arena, subida com o fogo, alto, supernova; decide o final (`Finais`) | `scripts/chefe/batalha_do_sol.gd` (ataques em `ataques_do_sol.gd`, `lanca_de_luz.gd`, `orbe_de_fogo.gd`; Sol em `sol.gd`; fogo em `fogo_que_sobe.gd`) |
-| `scenes/chefe/luz_e_sombra.tscn` | Luz e Sombra, só no chefe (G-030): o olhar do Sol e a sombra das colunas | `scripts/chefe/luz_e_sombra.gd` |
+| `scenes/chefe/batalha_do_sol.tscn` | batalha do Senhor do Sol (decisão E, G-059), depois do Céu, na mesma partida: arena de chão firme com duas colunas, eclipse, fases mãos → máscara → coração → ascensão → alto, supernova; decide o final pelas relíquias. Regras em `scripts/logica/chefe_sol.gd`; o corpo e as partes em `senhor_do_sol.gd` e `parte_do_sol.gd` (desenho: `assets/shaders/senhor_do_sol.gdshader`); os ataques em `ataques_do_sol.gd` (leque, lanças com `RaioDoCeu`, raio da morte com `SombrasDoRaio`, Olhos do Sol, orbes em `Cometa`, feixes girando com `RaioDeLuz`) | `scripts/chefe/batalha_do_sol.gd` |
+| `scenes/chefe/luz_e_sombra.tscn` | Luz e Sombra, só no chefe (G-030): a luz do Sol, o rumo do Sol (nuvem de Poseidon, escudo de bronze) e o fundo de luz e sombra, que some no eclipse; desde a decisão E o "olhar do Sol" não é mais ataque: a sombra que vale é a das coberturas contra o raio da morte | `scripts/chefe/luz_e_sombra.gd` |
 | `scenes/cutscene/cutscene_final.tscn` | final verdadeiro: Ícaro caindo de costas, asas queimando; depois os créditos | `scripts/cutscene/cutscene_final.gd` |
 | `scenes/cutscene/voo_livre.tscn` | final secreto (G-050): Ícaro com asas de ouro voa livre, créditos ao lado | `scripts/cutscene/voo_livre.gd` |
 | `scenes/telas/creditos.tscn` | créditos rolando, score e recorde; "Voltar ao início". O texto (também do voo livre) vem de `scripts/telas/creditos_do_jogo.gd` | `scripts/telas/creditos.gd` |
@@ -64,6 +64,24 @@ Na cena do jogo também ficam `EscolhaDeBencao`
 (`scripts/hud/escolha_de_bencao.gd`) e `MenuDeTeste` (`scripts/hud/menu_de_teste.gd`, F1, só em
 build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos e o tutorial
 (`scripts/hud/`).
+
+### Sessão de 2026-11-16 (decisões A–L): onde fica cada coisa nova
+
+- **Linha de mira** (decisão F, G-058): `scripts/logica/ponta_da_linha.gd` (`PontaDaLinha`: a ponta
+  segue o alvo suave, sem salto; na trava desliza ao ponto do golpe), desenho em
+  `assets/shaders/aviso_de_ataque.gdshader` (fio fino dourado, branco na trava).
+- **Chuva de raios** (decisão G): `scripts/efeitos/raio_do_ceu.gd` (`RaioDoCeu`: brilho no alto, fio
+  branco, raio que acompanha o topo da câmera; geometria com teste).
+- **Bolas de fogo** (decisão H): `scripts/efeitos/cometa.gd` + `assets/shaders/cometa.gdshader`.
+- **Chão firme** (bloco 2/4): camada de física 7 `chao_firme`; `Icaro.CAMADA_DO_CHAO_FIRME` segura Ícaro
+  mesmo logo depois do dano (as plataformas comuns deixam passar).
+- **Acessibilidade** (decisões I e K, G-060): `scripts/interface/` (`IconesDeEntrada`, `IconeDeTecla`,
+  `JanelaDeCeramica`, `ComoJogar`, `PainelDeOpcoes`, `JanelaDeOpcoes`); ícones em
+  `assets/interface/teclas/`; pulo automático em `ControleDoPulo.pulo_automatico`.
+- **Dificuldade** (decisão J, G-061): `scripts/logica/modo_de_dificuldade.gd`; `Partida.modo`, lido em
+  `nova_partida` de `Sons.opcoes.dificuldade`; as sondas fixam com `modo=facil|normal|dificil`.
+- **Sondas**: compare a subida com **uma semente por processo** (rodar `1 2 3` num processo só deixa
+  estado de uma batalha para a outra e muda golpes e segundos).
 
 ### Cobertura (na subida) e Luz e Sombra (só no chefe, G-030)
 

@@ -472,4 +472,4 @@ const CAMERA_ACOMPANHA_A_QUEDA := true
 const SUAVIDADE_DA_CAMERA_DA_CUTSCENE := 2.5
 const SOL_CRESCE_NA_CUTSCENE := true
 const TEMPO_DA_FRASE_FINAL := 2.5
-const TEMPO_DE_CADA_QUADRO_DA_ABERTURA := 3.2   ## segundos de cada um dos 3 quadros da abertura (G-049)
+

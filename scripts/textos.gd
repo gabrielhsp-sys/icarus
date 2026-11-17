@@ -299,11 +299,20 @@ const AVISO_DA_SUPERNOVA := "Supernova!"
 const AVISO_ICARO_CAI := "A cera derrete..."
 const AVISO_RELIQUIAS_PROTEGEM := "As relíquias de Dédalo te protegem. Agora!"
 # --- Abertura e final secreto (G-049, G-050) ------------------------------------------------
+## A abertura (decisão L de 2026-11-16): um texto por quadro (o roteiro da PROPOSTA do Prompt
+## Architect, aprovado em estilo e tamanho; o 4º quadro tem duas partes).
 const ABERTURA := [
-	"Creta. O rei Minos prendeu Dédalo e seu filho, Ícaro, no alto de uma torre.",
-	"Dédalo juntou penas com cera e fez dois pares de asas.",
-	"\"Nem perto do mar, nem perto do Sol, meu filho.\" E os dois saltaram.",
+	"Antes do céu, havia o Labirinto.",
+	"Dédalo o construiu para o rei Minos. E, por conhecer o caminho, foi trancado nele com seu filho.",
+	"Nenhuma porta se abre para quem conhece todas.",
+	"Então Dédalo olhou para cima.",
+	"Penas, fio e cera.",
+	"Nem perto demais do mar, que a água pesa as penas. Nem perto demais do Sol, que o calor desfaz a cera.",
+	"E lá no alto, alguém ouviu.",
+	"Voe, Ícaro.",
 ]
+const ABERTURA_SEGURE_PARA_PULAR := "Segure para pular"
+const ABERTURA_TITULO := "ICARUS"
 const ABERTURA_PULAR := "Espaço ou clique: pular"
 const FRASE_DO_FINAL_SECRETO := "Desta vez, a cera aguentou. Ícaro voa livre."
 # --- Fora da partida -----------------------------------------------------------------------

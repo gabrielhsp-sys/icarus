@@ -28,6 +28,7 @@ var caido := false
 var contato := Contato.new(Ajustes.TEMPO_INVULNERAVEL, Ajustes.TEMPO_SEM_QUIQUE_DEPOIS_DO_DANO)
 var cargas := CargasDeAsa.new()
 var controle := ControleDoPulo.new(cargas, Ajustes.TOLERANCIA_DA_BORDA, Ajustes.TOLERANCIA_DO_POUSO, Ajustes.LIMIAR_DO_TOQUE)
+var _espaco_da_tela_anterior := false
 var planando := false
 var _dash_restante := 0.0
 var _direcao_do_dash := 1.0
@@ -52,6 +53,7 @@ var _deriva := 0.0            ## arrasto lateral do vento, que cresce e some aos
 
 
 func _ready() -> void:
+	_espaco_da_tela_anterior = Input.is_action_pressed("asas")
 	EstiloToon.personagem(_visual)
 	_aura.material_override = _aura.material_override.duplicate()
 
@@ -248,7 +250,11 @@ func _usar_dash(direcao: float) -> void:
 
 ## O Espaço: pular, cortar a subida, bater as asas e planar (regras em ControleDoPulo).
 func _pular_e_bater_asas(delta: float) -> void:
-	var espaco := not caido and Input.is_action_pressed("asas")
+	# O Espaço que já vinha apertado de outra tela (segurar para pular a abertura) só vale depois
+	# de soltar (bloco 7): senão Ícaro pularia sozinho ao entrar no jogo.
+	if _espaco_da_tela_anterior and not Input.is_action_pressed("asas"):
+		_espaco_da_tela_anterior = false
+	var espaco := not caido and not _espaco_da_tela_anterior and Input.is_action_pressed("asas")
 	controle.pulo_automatico = Sons.opcoes.pulo_automatico and not caido   # decisão K (opções)
 	match controle.passo(delta, _no_chao, espaco, velocity.y, espaco and _pouso_previsto()):
 		ControleDoPulo.Acao.PULAR:

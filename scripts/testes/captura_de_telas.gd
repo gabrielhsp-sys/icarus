@@ -468,8 +468,9 @@ func _derrubar(batalha: Node, partes_: Array) -> void:
 func _chefe() -> void:
 	# a abertura, um quadro de cada vez
 	var abertura := await _trocar(telas.ABERTURA, "Abertura")
-	for i in 3:
-		await create_timer(1.6 if i == 0 else Ajustes.TEMPO_DE_CADA_QUADRO_DA_ABERTURA + 0.7).timeout
+	for i in abertura.quantos_quadros():
+		abertura.ir_para(abertura.inicio_do_quadro(i) + (4.0 if i == 6 else 3.2) + (3.5 if i == 7 else 0.0))
+		await create_timer(0.5).timeout
 		await _foto("C0%d_abertura_quadro_%d" % [i + 1, i + 1])
 	abertura.set_process(false)
 	# a batalha do Senhor do Sol (decisão E): a arena antes e durante o eclipse e cada fase

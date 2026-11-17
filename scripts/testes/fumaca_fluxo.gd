@@ -108,10 +108,18 @@ func _rodar() -> void:
 	inicial.get_node("Centro/Linhas/Dificuldade/Normal").button_pressed = true
 	confere(Opcoes.ler(ARQUIVO_DAS_OPCOES).dificuldade == "normal", "e volta ao Normal pelos botões da tela inicial")
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
-	confere(await _esperar_cena("Abertura"), "na primeira vez, \"Jogar\" abre a abertura (G-049)")
+	confere(await _esperar_cena("Abertura"), "na primeira vez, \"Jogar\" abre a abertura")
+	var abertura := current_scene
+	confere(abertura.duracao() >= 60.0 and abertura.duracao() <= 90.0 and abertura.quantos_quadros() == 8
+		and abertura.get_node_or_null("Animacao") is AnimationPlayer,
+		"a abertura conta o mito em 8 quadros, %.0f s, num AnimationPlayer (decisão L)" % abertura.duracao())
 	await create_timer(1.0).timeout
-	current_scene.pular()
-	confere(await _esperar_cena("Jogo"), "pular a abertura abre a cena do jogo")
+	Input.action_press("asas")
+	await create_timer(0.4).timeout
+	confere(current_scene == abertura and abertura.segurado() > 0.2, "um toque não pula: é preciso segurar (o anel enche)")
+	var pulou := await _esperar_cena("Jogo", 3.0)
+	Input.action_release("asas")
+	confere(pulou, "segurar o Espaço pula a abertura e abre o jogo")
 	confere(not Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("abertura"), "a abertura fica guardada como vista")
 	if Ajustes.MUSICA:
 		confere(musica.playing and musica.get_playback_position() > musica_adiantada,

@@ -244,3 +244,4 @@ func teste_ligado_o_resto_do_controle_nao_muda() -> void:
 	igual(c.passo(Q, false, true, -1.0), ControleDoPulo.Acao.BATER_ASAS, "no ar, o aperto ainda bate as asas")
 	_passos(c, 12, false, true, -1.0)
 	verdadeiro(c.planando, "segurar ainda plana")
+

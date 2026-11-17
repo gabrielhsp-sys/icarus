@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-11-16 — Sun Lord, efeitos, acessibilidade e abertura (decisões A–L de Gabriel, G-057)
+
+- **modelos (A):** os 16 `.glb` trocados por packs voltaram aos feitos por script de `9ce027d`;
+  créditos sem Platformer, Nature, Retro Fantasy e Quaternius; os voadores sem o clipe `voar`
+- **bloco 8 do polimento:** "menos clarões" em todo raio e clarão; o aviso de conquista espera o
+  título da fase; cores soltas na `Paleta`; a linha dos voadores mostra a trava; a queda do robô
+  atento aos 16 s era o golpe derrubando Ícaro pelo chão da arena (chão firme, camada 7)
+- **efeitos (F, G, H, G-058):** linha de mira fina e contínua, dourada → branca na trava, que segue
+  Ícaro sem salto (`PontaDaLinha`); chuva de raios com brilho no alto e fio branco, raio que nasce
+  acima da tela e acompanha a câmera (`RaioDoCeu`); bolas de fogo e orbes em cometa (`Cometa`)
+- **Senhor do Sol (E, G-059):** máscara de Hélios, mãos com olho na palma, coração com casca de
+  placas de bronze, corpo de luz, eclipse; fases mãos → máscara (raio da morte que varre, as colunas
+  protegem) → coração (Olhos do Sol, orbes) → ascensão (feixes girando) → alto → supernova e os dois
+  finais; telegrafia branca; desenho só com formas (saíram 4 texturas do Particle Pack, `sol.gd`,
+  o fogo que sobe e as lanças de luz)
+- **acessibilidade (I, K, G-060):** tutorial com ícones das teclas e do mouse pulsando (Kenney
+  Input Prompts, CC0); "Como jogar" na tela inicial e na pausa; opções iguais nos dois lugares
+  (dificuldade, pulo automático, volumes, menos clarões e tremor) em `user://opcoes.cfg`; pulo
+  automático desligado de começo
+- **dificuldade (J, G-061):** Fácil, Normal e Difícil em `ModoDeDificuldade`; no Normal, nenhuma
+  constante da subida mudou e a sonda (uma semente por processo) bate com a base
+- **abertura (L, G-062):** 8 quadros narrados (~69 s) com recortes de vasos do Met em figura negra,
+  câmera lenta, parallax e partículas; segurar para pular
+
 ## 2026-11-14 — reta final, bloco 6 (verificação e revisão)
 
 - **validação:** `--headless --quit` código 0; 236 testes, 0 falhas; fumaça com 198 etapas, código 0

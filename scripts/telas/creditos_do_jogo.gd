@@ -15,6 +15,7 @@ static func blocos() -> Array:
 		["Ícaro", "Modelo de Guilherme Falcucci"],
 		["Começo", "O jogo nasceu como trabalho de grupo da disciplina de Computação Gráfica,\ncom Danilo, Luiz, Diogo, Gabriela, Gabriel e Guilherme Falcucci"],
 		["Modelos e efeitos de terceiros", "Kenney (CC0): Mini Dungeon (guarda e baú),\nParticle Pack (o medalhão das conquistas),\nInput Prompts (as teclas A, D, Q, E e o mouse)"],
+		["Vasos da abertura", "The Metropolitan Museum of Art, Open Access (domínio público):\nlécitos do Pintor de Safo, do Pintor de Diosphos e do Pintor de Palermo 4, e um esquifo ático"],
 		["Fontes", "Cinzel, de Natanael Gama (SIL OFL 1.1)\nAlegreya Sans, de Juan Pablo del Peral e Huerta Tipográfica (SIL OFL 1.1)"],
 		["Sons", "Freesound.org, CC0 1.0, de muitos autores (lista em docs/CREDITOS.md)"],
 	]
