@@ -107,9 +107,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var borda_de_baixo: float = _camera.borda_de_baixo()
 	_fundo.acompanhar(Ajustes.ALTURA_DO_CEU + maxf(0.0, _camera.position.y - Ajustes.CAMERA_ACIMA_DE_ICARO) * 0.3)
-	if chefe.fase >= ChefeSol.Fase.ASCENSAO and _icaro.is_on_floor() and not _icaro.sendo_puxado:
+	if chefe.fase >= ChefeSol.Fase.ASCENSAO and _icaro.is_physics_processing() and _icaro.is_on_floor() and not _icaro.sendo_puxado:
 		_camera.piso = _icaro.global_position.y   # a plataforma de onde ele sai nunca some da tela
-	if chefe.fase == ChefeSol.Fase.ASCENSAO:
+	if chefe.fase == ChefeSol.Fase.ASCENSAO and _ataques.coracao_pode_subir():
 		# o coração sobe junto, um pouco acima da tela vista (a origem dos feixes não some), até o alto
 		_senhor.lugar.y = minf(ALTURA_DO_ALTO + Ajustes.CORACAO_ACIMA_DO_ALTO, _camera.position.y + Ajustes.CORACAO_ACIMA_DA_CAMERA)
 	if chefe.fase == ChefeSol.Fase.ASCENSAO and _icaro.is_on_floor() \

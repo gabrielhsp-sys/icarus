@@ -269,7 +269,12 @@ const VELOCIDADE_DO_ORBE := 2.4
 ## Ascensão e alto: os feixes que giram em volta do coração
 const FEIXES_GIRANDO := 3
 const GIRO_DOS_FEIXES := 0.26             ## radianos por segundo
-const AVISO_DOS_FEIXES := 1.6             ## linhas brancas antes de acenderem
+const AVISO_DOS_FEIXES := 1.6             ## o coração acende (e as pontas de luz mostram as direções) antes dos feixes
+const FEIXES_ACESOS := 1.6                ## segundos de cada janela acesa (giram e varrem só uma fatia; item 10 de 2026-11-17)
+const ESPERA_DOS_FEIXES := 2.0            ## na ascensão, a primeira janela espera isto (o coração sobe antes)
+const FEIXES_APAGADOS := 1.2              ## descanso entre uma janela e o próximo aviso
+const PONTA_DO_AVISO_DOS_FEIXES := 1.8    ## metros das pontas de luz que saem do coração no aviso (a fonte; não chegam em Ícaro)
+const FOLGA_DOS_FEIXES := 0.15            ## o ângulo da janela deixa um lugar seguro com esta folga além do corpo
 const LARGURA_DO_FEIXE := 0.8
 const CORACAO_ACIMA_DO_ALTO := 7.0        ## na ascensão, o coração sobe e espera acima do alto
 const CORACAO_ACIMA_DA_CAMERA := 6.0      ## e, enquanto Ícaro sobe, fica isto acima da câmera (à vista)

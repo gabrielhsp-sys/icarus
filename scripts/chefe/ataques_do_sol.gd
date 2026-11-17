@@ -12,7 +12,10 @@ extends Node3D
 ##                   desenhadas no chão durante o aviso (mostram o abrigo, não o caminho do raio);
 ##   olhos_do_sol    Olhos do Sol orbitam o coração; cada um acende e pulsa e atira uma bola;
 ##   orbes           orbes de fogo que perseguem (o aviso é o orbe nascendo);
-##   feixes          feixes que giram em volta do coração (ascensão e alto); o coração acende antes.
+##   feixes          feixes que giram em volta do coração (ascensão e alto), em janelas
+##                   (FeixesDoSol, item 10 de 2026-11-17): o coração acende e solta pontas curtas de
+##                   luz nas direções dos feixes, os feixes acendem e varrem uma fatia, apagam e
+##                   voltam com outro ângulo, que sempre deixa um lugar seguro a um pulo de Ícaro.
 ## Tudo o que é de luz dá o golpe de luz (Icaro.luz_acertou); o fogo é golpe de inimigo.
 
 signal raio_da_morte_comecou
@@ -32,10 +35,15 @@ var _olhos: Array[ParteDoSol] = []
 var _angulo_dos_olhos := 0.0
 var _relogio_dos_olhos: Array[float] = []
 var _feixes: Array[RaioDeLuz] = []
-var _feixes_avisando := false
+var _pontas_dos_feixes: Array[RaioDeLuz] = []   ## o aviso na fonte: pontas curtas saindo do coração
+var _feixes_ativos := false
+var _tempo_dos_feixes := 0.0
+var _janela_dos_feixes := -1
+var _angulo_da_janela := 0.0
+var _centro_da_janela := Vector3.ZERO
 var _angulo_dos_feixes := 0.0
 var _feixes_acesos := false
-var _aviso_dos_feixes := 0.0
+var _sorteio_dos_feixes := RandomNumberGenerator.new()
 var varrendo := false             ## o raio da morte está varrendo (a sonda e a captura leem)
 var _raio_da_morte_no_ar := false   ## do aviso ao fim da varredura
 var raio_da_morte_ponta := Vector3.ZERO
@@ -81,7 +89,8 @@ func parar() -> void:
 	_olhos.clear()
 	_relogio_dos_olhos.clear()
 	_feixes.clear()
-	_feixes_avisando = false
+	_pontas_dos_feixes.clear()
+	_feixes_ativos = false
 	_feixes_acesos = false
 	for filho in get_children():
 		filho.queue_free()
@@ -97,6 +106,21 @@ func recolher_os_olhos() -> void:
 	_relogio_dos_olhos.clear()
 
 
+## O que está avisado na fonte agora, como segmentos [de, até]: a mão acesa e para onde o leque vai
+## sair, o Olho do Sol aceso e para onde vai atirar. É o que o jogador lê vendo a fonte acender
+## (mira onde ele estava); a sonda do chefe usa para o robô atento desviar.
+func miras_avisadas() -> Array:
+	var lista := []
+	for parte: String in _leques:
+		var origem: ParteDoSol = senhor.partes[parte]
+		for direcao: Vector3 in _leques[parte]:
+			lista.append([origem.centro(), origem.centro() + direcao * 9.0])
+	for olho in _olhos:
+		if is_instance_valid(olho) and olho.has_meta("mirando"):
+			lista.append([olho.centro(), icaro.centro()])
+	return lista
+
+
 func feixes_acesos() -> bool:
 	return _feixes_acesos
 
@@ -104,12 +128,33 @@ func feixes_acesos() -> bool:
 ## Os feixes como segmentos [de, até], para a sonda e a captura medirem.
 func segmentos_dos_feixes() -> Array:
 	var lista := []
-	if senhor == null:
+	if senhor == null or not _feixes_ativos:
 		return lista
 	for i in Ajustes.FEIXES_GIRANDO:
 		var angulo := _angulo_dos_feixes + TAU * i / Ajustes.FEIXES_GIRANDO
-		lista.append([senhor.centro(), senhor.centro() + Vector3(cos(angulo), sin(angulo), 0.0) * Ajustes.ALCANCE_DOS_FEIXES])
+		lista.append([_centro_da_janela, _centro_da_janela + Vector3(cos(angulo), sin(angulo), 0.0) * Ajustes.ALCANCE_DOS_FEIXES])
 	return lista
+
+
+## Durante o aviso e a janela acesa o coração não muda de altura (o lugar seguro foi escolhido com
+## ele ali); a batalha só o sobe no descanso.
+func coracao_pode_subir() -> bool:
+	return not _feixes_ativos or _tempo_dos_feixes < 0.0 or FeixesDoSol.estado(_tempo_dos_feixes) == FeixesDoSol.Estado.APAGADO
+
+
+## Um feixe vai passar por `ponto` daqui a `segundos`? Na janela já escolhida, com os ângulos dela;
+## numa janela futura (ângulo ainda não sorteado), qualquer instante aceso conta como perigo. Para
+## a sonda do chefe e o robô atento.
+func feixe_daqui_a(ponto: Vector3, segundos: float, folga := Ajustes.RAIO_DO_ICARO) -> bool:
+	if not _feixes_ativos:
+		return false
+	var t := _tempo_dos_feixes + segundos
+	if t < 0.0 or FeixesDoSol.estado(t) != FeixesDoSol.Estado.ACESO:
+		return false
+	if floori(t / FeixesDoSol.ciclo()) != _janela_dos_feixes:
+		return true
+	var aceso_ha := fposmod(t, FeixesDoSol.ciclo()) - Ajustes.AVISO_DOS_FEIXES
+	return FeixesDoSol.acerta(_centro_da_janela, FeixesDoSol.angulos(_angulo_da_janela, aceso_ha), ponto, folga)
 
 
 func _vale(geracao: int) -> bool:
@@ -366,33 +411,81 @@ func _mirar_e_atirar(olho: ParteDoSol) -> void:
 # --- ascensão e alto: os feixes que giram ---------------------------------------------------
 
 func _comecar_os_feixes() -> void:
-	_aviso_dos_feixes = Ajustes.AVISO_DOS_FEIXES
+	_feixes_ativos = true
+	_tempo_dos_feixes = -Ajustes.ESPERA_DOS_FEIXES   # o coração sobe antes da primeira janela
+	_janela_dos_feixes = -1
 	_feixes_acesos = false
-	_feixes_avisando = true
-	Sons.tocar_subindo("chefe_feixe_aviso", Ajustes.AVISO_DOS_FEIXES)
+	_sorteio_dos_feixes.seed = randi()
+
+
+## As plataformas onde Ícaro pode estar nas janelas: as da ascensão e as lajes do alto.
+func _plataformas_dos_feixes() -> Array:
+	var lista := ChefeSol.plataformas_da_ascensao()
+	for x: float in Ajustes.CHAO_DA_ARENA:
+		lista.append({"tipo": "fixa", "x": x, "y": ChefeSol.ALTURA_DA_ASCENSAO + ChefeSol.DEGRAU_DA_ASCENSAO})
+	return lista
 
 
 func _girar_os_feixes(delta: float) -> void:
-	if not _feixes_avisando and _feixes.is_empty():
+	if not _feixes_ativos:
 		return
-	_angulo_dos_feixes += Ajustes.GIRO_DOS_FEIXES * delta
-	var segmentos := segmentos_dos_feixes()
-	if not _feixes_acesos:
-		_aviso_dos_feixes -= delta
-		var coracao: ParteDoSol = senhor.partes.get("coracao")
-		if coracao != null:
-			coracao.avisar()
-		if _aviso_dos_feixes <= 0.0:
-			_feixes_avisando = false
-			for i in Ajustes.FEIXES_GIRANDO:
-				_feixes.append(_raio_aceso(Paleta.LUZ_DO_AVISO, Paleta.DOURADO, Paleta.DOURADO_CLARO))
+	_tempo_dos_feixes += delta
+	if _tempo_dos_feixes < 0.0:
+		return
+	var ciclo := FeixesDoSol.ciclo()
+	var janela := floori(_tempo_dos_feixes / ciclo)
+	if janela != _janela_dos_feixes:
+		# uma janela nova: o ângulo sai do sorteio, deixando um lugar seguro a um pulo de Ícaro
+		_janela_dos_feixes = janela
+		# a origem é o lugar para onde o coração está indo (a batalha não o muda durante a janela):
+		# no aviso ele chega lá, e o lugar seguro foi escolhido com ele lá
+		_centro_da_janela = Vector3(senhor.lugar.x, senhor.lugar.y, 0.0)
+		var piso: float = camera.piso if "piso" in camera else icaro.global_position.y
+		var lugares := FeixesDoSol.lugares_perto(piso, _plataformas_dos_feixes(), Plataforma.LARGURA_DA_CENA)
+		lugares.append(icaro.centro())
+		_angulo_da_janela = FeixesDoSol.escolher_angulo(_sorteio_dos_feixes, _centro_da_janela, lugares)
+		_angulo_dos_feixes = _angulo_da_janela
+		Sons.tocar_subindo("chefe_feixe_aviso", Ajustes.AVISO_DOS_FEIXES)
+	var no_ciclo := fposmod(_tempo_dos_feixes, ciclo)
+	match FeixesDoSol.estado(_tempo_dos_feixes):
+		FeixesDoSol.Estado.AVISO:
+			# o aviso na fonte: o coração acende e pulsa e as pontas curtas mostram as direções
+			var coracao: ParteDoSol = senhor.partes.get("coracao")
+			if coracao != null:
+				coracao.avisar()
+			if _pontas_dos_feixes.is_empty():
+				for i in Ajustes.FEIXES_GIRANDO:
+					var ponta := _raio_aceso(Paleta.LUZ_DO_AVISO, Paleta.DOURADO_CLARO, Paleta.DOURADO)
+					ponta.definir_vida(0.16)   # nascendo: fino
+					_pontas_dos_feixes.append(ponta)
+			var cresce := smoothstep(0.0, Ajustes.AVISO_DOS_FEIXES, no_ciclo)
+			for i in _pontas_dos_feixes.size():
+				var angulo := _angulo_da_janela + TAU * i / Ajustes.FEIXES_GIRANDO
+				var rumo := Vector3(cos(angulo), sin(angulo), 0.0)
+				_pontas_dos_feixes[i].esticar(_centro_da_janela + rumo * 0.9, _centro_da_janela + rumo * (0.9 + Ajustes.PONTA_DO_AVISO_DOS_FEIXES * cresce),
+					Ajustes.LARGURA_DO_FEIXE * 0.5)
+		FeixesDoSol.Estado.ACESO:
+			for ponta in _pontas_dos_feixes:
+				if is_instance_valid(ponta):
+					ponta.queue_free()
+			_pontas_dos_feixes.clear()
+			if _feixes.is_empty():
+				for i in Ajustes.FEIXES_GIRANDO:
+					_feixes.append(_raio_aceso(Paleta.LUZ_DO_AVISO, Paleta.DOURADO, Paleta.DOURADO_CLARO))
+				Sons.tocar("chefe_feixe")
+			_angulo_dos_feixes = FeixesDoSol.angulos(_angulo_da_janela, no_ciclo - Ajustes.AVISO_DOS_FEIXES)[0]
 			_feixes_acesos = true
-			Sons.tocar("chefe_feixe")
-		return
-	for i in _feixes.size():
-		_feixes[i].esticar(segmentos[i][0], segmentos[i][1], Ajustes.LARGURA_DO_FEIXE)
-	if icaro != null and not icaro.caido and _algum_feixe_em(icaro.centro()):
-		icaro.luz_acertou()
+			var segmentos := segmentos_dos_feixes()
+			for i in _feixes.size():
+				_feixes[i].esticar(segmentos[i][0], segmentos[i][1], Ajustes.LARGURA_DO_FEIXE)
+			if icaro != null and not icaro.caido and _algum_feixe_em(icaro.centro()):
+				icaro.luz_acertou()
+		FeixesDoSol.Estado.APAGADO:
+			_feixes_acesos = false
+			for feixe in _feixes:
+				if is_instance_valid(feixe):
+					feixe.apagar(0.3)
+			_feixes.clear()
 
 
 ## Algum feixe aceso passa por `ponto`?

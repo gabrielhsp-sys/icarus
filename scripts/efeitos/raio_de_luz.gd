@@ -8,6 +8,8 @@ extends MeshInstance3D
 const SHADER := preload("res://assets/shaders/raio_de_luz.gdshader")
 const INTENSIDADE := 1.4   ## >1 passa do branco no bloom; "menos clarões" reduz (Efeitos.forca_do_flash)
 
+const ARDENDO := 0.45   ## a vida em que o raio fica cheio, ardendo (veja o shader)
+
 var _material: ShaderMaterial
 
 
@@ -62,6 +64,13 @@ func definir_cores(miolo: Color, corpo: Color, halo: Color) -> void:
 ## 0 = nascendo, 1 = apagado (veja o shader).
 func definir_vida(v: float) -> void:
 	_material.set_shader_parameter("vida", clampf(v, 0.0, 1.0))
+
+
+## Apaga de onde está (sem nascer de novo) em `duracao` segundos e sai.
+func apagar(duracao: float) -> void:
+	var tempo := create_tween()
+	tempo.tween_method(definir_vida, maxf(float(_material.get_shader_parameter("vida")), ARDENDO), 1.0, duracao)
+	tempo.tween_callback(queue_free)
 
 
 func viver(duracao: float) -> void:

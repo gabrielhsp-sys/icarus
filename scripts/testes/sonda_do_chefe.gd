@@ -17,6 +17,7 @@ const ACELERAR := 3.0
 const LIMITE := 420.0            ## segundos de jogo por batalha
 const MARGEM := 0.7              ## metros além da metade da largura de um golpe marcado
 const PERTO_DO_ORBE := 2.6
+const FOLGA_DO_FEIXE := 0.55     ## o atento passa a esta distância do feixe (o corpo e uma sobra)
 const FASES := ["mãos", "máscara", "coração", "ascensão", "alto", "supernova", "exausto", "vencido", "caiu"]
 const LAJES := [-6.5, 0.0, 6.5]
 
@@ -204,7 +205,9 @@ func _subir(batalha: Node, icaro: Node3D, delta: float) -> void:
 	if _no_ar < 0.0:
 		_parado -= delta
 		icaro.global_position = Vector3(de["x"], de["y"] + 0.05, 0.0)
-		var esperar := _robo == "atento" and _feixe_no_caminho(batalha, de, para, voo)
+		batalha.get_node("Camera").piso = de["y"]   # sem a física, o robô diz à câmera onde pisou (a batalha usa is_on_floor)
+		# o atento espera se o pulo cruza um feixe e ficar é seguro; se ficar não é seguro, vai
+		var esperar := _robo == "atento" and _feixe_no_caminho(batalha, de, para, voo) and _ficar_e_seguro(batalha, de, voo + 1.0)
 		if _parado <= 0.0 and not esperar:
 			_no_ar = 0.0
 		return
@@ -220,23 +223,31 @@ func _subir(batalha: Node, icaro: Node3D, delta: float) -> void:
 			icaro.set_physics_process(true)
 
 
-## Algum feixe passa pelo arco de `de` a `para` nos próximos `voo` segundos (com a volta que dá)?
+## Algum feixe passa pelo arco de `de` a `para` nos próximos `voo` segundos, ou pela plataforma de
+## chegada logo depois? (Feixes em janelas desde 2026-11-17: a cena diz o que é aceso e quando.)
 func _feixe_no_caminho(batalha: Node, de: Dictionary, para: Dictionary, voo: float) -> bool:
 	var ataques: Node = batalha.get_node("Ataques")
-	if ataques.segmentos_dos_feixes().is_empty():
-		return false
-	var centro: Vector3 = batalha.get_node("SenhorDoSol").centro()
-	for i in 7:
-		var t := voo * i / 6.0 + 0.1
-		var p := Vector3(lerpf(de["x"], para["x"], t / voo), de["y"] + Ajustes.VELOCIDADE_DO_SALTO * t - Ajustes.GRAVIDADE * t * t / 2.0 + 0.9, 0.0)
-		var giro: float = ataques._angulo_dos_feixes + Ajustes.GIRO_DOS_FEIXES * t
-		for k in Ajustes.FEIXES_GIRANDO:
-			var angulo := giro + TAU * k / Ajustes.FEIXES_GIRANDO
-			var rumo := Vector3(cos(angulo), sin(angulo), 0.0)
-			var ao_longo := (p - centro).dot(rumo)
-			if ao_longo > 0.0 and (p - centro - rumo * ao_longo).length() < Ajustes.LARGURA_DO_FEIXE / 2.0 + 0.9:
+	for i in 31:
+		var t := voo * i / 30.0
+		var p := Vector3(lerpf(de["x"], para["x"], t / voo), de["y"] + Ajustes.VELOCIDADE_DO_SALTO * t - Ajustes.GRAVIDADE * t * t / 2.0 + 0.8, 0.0)
+		for atraso in [-1.0 / 60.0, 0.0, 1.0 / 60.0, 2.0 / 60.0]:   # a física e o robô andam com um quadro de diferença
+			if ataques.feixe_daqui_a(p, t + atraso, FOLGA_DO_FEIXE):
 				return true
+	var chegada := Vector3(para["x"], para["y"] + 0.8, 0.0)
+	for k in 8:
+		if ataques.feixe_daqui_a(chegada, voo + 0.25 * k, FOLGA_DO_FEIXE):
+			return true
 	return false
+
+
+## Ficar onde está é seguro nos próximos `segundos`?
+func _ficar_e_seguro(batalha: Node, onde: Dictionary, segundos: float) -> bool:
+	var ataques: Node = batalha.get_node("Ataques")
+	var ponto := Vector3(onde["x"], onde["y"] + 0.8, 0.0)
+	for k in int(segundos / 0.1) + 1:
+		if ataques.feixe_daqui_a(ponto, 0.1 * k, FOLGA_DO_FEIXE):
+			return false
+	return true
 
 
 ## O robô atento: desvia do que está avisado. Devolve [x, pular].
@@ -264,6 +275,8 @@ func _fugir(batalha: Node, icaro: Node3D) -> Array:
 	var faixas := []
 	var bolas := []
 	var orbes := []
+	for mira: Array in ataques.miras_avisadas():   # a mão ou o olho aceso: o robô lê a fonte
+		faixas.append([mira, 0.3 + MARGEM])
 	for no in ataques.get_children():
 		if no.has_method("largura") and no.has_method("pontas"):
 			var p: Array = no.pontas()
@@ -289,8 +302,11 @@ func _fugir(batalha: Node, icaro: Node3D) -> Array:
 			var dist := o.distance_to(p)
 			if dist < PERTO_DO_ORBE + 1.0:
 				d += (PERTO_DO_ORBE + 1.0 - dist) * 3.0
-		if chefe.fase == 4 and ataques.feixe_em(p + Vector3(0.0, 0.0, 0.0)):
-			d += 12.0
+		if chefe.fase == 4:
+			for k in 6:
+				if ataques.feixe_daqui_a(p + Vector3(0.0, 0.8, 0.0), 0.2 * k):
+					d += 12.0
+					break
 		return d
 	var alvo_x := 0.0   # sem perigo, volta ao meio: dali as flechas passam por cima das colunas
 	var pular := false
