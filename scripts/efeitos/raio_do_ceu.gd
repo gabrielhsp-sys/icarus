@@ -1,32 +1,31 @@
 class_name RaioDoCeu
 extends Node3D
-## Um raio da chuva de raios (decisão G de 2026-11-16). Sem faixa no chão: o aviso é um brilho no
-## alto da tela, no x do raio, e um fio branco fino até onde ele vai bater; então cai o raio cheio
-## (núcleo branco, borda dourada, brilho), com clarão e faíscas no impacto. O raio nasce acima da
-## tela, vindo do céu, e a cada quadro o topo dele acompanha o topo da câmera: nunca aparece
-## cortado, nem quando Ícaro pula e a câmera sobe. Só o desenho: quem decide se acertou é o ataque.
-## A geometria (extensao, meia_altura_visivel) é regra pura, com teste.
+## Um raio da chuva de raios (decisão G de 2026-11-16; desenho de volta ao de 34a3e5c em
+## 2026-11-17, que Gabriel achou "muito top"): a coluna de luz RaioDeLuz nas cores de lá (creme,
+## dourado, brasa) que atravessa a tela inteira, de cima a baixo. Sem faixa no chão nem fio: o
+## aviso é o céu acendendo no alto da tela, no x do raio (a fonte). O raio nasce acima do topo da
+## tela e termina abaixo do pé dela, e a cada quadro acompanha a câmera: nunca aparece cortado, nem
+## quando Ícaro pula e a câmera sobe. No chão onde ele passa, clarão e faíscas. Só o desenho: quem
+## decide se acertou é o ataque. A geometria (extensao, meia_altura_visivel) é regra pura, com teste.
 
-const SEM_CHAO := -INF          ## não há chão embaixo: o raio passa do pé da tela
+const SEM_CHAO := -INF          ## não há chão embaixo (só muda o clarão: o raio passa do pé da tela sempre)
 const ACIMA_DA_TELA := 2.5      ## metros acima do topo da tela onde o raio começa
-const ABAIXO_DA_TELA := 2.5     ## sem chão: metros abaixo do pé da tela onde ele termina
-const TAMANHO_DO_BRILHO := 1.6  ## metros do brilho do aviso no alto
+const ABAIXO_DA_TELA := 2.5     ## metros abaixo do pé da tela onde ele termina
+const TAMANHO_DO_BRILHO := 2.6  ## metros do brilho do aviso no alto
 
 var x := 0.0
 var chao := SEM_CHAO
 var _largura := 1.0
 var _camera: Camera3D
 var _brilho: MeshInstance3D
-var _fio: AvisoDeAtaque
 var _raio: RaioDeLuz
 
 
-## [topo, fundo] do raio: o topo acima do topo da tela; o fundo no chão (ou, sem chão, abaixo do pé
-## da tela). `meia_altura` é metade da altura visível no plano do jogo.
-static func extensao(camera_y: float, meia_altura: float, chao_y: float) -> Array[float]:
-	var topo := camera_y + meia_altura + ACIMA_DA_TELA
-	var fundo := chao_y if chao_y != SEM_CHAO else camera_y - meia_altura - ABAIXO_DA_TELA
-	return [maxf(topo, fundo + 1.0), fundo]
+## [topo, fundo] do raio: o topo acima do topo da tela e o fundo abaixo do pé dela (a coluna
+## atravessa a tela inteira, como em 34a3e5c). `meia_altura` é metade da altura visível no plano do
+## jogo.
+static func extensao(camera_y: float, meia_altura: float) -> Array[float]:
+	return [camera_y + meia_altura + ACIMA_DA_TELA, camera_y - meia_altura - ABAIXO_DA_TELA]
 
 
 ## Metade da altura que a câmera em perspectiva mostra a `distancia` metros, com `fov` graus de
@@ -65,8 +64,6 @@ func _comecar(aviso: float, duracao: float) -> void:
 	_brilho.material_override = material
 	_brilho.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_brilho)
-	_fio = AvisoDeAtaque.new()
-	add_child(_fio)
 	var tempo := create_tween()
 	tempo.tween_method(_avisando, 0.0, 1.0, aviso)
 	tempo.tween_callback(_cair.bind(duracao))
@@ -75,26 +72,21 @@ func _comecar(aviso: float, duracao: float) -> void:
 func _pontas() -> Array[float]:
 	var camera_y := _camera.global_position.y if _camera != null else 0.0
 	var meia := meia_altura_visivel(_camera.fov, absf(_camera.global_position.z)) if _camera != null else 8.0
-	return extensao(camera_y, meia, chao)
+	return extensao(camera_y, meia)
 
 
 func _avisando(progresso: float) -> void:
 	var pontas := _pontas()
 	var topo_da_tela := pontas[0] - ACIMA_DA_TELA
-	_brilho.global_position = Vector3(x, topo_da_tela - TAMANHO_DO_BRILHO * 0.3, 0.4)
+	_brilho.global_position = Vector3(x, topo_da_tela - TAMANHO_DO_BRILHO * 0.55, 0.4)
 	(_brilho.material_override as ShaderMaterial).set_shader_parameter("progresso", progresso)
-	_brilho.scale = Vector3.ONE * lerpf(0.6, 1.0, progresso)
-	# o fio branco desce do brilho até o chão, ficando mais forte (travada = branco)
-	_fio.mostrar(Vector3(x, topo_da_tela, 0.3), Vector3(x, pontas[1], 0.3), progresso, true)
+	_brilho.scale = Vector3.ONE * lerpf(0.5, 1.0, progresso) * (1.0 + 0.08 * sin(progresso * 40.0))
 
 
 func _cair(duracao: float) -> void:
-	_fio.esconder()
 	_brilho.hide()
 	var pontas := _pontas()
 	_raio = RaioDeLuz.disparar(Vector3(x, pontas[0], 0.3), Vector3(x, pontas[1], 0.3), _largura, duracao)
-	if _raio != null:
-		_raio.definir_cores(Paleta.LUZ_DO_AVISO, Paleta.DOURADO, Paleta.DOURADO_CLARO)
 	if chao != SEM_CHAO:
 		var impacto := Vector3(x, chao, 0.4)
 		Efeitos.anel(impacto, Color(Paleta.LUZ_DO_AVISO, Efeitos.forca_do_flash(0.9)), _largura * 1.6)
