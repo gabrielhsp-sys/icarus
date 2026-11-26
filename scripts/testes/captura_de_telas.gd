@@ -15,6 +15,11 @@ extends SceneTree
 ##           giratório, finais), em sequências de quadros para o que se mexe; um 3º argumento
 ##           opcional filtra pelo nome do grupo (chefe, avisos, chuva, camera, feixes, vento,
 ##           tempestade, finais);
+##   icaro   (2026-11-26) Ícaro na subida (parado, no pulo e no arco, quando o modelo tem os
+##           clipes), um guarda com escudo de perto e a arena do chefe;
+##   fps     (2026-11-26) mede os quadros por segundo de relógio, com vsync desligado, na subida
+##           (Ícaro indo e vindo) e na arena do chefe (ataques ligados); rode com a resolução que
+##           quer medir (ex.: --resolution 1920x1080) e sem --write-movie;
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
 ##           quase brancos de cada um (para comparar o estouro de branco antes e depois).
 ## Usa arquivos próprios de recorde, tutorial, relíquias e opções (apagados no fim) e deixa o
@@ -76,6 +81,10 @@ func _rodar() -> void:
 			await _visual(args[2] if args.size() > 2 else "")
 		"alvo":
 			await _alvo()
+		"icaro":
+			await _icaro_e_escudo()
+		"fps":
+			await _fps()
 		"medir":
 			_medir_a_pasta()
 		"troca":   # abre o jogo duas vezes seguidas: serve para ver erros do motor na troca de cena
@@ -716,3 +725,84 @@ func _visual_dos_finais() -> void:
 		await create_timer(0.4).timeout
 		await _foto("V12_abertura_quadro_%d" % (i + 1))
 	abertura.set_process(false)
+
+
+# --- icaro e fps (2026-11-26) ------------------------------------------------------------------
+
+func _icaro_e_escudo() -> void:
+	# a subida, com Ícaro parado, no pulo e no arco (os dois só se o modelo tiver os clipes)
+	var jogo := await _abrir_o_jogo()
+	await _ir_para(jogo, 30.0)
+	var icaro: Node3D = jogo.get_node("Icaro")
+	await _foto("I01_subida_parado")
+	if icaro.has_method("pedir_tiro"):
+		icaro.pedir_tiro()
+		await _sequencia("I02_subida_arco", 5, 0.15)
+		await create_timer(0.8).timeout
+	if icaro.has_method("_saltar"):
+		icaro._saltar()
+		await _sequencia("I03_subida_pulo", 4, 0.15)
+	# um guarda com escudo de perto, virado para Ícaro
+	jogo = await _abrir_o_jogo()
+	await _limpar(jogo)
+	icaro = jogo.get_node("Icaro")
+	_parar_icaro(icaro)
+	var piso: Node3D = (load(CENA_DA_PLATAFORMA) as PackedScene).instantiate()
+	piso.position = Vector3(5.0, 0.1, 0.0)
+	jogo.add_child(piso)
+	var guarda: Node3D = (load(CENA_DO_GUARDA) as PackedScene).instantiate()
+	guarda.com_escudo = true
+	guarda.position = Vector3(5.0, 0.1, 0.0)
+	jogo.add_child(guarda)
+	await create_timer(2.5).timeout
+	await _foto("I04_guarda_com_escudo")
+	# a arena do chefe
+	partida.nova_partida()
+	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true
+	batalha.chefe.adiar_ataques(999.0)
+	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.8).timeout
+	await _foto("I05_arena")
+
+
+## Quadros desenhados por segundo de relógio, em janelas de 1 s, durante `segundos`.
+func _medir_fps(nome: String, segundos: float, mexer: Callable) -> void:
+	var amostras: Array[float] = []
+	var inicio := Time.get_ticks_usec()
+	var janela := inicio
+	var quadros_na_janela := Engine.get_frames_drawn()
+	while (Time.get_ticks_usec() - inicio) / 1000000.0 < segundos:
+		mexer.call((Time.get_ticks_usec() - inicio) / 1000000.0)
+		await process_frame
+		var agora := Time.get_ticks_usec()
+		if agora - janela >= 1000000:
+			amostras.append((Engine.get_frames_drawn() - quadros_na_janela) * 1000000.0 / (agora - janela))
+			janela = agora
+			quadros_na_janela = Engine.get_frames_drawn()
+	amostras.remove_at(0)   # o 1º segundo carrega sombras e shaders
+	var soma := 0.0
+	for a in amostras:
+		soma += a
+	print("[fps] %-8s %s | média %.1f | mínima %.1f | máxima %.1f | %d janelas de 1 s" % [nome,
+		root.get_visible_rect().size, soma / amostras.size(), amostras.min(), amostras.max(), amostras.size()])
+
+
+func _fps() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var jogo := await _abrir_o_jogo()
+	await _ir_para(jogo, 30.0)
+	await _medir_fps("subida", 11.0, func(t: float) -> void:
+		var lado := "mover_direita" if fmod(t, 2.0) < 1.0 else "mover_esquerda"
+		Input.action_release("mover_esquerda")
+		Input.action_release("mover_direita")
+		Input.action_press(lado))
+	Input.action_release("mover_esquerda")
+	Input.action_release("mover_direita")
+	partida.nova_partida()
+	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true
+	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.5).timeout
+	await _medir_fps("arena", 11.0, func(_t: float) -> void: pass)
