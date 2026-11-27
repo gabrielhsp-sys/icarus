@@ -64,11 +64,8 @@ func _ready() -> void:
 	_recorde.visible = Ajustes.RECORDE and recorde.melhor_score > 0
 	_recorde.text = Textos.RECORDE_NA_TELA_INICIAL % roundi(recorde.melhor_altura)
 	EstiloToon.personagem(_modelo)
-	if Ajustes.TELA_INICIAL_ANIMADA:
-		# Parado, de braços baixos: nos clipes de voo (Subindo, Caindo, Planar) os braços são as asas
-		# e ficam na horizontal (−46° a −72°; −64° é o repouso), o que na tela inicial lia como
-		# pose de T (achado da auditoria de interface).
-		_modelo.tocar(AnimacaoDoIcaro.PARADO)
+	# O Ícaro animado (2026-11-26) toca o Idle sozinho, respirando e mexendo as asas.
+	_modelo.animar(Ajustes.TELA_INICIAL_ANIMADA)
 	Sons.tocar_musica()
 
 
