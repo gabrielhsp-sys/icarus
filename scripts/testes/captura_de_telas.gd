@@ -22,6 +22,8 @@ extends SceneTree
 ##   fps     (2026-11-26) mede os quadros por segundo de relógio, com vsync desligado, na subida
 ##           (Ícaro indo e vindo) e na arena do chefe (ataques ligados); rode com a resolução que
 ##           quer medir (ex.: --resolution 1920x1080) e sem --write-movie;
+##   pena    (2026-11-27) a pena recuperável: um golpe, a pena no ar ao lado de Ícaro (com uma
+##           dracma solta perto, para comparar), o pisca do último segundo e Ícaro pegando;
 ##   movimento  (2026-11-27) Ícaro num piso largo: anda, pula, plana e atira segurando o clique;
 ##           imprime as flechas por segundo (rode com --write-movie para ter o vídeo);
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
@@ -91,6 +93,8 @@ func _rodar() -> void:
 			await _fps()
 		"voo":
 			await _voo_de_ouro()
+		"pena":
+			await _pena_recuperavel()
 		"movimento":
 			await _movimento()
 		"medir":
@@ -927,3 +931,33 @@ func _movimento() -> void:
 	await _segurar("mover_esquerda", 1.0)   # atirando andando
 	Input.action_release("atirar")
 	await create_timer(1.0).timeout
+
+
+# --- modo pena (2026-11-27) ------------------------------------------------------------------
+func _pena_recuperavel() -> void:
+	var jogo := await _abrir_o_jogo()
+	await _limpar(jogo)
+	var icaro: Node3D = jogo.get_node("Icaro")
+	_parar_icaro(icaro)
+	var dracma: Node3D = (load("res://scenes/itens/dracma_solta.tscn") as PackedScene).instantiate()
+	jogo.add_child(dracma)
+	dracma.global_position = Vector3(3.2, 1.6, 0.0)
+	await create_timer(1.0).timeout
+	partida.invencivel = false
+	icaro.inimigo_encostou()
+	await _sequencia("P01_pena_saindo", 3, 0.12)
+	await create_timer(0.8).timeout
+	await _foto("P02_pena_no_ar")
+	await create_timer(Ajustes.TEMPO_DA_PENA_PERDIDA - 1.9).timeout
+	await _sequencia("P03_pisca", 4, 0.1)
+	await create_timer(1.2).timeout
+	icaro.inimigo_encostou()
+	await create_timer(0.8).timeout
+	var pena: Node3D = null
+	for no in jogo.get_children():
+		if no.scene_file_path == "res://scenes/itens/pena_recuperavel.tscn":
+			pena = no
+	if pena != null:
+		icaro.global_position = pena.global_position - Vector3(0.0, 0.8, 0.0)
+	await _sequencia("P04_pegou", 3, 0.1)
+	partida.invencivel = true

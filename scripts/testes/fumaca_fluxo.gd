@@ -904,7 +904,9 @@ func _final_secreto_pelo_f1() -> void:
 	await create_timer(0.5).timeout
 	Input.action_release("voar_cima")
 	confere(batalha.voo.posicao.y > antes_do_w + 2.0, "W voa para cima (%.1f m)" % (batalha.voo.posicao.y - antes_do_w))
-	await _esperar(func() -> bool: return batalha.empurroes_no_voo > 0, 10.0)
+	batalha.voo.posicao.x = 0.0   # no miolo (fechado) a próxima onda sempre bate, qualquer que seja o vão sorteado
+	batalha.voo.posicao.y = 0.0
+	await _esperar(func() -> bool: return batalha.empurroes_no_voo > 0, 6.0)
 	confere(batalha.empurroes_no_voo > 0 and partida.penas.atual() == penas_no_voo and not batalha._acabou,
 		"o anel da supernova que bate empurra Ícaro e não fere")
 	batalha.voo.posicao.z = -batalha.voo.distancia + Ajustes.RAIO_DO_TOQUE + 0.1   # chega ao coração
@@ -1320,6 +1322,54 @@ func _combate(jogo: Node, icaro: Node3D, partida: Node) -> void:
 	await _esperar(func() -> bool: return partida.dracmas > dracmas_antes, 1.0)
 	await process_frame
 	confere(partida.dracmas == dracmas_antes + Ajustes.VALOR_DA_DRACMA_SOLTA and not is_instance_valid(dracma), "pegar a dracma solta dá %d dracmas" % Ajustes.VALOR_DA_DRACMA_SOLTA)
+	await _pena_recuperavel(jogo, icaro, partida)
+
+
+## Decisão 4 de 2026-11-27: a pena arrancada fica no ar perto de Ícaro; encostar devolve 1; sem
+## encostar, pisca e some; a flecha passa por ela.
+func _pena_recuperavel(jogo: Node, icaro: Node3D, partida: Node) -> void:
+	var achar := func() -> Node3D:
+		for no in jogo.get_children():
+			if no.scene_file_path == "res://scenes/itens/pena_recuperavel.tscn" and not no.is_queued_for_deletion():
+				return no
+		return null
+	var invencivel_antes: bool = partida.invencivel
+	partida.invencivel = false
+	await _esperar(func() -> bool: return icaro.is_on_floor() and not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 1.0)
+	var penas_cheias: int = partida.penas.atual()
+	var onde_bateu: Vector3 = icaro.centro()
+	icaro.inimigo_encostou()
+	await process_frame
+	var pena: Node3D = achar.call()
+	confere(partida.penas.atual() == penas_cheias - 1 and pena != null, "o golpe arranca a pena e ela fica no ar (pena recuperável)")
+	await create_timer(Ajustes.ESPERA_DA_PENA_PERDIDA + 0.1).timeout
+	var longe: float = pena.global_position.distance_to(onde_bateu) if pena != null else 0.0
+	confere(pena != null and longe > 0.8 and longe < 2.5 and partida.penas.atual() == penas_cheias - 1,
+		"ela fica perto de onde Ícaro foi atingido (%.1f m) e não volta sozinha" % longe)
+	var flecha: Node3D = load("res://scenes/flecha/flecha.tscn").instantiate()
+	jogo.add_child(flecha)
+	flecha.lancar(pena.global_position - Vector3(1.5, 0.0, 0.0), Vector3.RIGHT)
+	await create_timer(0.15).timeout
+	confere(is_instance_valid(flecha) and flecha.global_position.x > pena.global_position.x + 1.0 and is_instance_valid(pena),
+		"a flecha passa pela pena: não para nem a pega")
+	icaro.global_position = pena.global_position - Vector3(0.0, 0.8, 0.0)
+	icaro.velocity = Vector3.ZERO
+	await create_timer(0.2).timeout
+	confere(partida.penas.atual() == penas_cheias and not is_instance_valid(pena), "encostar na pena devolve 1 pena")
+	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 1.0)
+	icaro.inimigo_encostou()
+	await process_frame
+	pena = achar.call()
+	await create_timer(Ajustes.TEMPO_DA_PENA_PERDIDA - 0.5).timeout
+	var piscou := false
+	for i in 20:
+		await process_frame
+		piscou = piscou or (is_instance_valid(pena) and not pena.visible)
+	await create_timer(0.6).timeout
+	confere(piscou and not is_instance_valid(pena) and partida.penas.atual() == penas_cheias - 1,
+		"sem encostar, ela pisca no último segundo e some (%.0f s)" % Ajustes.TEMPO_DA_PENA_PERDIDA)
+	partida.repor_pena()
+	partida.invencivel = invencivel_antes
 
 
 func _guarda_em(jogo: Node, posicao: Vector3, tipo := "guarda") -> Node3D:

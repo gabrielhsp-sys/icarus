@@ -9,6 +9,7 @@ extends CharacterBody3D
 const CENA_DA_FLECHA := preload("res://scenes/flecha/flecha.tscn")
 const CENA_DO_ESCUDO_DE_BRONZE := preload("res://scenes/engenhocas/escudo_de_bronze.tscn")
 const CENA_DA_NUVEM := preload("res://scenes/cenario/nuvem_de_sombra.tscn")
+const CENA_DA_PENA_RECUPERAVEL := preload("res://scenes/itens/pena_recuperavel.tscn")
 const CENA_DA_MOLA := preload("res://scenes/engenhocas/mola_portatil.tscn")
 const CENA_DO_BONECO := preload("res://scenes/engenhocas/boneco_de_cera.tscn")
 const CAMADA_DAS_PLATAFORMAS := 2
@@ -204,9 +205,21 @@ func _perder_pena() -> void:
 	Sons.tocar("dano")
 	Efeitos.tremer(Ajustes.TRAUMA_NO_DANO)
 	Efeitos.flash_de_dano()
-	Efeitos.pena_arrancada(global_position + Vector3(0.0, 1.2, 0.3))
+	var antes := Partida.penas.atual()
 	if Partida.arrancar_pena():
 		_cair()
+	elif Partida.penas.atual() < antes:
+		_soltar_a_pena()
+
+
+## Decisão 4 de 2026-11-27: a pena arrancada fica no ar uns segundos, atrás de Ícaro (do lado
+## contrário ao que ele olha); encostar a devolve (PenaRecuperavel).
+func _soltar_a_pena() -> void:
+	var pena: PenaRecuperavel = CENA_DA_PENA_RECUPERAVEL.instantiate()
+	get_parent().add_child(pena)
+	var lugar := global_position + Vector3(-_virado * Ajustes.LUGAR_DA_PENA_PERDIDA.x, Ajustes.LUGAR_DA_PENA_PERDIDA.y, Ajustes.LUGAR_DA_PENA_PERDIDA.z)
+	lugar.x = clampf(lugar.x, -Ajustes.LIMITE_LATERAL + 0.5, Ajustes.LIMITE_LATERAL - 0.5)
+	pena.soltar(centro(), lugar)
 
 
 ## Poseidon: uma nuvem acima de Ícaro (fica parada no ar); no chefe, do lado do Sol.

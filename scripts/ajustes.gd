@@ -498,7 +498,13 @@ const ESTOURO_DO_INIMIGO := true
 const FLASH_DE_DANO := true
 const FORCA_DO_FLASH_DE_DANO := 0.85     ## 0 a 1
 const NUMERO_FLUTUANTE := true           ## "+1" subindo quando uma pena solta repõe uma pena
-const PENA_ARRANCADA_VOANDO := true      ## a pena arrancada por um golpe sai voando, girando
+# A pena recuperável (decisão 4 de 2026-11-27; números: PROPOSTA)
+const TEMPO_DA_PENA_PERDIDA := 3.0       ## s que a pena arrancada fica no ar até sumir
+const HALO_DA_PENA := 1.6                ## m: o halo escuro atrás da pena solta e da recuperável (contraste no céu claro)
+const PISCA_DA_PENA_PERDIDA := 1.0       ## s finais em que ela pisca
+const RITMO_DO_PISCA_DA_PENA := 0.2      ## s de um pisca (acesa 60%, apagada 40%)
+const ESPERA_DA_PENA_PERDIDA := 0.35    ## s em que ela sai de Ícaro e ainda não dá para pegar
+const LUGAR_DA_PENA_PERDIDA := Vector3(1.4, 1.5, 0.3)  ## m do pé de Ícaro (x vai para o lado contrário ao golpe)
 const POP_NA_COLETA := true
 const BARRA_DO_PODER := true
 

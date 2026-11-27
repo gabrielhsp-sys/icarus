@@ -1,6 +1,6 @@
 extends Node
 ## Autoload "Efeitos": um lugar só para os efeitos de resposta (o "juice"). Qualquer cena
-## chama daqui. tremer, abrir_fov, flash_de_dano, hit_stop, pena_arrancada, numero_flutuante,
+## chama daqui. tremer, abrir_fov, flash_de_dano, hit_stop, numero_flutuante,
 ## rastro_do_dash, bater_de_asas, fio_de_ariadne e raio conferem o
 ## próprio liga/desliga; estouro, poeira, estilhacos e anel são peças usadas por outras
 ## camadas, e quem chama confere o liga/desliga dela. Nenhum efeito muda regra do jogo.
@@ -241,28 +241,6 @@ func bater_de_asas(posicao: Vector3) -> void:
 	particulas.scale_amount_max = 0.9
 	_disparar(particulas)
 	anel(posicao, Color(1.0, 1.0, 1.0, 0.7), 1.8)
-
-
-## A pena arrancada por um golpe sai voando, girando, e some.
-func pena_arrancada(posicao: Vector3) -> void:
-	var cena := get_tree().current_scene
-	if not Ajustes.PENA_ARRANCADA_VOANDO or cena == null:
-		return
-	var pena := MeshInstance3D.new()
-	pena.mesh = FormaDePena.malha()
-	pena.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cena.add_child(pena)
-	pena.global_position = posicao
-	pena.scale = Vector3.ONE * 0.9
-	var lado := -1.0 if randf() < 0.5 else 1.0
-	var voo := pena.create_tween().set_parallel()
-	voo.tween_property(pena, "position", Vector3(lado * 2.2, 1.6, 0.6), 0.5).as_relative() \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	voo.tween_property(pena, "rotation", Vector3(1.5, 3.0, lado * 6.0), 1.4).as_relative()
-	voo.chain().tween_property(pena, "position:y", -3.0, 0.9).as_relative().set_trans(Tween.TRANS_SINE)
-	voo.tween_property(pena, "scale", Vector3.ONE * 0.2, 0.9)
-	voo.chain().tween_callback(pena.queue_free)
-	estouro(posicao, Color(Paleta.NUVEM, 0.9), 8, 2.5)
 
 
 ## Texto que sobe e some ("+1" ao repor uma pena).
