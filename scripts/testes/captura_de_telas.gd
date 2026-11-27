@@ -22,6 +22,8 @@ extends SceneTree
 ##   fps     (2026-11-26) mede os quadros por segundo de relógio, com vsync desligado, na subida
 ##           (Ícaro indo e vindo) e na arena do chefe (ataques ligados); rode com a resolução que
 ##           quer medir (ex.: --resolution 1920x1080) e sem --write-movie;
+##   movimento  (2026-11-27) Ícaro num piso largo: anda, pula, plana e atira segurando o clique;
+##           imprime as flechas por segundo (rode com --write-movie para ter o vídeo);
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
 ##           quase brancos de cada um (para comparar o estouro de branco antes e depois).
 ## Usa arquivos próprios de recorde, tutorial, relíquias e opções (apagados no fim) e deixa o
@@ -89,6 +91,8 @@ func _rodar() -> void:
 			await _fps()
 		"voo":
 			await _voo_de_ouro()
+		"movimento":
+			await _movimento()
 		"medir":
 			_medir_a_pasta()
 		"troca":   # abre o jogo duas vezes seguidas: serve para ver erros do motor na troca de cena
@@ -856,3 +860,65 @@ func _voo_de_ouro() -> void:
 	await _foto("V06_toque_no_coracao")
 	await create_timer(Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 1.5).timeout
 	await _foto("V07_final_das_asas")
+
+
+# --- modo movimento (2026-11-27) -------------------------------------------------------------
+## Ícaro no chão limpo: anda para a direita e para a esquerda, pula, plana, e atira segurando o
+## clique (o cursor à direita e acima). Imprime as flechas por segundo com o clique segurado. Serve
+## de referência lado a lado (rode com --write-movie para ter o vídeo).
+var _flechas_vistas := 0
+
+
+func _contar_flecha(no: Node) -> void:
+	if no.scene_file_path.ends_with("flecha/flecha.tscn"):
+		_flechas_vistas += 1
+
+
+func _segurar(acao: String, segundos: float) -> void:
+	Input.action_press(acao)
+	await create_timer(segundos).timeout
+	Input.action_release(acao)
+
+
+func _movimento() -> void:
+	var jogo := await _abrir_o_jogo()
+	await _limpar(jogo)
+	var inicio: Node3D = null
+	for plataforma in jogo.get_node("Plataformas").get_children():
+		if plataforma is Node3D:
+			inicio = plataforma
+	for x in [-7.5, -5.0, -2.5, 2.5, 5.0, 7.5]:   # um piso largo, na altura da plataforma do começo
+		var piso: Node3D = (load(inicio.scene_file_path) as PackedScene).instantiate()
+		piso.position = Vector3(inicio.position.x + x, inicio.position.y, inicio.position.z)
+		print("[movimento] piso em %s (começo em %s)" % [piso.position, inicio.position])
+		jogo.get_node("Plataformas").add_child(piso)
+	var icaro: Node3D = jogo.get_node("Icaro")
+	_parar_icaro(icaro)
+	await create_timer(1.0).timeout
+	await _foto("M01_parado")
+	await _segurar("mover_direita", 1.2)
+	await _segurar("mover_esquerda", 1.2)
+	await create_timer(0.6).timeout
+	await _segurar("asas", 0.12)          # um pulo
+	await create_timer(1.6).timeout
+	await _segurar("asas", 0.12)          # outro pulo, e segurar no ar plana
+	await create_timer(0.5).timeout
+	await _segurar("asas", 1.2)
+	await create_timer(1.0).timeout
+	# o arco: o cursor à direita e um pouco acima de Ícaro, o clique segurado
+	var camera := root.get_camera_3d()
+	var alvo := camera.unproject_position(icaro.global_position + Vector3(6.0, 2.5, 0.0))
+	root.warp_mouse(alvo)
+	var movimento := InputEventMouseMotion.new()
+	movimento.position = alvo
+	Input.parse_input_event(movimento)
+	node_added.connect(_contar_flecha)
+	var segurado := 3.0
+	await _segurar("atirar", segurado)
+	node_added.disconnect(_contar_flecha)
+	print("[movimento] %d flechas em %.1f s de clique segurado (%.2f por segundo)" % [_flechas_vistas, segurado, _flechas_vistas / segurado])
+	await _segurar("mover_direita", 0.8)
+	Input.action_press("atirar")
+	await _segurar("mover_esquerda", 1.0)   # atirando andando
+	Input.action_release("atirar")
+	await create_timer(1.0).timeout
