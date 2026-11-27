@@ -44,6 +44,11 @@ var _mola: Tween
 var _vento_para_cima := 0.0   ## aceleração das correntes de vento neste quadro (G-028)
 var _vento_lateral := 0.0     ## velocidade para o lado que as rajadas pedem neste quadro
 var _deriva := 0.0            ## arrasto lateral do vento, que cresce e some aos poucos
+## Voo de ouro (decisão 4 de 2026-11-26): com as asas de ouro, Ícaro voa livre (WASD ou setas), sem
+## gravidade nem plataformas; as ondas da supernova empurram (empurrar), não ferem.
+var voando := false
+var _voo := Vector3.ZERO
+var _empurrao := Vector3.ZERO
 
 @onready var _visual: ModeloDoIcaro = $Visual
 @onready var _saida_da_flecha: Marker3D = $SaidaDaFlecha
@@ -62,6 +67,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_tempo += delta
 	if sendo_puxado:
+		return
+	if voando:
+		_voar(delta)
 		return
 	contato.avancar(delta)
 
@@ -127,6 +135,46 @@ func _physics_process(delta: float) -> void:
 func pedir_tiro() -> void:
 	if arco.pedir(Ajustes.INTERVALO_ENTRE_FLECHAS * Partida.oficina.multiplicador_do_intervalo_das_flechas()):
 		_visual.puxar_o_arco()
+
+
+## Começa (ou termina) o voo de ouro: as asas de ouro no modelo e o voo livre.
+func voar_livre(sim: bool) -> void:
+	voando = sim
+	planando = false
+	_dash_restante = 0.0
+	Sons.parar_loop("planar")
+	_voo = Vector3.ZERO
+	_empurrao = Vector3.ZERO
+	velocity = Vector3.ZERO
+	set_collision_mask_value(CAMADA_DAS_PLATAFORMAS, not sim)
+	set_collision_mask_value(CAMADA_DO_CHAO_FIRME, not sim)
+	_visual.visible = true
+
+
+## As relíquias viraram asas de ouro (só o visual: material, luz e partículas nas asas do modelo).
+func ganhar_asas_de_ouro() -> void:
+	_visual.asas_de_ouro()
+
+
+func tem_asas_de_ouro() -> bool:
+	return _visual.tem_asas_de_ouro()
+
+
+## Uma onda da supernova passou por Ícaro: um empurrão que some aos poucos.
+func empurrar(velocidade: Vector3) -> void:
+	_empurrao += Vector3(velocidade.x, velocidade.y, 0.0)
+
+
+## O voo de ouro: para onde as teclas apontam, com aceleração, mais o empurrão das ondas.
+func _voar(delta: float) -> void:
+	var rumo := Input.get_vector("voar_esquerda", "voar_direita", "voar_baixo", "voar_cima")
+	_voo = _voo.move_toward(Vector3(rumo.x, rumo.y, 0.0) * Ajustes.VELOCIDADE_DO_VOO, Ajustes.ACELERACAO_DO_VOO * delta)
+	_empurrao = _empurrao.move_toward(Vector3.ZERO, Ajustes.FREIO_DO_EMPURRAO * delta)
+	velocity = _voo + _empurrao
+	move_and_slide()
+	position.x = clampf(position.x, -Ajustes.LIMITE_LATERAL, Ajustes.LIMITE_LATERAL)
+	position.z = 0.0
+	_inclinar(rumo.x, delta)
 
 
 ## Um inimigo encostou ou uma flecha inimiga acertou: um golpe (G-018, G-026), que o poder

@@ -121,7 +121,7 @@ const ESCUDO_VIRADO_PARA_A_CAMERA := 0.9 ## quanto a face vira para a câmera (0
 const FAISCAS_DO_ESCUDO := 18
 const ALTURA_DO_ICONE_DO_ESCUDO := 3.05  ## acima dos pés do guarda (a barrinha fica em 2,15; a crista vai a ~2,8)
 const TAMANHO_DO_ICONE_DO_ESCUDO := 0.9
-const TEMPO_DA_LICAO_DO_ESCUDO := 4.0    ## a dica do primeiro guarda com escudo some sozinha
+const TEMPO_DA_DICA_NA_HORA := 4.0       ## a dica do escudo e a do voo de ouro somem sozinhas
 const ANGULO_DO_ESCUDO := 45.0           ## graus acima da horizontal até onde o escudo bloqueia; de mais alto, passa
 const TEMPO_DO_PISCAR_DO_INIMIGO := 0.3  ## o inimigo pisca a cada flechada
 const ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS := 6.0  ## G-029, G-035: só o que faz sombra a até isto, no caminho até o Sol, protege Ícaro; desde G-030 o inimigo é o chefe Sol
@@ -314,6 +314,21 @@ const CHUVA_ACIMA_DA_CAMERA := 9.0
 const ORBES_AO_LADO_DO_CORACAO := 2.4
 const TEMPO_DA_SUPERNOVA := 3.0           ## o Sol cresce e explode em luz total
 const TEMPO_DO_RESPIRO_ANTES_DO_FINAL := 1.6
+# --- Voo de Ouro (decisão 4 de 2026-11-26; números: PROPOSTA) ---------------------------------
+const TEMPO_DAS_RELIQUIAS := 3.0          ## as relíquias saem de Ícaro, giram em volta e viram asas
+const RAIO_DAS_RELIQUIAS := 1.6           ## o maior raio da volta das relíquias
+const VOLTAS_DAS_RELIQUIAS := 2.0
+const BRILHO_DAS_ASAS_DE_OURO := 1.6
+const VELOCIDADE_DO_VOO := 8.0            ## m/s, para onde as teclas apontam
+const ACELERACAO_DO_VOO := 30.0
+const FREIO_DO_EMPURRAO := 9.0            ## m/s² com que o empurrão de uma onda some
+const DISTANCIA_DO_VOO := 70.0            ## o coração sobe isto acima do alto, dentro da supernova
+const SUBIDA_DO_CORACAO_NO_VOO := 0.35    ## quão rápido o coração vai para lá (fração por segundo)
+const INTERVALO_DAS_ONDAS := 1.3          ## segundos entre as ondas da supernova
+const VELOCIDADE_DAS_ONDAS := 16.0        ## m/s do anel que sai do coração
+const LARGURA_DA_ONDA := 2.0              ## metros: o anel empurra quem está nesta faixa
+const EMPURRAO_DA_ONDA := 9.0             ## m/s para longe do coração
+const RAIO_DO_TOQUE := 1.6                ## distância do centro de Ícaro ao coração que vale o golpe final
 
 # --- Golpe: inimigo que encosta, flecha inimiga, raio de Zeus, luz do chefe (G-018, G-026, G-030)
 const TEMPO_INVULNERAVEL := 1.5          ## Ícaro fica piscando

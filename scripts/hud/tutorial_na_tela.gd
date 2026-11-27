@@ -7,6 +7,9 @@ extends Control
 ## pausar, nesta ordem; depois as que aparecem quando a mecânica é necessária.
 
 const LICOES_DO_COMECO := ["andar", "pular", "atirar", "pausar"]
+## Dicas que valem agora ou nunca (2026-11-26): passam na frente, ficam guardadas ao aparecer e somem
+## sozinhas depois de Ajustes.TEMPO_DA_DICA_NA_HORA.
+const DICAS_NA_HORA := ["escudo", "voar"]
 
 const MARGEM_DO_RODAPE := 44.0   ## do painel até a borda de baixo da tela
 
@@ -56,10 +59,10 @@ func _process(delta: float) -> void:
 		_pedir("altar")
 	# 2026-11-26 (decisão 3): o primeiro guarda com escudo na tela mostra a dica na hora, uma vez
 	# por save (fica guardada assim que aparece); some sozinha. O jogo não pausa.
-	if licao_atual == "escudo" and _tempo > Ajustes.TEMPO_DA_LICAO_DO_ESCUDO:
-		_aprendeu("escudo")
+	if licao_atual in DICAS_NA_HORA and _tempo > Ajustes.TEMPO_DA_DICA_NA_HORA:
+		_aprendeu(licao_atual)
 	elif licao_atual != "escudo" and Partida.tutorial.precisa_ensinar("escudo") and _guarda_com_escudo_a_vista():
-		_mostrar_na_hora("escudo")
+		mostrar_na_hora("escudo")
 
 
 func _ao_pular() -> void:
@@ -93,7 +96,9 @@ func _guarda_com_escudo_a_vista() -> bool:
 
 ## Uma lição que vale agora ou nunca (o guarda está na tela): passa na frente; a que estava na tela
 ## volta para o começo da fila. Fica guardada assim que aparece.
-func _mostrar_na_hora(licao: String) -> void:
+func mostrar_na_hora(licao: String) -> void:
+	if not Ajustes.TUTORIAL or not Partida.tutorial.precisa_ensinar(licao) or licao == licao_atual:
+		return
 	_fila.erase(licao)
 	if licao_atual != "":
 		_fila.push_front(licao_atual)

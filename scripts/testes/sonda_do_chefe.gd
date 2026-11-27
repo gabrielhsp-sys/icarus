@@ -10,6 +10,9 @@ extends SceneTree
 ## Começa com as penas cheias (5), sem bênção nem engenhoca, 1 carretel: o melhor caso de quem chega.
 ##   godot --headless --path . --script res://scripts/testes/sonda_do_chefe.gd -- atento 1 2 3 4 5
 ## Opcional: "modo=facil|normal|dificil" entre os argumentos (bloco 6). Rode uma instância do Godot de cada vez.
+## Opcional (2026-11-26, decisão 4): "reliquias=0" ou "reliquias=3". Depois da supernova o robô segue:
+## sem as 3, a supernova derrete as asas (final "mito"); com as 3, voa direto para o coração com as
+## teclas do voo (WASD) e conta o tempo do voo de ouro até encostar nele (final "asas de ouro").
 ##
 ## Como a fumaça, não cita os tipos do jogo: este script é compilado antes dos autoloads.
 
@@ -18,11 +21,12 @@ const LIMITE := 420.0            ## segundos de jogo por batalha
 const MARGEM := 0.7              ## metros além da metade da largura de um golpe marcado
 const PERTO_DO_ORBE := 2.6
 const FOLGA_DO_FEIXE := 0.55     ## o atento passa a esta distância do feixe (o corpo e uma sobra)
-const FASES := ["mãos", "máscara", "coração", "ascensão", "alto", "supernova", "exausto", "vencido", "caiu"]
+const FASES := ["mãos", "máscara", "coração", "ascensão", "alto", "supernova", "voo de ouro", "vencido", "caiu"]
 const LAJES := [-6.5, 0.0, 6.5]
 
 var _robo := "ingenuo"
 var _modo := ""
+var _reliquias := -1   ## -1 = as do arquivo de teste (nenhuma)
 var _arquivos: Array = []
 var _golpes := 0
 var _causas := {}
@@ -41,6 +45,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("modo="):
 			_modo = a.trim_prefix("modo=")
+		elif a.begins_with("reliquias="):
+			_reliquias = int(a.trim_prefix("reliquias="))
 		elif a.is_valid_int():
 			sementes.append(int(a))
 		else:
@@ -68,8 +74,9 @@ func _rodar(sementes: Array) -> void:
 			vitorias += 1
 		else:
 			mortes[r["fase"]] = mortes.get(r["fase"], 0) + 1
-		print("[chefe] semente %d: %s (%s) em %.0f s | golpes %d %s | fase %s | vida %d/%d" % [
-			semente, "VENCEU" if r["venceu"] else "perdeu", r["fim"], r["tempo"], r["golpes"], r["causas"], r["fase"], r["vida"], r["vida_cheia"]])
+		print("[chefe] semente %d: %s (%s) em %.0f s | golpes %d %s | fase %s | vida %d/%d | final %s | voo %.1f s, golpes no voo %d, morreu no voo %s" % [
+			semente, "VENCEU" if r["venceu"] else "perdeu", r["fim"], r["tempo"], r["golpes"], r["causas"], r["fase"], r["vida"], r["vida_cheia"],
+			r["final"], r["voo"], r["golpes_no_voo"], r["morreu_no_voo"]])
 	print("[chefe] %s: venceu %d de %d | derrotas por fase %s" % [_robo, vitorias, sementes.size(), mortes])
 	for arquivo: String in _arquivos:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo))
@@ -84,6 +91,8 @@ func _uma_batalha(partida: Node, semente: int) -> Dictionary:
 	_causas = {}
 	_laje_do_pulo = INF
 	partida.nova_partida()
+	if _reliquias >= 0:
+		partida.reliquias_para_teste = _reliquias
 	var conta := func() -> void:
 		_golpes += 1
 		var causa := _causa_provavel()
@@ -97,21 +106,34 @@ func _uma_batalha(partida: Node, semente: int) -> Dictionary:
 	var icaro: Node3D = batalha.get_node("Icaro")
 	var tempo := 0.0
 	var venceu := false
+	var voo := 0.0
+	var golpes_ate_a_supernova := 0
 	while tempo < LIMITE:
 		await physics_frame
 		Engine.time_scale = ACELERAR   # o hit stop do jogo devolve a escala para 1: o robô a reimpõe
 		var delta := 1.0 / 60.0
 		tempo += delta
-		if batalha.chefe.fase >= 5:   # SUPERNOVA em diante: chegou ao fim da luta
+		if batalha.chefe.fase >= 5 and not venceu:   # SUPERNOVA: chegou ao fim da luta
 			venceu = true
-			break
+			_soltar_tudo()
+			golpes_ate_a_supernova = _golpes
+		if venceu:
+			if batalha.chefe.fase == 6:   # VOO DE OURO: voa direto para o coração
+				voo += delta
+				_voar_para_o_coracao(batalha, icaro)
+			if batalha.chefe.fase >= 7 or batalha._acabou or not is_instance_valid(icaro):
+				break
+			continue
 		if batalha._acabou or partida.penas.acabaram() or not is_instance_valid(icaro):
 			break
 		_pilotar(batalha, icaro, delta)
 	_soltar_tudo()
 	var fim := "supernova" if venceu else ("tempo" if tempo >= LIMITE else ("penas" if partida.penas.acabaram() else "queda"))
 	var r := {"fim": fim, "causas": _causas.duplicate(), "venceu": venceu, "tempo": tempo, "golpes": _golpes,
-		"fase": FASES[batalha.chefe.fase], "vida": batalha.chefe.vida, "vida_cheia": batalha.chefe.vida_cheia}
+		"fase": FASES[batalha.chefe.fase], "vida": batalha.chefe.vida, "vida_cheia": batalha.chefe.vida_cheia,
+		"final": {7: "asas de ouro", 8: "mito"}.get(batalha.chefe.fase, "-"), "voo": voo,
+		"golpes_no_voo": (_golpes - golpes_ate_a_supernova) if venceu else 0,
+		"morreu_no_voo": voo > 0.0 and batalha.chefe.fase == 6 and batalha._acabou}
 	partida.pena_perdida.disconnect(conta)
 	partida.encerrar()
 	batalha.queue_free()
@@ -351,8 +373,18 @@ func _pular(icaro: Node3D, quer: bool, delta: float) -> void:
 		_pulando = 0.6
 
 
+## No voo de ouro: as teclas do voo na direção do coração (o empurrão das ondas faz o resto).
+func _voar_para_o_coracao(batalha: Node, icaro: Node3D) -> void:
+	var rumo: Vector3 = batalha._coracao() - icaro.centro()
+	for par in [["voar_direita", rumo.x > 0.3], ["voar_esquerda", rumo.x < -0.3], ["voar_cima", rumo.y > 0.3], ["voar_baixo", rumo.y < -0.3]]:
+		if par[1]:
+			Input.action_press(par[0])
+		else:
+			Input.action_release(par[0])
+
+
 func _soltar_tudo() -> void:
-	for acao in ["mover_esquerda", "mover_direita", "asas", "atirar"]:
+	for acao in ["mover_esquerda", "mover_direita", "asas", "atirar", "voar_esquerda", "voar_direita", "voar_cima", "voar_baixo"]:
 		Input.action_release(acao)
 	_pulando = 0.0
 

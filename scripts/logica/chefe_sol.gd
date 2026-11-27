@@ -13,13 +13,14 @@ extends RefCounted
 ##             perseguem; só leva dano quando pulsa aberto;
 ##   ASCENSAO  o coração chega à vida do alto: o chão some e Ícaro sobe por plataformas enquanto
 ##             feixes giram; nada leva dano;
-##   ALTO      no alto, o coração fica aberto: o golpe final; a um golpe, a SUPERNOVA;
-##   SUPERNOVA sem as 3 relíquias Ícaro cai (final verdadeiro); com as 3 ele aguenta, o Sol fica
-##             EXAUSTO e a próxima flecha no coração vence (final secreto).
+##   ALTO      no alto, o coração fica aberto: o golpe final; com a vida zero, o colapso e a SUPERNOVA;
+##   SUPERNOVA sem as 3 relíquias a supernova derrete as asas e Ícaro cai (final do mito); com as 3
+##             (decisão 4 de 2026-11-26) elas viram asas de ouro: o VOO_DE_OURO, em que Ícaro voa
+##             livre, não morre, atravessa a supernova e vence encostando no coração (final secreto).
 ## Quem desenha e anuncia cada ataque é a cena (scripts/chefe/). Os números vêm de Ajustes.
 
-enum Fase { MAOS, MASCARA, CORACAO, ASCENSAO, ALTO, SUPERNOVA, EXAUSTO, VENCIDO, ICARO_CAIU }
-enum Flechada { RICOCHETEOU, IGNORADA, FERIU, PARTE_CAIU, MUDOU_DE_FASE, SUPERNOVA, VENCEU }
+enum Fase { MAOS, MASCARA, CORACAO, ASCENSAO, ALTO, SUPERNOVA, VOO_DE_OURO, VENCIDO, ICARO_CAIU }
+enum Flechada { RICOCHETEOU, IGNORADA, FERIU, PARTE_CAIU, MUDOU_DE_FASE, SUPERNOVA }
 enum Desfecho { ICARO_CAI, ICARO_AGUENTA }
 enum Olho { FECHADO, ABRINDO, ABERTO }
 
@@ -82,7 +83,7 @@ func placas() -> int:
 func olho(parte: String) -> Olho:
 	if parte == "mascara":
 		return Olho.ABERTO if fase == Fase.MASCARA else Olho.FECHADO
-	if parte == "coracao" and fase in [Fase.ALTO, Fase.EXAUSTO]:
+	if parte == "coracao" and fase in [Fase.ALTO, Fase.VOO_DE_OURO]:
 		return Olho.ABERTO
 	return _olhos.get(parte, Olho.FECHADO)
 
@@ -101,7 +102,7 @@ func partes_vulneraveis() -> Array:
 			return ["mascara"]
 		Fase.CORACAO:
 			return ["coracao"] if olho("coracao") == Olho.ABERTO else []
-		Fase.ALTO, Fase.EXAUSTO:
+		Fase.ALTO:
 			return ["coracao"]
 	return []
 
@@ -120,16 +121,11 @@ func flechada(parte: String) -> Flechada:
 		return Flechada.RICOCHETEOU
 	if not vulneravel(parte):
 		return Flechada.IGNORADA
-	if fase == Fase.EXAUSTO:
-		_vidas["coracao"] = 0
-		vida = _soma()
-		fase = Fase.VENCIDO
-		return Flechada.VENCEU
 	_vidas[parte] -= 1
 	vida = _soma()
 	if parte == "coracao":
-		if fase == Fase.ALTO and _vidas["coracao"] <= 1:
-			_vidas["coracao"] = 1
+		if fase == Fase.ALTO and _vidas["coracao"] <= 0:
+			_vidas["coracao"] = 0
 			vida = _soma()
 			fase = Fase.SUPERNOVA
 			_feixes = false
@@ -163,25 +159,38 @@ func chegou_ao_alto() -> bool:
 	return true
 
 
-## A supernova (luz total) acabou: as 3 relíquias protegem as penas, ou Ícaro cai.
+## A supernova (luz total) acabou: com as 3 relíquias, as asas de ouro e o voo; sem, Ícaro cai.
 func supernova_acabou() -> Desfecho:
 	if fase != Fase.SUPERNOVA:
-		return Desfecho.ICARO_AGUENTA if fase in [Fase.EXAUSTO, Fase.VENCIDO] else Desfecho.ICARO_CAI
+		return Desfecho.ICARO_AGUENTA if fase in [Fase.VOO_DE_OURO, Fase.VENCIDO] else Desfecho.ICARO_CAI
 	if Finais.aguenta_a_supernova(_reliquias):
-		fase = Fase.EXAUSTO
+		fase = Fase.VOO_DE_OURO
 		return Desfecho.ICARO_AGUENTA
 	fase = Fase.ICARO_CAIU
 	return Desfecho.ICARO_CAI
 
 
-## Menu de teste (F1, só debug): o alto, mãos e máscara caídas, coração com 2 de vida (a próxima
-## flecha chama a supernova), para ver os dois finais sem lutar a batalha inteira.
+## O golpe final do voo de ouro: Ícaro encostou no coração. Só vale no voo; devolve se venceu.
+func tocou_o_coracao() -> bool:
+	if fase != Fase.VOO_DE_OURO:
+		return false
+	fase = Fase.VENCIDO
+	return true
+
+
+## No voo de ouro Ícaro não morre: as ondas da supernova empurram, não ferem (decisão 4).
+func icaro_pode_morrer() -> bool:
+	return fase != Fase.VOO_DE_OURO and fase != Fase.VENCIDO
+
+
+## Menu de teste (F1, só debug): o alto, mãos e máscara caídas, coração com 1 de vida (a próxima
+## flecha zera a vida e chama a supernova), para ver os dois finais sem lutar a batalha inteira.
 func pular_para_o_fim() -> void:
-	if fase in [Fase.SUPERNOVA, Fase.EXAUSTO, Fase.VENCIDO, Fase.ICARO_CAIU]:
+	if fase in [Fase.SUPERNOVA, Fase.VOO_DE_OURO, Fase.VENCIDO, Fase.ICARO_CAIU]:
 		return
 	for parte: String in ["mao_esq", "mao_dir", "mascara"]:
 		_vidas[parte] = 0
-	_vidas["coracao"] = 2
+	_vidas["coracao"] = 1
 	vida = _soma()
 	fase = Fase.ALTO
 	_feixes = true

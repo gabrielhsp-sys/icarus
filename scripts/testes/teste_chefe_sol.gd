@@ -3,7 +3,9 @@ extends CasoDeTeste
 ## Fases: MÃOS (o olho da palma abre e atira; só aberto leva dano) → MÁSCARA (raio da morte que
 ## varre e chuva de lanças; as colunas protegem) → CORAÇÃO (a casca se parte; Olhos do Sol e orbes;
 ## só leva dano quando pulsa aberto) → ASCENSÃO (o chão some, feixes giram; nada leva dano) → ALTO
-## (o golpe final) → SUPERNOVA e os dois finais pelas relíquias, como antes.
+## (o golpe final) → com a vida zero, SUPERNOVA e os dois finais pelas relíquias (decisão 4 de
+## 2026-11-26): sem o requisito, Ícaro cai (o mito); com ele, o VOO DE OURO, em que Ícaro voa
+## livre, não morre e vence tocando o coração (as asas de ouro).
 ## A casca de bronze cobre o coração até mãos e máscara caírem: a flecha ricocheteia.
 ## Números fixos nestes testes (os do jogo ficam em Ajustes).
 
@@ -152,37 +154,55 @@ func teste_o_coracao_ferido_ate_a_vida_do_alto_comeca_a_ascensao_onde_nada_leva_
 	verdadeiro(chefe.vulneravel("coracao"), "no alto o coração fica aberto: o golpe final")
 
 
-func teste_no_alto_o_coracao_a_um_golpe_solta_a_supernova() -> void:
+func teste_no_alto_a_vida_zero_solta_a_supernova() -> void:
 	var chefe := _novo()
 	_ate_o_alto(chefe)
-	var ultima := R.IGNORADA
-	for i in VIDAS["alto"]:
-		ultima = chefe.flechada("coracao")
-		if ultima == R.SUPERNOVA:
-			break
-	igual(ultima, R.SUPERNOVA, "o coração a um golpe: supernova")
-	igual(chefe.vida_da("coracao"), 1, "fica com 1")
+	igual(chefe.vida_da("coracao"), 3, "no alto, o coração tem a vida do alto")
+	igual(chefe.flechada("coracao"), R.FERIU, "1")
+	igual(chefe.flechada("coracao"), R.FERIU, "2")
+	igual(chefe.flechada("coracao"), R.SUPERNOVA, "a terceira zera a vida: o colapso e a supernova")
+	igual(chefe.vida, 0, "a barra do Sol fica vazia")
+	igual(chefe.fase, F.SUPERNOVA, "supernova")
 	igual(chefe.partes_vulneraveis(), [], "na supernova nada leva dano")
 
 
-func teste_sem_as_tres_reliquias_icaro_cai_na_supernova() -> void:
+func teste_sem_as_tres_reliquias_a_supernova_derrete_as_asas() -> void:
 	var chefe := _novo(2)
 	_ate_o_alto(chefe)
 	while chefe.flechada("coracao") != R.SUPERNOVA:
 		pass
 	igual(chefe.supernova_acabou(), ChefeSol.Desfecho.ICARO_CAI, "duas relíquias não bastam")
-	igual(chefe.fase, F.ICARO_CAIU, "final verdadeiro")
+	igual(chefe.fase, F.ICARO_CAIU, "final do mito")
+	verdadeiro(not chefe.tocou_o_coracao(), "não há voo para tocar o coração")
 
 
-func teste_com_as_tres_reliquias_icaro_aguenta_e_vence_com_mais_uma_flecha() -> void:
+func teste_com_as_tres_reliquias_vem_o_voo_de_ouro_e_tocar_o_coracao_vence() -> void:
 	var chefe := _novo(3)
 	_ate_o_alto(chefe)
 	while chefe.flechada("coracao") != R.SUPERNOVA:
 		pass
-	igual(chefe.supernova_acabou(), ChefeSol.Desfecho.ICARO_AGUENTA, "as relíquias protegem")
-	igual(chefe.fase, F.EXAUSTO, "o Sol fica exausto")
-	igual(chefe.flechada("coracao"), R.VENCEU, "mais uma flecha vence")
-	igual(chefe.fase, F.VENCIDO, "final secreto")
+	igual(chefe.supernova_acabou(), ChefeSol.Desfecho.ICARO_AGUENTA, "as relíquias viram asas de ouro")
+	igual(chefe.fase, F.VOO_DE_OURO, "o voo de ouro")
+	igual(chefe.flechada("coracao"), R.IGNORADA, "no voo, a flecha não decide nada")
+	verdadeiro(chefe.tocou_o_coracao(), "o golpe final é encostar no coração")
+	igual(chefe.fase, F.VENCIDO, "final das asas de ouro")
+
+
+func teste_no_voo_de_ouro_icaro_nao_morre() -> void:
+	var chefe := _novo(3)
+	verdadeiro(chefe.icaro_pode_morrer(), "na luta, pode")
+	_ate_o_alto(chefe)
+	while chefe.flechada("coracao") != R.SUPERNOVA:
+		pass
+	chefe.supernova_acabou()
+	verdadeiro(not chefe.icaro_pode_morrer(), "no voo de ouro, não")
+
+
+func teste_tocar_o_coracao_fora_do_voo_nao_faz_nada() -> void:
+	var chefe := _novo(3)
+	_ate_o_alto(chefe)
+	verdadeiro(not chefe.tocou_o_coracao(), "no alto, encostar não vence")
+	igual(chefe.fase, F.ALTO, "segue no alto")
 
 
 # --- os ataques ----------------------------------------------------------------------------
@@ -254,11 +274,11 @@ func teste_na_supernova_e_depois_nao_ha_ataques() -> void:
 	igual(_passar(chefe, 10.0), [], "na supernova, nada")
 	verdadeiro(not chefe.feixes_girando(), "os feixes param")
 	chefe.supernova_acabou()
-	igual(_passar(chefe, 10.0), [], "exausto, nada")
+	igual(_passar(chefe, 10.0), [], "no voo de ouro, nada")
 
 
-func teste_o_atalho_de_teste_leva_ao_alto_com_o_coracao_a_dois() -> void:
-	# F1 (só debug): "Sol a um golpe" põe o chefe no alto com o coração a 2 de vida.
+func teste_o_atalho_de_teste_leva_ao_alto_com_o_coracao_a_um() -> void:
+	# F1 (só debug): "Sol a um golpe" põe o chefe no alto com o coração a 1 de vida.
 	var chefe := _novo()
 	chefe.pular_para_o_fim()
 	igual(chefe.fase, F.ALTO, "o alto")

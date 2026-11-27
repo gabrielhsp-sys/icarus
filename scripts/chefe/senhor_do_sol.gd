@@ -58,12 +58,6 @@ func voltar_ao_tamanho(tempo: float) -> void:
 	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_method(_escalar, _escala, 1.0, tempo)
 
 
-## Exausto (final secreto): a luz baixa e o coração fica aberto, pulsando devagar.
-func definir_exausto(sim: bool) -> void:
-	if _corpo != null:
-		create_tween().tween_method(_corpo.definir_luz, 1.0 if sim else 0.45, 0.45 if sim else 1.0, 1.2)
-
-
 ## O eclipse (0 dia, 1 noite): a matéria que não brilha (contorno, bronze) escurece com o céu; a
 ## luz do Senhor do Sol, não.
 func definir_eclipse(quanto: float) -> void:

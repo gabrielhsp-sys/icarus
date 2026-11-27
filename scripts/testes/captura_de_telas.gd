@@ -17,6 +17,8 @@ extends SceneTree
 ##           tempestade, finais);
 ##   icaro   (2026-11-26) Ícaro na subida (parado, no pulo e no arco, quando o modelo tem os
 ##           clipes), um guarda com escudo de perto e a arena do chefe;
+##   voo     (2026-11-26) o Voo de Ouro com as 3 relíquias: a supernova, as relíquias girando e
+##           virando asas de ouro, o voo pelas ondas (pilotado até o coração) e o toque final;
 ##   fps     (2026-11-26) mede os quadros por segundo de relógio, com vsync desligado, na subida
 ##           (Ícaro indo e vindo) e na arena do chefe (ataques ligados); rode com a resolução que
 ##           quer medir (ex.: --resolution 1920x1080) e sem --write-movie;
@@ -85,6 +87,8 @@ func _rodar() -> void:
 			await _icaro_e_escudo()
 		"fps":
 			await _fps()
+		"voo":
+			await _voo_de_ouro()
 		"medir":
 			_medir_a_pasta()
 		"troca":   # abre o jogo duas vezes seguidas: serve para ver erros do motor na troca de cena
@@ -806,3 +810,42 @@ func _fps() -> void:
 	partida.invencivel = true
 	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.5).timeout
 	await _medir_fps("arena", 11.0, func(_t: float) -> void: pass)
+
+
+func _voo_de_ouro() -> void:
+	partida.nova_partida()
+	partida.reliquias_para_teste = 3
+	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true
+	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.3).timeout
+	batalha.pular_para_o_fim()
+	await create_timer(1.0).timeout
+	await _foto("V01_alto_a_um_golpe")
+	var icaro: Node3D = batalha.get_node("Icaro")
+	batalha.get_node("SenhorDoSol").partes["coracao"].atingido()
+	await _sequencia("V02_supernova", 3, Ajustes.TEMPO_DA_SUPERNOVA / 3.0)
+	await _esperar(func() -> bool: return batalha.chefe.fase == 6, 3.0)
+	await _sequencia("V03_reliquias", 6, Ajustes.TEMPO_DAS_RELIQUIAS / 6.0)
+	await _esperar(func() -> bool: return icaro.tem_asas_de_ouro(), 2.0)
+	await _foto("V04_asas_de_ouro")
+	var tempo := 0.0
+	var foto := 0
+	while batalha.chefe.fase == 6 and tempo < 40.0:
+		var rumo: Vector3 = batalha._coracao() - icaro.centro()
+		for par in [["voar_direita", rumo.x > 0.3], ["voar_esquerda", rumo.x < -0.3], ["voar_cima", rumo.y > 0.3], ["voar_baixo", rumo.y < -0.3]]:
+			if par[1]:
+				Input.action_press(par[0])
+			else:
+				Input.action_release(par[0])
+		await physics_frame
+		tempo += 1.0 / Engine.physics_ticks_per_second
+		if tempo > foto * 2.5:
+			foto += 1
+			await _foto("V05_voo_%02d" % foto)
+	for acao in ["voar_direita", "voar_esquerda", "voar_cima", "voar_baixo"]:
+		Input.action_release(acao)
+	print("[voo] voo de ouro durou %.1f s; fase %d" % [tempo, batalha.chefe.fase])
+	await _foto("V06_toque_no_coracao")
+	await create_timer(Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 1.5).timeout
+	await _foto("V07_final_das_asas")

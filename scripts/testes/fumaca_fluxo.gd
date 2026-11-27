@@ -414,7 +414,7 @@ func _rodar() -> void:
 	blindado.atingido(Vector3.LEFT)
 	await physics_frame
 	confere(not is_instance_valid(blindado), "a terceira flecha por trás derruba o guarda com escudo")
-	await _esperar(func() -> bool: return dica.licao_atual != "escudo", Ajustes.TEMPO_DA_LICAO_DO_ESCUDO + 1.0)
+	await _esperar(func() -> bool: return dica.licao_atual != "escudo", Ajustes.TEMPO_DA_DICA_NA_HORA + 1.0)
 	var outro: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
 	outro.com_escudo = true
 	jogo.add_child(outro)
@@ -822,7 +822,7 @@ func _batalha_ate_o_final_verdadeiro() -> void:
 	confere(chefe.fase == ChefeSol.Fase.ALTO, "pousar no alto começa o golpe final")
 	while chefe.fase == ChefeSol.Fase.ALTO:
 		partes["coracao"].atingido()
-	confere(chefe.fase == ChefeSol.Fase.SUPERNOVA and chefe.vida_da("coracao") == 1, "o coração a um golpe solta a supernova")
+	confere(chefe.fase == ChefeSol.Fase.SUPERNOVA and chefe.vida == 0, "a vida do Sol chega a zero e solta a supernova (decisão 4)")
 	partida.invencivel = false
 	var chegou := await _esperar_cena("CutsceneFinal", Ajustes.TEMPO_DA_SUPERNOVA + Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0)
 	confere(chegou and partida.final == Finais.Final.VERDADEIRO, "sem as 3 relíquias, Ícaro cai: final verdadeiro, a cutscene da queda")
@@ -864,15 +864,33 @@ func _final_secreto_pelo_f1() -> void:
 	menu.alternar()
 	await process_frame
 	menu.sol_a_um_golpe()
-	confere(not paused and batalha.chefe.fase == ChefeSol.Fase.ALTO and batalha.chefe.vida_da("coracao") == 2, "F1: o Sol a um golpe da supernova")
+	confere(not paused and batalha.chefe.fase == ChefeSol.Fase.ALTO and batalha.chefe.vida_da("coracao") == 1, "F1: o Sol a um golpe da supernova")
 	var coracao: Node = batalha.get_node("SenhorDoSol").partes["coracao"]
 	coracao.atingido()
 	partida.invencivel = false
-	await _esperar(func() -> bool: return batalha.chefe.fase == ChefeSol.Fase.EXAUSTO, Ajustes.TEMPO_DA_SUPERNOVA + 1.5)
-	confere(batalha.chefe.fase == ChefeSol.Fase.EXAUSTO and not partida.penas.acabaram(), "com as 3 relíquias, Ícaro aguenta a supernova e o Sol fica exausto")
-	coracao.atingido()
+	confere(batalha.chefe.vida == 0 and batalha.chefe.fase == ChefeSol.Fase.SUPERNOVA, "a vida do Sol chega a zero: colapso e supernova")
+	# Voo de Ouro (decisão 4 de 2026-11-26)
+	await _esperar(func() -> bool: return batalha.chefe.fase == ChefeSol.Fase.VOO_DE_OURO, Ajustes.TEMPO_DA_SUPERNOVA + 1.5)
+	confere(batalha.chefe.fase == ChefeSol.Fase.VOO_DE_OURO and not partida.penas.acabaram(), "com as 3 relíquias, depois da supernova vem o voo de ouro")
+	var icaro_de_ouro: Node3D = batalha.get_node("Icaro")
+	await _esperar(func() -> bool: return icaro_de_ouro.tem_asas_de_ouro(), Ajustes.TEMPO_DAS_RELIQUIAS + 1.0)
+	var asa: MeshInstance3D = icaro_de_ouro.get_node("Visual").find_child("Asa_Dir_001", true, false)
+	confere(icaro_de_ouro.tem_asas_de_ouro() and icaro_de_ouro.voando and asa.material_override != null,
+		"as relíquias giram em volta de Ícaro e viram asas de ouro (as asas do modelo, tingidas); ele voa livre")
+	var penas_no_voo: int = partida.penas.atual()
+	icaro_de_ouro.global_position.y -= 40.0   # bem abaixo da tela
+	await create_timer(0.5).timeout
+	confere(not batalha._acabou and batalha.chefe.fase == ChefeSol.Fase.VOO_DE_OURO, "no voo não se morre: sair da tela não acaba a partida")
+	var antes_do_w: float = icaro_de_ouro.global_position.y
+	Input.action_press("voar_cima")
+	await create_timer(0.5).timeout
+	Input.action_release("voar_cima")
+	confere(icaro_de_ouro.global_position.y > antes_do_w + 2.0, "W voa para cima (%.1f m)" % (icaro_de_ouro.global_position.y - antes_do_w))
+	await _esperar(func() -> bool: return icaro_de_ouro._empurrao.length() > 1.0, 10.0)
+	confere(icaro_de_ouro._empurrao.length() > 1.0 and partida.penas.atual() == penas_no_voo, "as ondas da supernova empurram Ícaro e não ferem")
+	icaro_de_ouro.global_position = coracao.centro() - Vector3(0.0, 0.8, 0.0)   # encosta no coração
 	confere(await _esperar_cena("VooLivre", Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0) and partida.final == Finais.Final.SECRETO,
-		"a flecha no Sol exausto vence: final secreto, Ícaro voa livre")
+		"encostar no coração é o golpe final: cutscene das asas de ouro")
 	confere(Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("asas_de_ouro"), "o final secreto dá a conquista \"Asas de ouro\"")
 	confere(current_scene.find_children("*", "Node3D", true, false).is_empty() and current_scene.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size(),
 		"o final secreto é uma cutscene 2D em %d quadros (asas de ouro), sem o modelo 3D" % Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size())

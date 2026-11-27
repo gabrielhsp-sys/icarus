@@ -102,6 +102,7 @@ const LICOES := {
 	"fio": ["fio", "O fio de Ariadne te salvou"],
 	"altar": ["altar", "Toque no altar: bênção"],
 	"escudo": ["escudo", "Escudo bloqueia de frente: acerte as costas"],
+	"voar": ["W A S D", "Voe até o coração do Sol"],
 }
 const LICAO_DA_ENGENHOCA := {
 	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma",
@@ -290,7 +291,7 @@ const FASES_DO_CHEFE := {ChefeSol.Fase.MAOS: "O Senhor do Sol: acerte o olho das
 	ChefeSol.Fase.MASCARA: "O Senhor do Sol: a máscara (o raio varre; fique atrás da coluna)",
 	ChefeSol.Fase.CORACAO: "O Senhor do Sol: o coração (acerte quando ele abrir)",
 	ChefeSol.Fase.ASCENSAO: "O Senhor do Sol: suba!", ChefeSol.Fase.ALTO: "O Senhor do Sol: o golpe final",
-	ChefeSol.Fase.SUPERNOVA: "Supernova", ChefeSol.Fase.EXAUSTO: "O Sol está exausto",
+	ChefeSol.Fase.SUPERNOVA: "Supernova", ChefeSol.Fase.VOO_DE_OURO: "Voo de ouro: toque o coração do Sol",
 	ChefeSol.Fase.VENCIDO: "O Sol foi vencido", ChefeSol.Fase.ICARO_CAIU: "O Sol"}
 const AVISO_DA_MASCARA := "Atrás da coluna, o raio não te alcança!"
 const AVISO_DO_CORACAO := "A casca se partiu! Acerte o coração quando ele abrir."
@@ -298,7 +299,7 @@ const AVISO_DA_ASCENSAO := "O chão vai sumir! Suba!"
 const AVISO_DO_ALTO_DO_CHEFE := "Lá no alto. Termine isto."
 const AVISO_DA_SUPERNOVA := "Supernova!"
 const AVISO_ICARO_CAI := "A cera derrete..."
-const AVISO_RELIQUIAS_PROTEGEM := "As relíquias de Dédalo te protegem. Agora!"
+const AVISO_DO_VOO_DE_OURO := "Asas de ouro! Voe até o coração do Sol."
 # --- Abertura e final secreto (G-049, G-050) ------------------------------------------------
 ## A abertura (decisão L de 2026-11-16): um texto por quadro (o roteiro da PROPOSTA do Prompt
 ## Architect, aprovado em estilo e tamanho; o 4º quadro tem duas partes).

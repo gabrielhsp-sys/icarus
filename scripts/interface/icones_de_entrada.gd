@@ -18,6 +18,7 @@ const DAS_ACOES := {
 	"engenhoca_q": ["tecla_q"],
 	"engenhoca_e": ["tecla_e"],
 	"pausar": ["Esc"],
+	"voar": ["W", "A", "S", "D"],   # voo de ouro (2026-11-26): teclas de cerâmica com a letra (sem ícone Kenney de W e S aqui)
 }
 ## Ações em que a tecla fica apertada (o desenho mostra a barra enchendo) e em que se aperta de novo.
 const SEGURAR := ["planar", "pular"]

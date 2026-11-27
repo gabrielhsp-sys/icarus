@@ -6,6 +6,9 @@ extends Node3D
 ## eclipse, o Senhor do Sol (SenhorDoSol), os ataques (AtaquesDoSol), a ascensão, o alto, a barra
 ## de vida e a passagem para um dos finais (Finais). Cair para fora da tela: o fio de Ariadne
 ## salva; sem carretel, Ícaro morre. Atalho de teste (F1, só debug): "Sol a um golpe".
+## Voo de Ouro (decisão 4 de 2026-11-26): com as 3 relíquias, depois da supernova elas saem de
+## Ícaro, giram em volta dele e viram asas de ouro; ele voa livre (WASD ou setas), as ondas da
+## supernova empurram e não ferem, e o golpe final é encostar no coração, que sobe dentro dela.
 
 const CENA_DA_PLATAFORMA := preload("res://scenes/plataformas/plataforma_fixa.tscn")
 const CENA_DA_COLUNA := preload("res://scenes/cenario/coluna.tscn")
@@ -19,6 +22,10 @@ var reiniciar_ao_cair := true   ## a fumaça desliga para conferir as regras sem
 var eclipse := 0.0              ## 0 = céu do dia, 1 = noite (a captura confere)
 var _acabou := false
 var _chao_da_arena: Array[Plataforma] = []
+var _voo_comecou := false
+var _ondas: Array[Dictionary] = []   ## as ondas da supernova no voo: {"raio", "anel", "empurrou"}
+var _desde_a_onda := 0.0
+var _material_da_onda: StandardMaterial3D
 
 @onready var _icaro: Icaro = $Icaro
 @onready var _camera: CameraDaSubida = $Camera
@@ -82,7 +89,7 @@ func aplicar_bencao(deus: Bencaos.Deus) -> void:
 
 ## Menu de teste (F1): o Sol a um golpe da supernova, no alto.
 func pular_para_o_fim() -> void:
-	if chefe.fase in [ChefeSol.Fase.SUPERNOVA, ChefeSol.Fase.EXAUSTO, ChefeSol.Fase.VENCIDO, ChefeSol.Fase.ICARO_CAIU]:
+	if chefe.fase in [ChefeSol.Fase.SUPERNOVA, ChefeSol.Fase.VOO_DE_OURO, ChefeSol.Fase.VENCIDO, ChefeSol.Fase.ICARO_CAIU]:
 		return
 	_ataques.parar()
 	_montar_ascensao()
@@ -107,6 +114,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var borda_de_baixo: float = _camera.borda_de_baixo()
 	_fundo.acompanhar(Ajustes.ALTURA_DO_CEU + maxf(0.0, _camera.position.y - Ajustes.CAMERA_ACIMA_DE_ICARO) * 0.3)
+	if chefe.fase == ChefeSol.Fase.VOO_DE_OURO:   # no voo de ouro não se morre: nem penas nem queda contam
+		_passo_do_voo(delta)
+		return
 	if chefe.fase >= ChefeSol.Fase.ASCENSAO and _icaro.is_physics_processing() and _icaro.is_on_floor() and not _icaro.sendo_puxado:
 		_camera.piso = _icaro.global_position.y   # a plataforma de onde ele sai nunca some da tela
 	if chefe.fase == ChefeSol.Fase.ASCENSAO and _ataques.coracao_pode_subir():
@@ -141,8 +151,6 @@ func _flechado(parte: String) -> void:
 			_mudou_de_fase()
 		ChefeSol.Flechada.SUPERNOVA:
 			_supernova()
-		ChefeSol.Flechada.VENCEU:
-			_vencer()
 	_atualizar_partes()
 	_atualizar_barra()
 
@@ -270,15 +278,121 @@ func _supernova() -> void:
 			_hud.avisar(Textos.AVISO_ICARO_CAI)
 			_terminar(Finais.Final.VERDADEIRO)
 		ChefeSol.Desfecho.ICARO_AGUENTA:
-			Sons.tocar("reliquia")
-			for i in 3:
-				Efeitos.anel(_icaro.centro(), Color(Paleta.DOURADO_CLARO, 0.9), 2.0 + i)
-			_senhor.voltar_ao_tamanho(1.0)
-			_senhor.definir_exausto(true)
-			create_tween().tween_method(func(v: float) -> void: _ambiente.brilho_extra = v, Efeitos.brilho_do_ambiente(Ajustes.BLOOM_DA_EXPLOSAO * 1.5), 0.0, 1.0)
-			_hud.avisar(Textos.AVISO_RELIQUIAS_PROTEGEM)
+			create_tween().tween_method(func(v: float) -> void: _ambiente.brilho_extra = v,
+				Efeitos.brilho_do_ambiente(Ajustes.BLOOM_DA_EXPLOSAO * 1.5), Efeitos.brilho_do_ambiente(Ajustes.BLOOM_DA_EXPLOSAO * 0.4), 1.5)
+			_comecar_o_voo_de_ouro()
 	_atualizar_partes()
 	_atualizar_barra()
+
+
+# --- o voo de ouro (decisão 4) ----------------------------------------------------------------
+
+## As relíquias saem de Ícaro, giram em volta dele e viram as asas de ouro; aí começa o voo.
+func _comecar_o_voo_de_ouro() -> void:
+	Sons.tocar("reliquia")
+	_icaro.voar_livre(true)
+	_icaro.set_physics_process(false)   # parado no ar enquanto as relíquias giram
+	var reliquias: Array[Node3D] = []
+	for id: String in Reliquias.TODAS:
+		var reliquia: Node3D = Reliquia.MODELOS[id].instantiate()
+		add_child(reliquia)
+		EstiloToon.aplicar(reliquia, Paleta.BRONZE_ESCURO, Ajustes.ESPESSURA_DO_CONTORNO * 1.5)
+		var luz := OmniLight3D.new()
+		luz.light_color = Paleta.DOURADO_CLARO
+		luz.light_energy = 1.5
+		luz.omni_range = 2.5
+		reliquia.add_child(luz)
+		reliquias.append(reliquia)
+	_girar_reliquias(0.0, reliquias)
+	var giro := create_tween()
+	giro.tween_method(_girar_reliquias.bind(reliquias), 0.0, 1.0, Ajustes.TEMPO_DAS_RELIQUIAS) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await giro.finished
+	if not is_inside_tree():
+		return
+	for reliquia in reliquias:
+		Efeitos.estouro(reliquia.global_position, Paleta.DOURADO_CLARO, 16, 5.0)
+		reliquia.queue_free()
+	Efeitos.anel(_icaro.centro(), Color(Paleta.DOURADO_CLARO, Efeitos.forca_do_flash(0.9)), 3.0)
+	_icaro.ganhar_asas_de_ouro()
+	Sons.tocar("bencao")
+	_hud.avisar(Textos.AVISO_DO_VOO_DE_OURO)
+	$Hud/Tutorial.mostrar_na_hora("voar")
+	_icaro.set_physics_process(true)
+	_voo_comecou = true
+
+
+## t de 0 a 1: as três relíquias saem do peito de Ícaro, abrem até RAIO_DAS_RELIQUIAS girando e
+## fecham nas costas dele, onde ficam as asas. Só movimento de objetos.
+func _girar_reliquias(t: float, reliquias: Array[Node3D]) -> void:
+	var raio := Ajustes.RAIO_DAS_RELIQUIAS * sin(PI * t)
+	var centro := _icaro.centro() + Vector3(0.0, 0.3 * t, -0.3 * t)
+	for i in reliquias.size():
+		var angulo := TAU * (float(i) / reliquias.size() + Ajustes.VOLTAS_DAS_RELIQUIAS * t)
+		reliquias[i].global_position = centro + Vector3(cos(angulo) * raio, sin(angulo) * raio * 0.45, sin(angulo) * raio * 0.6)
+		reliquias[i].rotation.y = angulo * 2.0
+		reliquias[i].scale = Vector3.ONE * (0.4 + 1.0 * sin(PI * t))
+
+
+func _coracao() -> Vector3:
+	return (_senhor.partes["coracao"] as ParteDoSol).centro()
+
+
+## Um quadro do voo: o coração sobe dentro da supernova, a câmera segue Ícaro, as ondas saem do
+## coração e empurram quem passam; encostar no coração vence.
+func _passo_do_voo(delta: float) -> void:
+	# a câmera centra Ícaro já no giro das relíquias (pelo piso, Ícaro ficava no pé da tela, sob o
+	# painel do tutorial)
+	_camera.piso = _icaro.global_position.y - CameraDaSubida.meia_altura_na_arena() + Ajustes.MARGEM_DO_CHAO_NA_ARENA
+	if not _voo_comecou:
+		return
+	_senhor.lugar = _senhor.lugar.lerp(Vector3(0.0, ALTURA_DO_ALTO + Ajustes.DISTANCIA_DO_VOO, 0.0),
+		1.0 - exp(-Ajustes.SUBIDA_DO_CORACAO_NO_VOO * delta))
+	var coracao := _coracao()
+	_desde_a_onda += delta
+	if _desde_a_onda >= Ajustes.INTERVALO_DAS_ONDAS:
+		_desde_a_onda = 0.0
+		_soltar_onda()
+	var distancia := _icaro.centro().distance_to(coracao)
+	for onda: Dictionary in _ondas.duplicate():
+		onda["raio"] += Ajustes.VELOCIDADE_DAS_ONDAS * delta
+		var anel: MeshInstance3D = onda["anel"]
+		anel.global_position = coracao
+		anel.scale = Vector3.ONE * onda["raio"]
+		if not onda["empurrou"] and absf(onda["raio"] - distancia) < Ajustes.LARGURA_DA_ONDA / 2.0:
+			onda["empurrou"] = true
+			_icaro.empurrar((_icaro.centro() - coracao).normalized() * Ajustes.EMPURRAO_DA_ONDA)
+			Efeitos.tremer(0.25)
+		if onda["raio"] > Ajustes.DISTANCIA_DO_VOO * 1.5:
+			anel.queue_free()
+			_ondas.erase(onda)
+	if distancia < Ajustes.RAIO_DO_TOQUE and chefe.tocou_o_coracao():
+		_vencer()
+
+
+func _soltar_onda() -> void:
+	if _material_da_onda == null:
+		_material_da_onda = StandardMaterial3D.new()
+		_material_da_onda.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_material_da_onda.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_material_da_onda.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_material_da_onda.albedo_color = Color(Paleta.DOURADO_CLARO, Efeitos.forca_do_flash(0.55))
+		_material_da_onda.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var anel := MeshInstance3D.new()
+	var toro := TorusMesh.new()
+	toro.inner_radius = 0.93
+	toro.outer_radius = 1.0
+	toro.rings = 48
+	toro.ring_segments = 4
+	anel.mesh = toro
+	anel.material_override = _material_da_onda
+	anel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	anel.rotation.x = PI / 2.0   # de frente para a câmera
+	add_child(anel)
+	anel.global_position = _coracao()
+	anel.scale = Vector3.ONE * 0.5
+	_ondas.append({"raio": 0.5, "anel": anel, "empurrou": false})
+	Sons.tocar("chefe_fogo")
 
 
 func _vencer() -> void:
