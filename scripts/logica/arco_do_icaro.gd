@@ -1,5 +1,7 @@
 class_name ArcoDoIcaro
 extends RefCounted
+## FORA DE USO desde 2026-11-27 (G-077: volta o Ícaro de d4bf62e e o tiro a cada
+## INTERVALO_ENTRE_FLECHAS, em Icaro._atirar); fica no repositório, com o teste, como era.
 ## O arco de Ícaro (2026-11-26): o clique puxa o arco (o clipe Icaro_Arco do Ícaro animado) e a
 ## flecha sai na soltura do clipe, uma por puxada. O clique no meio da puxada não conta. Depois da
 ## soltura vem o intervalo entre flechas (a Oficina o encurta); segurar o clique puxa de novo.

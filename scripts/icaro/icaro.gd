@@ -36,7 +36,7 @@ var _virado := 1.0           ## último lado em que andou (o dash parado vai par
 var _no_chao := false
 var _ultima_segura: Plataforma   ## a última plataforma pisada que não quebra (o fio volta para ela)
 var sendo_puxado := false   ## puxado pelo fio de Ariadne ou pelo gancho (a queda não conta)
-var arco := ArcoDoIcaro.new(Ajustes.SOLTURA_DO_ARCO / Ajustes.VELOCIDADE_DO_ARCO)   ## a flecha sai na soltura do clipe
+var _espera_do_tiro := 0.0
 var _andando := false
 var _desde_o_passo := 0.0
 var _tempo := 0.0
@@ -60,7 +60,6 @@ var _empurrao := Vector3.ZERO
 func _ready() -> void:
 	_espaco_da_tela_anterior = Input.is_action_pressed("asas")
 	EstiloToon.personagem(_visual)
-	pulou.connect(_visual.pular)   # todo pulo (manual, segurado, automático, pula-pula) toca o IcaroJump
 	_aura.material_override = _aura.material_override.duplicate()
 
 
@@ -72,6 +71,7 @@ func _physics_process(delta: float) -> void:
 		_voar(delta)
 		return
 	contato.avancar(delta)
+	_espera_do_tiro = maxf(0.0, _espera_do_tiro - delta)
 
 	var direcao := 0.0 if caido else Input.get_axis("mover_esquerda", "mover_direita")
 	if direcao != 0.0:
@@ -114,6 +114,7 @@ func _physics_process(delta: float) -> void:
 	if no_chao and not _no_chao:
 		_pousar()
 	_no_chao = no_chao
+	_animar()
 	position.x += _deriva * delta
 	position.x = clampf(position.x, -Ajustes.LIMITE_LATERAL, Ajustes.LIMITE_LATERAL)
 	position.z = 0.0
@@ -124,17 +125,8 @@ func _physics_process(delta: float) -> void:
 	_inclinar(direcao, delta)
 	_mostrar_poder()
 
-	if not caido and Input.is_action_pressed("atirar"):
-		pedir_tiro()
-	if arco.avancar(delta) and not caido:
+	if not caido and Input.is_action_pressed("atirar") and _espera_do_tiro == 0.0:
 		_atirar()
-
-
-## O clique (segurado também): puxa o arco, se não estiver puxando nem no intervalo. A flecha sai
-## na soltura do clipe (_atirar), uma por puxada.
-func pedir_tiro() -> void:
-	if arco.pedir(Ajustes.INTERVALO_ENTRE_FLECHAS * Partida.oficina.multiplicador_do_intervalo_das_flechas()):
-		_visual.puxar_o_arco()
 
 
 ## Começa (ou termina) o voo de ouro: as asas de ouro no modelo e o voo livre.
@@ -463,11 +455,11 @@ func _multiplicador_do_poder() -> float:
 	return poder * Partida.oficina.multiplicador_do_pulo()
 
 
-## A soltura: a flecha que já existia sai para onde o cursor aponta agora (com Ártemis, duas).
 func _atirar() -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
+	_espera_do_tiro = Ajustes.INTERVALO_ENTRE_FLECHAS * Partida.oficina.multiplicador_do_intervalo_das_flechas()
 	var saida := _saida_da_flecha.global_position
 	var direcao := _direcao_do_cursor(camera, saida)
 	var direcoes := [direcao]
@@ -507,6 +499,11 @@ func _tocar_passos(andando: bool, delta: float) -> void:
 	if _desde_o_passo >= Ajustes.INTERVALO_DOS_PASSOS:
 		_desde_o_passo = 0.0
 		Sons.tocar("passo")
+
+
+## O clipe pela regra de AnimacaoDoIcaro (o modelo só troca quando o clipe muda).
+func _animar() -> void:
+	_visual.tocar(AnimacaoDoIcaro.clipe(_no_chao, velocity.x, velocity.y, planando))
 
 
 func _piscar() -> void:

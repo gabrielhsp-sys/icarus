@@ -31,7 +31,7 @@ const TOLERANCIA_DO_POUSO := 0.12        ## o Espaço apertado até isto antes d
 const LIMITE_LATERAL := 11.0             ## Ícaro não passa de -11 m a +11 m (bordas da tela)
 const LIMIAR_DE_ANDAR := 0.3            ## m/s para o lado: abaixo disto, Ícaro no chão conta como parado (clipe Parado, sem passos)
 const INTERVALO_DOS_PASSOS := 0.3      ## segundos entre um som de passo e o próximo, andando
-const MISTURA_DOS_CLIPES_DO_ICARO := 0.12  ## segundos de mistura na entrada e na saída do pulo e do arco
+const TRANSICAO_ENTRE_CLIPES := 0.12     ## segundos de mistura entre Subindo e Caindo; 0 = troca seca
 
 # --- Dash, bater asas e planar (docs/REWORK.md, Movimento) ------------------------------
 ## Dash e bater asas: 1 de cada por pulo, recarregam ao pousar (carga de asa). Nenhum pedaço
@@ -338,12 +338,7 @@ const TEMPO_SEM_QUIQUE_DEPOIS_DO_DANO := 0.3   ## Ícaro atravessa as plataforma
 # --- Flecha (G-008) ---------------------------------------------------------------------
 const VELOCIDADE_DA_FLECHA := 28.0
 const DURACAO_DA_FLECHA := 1.2           ## depois disso a flecha some
-const INTERVALO_ENTRE_FLECHAS := 0.25     ## depois da soltura, até poder puxar de novo
-## O arco (2026-11-26): a flecha sai na soltura do clipe Icaro_Arco (medida no arquivo: o braço
-## direito para com a corda puxada em ~0,53 s e estala de 0,57 a 0,73 s). VELOCIDADE_DO_ARCO toca o
-## clipe mais rápido (1 = como veio) e adianta a soltura na mesma proporção.
-const SOLTURA_DO_ARCO := 0.55
-const VELOCIDADE_DO_ARCO := 1.0
+const INTERVALO_ENTRE_FLECHAS := 0.25     ## segurar o clique: uma flecha a cada isto (4 por segundo)
 
 # --- Score (G-001) ----------------------------------------------------------------------
 const PONTOS_POR_METRO := 10.0

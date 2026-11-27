@@ -161,7 +161,7 @@ func _rodar() -> void:
 	confere(alto > 2.5, "o Espaço segurado pula alto (%.1f m)" % alto)
 	confere(baixo > 0.3 and baixo < alto * 0.6, "soltar o Espaço cedo pula mais baixo (%.1f m contra %.1f m)" % [baixo, alto])
 	confere(tutorial.licao_atual == "atirar", "pular ensina a próxima: atirar (clique)")
-	await _icaro_animado(jogo, icaro)
+	await _icaro_de_d4bf62e(jogo, icaro)
 	confere(tutorial.licao_atual == "pausar", "atirar ensina a próxima: pausar (Esc)")
 	await _tecla(KEY_ESCAPE)
 	await _tecla(KEY_ESCAPE)
@@ -570,7 +570,6 @@ func _rodar() -> void:
 	await _esperar(func() -> bool: return icaro.global_position.y > altura_no_chao + 1.0, 1.5)
 	confere(icaro.global_position.y > altura_no_chao + 1.0 and Opcoes.ler(ARQUIVO_DAS_OPCOES).pulo_automatico,
 		"com o pulo automático ligado, Ícaro pula sozinho (e a opção fica guardada)")
-	confere(icaro.get_node("Visual").pulando(), "o pulo automático também toca o IcaroJump")
 	sons_.definir_jogo("normal", false)
 	await _esperar(func() -> bool: return icaro.is_on_floor(), 4.0)
 	await create_timer(0.6).timeout
@@ -874,7 +873,7 @@ func _final_secreto_pelo_f1() -> void:
 	confere(batalha.chefe.fase == ChefeSol.Fase.VOO_DE_OURO and not partida.penas.acabaram(), "com as 3 relíquias, depois da supernova vem o voo de ouro")
 	var icaro_de_ouro: Node3D = batalha.get_node("Icaro")
 	await _esperar(func() -> bool: return icaro_de_ouro.tem_asas_de_ouro(), Ajustes.TEMPO_DAS_RELIQUIAS + 1.0)
-	var asa: MeshInstance3D = icaro_de_ouro.get_node("Visual").find_child("Asa_Dir_001", true, false)
+	var asa: MeshInstance3D = icaro_de_ouro.get_node("Visual").find_child("Asa_Dir", true, false)
 	confere(icaro_de_ouro.tem_asas_de_ouro() and icaro_de_ouro.voando and asa.material_override != null,
 		"as relíquias giram em volta de Ícaro e viram asas de ouro (as asas do modelo, tingidas); ele voa livre")
 	var penas_no_voo: int = partida.penas.atual()
@@ -1445,34 +1444,31 @@ func _novo_inimigo(jogo: Node, posicao: Vector3) -> Node3D:
 	return inimigo
 
 
-## O Ícaro animado (2026-11-26): 1,6 m com os pés no chão, o pulo e o arco por cima do Idle, e uma
-## flecha por clique, na soltura do clipe.
-func _icaro_animado(jogo: Node, icaro: Node3D) -> void:
+## O Ícaro de d4bf62e (2026-11-27, G-077): o modelo icaro.glb com os 5 clipes, Parado no chão e
+## Subindo no pulo, e o ritmo do arco com o clique segurado (uma flecha a cada
+## INTERVALO_ENTRE_FLECHAS: 4 em 0,9 s, como em d4bf62e).
+func _icaro_de_d4bf62e(jogo: Node, icaro: Node3D) -> void:
 	var visual: Node3D = icaro.get_node("Visual")
-	var esqueleto: Skeleton3D = visual.get_node("Modelo/Armature/Skeleton3D")
-	var osso := func(nome: String) -> Vector3:
-		return icaro.to_local(esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(nome)).origin)
+	var animacoes: AnimationPlayer = visual.get_node("Modelo/AnimationPlayer")
+	confere(visual.get_node("Modelo").scene_file_path == "res://assets/models/icaro.glb" and animacoes.has_animation("Planar"),
+		"o Ícaro do jogador é o de d4bf62e (icaro.glb, com os clipes Parado, Andar, Subindo, Caindo e Planar)")
 	await _esperar(func() -> bool: return icaro.is_on_floor(), 3.0)
-	await create_timer(0.6).timeout
-	var topo: float = osso.call("mixamorig_HeadTop_End").y
-	var pe: float = minf(osso.call("mixamorig_LeftToe_End").y, osso.call("mixamorig_RightToe_End").y)
-	var quadril: Vector3 = osso.call("mixamorig_Hips")
-	confere(absf(topo - 1.6) < 0.1 and absf(pe) < 0.06 and absf(quadril.x) < 0.08,
-		"o Ícaro animado tem 1,6 m, pés no chão e fica centrado (topo %.2f, pés %.2f, quadril x %.2f)" % [topo, pe, quadril.x])
-	var pe_antes: Vector3 = osso.call("mixamorig_LeftFoot")
+	await create_timer(0.4).timeout
+	confere(String(animacoes.current_animation) == "Parado", "parado no chão toca Parado (%s)" % animacoes.current_animation)
 	icaro._saltar()
-	await create_timer(0.25).timeout
-	var dobra: float = ((osso.call("mixamorig_LeftFoot") as Vector3) - (osso.call("mixamorig_Hips") as Vector3)).distance_to(pe_antes - quadril)
-	confere(visual.pulando() and dobra > 0.02, "o pulo toca o IcaroJump: as pernas dobram (%.2f m)" % dobra)
-	confere(absf((osso.call("mixamorig_Hips") as Vector3).x - quadril.x) < 0.05, "no pulo o corpo não sai do lugar (o quadril fica com o Idle)")
+	await create_timer(0.1).timeout
+	confere(String(animacoes.current_animation) == "Subindo", "no pulo toca Subindo (%s)" % animacoes.current_animation)
 	await _esperar(func() -> bool: return icaro.is_on_floor(), 3.0)
-	var antes := _contar(jogo, "res://scripts/flecha/flecha.gd")
-	icaro.pedir_tiro()
-	icaro.pedir_tiro()   # o segundo clique na puxada não conta
-	await create_timer(0.3).timeout
-	confere(visual.puxando_o_arco() and _contar(jogo, "res://scripts/flecha/flecha.gd") == antes, "o clique puxa o arco e a flecha ainda não saiu")
-	await create_timer(0.45).timeout
-	confere(_contar(jogo, "res://scripts/flecha/flecha.gd") == antes + 1, "na soltura do clipe sai exatamente uma flecha")
+	var flechas := [0]   # contadas ao nascer (a que bate no sólido some logo)
+	var contar := func(no: Node) -> void:
+		if no.scene_file_path == "res://scenes/flecha/flecha.tscn":
+			flechas[0] += 1
+	node_added.connect(contar)
+	Input.action_press("atirar")
+	await create_timer(0.9).timeout
+	Input.action_release("atirar")
+	node_added.disconnect(contar)
+	confere(flechas[0] == 4, "segurando o clique por 0,9 s saem 4 flechas, uma a cada 0,25 s, como em d4bf62e (saíram %d)" % flechas[0])
 
 
 func _contar(jogo: Node, caminho_do_script: String) -> int:

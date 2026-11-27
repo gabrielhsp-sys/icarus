@@ -1,22 +1,29 @@
 extends CasoDeTeste
-## Os clipes do Ícaro animado (assets/models/icaro_animado.glb, 2026-11-26): o Idle toca sempre; o
-## pulo e o arco tocam por cima só nos ossos de cada um. O quadril e as asas ficam sempre com o Idle:
-## nos clipes de pulo e de arco o quadril vem 4,7 m para o lado (como o arquivo veio) e as asas
-## pararam no primeiro segundo do Idle.
+## Qual clipe do modelo de Ícaro toca (G-027): no chão, Parado ou Andar; no ar, Subindo ou
+## Caindo pela velocidade vertical; planando, Planar.
+## clipe(no_chao, velocidade_lateral, velocidade_vertical, planando)
 
 
-func teste_o_pulo_so_mexe_nas_pernas() -> void:
-	verdadeiro(not AnimacaoDoIcaro.OSSOS_DO_PULO.is_empty(), "o pulo tem ossos")
-	for osso: String in AnimacaoDoIcaro.OSSOS_DO_PULO:
-		verdadeiro(osso.contains("Leg") or osso.contains("Foot") or osso.contains("Toe"), "%s é da perna" % osso)
+func teste_no_chao_parado_toca_parado() -> void:
+	igual(AnimacaoDoIcaro.clipe(true, 0.0, 0.0, false), "Parado", "parado na plataforma")
+	igual(AnimacaoDoIcaro.clipe(true, 0.1, 0.0, false), "Parado", "freando, quase parado")
 
 
-func teste_o_arco_so_mexe_nos_bracos() -> void:
-	verdadeiro(not AnimacaoDoIcaro.OSSOS_DO_ARCO.is_empty(), "o arco tem ossos")
-	for osso: String in AnimacaoDoIcaro.OSSOS_DO_ARCO:
-		verdadeiro(osso.contains("Shoulder") or osso.contains("Arm") or osso.contains("Hand"), "%s é do braço" % osso)
+func teste_no_chao_andando_toca_andar() -> void:
+	igual(AnimacaoDoIcaro.clipe(true, 5.0, 0.0, false), "Andar", "andando para a direita")
+	igual(AnimacaoDoIcaro.clipe(true, -2.0, 0.0, false), "Andar", "andando para a esquerda")
 
 
-func teste_quadril_e_asas_ficam_com_o_idle() -> void:
-	for osso: String in AnimacaoDoIcaro.OSSOS_DO_PULO + AnimacaoDoIcaro.OSSOS_DO_ARCO:
-		verdadeiro(not osso in ["mixamorig_Hips", "Wing_R", "wing_L"], "%s não entra nos filtros" % osso)
+func teste_no_ar_subindo_toca_subindo() -> void:
+	igual(AnimacaoDoIcaro.clipe(false, 0.0, 9.0, false), "Subindo", "logo depois do pulo")
+	igual(AnimacaoDoIcaro.clipe(false, 5.0, 0.01, false), "Subindo", "quase no topo, andando")
+
+
+func teste_no_ar_parado_ou_caindo_toca_caindo() -> void:
+	igual(AnimacaoDoIcaro.clipe(false, 0.0, 0.0, false), "Caindo", "no topo do pulo")
+	igual(AnimacaoDoIcaro.clipe(false, 3.0, -20.0, false), "Caindo", "caindo rápido")
+
+
+func teste_planando_toca_planar() -> void:
+	igual(AnimacaoDoIcaro.clipe(false, 0.0, -1.8, true), "Planar", "planando")
+	igual(AnimacaoDoIcaro.clipe(false, 5.0, -1.0, true), "Planar", "planando e indo para o lado")

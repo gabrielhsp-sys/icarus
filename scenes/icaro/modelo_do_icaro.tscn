@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/icaro/modelo_do_icaro.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/models/icaro_animado.glb" id="2_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/icaro.glb" id="2_glb"]
 
 [node name="ModeloDoIcaro" type="Node3D"]
 script = ExtResource("1_script")
 
 [node name="Modelo" parent="." instance=ExtResource("2_glb")]
-transform = Transform3D(0.298, 0, 0, 0, 0.298, 0, 0, 0, 0.298, 0.1066, 0.0053, 0.0665)
+transform = Transform3D(0.298, 0, 0, 0, 0.298, 0, 0, 0, 0.298, -0.5731, 0.8958, -0.0769)
