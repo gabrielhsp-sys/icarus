@@ -11,7 +11,8 @@ var _tempo := 0.0
 func _ready() -> void:
 	_tempo = randf() * TAU
 	_visual.mesh = FormaDePena.malha(FormaDePena.COR_DA_PENA, 0.6)
-	_por_o_halo()
+	if Ajustes.HALO_NA_PENA:
+		_por_o_halo()
 	body_entered.connect(_ao_encostar)
 
 

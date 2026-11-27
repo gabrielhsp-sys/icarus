@@ -2,6 +2,50 @@
 
 Atualizado em: 2026-11-27
 
+## Ícaro de `d4bf62e`, final pelo caminho real, voo com a câmera atrás, pena recuperável, cutscenes ilustradas e `.exe` de teste (decisões 1–7 de Gabriel, 2026-11-27), feito
+
+Branch `rework/teste-amigos`, sem push. Prints, vídeos, logs e o plano (`PLANO.md`) fora do repo em
+`C:\Users\DarkOS\Dev\tests\icarus-final-cutscenes-2026-11-27\`.
+
+| Bloco | O quê | Situação |
+|---|---|---|
+| 0 | base em `3f7db5b` (`--quit` 0, 288 testes, fumaça 245); vídeo de referência do Ícaro de `d4bf62e` (worktree descartável, já removido): 4,00 flechas/s; modo `movimento` na captura (`1a2f2f2`) | feito |
+| 1 | Ícaro (G-077): as animações antigas não encaixam no modelo novo (hipóteses a e b refutadas); plano B, o Ícaro de `d4bf62e` inteiro; vídeo lado a lado igual; as partes pretas do modelo novo eram malhas espelhadas com as normais invertidas (`36df021`) | feito |
+| 2 | final pelo caminho real (G-078): no código ele já chegava ao voo; a frase antiga vinha do `.exe` de 17/11 no Desktop; fumaça nova sem F1 (`f1c2c31`) | feito |
+| 3 | Voo de Ouro com a câmera atrás (G-079): `VooDeOuro` (5 testes), anéis com vão, asas com `Subindo` mais rápido (`a3afa7e`) | feito |
+| 4 | pena recuperável (G-080) no lugar do estouro branco e da pena que caía; `PenaPerdida` (3 testes); halo na pena (`859f0a1`) | feito |
+| 5 | cutscenes com as 17 ilustrações (G-081) (`ff38f6a`) | feito |
+| 6 | verificação, revisão em dois eixos, docs | feito |
+| 7 | `.exe` de teste (G-082) | ver abaixo |
+
+Verificação final: `--quit` 0; 298 testes, 0 falhas; fumaça 257 etapas. Robô do chefe atento, com
+as 3 relíquias, 6 sementes: Fácil 6/6, Normal 5/6 (a derrota é no coração, antes do que mudou),
+Difícil 6/6; voo de ouro de 19,7 s (3 s das relíquias + ~16,7 s de voo) nos 3 modos, 0 golpes, 0
+empurrões, nunca morre. Sem relíquias, semente 1: Fácil e Normal chegam à supernova e caem (mito);
+Difícil perde na ascensão. Subida no Normal, uma semente por processo: ingênuo 406/401/421 m e
+atirador 816/898/898 m (base 372/353/401 e 851/898/898). A diferença é toda da pena recuperável:
+com ela desligada, a semente 1 dá 372 m e 851 m, iguais à base.
+
+Achados:
+- a falha intermitente da fumaça em "segurar o Espaço pula a abertura" é a espera de 3 s pelo `Jogo`:
+  segurar 0,5 s + escurecer 0,4 s + carregar o `Jogo` ~2,4 s (medido, com ou sem as ilustrações) +
+  clarear 0,4 s. Passou nas 2 últimas rodadas; o limite não foi alargado. Em `Telas.trocar_para`, um
+  pedido feito enquanto outra troca ainda clareia é ignorado (e a abertura já marcou que pulou);
+- numa rodada da fumaça falhou uma vez "a flecha de frente bate no escudo e quica", sem relação com o
+  que mudou; não reproduziu em 4 rodadas;
+- a revisão em dois eixos deixou em aberto (julgamento): a pergunta "o quadro tem ilustração?" em 5
+  lugares (cada uma faz um `load`); a onda como `Dictionary` e os eventos como strings em `VooDeOuro`;
+  números de efeito soltos em `batalha_do_sol.gd` e `quadros_narrados.gd`; `ArcoDoIcaro` fora de uso;
+  `captura_de_telas.gd` com ~990 linhas. Na spec: o teste do caminho real usa invencível e acerta as
+  partes direto (não usa F1 nem relíquias de teste); "a pena não cobre o chefe" não tem teste (a pena
+  fica a ~1,5 m de Ícaro);
+- o `.exe` exporta todos os recursos (`all_resources`), inclusive o `icaro_animado.glb` fora de uso.
+
+**Próximo passo (Gabriel):** jogar o `.exe` novo: o Ícaro de volta, o voo com a câmera atrás (se os
+anéis com vão leem e se 15–20 s é bom), a pena recuperável (se dá vontade de voltar para pegar) e as
+cutscenes; confirmar ou trocar G-079 a G-081 (o "como"); dizer se os termos de uso do Gemini cobrem o
+uso no jogo (**needs-verification**).
+
 ## Ícaro animado, escudo legível e Voo de Ouro (decisões 1–4 de Gabriel, 2026-11-26), feito
 
 Branch `rework/teste-amigos`, sem push. Prints, vídeos, logs, plano (`PLANO.md`) e a spec da revisão

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-27 — Ícaro de `d4bf62e`, final pelo caminho real, voo com a câmera atrás, pena recuperável e cutscenes ilustradas (decisões 1–6 de Gabriel)
+
+- **Ícaro (G-077):** volta o Ícaro de `d4bf62e` inteiro (modelo, 5 clipes, pulo, arco e ritmo de 4
+  flechas por segundo), plano B de Gabriel: as animações antigas não encaixam no modelo novo; as
+  partes pretas do modelo novo eram malhas espelhadas com as normais invertidas
+- **final pelo caminho real (G-078):** no código o caminho real já levava ao voo; a frase antiga vinha
+  do `.exe` de 17/11 no Desktop; fumaça nova sem F1 (`-- final_real`)
+- **Voo de Ouro com a câmera atrás (G-079):** Ícaro de costas, asas batendo (`Subindo` mais rápido),
+  avança sozinho rumo ao coração no fundo da cena; WASD/setas desviam; anéis da supernova com um vão;
+  bater empurra para trás e não fere; chegar ao coração leva à cutscene de ouro
+- **pena recuperável (G-080):** saem o estouro branco e a pena que caía em todo golpe; a pena arrancada
+  fica 3 s no ar perto de onde Ícaro foi atingido, encostar devolve 1, pisca no último segundo
+- **cutscenes ilustradas (G-081):** abertura, final do mito e final de ouro com as 17 ilustrações de
+  Gabriel (Gemini, com crédito), inteiras, com a moldura, sobre fundo escuro, aproximando devagar, com
+  faixa de luz e partículas; créditos sobre `creditos_01`; regra: imagem gerada por IA só nas cutscenes
+- **também:** modos `movimento`, `pena` e `cutscene` na captura; robô do chefe pilota pelo vão do anel
+
 ## 2026-11-26 — Ícaro animado, escudo legível e Voo de Ouro (decisões 1–4 de Gabriel)
 
 - **Ícaro animado (G-070):** o modelo do `AnimaçãoFinal.zip` como veio (`icaro_animado.glb`), só a

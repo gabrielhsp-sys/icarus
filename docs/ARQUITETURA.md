@@ -18,7 +18,7 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | Cena | O que é | Script |
 |---|---|---|
 | `scenes/telas/tela_inicial.tscn` | tela inicial com "Jogar", "Oficina", "Conquistas" e "Sair"; é a primeira cena do jogo | `scripts/telas/tela_inicial.gd` |
-| `scenes/cutscene/abertura.tscn` | abertura (decisão L; refeita em 2026-11-17, G-069): 8 quadros narrados (~69 s) sobre `QuadrosNarrados` (cena 2D, AnimationPlayer, camadas em Node2D, chaves com curva suave, MSAA 2D durante a cena); figuras de vaso desenhadas e paradas (`FiguraDeVaso`), cenário em silhueta (`SilhuetasDaAbertura`), texto sobre faixa escura; a máscara do Sol em 2D (`mascara_do_sol_2d.gdshader`); segurar para pular | `scripts/cutscene/abertura.gd` |
+| `scenes/cutscene/abertura.tscn` | abertura (decisão L; refeita em 2026-11-17, G-069; ilustrada desde 2026-11-27, G-081): 8 quadros narrados (~69 s) sobre `QuadrosNarrados` (cena 2D, AnimationPlayer, camadas em Node2D, chaves com curva suave, MSAA 2D durante a cena); figuras de vaso desenhadas e paradas (`FiguraDeVaso`), cenário em silhueta (`SilhuetasDaAbertura`), texto sobre faixa escura; a máscara do Sol em 2D (`mascara_do_sol_2d.gdshader`); segurar para pular | `scripts/cutscene/abertura.gd` |
 | `scenes/jogo/jogo.tscn` | a partida: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o fim | `scripts/jogo/jogo.gd` |
 | `scenes/icaro/icaro.tscn` | Ícaro: A e D, pulo no Espaço (regras em `ControleDoPulo`), dash, asas, planar, flechas | `scripts/icaro/icaro.gd` |
 | `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro.glb`) no tamanho da colisão, com as animações em loop; usado no jogo e na tela inicial (as cutscenes são 2D desde 2026-11-17) | `scripts/icaro/modelo_do_icaro.gd` |
@@ -63,6 +63,26 @@ Na cena do jogo também ficam `EscolhaDeBencao`
 (`scripts/hud/escolha_de_bencao.gd`) e `MenuDeTeste` (`scripts/hud/menu_de_teste.gd`, F1, só em
 build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos e o tutorial
 (`scripts/hud/`).
+
+### Sessão de 2026-11-27 (Ícaro de `d4bf62e`, final real, voo atrás, pena, ilustrações): onde fica cada coisa nova
+
+- **Ícaro** (G-077): volta o de `d4bf62e` inteiro; ver "O modelo de Ícaro" abaixo. `ArcoDoIcaro` e
+  `icaro_animado.glb` ficam no repositório, fora de uso.
+- **Final pelo caminho real** (G-078): fumaça `_voo_de_ouro_pelo_caminho_real` (modo rápido
+  `fumaca_fluxo.gd -- final_real`), sem F1 nem `reliquias_para_teste`.
+- **Voo de Ouro com a câmera atrás** (G-079): regra em `VooDeOuro` (`scripts/logica/voo_de_ouro.gd`:
+  `avancar(delta, rumo)` → eventos `onda`, `empurrou`, `chegou`; `onda_acerta`), teste
+  `teste_voo_de_ouro.gd`; cena em `BatalhaDoSol._passo_do_voo`, `_soltar_onda`, `_malha_do_anel`
+  (`voo`, `empurroes_no_voo`); câmera em `CameraDaSubida.atras_de`; visual em `Icaro._voar` (de costas,
+  `Subindo` mais rápido por `ModeloDoIcaro.tocar(clipe, velocidade)`), teclas em `Icaro.rumo_do_voo`.
+- **Pena recuperável** (G-080): relógio `PenaPerdida` (teste `teste_pena_perdida.gd`); cena
+  `scenes/itens/pena_recuperavel.tscn` (`PenaRecuperavel`, herda de `PenaSolta`), solta por
+  `Icaro._soltar_a_pena` quando uma pena sai de verdade; halo em `PenaSolta._por_o_halo`.
+- **Cutscenes ilustradas** (G-081): imagens em `assets/interface/cutscenes/<quadro>.jpg` (importadas
+  em WebP com perda, 1920 px, mipmaps); `QuadrosNarrados.ilustracao(q)` e `_montar_ilustracao`; a
+  chave `"imagem"` em cada quadro de `abertura.gd` e `final_em_quadros.gd` (`QUADRO_DOS_CREDITOS`);
+  sem a imagem, as silhuetas.
+- **Captura**: `captura_de_telas.gd -- movimento|pena <pasta>` e `-- cutscene <pasta> abertura|mito|ouro`.
 
 ### Sessão de 2026-11-26 (Ícaro animado, escudo, Voo de Ouro): onde fica cada coisa nova
 
@@ -312,7 +332,9 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | rastro do dash, penugem das asas | `RASTRO_DO_DASH`, `PENUGEM_DAS_ASAS` | `Efeitos.rastro_do_dash()`, `Efeitos.bater_de_asas()` |
 | linha do fio e do gancho; o relâmpago da tempestade, a chuva e os raios do chefe | `LINHA_DO_FIO`, `RAIO_DE_ZEUS_VISIVEL` | `Efeitos.fio_de_ariadne()`, `Relampago`, `RaioDoCeu`, `RaioDeLuz` (o zigue-zague de `Efeitos.raio()` fica para a flecha de Zeus) |
 | cutscenes (abertura e finais): câmera e parallax, partículas, suavização (MSAA 2D) | `MOVIMENTO_NAS_CUTSCENES`, `PARTICULAS_NAS_CUTSCENES`, `SUAVIZAR_AS_CUTSCENES` | `scripts/cutscene/quadros_narrados.gd` |
-| pena arrancada saindo voando | `PENA_ARRANCADA_VOANDO` | `Efeitos.pena_arrancada()` |
+| ilustrações nas cutscenes (sem elas, as silhuetas) | `ILUSTRACOES_NAS_CUTSCENES` | `scripts/cutscene/quadros_narrados.gd` |
+| faixa de luz que atravessa cada ilustração | `VARREDURA_DE_LUZ` (0 desliga) | `scripts/cutscene/quadros_narrados.gd` |
+| halo escuro atrás da pena solta e da recuperável | `HALO_NA_PENA` | `PenaSolta._por_o_halo()` |
 | "pop" na coleta do item | `POP_NA_COLETA` | `scripts/itens/item_de_poder.gd` |
 | barra de tempo do poder | `BARRA_DO_PODER` | `scripts/hud/hud.gd` |
 | recorde salvo e mostrado | `RECORDE` | `scripts/autoload/partida.gd` |
@@ -402,30 +424,20 @@ fotos do jogo sem mão humana e comparar antes e depois:
 
 ### O modelo de Ícaro
 
-Desde 2026-11-26 (G-070) Ícaro é o **Ícaro animado**, `assets/models/icaro_animado.glb` (do
-`AnimaçãoFinal.zip`), no jogo e na tela inicial; os finais são 2D e não usam modelo. O arquivo entra
-como veio: a importação (`icaro_animado.glb.import`, `import/skip_import` por nó) deixa de fora os 35
-nós soltos fora do `Armature` (a cópia parada e o `Text`). As duas usam a cena
-`scenes/icaro/modelo_do_icaro.tscn` (classe `ModeloDoIcaro`): raiz `Node3D` sem escala e, dentro, o
-`.glb` com o nome `Modelo`. **A escala (0,298) e o deslocamento ficam só no `Transform` desse
-`Modelo`**, para 1,6 m com os pés na origem (no Idle os pés ficam em y≈0 do arquivo e o corpo a ~0,36
-do centro). O script de Ícaro mexe na escala e na rotação de `Visual` (amassa/estica, inclinação e
-virada), nunca nos ossos.
+Desde 2026-11-27 (G-077) Ícaro volta a ser o de `d4bf62e`: `assets/models/icaro.glb` (Guilherme
+Falcucci), 15 malhas em peças sob `Corpo`, com os 5 clipes `Parado`, `Andar`, `Subindo`, `Caindo` e
+`Planar` (animação das peças, não de esqueleto), no jogo, na tela inicial (em `Parado`) e no Voo de
+Ouro. A cena `scenes/icaro/modelo_do_icaro.tscn` (classe `ModeloDoIcaro`) tem a raiz `Node3D` sem
+escala e, dentro, o `.glb` com o nome `Modelo`; **a escala (0,298) e o deslocamento ficam só no
+`Transform` desse `Modelo`**, para 1,6 m com os pés na origem. O clipe vem de `AnimacaoDoIcaro.clipe`
+(no chão, Parado ou Andar; no ar, Subindo ou Caindo; planando, Planar), por `ModeloDoIcaro.tocar`,
+que mistura os clipes por `TRANSICAO_ENTRE_CLIPES`; no voo de ouro, `Subindo` em `ASAS_BATENDO_NO_VOO`
+de velocidade. O script de Ícaro mexe na escala e na rotação de `Visual` (amassa/estica, inclinação e
+virada), nunca nas peças. O arco: segurar o clique solta uma flecha a cada `INTERVALO_ENTRE_FLECHAS`
+(a Oficina encurta); a fumaça mede 4 flechas em 0,9 s.
 
-Animação, montada em código em `modelo_do_icaro.gd` (`AnimationTree` → `BlendTree`):
-`Icaro_Idle` em loop → `PuloShot` (OneShot com filtro só nas pernas, `IcaroJump`) → `ArcoShot`
-(filtro só em ombros, braços e mãos, `Icaro_Arco`, numa `TimeScale` de `VELOCIDADE_DO_ARCO`) →
-saída. Os ossos de cada filtro ficam em `AnimacaoDoIcaro` (teste `teste_animacao_do_icaro.gd`: o
-quadril e as asas ficam fora). `pular()` dispara no sinal `Icaro.pulou` (todo pulo); `puxar_o_arco()`
-no clique (`Icaro.pedir_tiro`), e a flecha sai na soltura (`ArcoDoIcaro`, `SOLTURA_DO_ARCO`; teste
-`teste_arco_do_icaro.gd`). Onde não há clipe, toca o Idle. Clipe `mixamo.com` (= Idle) não é usado.
-
-Nomes de que o código depende: `Modelo/AnimationPlayer`, `Modelo/Armature/Skeleton3D`, os clipes
-`Icaro_Idle`, `IcaroJump`, `Icaro_Arco`, os ossos `mixamorig_*` dos filtros e as malhas das asas
-`Asa_Dir_001` e `Asa_Esq_001` (o voo de ouro as tinge de ouro: `asas_de_ouro()`). A pose (1,6 m, pés
-no chão, pulo e arco sem tirar o corpo do lugar) é conferida na fumaça (`_icaro_animado`), porque a
-`AnimationTree` não posa fora da árvore de cenas. O `icaro.glb` antigo continua no repositório (o
-`teste_olhos_do_icaro.gd` ainda o lê).
+O `icaro_animado.glb` (G-070) fica no repositório, fora de uso. Por que as animações antigas não
+servem nele e por que partes dele saíam pretas: G-077 em `DECISIONS.md`.
 
 ### O fundo: um shader só, por altura
 
@@ -491,7 +503,8 @@ Dois testes, os dois sem janela. Cada um deve terminar com código 0.
 flatpak run org.godotengine.Godot --headless --path . --script res://scripts/testes/rodar_testes.gd
 
 # fumaça: joga pelas cenas de verdade (tela inicial → abertura → jogo → céu → chefe → final verdadeiro
-# → créditos → Oficina e Conquistas → queda e fim de partida → final secreto pelo F1)
+# → créditos → Oficina e Conquistas → queda e fim de partida → final secreto pelo F1 → final de ouro
+# pelo caminho real; "-- combate" só o combate, "-- final_real" só o final pelo caminho real)
 flatpak run org.godotengine.Godot --headless --path . --script res://scripts/testes/fumaca_fluxo.gd
 ```
 

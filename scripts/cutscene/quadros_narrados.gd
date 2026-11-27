@@ -154,9 +154,9 @@ func _montar_quadro(i: int, q: Dictionary) -> Node2D:
 	if imagem != null:
 		quadro.add_child(_montar_ilustracao(imagem))
 		if q["particulas"] != "":
-			var pi := _particulas(q["particulas"])
-			pi.position -= CENTRO
-			quadro.add_child(pi)
+			var particulas := _particulas(q["particulas"])
+			particulas.position -= CENTRO
+			quadro.add_child(particulas)
 		return quadro
 	var ceu := ColorRect.new()
 	ceu.name = "Ceu"
@@ -207,13 +207,13 @@ func _montar_quadro(i: int, q: Dictionary) -> Node2D:
 ## A ilustração inteira, centrada, em ILUSTRACAO_NA_TELA da tela (sem distorcer), com a faixa de
 ## luz que a atravessa recortada por ela (clip_children). Sprite2D: posição em ponto flutuante.
 func _montar_ilustracao(imagem: Texture2D) -> Sprite2D:
-	var ilustracao_ := Sprite2D.new()
-	ilustracao_.name = "Ilustracao"
-	ilustracao_.texture = imagem
-	ilustracao_.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var sprite := Sprite2D.new()
+	sprite.name = "Ilustracao"
+	sprite.texture = imagem
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var tamanho := imagem.get_size()
-	ilustracao_.scale = Vector2.ONE * minf(LARGURA / tamanho.x, ALTURA / tamanho.y) * Ajustes.ILUSTRACAO_NA_TELA
-	ilustracao_.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	sprite.scale = Vector2.ONE * minf(LARGURA / tamanho.x, ALTURA / tamanho.y) * Ajustes.ILUSTRACAO_NA_TELA
+	sprite.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var degrade := Gradient.new()
 	degrade.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 	degrade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(Paleta.CREME, Ajustes.VARREDURA_DE_LUZ), Color(1, 1, 1, 0)])
@@ -233,8 +233,8 @@ func _montar_ilustracao(imagem: Texture2D) -> Sprite2D:
 	aditivo.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	brilho.material = aditivo
 	brilho.visible = Ajustes.VARREDURA_DE_LUZ > 0.0
-	ilustracao_.add_child(brilho)
-	return ilustracao_
+	sprite.add_child(brilho)
+	return sprite
 
 
 ## Um sol desenhado: disco claro com halo macio (um gradiente redondo, sem borda reta).

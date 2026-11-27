@@ -996,6 +996,7 @@ func _ilustrada(cena: Node, nome: String) -> void:
 		if ilustracao != null:
 			com_imagem += 1
 			var tamanho: Vector2 = ilustracao.texture.get_size() * ilustracao.scale * Ajustes.APROXIMACAO_DAS_ILUSTRACOES
+			tamanho.x += 2.0 * Ajustes.DESLIZE_DAS_ILUSTRACOES * Ajustes.APROXIMACAO_DAS_ILUSTRACOES   # o deslize de lado
 			maior = maxf(maior, maxf(tamanho.x / QuadrosNarrados.LARGURA, tamanho.y / QuadrosNarrados.ALTURA))
 	confere(com_imagem == cena.quantos_quadros() and maior > 0.85 and maior <= 1.0,
 		"%s: os %d quadros mostram a ilustração inteira (no máximo %.0f%% da tela)" % [nome, com_imagem, maior * 100.0])
