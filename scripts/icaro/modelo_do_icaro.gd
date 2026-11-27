@@ -1,11 +1,12 @@
 class_name ModeloDoIcaro
 extends Node3D
-## O modelo de Ícaro (assets/models/icaro.glb), usado no jogo, na tela inicial e no Voo de Ouro.
+## O modelo de Ícaro (assets/models/icaro_novo.glb), usado no jogo, na tela inicial e no Voo de Ouro.
 ## A escala e o deslocamento ficam no filho Modelo, para o modelo ter a altura da colisão (1,6)
 ## com os pés na origem; a raiz fica livre para quem a usa mexer na escala e na rotação.
 ## Os clipes (Parado, Andar, Subindo, Caindo, Planar) são os do .glb; nenhum é feito ou completado
-## por script (2026-11-27: volta o Ícaro de d4bf62e inteiro; o Ícaro animado, icaro_animado.glb,
-## fica no repositório, fora de uso).
+## por script. 2026-11-27 (G-083): o modelo novo de Gabriel (Icaro.blend de 27/11) com os clipes do
+## icaro.glb convertidos para o repouso novo, o mesmo movimento (teste_icaro_novo); o icaro.glb fica
+## no repositório como oráculo do teste, e o icaro_animado.glb, fora de uso.
 
 const ASAS := ["Asa_Dir", "Asa_Esq"]   ## as malhas das asas
 

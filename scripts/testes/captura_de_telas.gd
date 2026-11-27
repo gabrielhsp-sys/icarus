@@ -30,6 +30,8 @@ extends SceneTree
 ##           dracma solta perto, para comparar), o pisca do último segundo e Ícaro pegando;
 ##   movimento  (2026-11-27) Ícaro num piso largo: anda, pula, plana e atira segurando o clique;
 ##           imprime as flechas por segundo (rode com --write-movie para ter o vídeo);
+##   vitrine  (2026-11-27) só o modelo de Ícaro, sem o jogo: cada clipe em 4 ângulos (frente, lado,
+##           costas, três quartos), com luz neutra, para achar parte preta, solta ou atravessada;
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
 ##           quase brancos de cada um (para comparar o estouro de branco antes e depois).
 ## Usa arquivos próprios de recorde, tutorial, relíquias e opções (apagados no fim) e deixa o
@@ -103,6 +105,8 @@ func _rodar() -> void:
 			await _pena_recuperavel()
 		"movimento":
 			await _movimento()
+		"vitrine":
+			await _vitrine()
 		"medir":
 			_medir_a_pasta()
 		"troca":   # abre o jogo duas vezes seguidas: serve para ver erros do motor na troca de cena
@@ -937,6 +941,37 @@ func _movimento() -> void:
 	await _segurar("mover_esquerda", 1.0)   # atirando andando
 	Input.action_release("atirar")
 	await create_timer(1.0).timeout
+
+
+# --- modo vitrine (2026-11-27) ----------------------------------------------------------------
+func _vitrine() -> void:
+	var palco := Node3D.new()
+	var ambiente := WorldEnvironment.new()
+	ambiente.environment = Environment.new()
+	ambiente.environment.background_mode = Environment.BG_COLOR
+	ambiente.environment.background_color = Color(0.36, 0.38, 0.42)
+	ambiente.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ambiente.environment.ambient_light_color = Color(0.55, 0.55, 0.6)
+	palco.add_child(ambiente)
+	var sol := DirectionalLight3D.new()
+	sol.rotation_degrees = Vector3(-40.0, 30.0, 0.0)
+	palco.add_child(sol)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0.0, 0.82, 2.6)
+	camera.fov = 40.0
+	palco.add_child(camera)
+	var modelo: Node3D = (load("res://scenes/icaro/modelo_do_icaro.tscn") as PackedScene).instantiate()
+	palco.add_child(modelo)
+	change_scene_to_node(palco)
+	await process_frame
+	await process_frame
+	camera.make_current()
+	for clipe: String in ["Parado", "Andar", "Subindo", "Caindo", "Planar"]:
+		modelo.tocar(clipe)
+		for angulo in [0.0, 90.0, 180.0, 35.0]:
+			modelo.rotation_degrees.y = angulo
+			await create_timer(0.37).timeout
+			await _foto("V_%s_%03d" % [clipe, int(angulo)])
 
 
 # --- modo pena (2026-11-27) ------------------------------------------------------------------

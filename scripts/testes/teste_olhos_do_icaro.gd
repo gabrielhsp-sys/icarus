@@ -1,8 +1,8 @@
 extends CasoDeTeste
-## Os dois olhos do modelo de Ícaro (malha Olhos do icaro.glb) têm as faces viradas para fora.
+## Os dois olhos do modelo de Ícaro (malha Olhos do icaro_novo.glb) têm as faces viradas para fora.
 ## Um olho virado para dentro some pela frente e deixa ver a casca do contorno da cabeça.
 
-const CENA := preload("res://assets/models/icaro.glb")
+const CENA := preload("res://assets/models/icaro_novo.glb")
 
 
 func teste_os_dois_olhos_tem_as_normais_para_fora() -> void:

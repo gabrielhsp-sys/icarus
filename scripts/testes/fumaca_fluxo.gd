@@ -1590,14 +1590,14 @@ func _novo_inimigo(jogo: Node, posicao: Vector3) -> Node3D:
 	return inimigo
 
 
-## O Ícaro de d4bf62e (2026-11-27, G-077): o modelo icaro.glb com os 5 clipes, Parado no chão e
+## O Ícaro novo com as animações antigas (2026-11-27, G-083): o modelo icaro_novo.glb com os 5 clipes de d4bf62e, Parado no chão e
 ## Subindo no pulo, e o ritmo do arco com o clique segurado (uma flecha a cada
 ## INTERVALO_ENTRE_FLECHAS: 4 em 0,9 s, como em d4bf62e).
 func _icaro_de_d4bf62e(jogo: Node, icaro: Node3D) -> void:
 	var visual: Node3D = icaro.get_node("Visual")
 	var animacoes: AnimationPlayer = visual.get_node("Modelo/AnimationPlayer")
-	confere(visual.get_node("Modelo").scene_file_path == "res://assets/models/icaro.glb" and animacoes.has_animation("Planar"),
-		"o Ícaro do jogador é o de d4bf62e (icaro.glb, com os clipes Parado, Andar, Subindo, Caindo e Planar)")
+	confere(visual.get_node("Modelo").scene_file_path == "res://assets/models/icaro_novo.glb" and animacoes.has_animation("Planar"),
+		"o Ícaro do jogador é o modelo novo (icaro_novo.glb, com os clipes Parado, Andar, Subindo, Caindo e Planar)")
 	await _esperar(func() -> bool: return icaro.is_on_floor(), 3.0)
 	await create_timer(0.4).timeout
 	confere(String(animacoes.current_animation) == "Parado", "parado no chão toca Parado (%s)" % animacoes.current_animation)

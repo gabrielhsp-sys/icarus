@@ -1,6 +1,6 @@
 class_name AnimacaoDoIcaro
 extends RefCounted
-## Qual clipe do modelo de Ícaro (assets/models/icaro.glb) toca a cada instante (G-027).
+## Qual clipe do modelo de Ícaro (assets/models/icaro_novo.glb) toca a cada instante (G-027).
 
 const PARADO := "Parado"
 const ANDAR := "Andar"

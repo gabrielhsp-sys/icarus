@@ -37,7 +37,7 @@ func teste_os_cinco_clipes_existem_repetem_e_trocam_sem_pulo_de_pose() -> void:
 		modelo.notification(Node.NOTIFICATION_READY)
 	var animacoes: AnimationPlayer = modelo.get_node("Modelo/AnimationPlayer")
 	for nome in ["Parado", "Andar", "Subindo", "Caindo", "Planar"]:
-		verdadeiro(animacoes.has_animation(nome), "clipe %s no icaro.glb" % nome)
+		verdadeiro(animacoes.has_animation(nome), "clipe %s no modelo" % nome)
 		if animacoes.has_animation(nome):
 			igual(animacoes.get_animation(nome).loop_mode, Animation.LOOP_LINEAR, "%s repete" % nome)
 	var membros := ["Braço_Dir", "Braço_Esq", "Perna_Dir", "Asa_Dir"]
