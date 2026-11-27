@@ -16,7 +16,7 @@ Branch `rework/teste-amigos`, sem push. Prints, vídeos, logs e o plano (`PLANO.
 | 4 | pena recuperável (G-080) no lugar do estouro branco e da pena que caía; `PenaPerdida` (3 testes); halo na pena (`859f0a1`) | feito |
 | 5 | cutscenes com as 17 ilustrações (G-081) (`ff38f6a`) | feito |
 | 6 | verificação, revisão em dois eixos, docs | feito |
-| 7 | `.exe` de teste (G-082) | ver abaixo |
+| 7 | `.exe` de teste (G-082): versão "teste 2026-11-27", `--export-debug` (o F1 só existe em debug), `C:\Users\DarkOS\Dev\builds\icarus\2026-11-27\Icarus.exe` (144 MB) e `Icarus-teste-2026-11-27.zip` (73 MB, com `LEIAME.txt`); `Icarus.exe --headless --quit-after 600` sai 0 (`fcfde68`) | feito |
 
 Verificação final: `--quit` 0; 298 testes, 0 falhas; fumaça 257 etapas. Robô do chefe atento, com
 as 3 relíquias, 6 sementes: Fácil 6/6, Normal 5/6 (a derrota é no coração, antes do que mudou),
