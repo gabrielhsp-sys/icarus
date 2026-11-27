@@ -9,6 +9,9 @@ extends Area3D
 ## Desde G-028: o guarda em torre (Cidade) fica no alto de uma torre na borda e atira de mais
 ## longe; qualquer guarda pode sair de elite (borda dourada, maior, aguenta mais); derrubado, dá
 ## dracmas; o boneco de cera (Alvo) atrai a mira.
+## Desde 2026-11-26 (decisão 3) o escudo se lê: um aspis grande de bronze com aro brilhando, do lado
+## para onde o guarda olha (o lado que bloqueia, a mesma regra de G-027) e virado um pouco para a
+## câmera; um ícone de escudo sobre a cabeça; a flecha que bate nele quica com faíscas (Flecha).
 
 const CENA_DA_FLECHA := preload("res://scenes/inimigos/flecha_inimiga.tscn")
 const COR_DO_ESTOURO := Paleta.VERMELHAO
@@ -20,6 +23,7 @@ const CENA_DO_ELMO := preload("res://assets/models/grecia/elmo.glb")
 ## O elmo no espaço do modelo do guarda (Kenney, cabeçudo): a frente do modelo é +Z e a do elmo, +X.
 const ELMO_NO_MODELO := Vector3(0.0, 1.28, 0.02)
 const ESCALA_DO_ELMO := 1.9
+const ICONE_DO_ESCUDO := preload("res://assets/shaders/icone_do_escudo.gdshader")
 
 @export var com_escudo := false
 ## "guarda", "guarda_com_escudo" ou "guarda_em_torre" (G-028); vazio = pelo com_escudo.
@@ -32,12 +36,15 @@ var _icaro: Icaro
 var _virado := 1.0
 var _piscando := 0.0
 var _ponta_da_mira := PontaDaLinha.new()   ## onde a linha termina, suave (decisão F)
+var _brilho_do_aro := 0.0
 var _ponto_travado: Variant = null   ## para onde a flecha vai, depois que a mira trava (G-029)
 
 @onready var _visual: Node3D = $Visual
 @onready var _animacao: AnimationPlayer = $Visual/Modelo/AnimationPlayer
 @onready var _mira: AvisoDeAtaque = $Mira
-@onready var _escudo: Node3D = $Visual/Escudo
+var _escudo: Node3D
+var _aro: StandardMaterial3D
+var _icone: MeshInstance3D
 @onready var _barra: Node3D = $Barra
 @onready var _cheio: Node3D = $Barra/Cheio
 
@@ -48,7 +55,7 @@ func _ready() -> void:
 		tipo = "guarda_com_escudo" if com_escudo else "guarda"
 	com_escudo = tipo == "guarda_com_escudo"
 	vida = TiposDeInimigo.vida(tipo, elite)
-	_escudo.visible = com_escudo
+	_montar_escudo()
 	_barra.visible = vida.mostra_barra()
 	if tipo == "guarda_em_torre":
 		var torre: Node3D = CENA_DA_TORRE.instantiate()
@@ -60,12 +67,93 @@ func _ready() -> void:
 	EstiloToon.aplicar(_barra)
 	if elite:
 		_visual.scale *= Ajustes.ESCALA_DA_ELITE
+		_escudo.scale *= Ajustes.ESCALA_DA_ELITE
 		EstiloToon.aplicar(_visual, InimigoVoador.COR_DO_OURO, Ajustes.ESPESSURA_DO_CONTORNO_DOS_PERSONAGENS * 1.8)
 		(_cheio as MeshInstance3D).material_override = _material_dourado()
 	else:
 		EstiloToon.personagem(_visual)
 	_animacao.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 	_animacao.play("idle")
+
+
+## O aspis (decisão 3): disco de bronze, umbo no meio e aro claro que pulsa; e o ícone sobre a
+## cabeça. Feitos aqui, com as cores da Paleta, e só visíveis no guarda com escudo.
+func _montar_escudo() -> void:
+	_escudo = Node3D.new()
+	_escudo.name = "Escudo"
+	add_child(_escudo)
+	var disco := MeshInstance3D.new()
+	var cilindro := CylinderMesh.new()
+	cilindro.top_radius = Ajustes.RAIO_DO_ESCUDO_DO_GUARDA
+	cilindro.bottom_radius = Ajustes.RAIO_DO_ESCUDO_DO_GUARDA
+	cilindro.height = 0.08
+	cilindro.radial_segments = 28
+	cilindro.rings = 1
+	var bronze := StandardMaterial3D.new()
+	bronze.resource_name = "bronze"
+	cilindro.material = bronze
+	disco.mesh = cilindro
+	disco.rotation.x = PI / 2.0   # a face do disco olha para +Z do Escudo
+	_escudo.add_child(disco)
+	var umbo := MeshInstance3D.new()
+	var esfera := SphereMesh.new()
+	esfera.radius = Ajustes.RAIO_DO_ESCUDO_DO_GUARDA * 0.25
+	esfera.height = esfera.radius
+	var dourado := StandardMaterial3D.new()
+	dourado.resource_name = "dourado_escuro"
+	esfera.material = dourado
+	umbo.mesh = esfera
+	umbo.position.z = 0.05
+	_escudo.add_child(umbo)
+	var aro := MeshInstance3D.new()
+	var toro := TorusMesh.new()
+	toro.inner_radius = Ajustes.RAIO_DO_ESCUDO_DO_GUARDA - 0.05
+	toro.outer_radius = Ajustes.RAIO_DO_ESCUDO_DO_GUARDA + 0.03
+	toro.rings = 28
+	toro.ring_segments = 6
+	aro.mesh = toro
+	aro.rotation.x = PI / 2.0
+	aro.position.z = 0.03
+	_aro = StandardMaterial3D.new()
+	_aro.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_aro.albedo_color = Paleta.DOURADO_CLARO
+	aro.material_override = _aro
+	aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_escudo.add_child(aro)
+	EstiloToon.personagem(_escudo)
+	_icone = MeshInstance3D.new()
+	_icone.name = "IconeDoEscudo"
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * Ajustes.TAMANHO_DO_ICONE_DO_ESCUDO
+	_icone.mesh = quad
+	var material := ShaderMaterial.new()
+	material.shader = ICONE_DO_ESCUDO
+	material.render_priority = 10
+	material.set_shader_parameter("bronze", Paleta.BRONZE)
+	material.set_shader_parameter("aro", Paleta.DOURADO_CLARO)
+	material.set_shader_parameter("tinta", Paleta.FIGURA_NEGRA)
+	_icone.material_override = material
+	_icone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_icone.position = Vector3(0.0, Ajustes.ALTURA_DO_ICONE_DO_ESCUDO, 0.3)
+	add_child(_icone)
+	_escudo.visible = com_escudo
+	_icone.visible = com_escudo and Ajustes.ICONE_DO_ESCUDO
+	_posicionar_escudo(0.0)
+
+
+## O escudo fica do lado para onde o modelo olha agora (o lado que bloqueia), na frente do corpo, e
+## vira um pouco para a câmera: de perfil o disco era uma fatia de 7 cm e ninguém o via.
+func _posicionar_escudo(delta: float) -> void:
+	if not com_escudo:
+		return
+	var frente := Vector3(sin(_visual.rotation.y), 0.0, cos(_visual.rotation.y))
+	var normal := (frente + Vector3(0.0, 0.0, Ajustes.ESCUDO_VIRADO_PARA_A_CAMERA)).normalized()
+	var escala := Ajustes.ESCALA_DA_ELITE if elite else 1.0
+	_escudo.position = Vector3(_visual.position.x, 0.0, 0.0) + frente * Ajustes.ESCUDO_A_FRENTE * escala \
+		+ Vector3(0.0, Ajustes.ALTURA_DO_ESCUDO_DO_GUARDA * escala, Ajustes.ESCUDO_PERTO_DA_CAMERA)
+	_escudo.basis = Basis.looking_at(-normal).scaled(Vector3.ONE * escala)
+	_brilho_do_aro += delta
+	_aro.albedo_color = Paleta.DOURADO_CLARO.lerp(Color.WHITE, 0.35 + 0.35 * sin(_brilho_do_aro * 5.0)) if Ajustes.BRILHO_DO_ESCUDO else Paleta.DOURADO_CLARO
 
 
 ## O guarda é o boneco do Mini Dungeon (Kenney, CC0) vestido de hoplita (G-031): um elmo
@@ -97,6 +185,7 @@ func _physics_process(delta: float) -> void:
 	if _icaro == null or not Partida.em_andamento:
 		return
 	_girar(delta)
+	_posicionar_escudo(delta)
 	_travar_a_mira()
 	var antes := mira.estado
 	if mira.passo(delta, enxerga()):
@@ -138,12 +227,18 @@ func enxerga() -> bool:
 	return not Cobertura.no_caminho(olho, alvo, Cobertura.caixas(get_tree()), Ajustes.FOLGA_DA_FLECHA_INIMIGA)
 
 
+## A flecha andando em `direcao` bate no escudo? (pergunta antes de atingir: a que bate quica)
+func bloqueia(direcao: Vector3) -> bool:
+	return vida.bloqueia(direcao, _virado)
+
+
 ## Atingido por uma flecha de Ícaro andando em `direcao`: perde vida, pisca, ou o escudo bloqueia.
 func atingido(direcao := Vector3.ZERO) -> void:
 	match vida.acertar(direcao, _virado):
 		VidaDoInimigo.Resultado.BLOQUEADA:
 			Sons.tocar("escudo_bloqueou")
 			Efeitos.anel(_escudo.global_position, COR_DO_BRONZE, 1.0)
+			Efeitos.estouro(_escudo.global_position, Paleta.DOURADO_CLARO, Ajustes.FAISCAS_DO_ESCUDO, 6.0)   # faíscas
 		VidaDoInimigo.Resultado.FERIDO:
 			Sons.tocar("acerto")
 			_piscando = Ajustes.TEMPO_DO_PISCAR_DO_INIMIGO

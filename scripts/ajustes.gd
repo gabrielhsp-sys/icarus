@@ -109,6 +109,19 @@ const RECARGA_DO_GUARDA := 1.2           ## segundos entre um disparo e a próxi
 const ALTURA_DA_MIRA_DO_GUARDA := 1.15   ## metros acima dos pés de Ícaro (o peito) aonde o guarda mira
 const FOLGA_DA_FLECHA_INIMIGA := 0.12    ## a visão do guarda conta esta espessura da flecha (não raspa em quina)
 const GIRO_DO_GUARDA_COM_ESCUDO := 3.0  ## rad/s: vira devagar (meia volta em 1 s); passar por ele e atirar logo acerta as costas
+const SUBIDA_DO_QUIQUE := 0.5           ## a flecha que bate no escudo volta subindo (direção + isto em y)
+const VELOCIDADE_DO_QUIQUE := 0.45       ## fração da velocidade da flecha depois do quique
+const TEMPO_DO_QUIQUE := 0.45            ## segundos que a flecha quicada ainda voa (não fere ninguém)
+## O escudo do guarda (2026-11-26, decisão 3): grande, do lado que bloqueia, virado para a câmera.
+const RAIO_DO_ESCUDO_DO_GUARDA := 0.55   ## antes 0,36
+const ALTURA_DO_ESCUDO_DO_GUARDA := 0.85
+const ESCUDO_A_FRENTE := 0.45            ## metros do centro do guarda para o lado em que ele olha
+const ESCUDO_PERTO_DA_CAMERA := -0.05    ## z do escudo (o corpo do guarda fica em z = -0,4)
+const ESCUDO_VIRADO_PARA_A_CAMERA := 0.9 ## quanto a face vira para a câmera (0 = de perfil, como era)
+const FAISCAS_DO_ESCUDO := 18
+const ALTURA_DO_ICONE_DO_ESCUDO := 3.05  ## acima dos pés do guarda (a barrinha fica em 2,15; a crista vai a ~2,8)
+const TAMANHO_DO_ICONE_DO_ESCUDO := 0.9
+const TEMPO_DA_LICAO_DO_ESCUDO := 4.0    ## a dica do primeiro guarda com escudo some sozinha
 const ANGULO_DO_ESCUDO := 45.0           ## graus acima da horizontal até onde o escudo bloqueia; de mais alto, passa
 const TEMPO_DO_PISCAR_DO_INIMIGO := 0.3  ## o inimigo pisca a cada flechada
 const ALCANCE_DA_SOMBRA_CONTRA_INIMIGOS := 6.0  ## G-029, G-035: só o que faz sombra a até isto, no caminho até o Sol, protege Ícaro; desde G-030 o inimigo é o chefe Sol
@@ -485,6 +498,8 @@ const TEMPO_DA_TELA_PRETA_AO_CAIR := 0.2 ## escurecer e clarear no reinício (a 
 
 # --- Tutorial (docs/REWORK.md): cada mecânica, na primeira vez que é necessária -------------
 const TUTORIAL := true                   ## false = sem avisos de tutorial
+const ICONE_DO_ESCUDO := true            ## ícone de escudo sobre a cabeça do guarda com escudo (2026-11-26)
+const BRILHO_DO_ESCUDO := true           ## o aro do escudo do guarda pulsa (false = aro parado, dourado)
 const REFAZER_TUTORIAL := false          ## true = esquece o que já foi ensinado e ensina tudo de novo
 const PULOS_ANTES_DAS_LICOES_DE_ASA := 4 ## dash, asas e planar entram na fila do tutorial depois destes pulos
 const TEMPO_DA_LICAO_DO_FIO := 3.5       ## a lição do fio some sozinha depois deste tempo

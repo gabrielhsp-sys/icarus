@@ -1,10 +1,10 @@
 class_name TeclaDeCeramica
 extends Control
 ## A tecla do tutorial em figura negra: uma tecla preta com a letra em terracota. Os nomes
-## "sol", "fio", "altar", "clique" (o mouse), "pena", "bau" e "dracma" viram um desenho em vez de
+## "sol", "fio", "altar", "clique" (o mouse), "pena", "bau", "dracma" e "escudo" viram um desenho em vez de
 ## uma tecla (desde 2026-11-16 as teclas de verdade são os ícones da Kenney, IconeDeTecla).
 
-const DESENHOS := ["sol", "fio", "altar", "clique", "pena", "bau", "dracma"]
+const DESENHOS := ["sol", "fio", "altar", "clique", "pena", "bau", "dracma", "escudo"]
 
 var tecla := ""
 
@@ -41,6 +41,16 @@ func _draw() -> void:
 			draw_rect(Rect2(c + Vector2(-30, -6), Vector2(60, 34)), preto)
 			draw_rect(Rect2(c + Vector2(-30, -26), Vector2(60, 16)), preto)
 			draw_rect(Rect2(c + Vector2(-6, -12), Vector2(12, 14)), terracota)
+		"escudo":
+			# o escudete do ícone sobre a cabeça do guarda, e uma flecha que bate nele e volta
+			var escudo := PackedVector2Array([c + Vector2(-8, -30), c + Vector2(34, -30), c + Vector2(34, 4),
+				c + Vector2(13, 32), c + Vector2(-8, 4)])
+			draw_colored_polygon(escudo, preto)
+			draw_line(c + Vector2(13, -24), c + Vector2(13, 22), terracota, 5.0)
+			draw_line(c + Vector2(-12, -2), c + Vector2(-40, -2), preto, 6.0)            # a haste
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-12, -2), c + Vector2(-22, -10), c + Vector2(-22, 6)]), preto)
+			draw_line(c + Vector2(-26, -14), c + Vector2(-38, -26), preto, 4.0)          # o rastro do quique
+			draw_line(c + Vector2(-38, -26), c + Vector2(-30, -26), preto, 4.0)
 		"dracma":
 			draw_circle(c, 30.0, preto)
 			draw_arc(c, 22.0, 0.0, TAU, 32, terracota, 3.0)

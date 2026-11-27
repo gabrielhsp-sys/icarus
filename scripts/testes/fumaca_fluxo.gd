@@ -385,13 +385,26 @@ func _rodar() -> void:
 	var blindado: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
 	blindado.com_escudo = true
 	jogo.add_child(blindado)
-	blindado.global_position = icaro.global_position + Vector3(5.0, 0.0, 0.0)
+	# na tela (a dica só vem com o guarda à vista): aqui Ícaro pode estar bem abaixo da câmera
+	var camera_perto_do_guarda: Camera3D = jogo.get_node("Camera")
+	blindado.global_position = Vector3(icaro.global_position.x + 5.0, camera_perto_do_guarda.global_position.y - Ajustes.CAMERA_ACIMA_DE_ICARO, 0.0)
 	await physics_frame
 	await physics_frame
-	confere(blindado.get_node("Barra").visible and blindado.get_node("Visual/Escudo").visible, "o guarda com escudo mostra o escudo e a barrinha de vida")
+	confere(blindado.get_node("Barra").visible and blindado.get_node("Escudo").visible, "o guarda com escudo mostra o escudo e a barrinha de vida")
+	# 2026-11-26 (decisão 3): o ícone sobre a cabeça e a dica do primeiro guarda com escudo, uma vez por save
+	confere(blindado.get_node("IconeDoEscudo").visible, "o guarda com escudo tem o ícone de escudo sobre a cabeça")
+	var dica: Node = jogo.get_node("Hud/Tutorial")
+	await _esperar(func() -> bool: return dica.licao_atual == "escudo", 2.0)
+	confere(dica.licao_atual == "escudo" and not paused, "o primeiro guarda com escudo mostra a dica do escudo, sem pausar o jogo")
+	confere(not load("res://scripts/logica/tutorial.gd").ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("escudo"),
+		"a dica do escudo fica guardada no save assim que aparece")
 	await create_timer(1.0).timeout   # o guarda com escudo gira devagar até ficar de frente para Ícaro
-	blindado.atingido(Vector3.RIGHT)   # Ícaro à esquerda, o guarda virado para ele: de frente
-	confere(blindado.vida.restante() == 3, "o escudo bloqueia a flecha que vem de frente")
+	var no_escudo := _flecha_de_icaro(jogo, blindado.global_position + Vector3(-2.5, 0.9, 0.0), Vector3.RIGHT)
+	await create_timer(0.2).timeout
+	confere(blindado.vida.restante() == 3 and is_instance_valid(no_escudo) and no_escudo._direcao.x < 0.0 and no_escudo._direcao.y > 0.0,
+		"a flecha de frente bate no escudo, não fere e quica de volta, subindo")
+	await create_timer(Ajustes.TEMPO_DO_QUIQUE + 0.2).timeout
+	confere(not is_instance_valid(no_escudo) and blindado.vida.restante() == 3, "a flecha quicada some sem ferir ninguém")
 	blindado.atingido(Vector3.LEFT)    # por trás
 	confere(is_instance_valid(blindado) and blindado.vida.restante() == 2 and blindado.get_node("Barra/Cheio").scale.x < 0.7,
 		"por trás, a flecha tira vida e a barrinha diminui")
@@ -401,6 +414,14 @@ func _rodar() -> void:
 	blindado.atingido(Vector3.LEFT)
 	await physics_frame
 	confere(not is_instance_valid(blindado), "a terceira flecha por trás derruba o guarda com escudo")
+	await _esperar(func() -> bool: return dica.licao_atual != "escudo", Ajustes.TEMPO_DA_LICAO_DO_ESCUDO + 1.0)
+	var outro: Node3D = load("res://scenes/inimigos/guarda.tscn").instantiate()
+	outro.com_escudo = true
+	jogo.add_child(outro)
+	outro.global_position = Vector3(icaro.global_position.x + 5.0, camera_perto_do_guarda.global_position.y - Ajustes.CAMERA_ACIMA_DE_ICARO, 0.0)
+	await create_timer(1.0).timeout
+	confere(dica.licao_atual != "escudo" and not "escudo" in dica._fila, "o segundo guarda com escudo não repete a dica")
+	outro.queue_free()
 	await _esperar(func() -> bool: return not icaro.contato.invulneravel(), Ajustes.TEMPO_INVULNERAVEL + 0.5)
 	partida.repor_pena()
 

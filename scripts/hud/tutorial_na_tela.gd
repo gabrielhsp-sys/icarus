@@ -54,6 +54,12 @@ func _process(delta: float) -> void:
 		_aprendeu("fio")
 	if licao_atual == "" and Partida.tutorial.precisa_ensinar("altar") and _altar_a_vista():
 		_pedir("altar")
+	# 2026-11-26 (decisão 3): o primeiro guarda com escudo na tela mostra a dica na hora, uma vez
+	# por save (fica guardada assim que aparece); some sozinha. O jogo não pausa.
+	if licao_atual == "escudo" and _tempo > Ajustes.TEMPO_DA_LICAO_DO_ESCUDO:
+		_aprendeu("escudo")
+	elif licao_atual != "escudo" and Partida.tutorial.precisa_ensinar("escudo") and _guarda_com_escudo_a_vista():
+		_mostrar_na_hora("escudo")
 
 
 func _ao_pular() -> void:
@@ -73,6 +79,27 @@ func _ao_terminar_o_raio_da_morte(acertou: bool) -> void:
 		_aprendeu("sombra")
 	elif licao_atual == "sombra":
 		_esconder()
+
+
+func _guarda_com_escudo_a_vista() -> bool:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return false
+	for inimigo in get_tree().get_nodes_in_group(Inimigo.GRUPO):
+		if inimigo is Guarda and (inimigo as Guarda).com_escudo and camera.is_position_in_frustum((inimigo as Guarda).global_position):
+			return true
+	return false
+
+
+## Uma lição que vale agora ou nunca (o guarda está na tela): passa na frente; a que estava na tela
+## volta para o começo da fila. Fica guardada assim que aparece.
+func _mostrar_na_hora(licao: String) -> void:
+	_fila.erase(licao)
+	if licao_atual != "":
+		_fila.push_front(licao_atual)
+		_tirar_o_painel()
+	_mostrar(licao)
+	Partida.aprender(licao)
 
 
 func _altar_a_vista() -> bool:
@@ -162,6 +189,12 @@ func _acao_da_licao(licao: String) -> String:
 
 
 func _esconder() -> void:
+	_tirar_o_painel()
+	if not _fila.is_empty():
+		_mostrar(_fila.pop_front())
+
+
+func _tirar_o_painel() -> void:
 	var painel := _painel
 	_painel = null
 	licao_atual = ""
@@ -170,8 +203,6 @@ func _esconder() -> void:
 		saida.tween_property(painel, "modulate:a", 0.0, 0.25)
 		saida.tween_property(painel, "position:y", painel.position.y + 30.0, 0.25)
 		saida.chain().tween_callback(painel.queue_free)
-	if not _fila.is_empty():
-		_mostrar(_fila.pop_front())
 
 
 ## O menu de pausa mandou refazer: esquece a fila e começa de novo pelas lições do começo.

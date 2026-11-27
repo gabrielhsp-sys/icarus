@@ -24,7 +24,7 @@ func _init(flechas: int, escudo: bool, renasce := 0) -> void:
 ## Uma flecha de Ícaro acertou, andando na direção `direcao`, com o inimigo virado para `virado`
 ## (-1 = esquerda, 1 = direita).
 func acertar(direcao: Vector3, virado: float) -> Resultado:
-	if _escudo and _de_frente(direcao, virado):
+	if bloqueia(direcao, virado):
 		return Resultado.BLOQUEADA
 	_restante -= 1
 	if _restante > 0:
@@ -35,6 +35,11 @@ func acertar(direcao: Vector3, virado: float) -> Resultado:
 		_renasce = 0
 		return Resultado.RENASCEU
 	return Resultado.DERRUBADO
+
+
+## O escudo segura esta flecha? (sem gastar vida: a flecha pergunta antes, para quicar)
+func bloqueia(direcao: Vector3, virado: float) -> bool:
+	return _escudo and _de_frente(direcao, virado)
 
 
 func restante() -> int:

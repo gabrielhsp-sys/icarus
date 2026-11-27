@@ -88,8 +88,8 @@ const RARIDADES := {
 	Bencaos.Raridade.RARA: "rara",
 	Bencaos.Raridade.EPICA: "épica",
 }
-## Tutorial: a tecla (no desenho da tecla) e a frase curta de cada lição. "sol", "fio", "altar" e
-## "clique" não são teclas: viram um desenho (TeclaDeCeramica).
+## Tutorial: a tecla (no desenho da tecla) e a frase curta de cada lição. "sol", "fio", "altar",
+## "escudo" e "clique" não são teclas: viram um desenho (TeclaDeCeramica).
 const LICOES := {
 	"andar": ["A  D", "Andar"],
 	"pular": ["Espaço", "Pular · segure: mais alto"],
@@ -101,6 +101,7 @@ const LICOES := {
 	"sombra": ["sol", "Atrás da coluna!"],
 	"fio": ["fio", "O fio de Ariadne te salvou"],
 	"altar": ["altar", "Toque no altar: bênção"],
+	"escudo": ["escudo", "Escudo bloqueia de frente: acerte as costas"],
 }
 const LICAO_DA_ENGENHOCA := {
 	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma",
