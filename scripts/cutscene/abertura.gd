@@ -8,6 +8,8 @@ extends QuadrosNarrados
 ## uma faixa escura (saíram as faixas de grega e as ondas que ficavam atrás dele). No quadro 7 a
 ## máscara do Senhor do Sol abre o olho (desenho 2D do chefe, mascara_do_sol_2d.gdshader). Aparece
 ## no primeiro "Jogar" (e de novo depois de refazer o tutorial); depois o jogo vai direto.
+## Desde 2026-11-27 (decisão 5) cada quadro mostra a ilustração abertura_01 a abertura_08 de
+## assets/interface/cutscenes/ (QuadrosNarrados.ilustracao); as silhuetas ficam como reserva.
 
 ## Cada quadro: veja QuadrosNarrados. Os tempos ficam em Ajustes.TEMPOS_DOS_QUADROS_DA_ABERTURA; as
 ## cores, na Paleta; o texto, em Textos.ABERTURA.
@@ -46,6 +48,7 @@ func _ready() -> void:
 	for i in QUADROS.size():
 		var q: Dictionary = QUADROS[i].duplicate()
 		q["texto"] = Textos.ABERTURA[i]
+		q["imagem"] = Textos.ILUSTRACAO % ("abertura_%02d" % (i + 1))
 		quadros.append(q)
 	pulou.connect(_ir_ao_jogo)
 	montar()
@@ -62,7 +65,7 @@ func _ir_ao_jogo() -> void:
 ## A máscara do Sol do quadro 7, desenhada em 2D (o mesmo desenho do chefe), parada: só o olho abre.
 func _por_a_mascara() -> void:
 	for i in QUADROS.size():
-		if not QUADROS[i].get("mascara", false):
+		if not QUADROS[i].get("mascara", false) or ilustracao(quadros[i]) != null:
 			continue
 		_mascara = ColorRect.new()
 		_mascara.name = "Mascara"
@@ -89,7 +92,8 @@ func _montar_extras() -> void:
 	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_titulo.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_titulo.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_titulo.offset_top = -40.0
+	# sobre a ilustração do último quadro, o título vai para o céu (no meio, tapava o corpo de Ícaro)
+	_titulo.offset_top = -330.0 if ilustracao(quadros[quadros.size() - 1]) != null else -40.0
 	_titulo.add_theme_font_override("font", TemaDoJogo.FONTE_DE_TITULO)
 	_titulo.add_theme_font_size_override("font_size", 150)
 	_titulo.add_theme_color_override("font_color", Paleta.DOURADO_CLARO)
@@ -103,7 +107,7 @@ func _montar_extras() -> void:
 func _chaves_extras(anim: Animation, _total: float) -> void:
 	for i in QUADROS.size():
 		var de := inicio_do_quadro(i)
-		if QUADROS[i].get("mascara", false):
+		if QUADROS[i].get("mascara", false) and ilustracao(quadros[i]) == null:
 			# o olho abre devagar, com o brilho branco do aviso (a fonte), no meio do quadro
 			var olho := de + _tempo(i) * 0.4
 			_chaves(anim, "Palco/Quadro%d/Mascara:material:shader_parameter/abertura" % i, [[olho, 0.0], [olho + 1.4, 1.0]])

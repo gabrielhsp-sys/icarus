@@ -123,6 +123,7 @@ func _rodar() -> void:
 	confere(Opcoes.ler(ARQUIVO_DAS_OPCOES).dificuldade == "normal", "e volta ao Normal pelos botões da tela inicial")
 	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
 	confere(await _esperar_cena("Abertura"), "na primeira vez, \"Jogar\" abre a abertura")
+	_ilustrada(current_scene, "a abertura")
 	var abertura := current_scene
 	confere(abertura.duracao() >= 60.0 and abertura.duracao() <= 90.0 and abertura.quantos_quadros() == 8
 		and abertura.get_node_or_null("Animacao") is AnimationPlayer,
@@ -622,6 +623,7 @@ func _rodar() -> void:
 	confere(final.name == "CutsceneFinal" and final.find_children("*", "Node3D", true, false).is_empty() \
 		and final.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DO_MITO.size() and final.get_node_or_null("Animacao") is AnimationPlayer,
 		"o final verdadeiro é uma cutscene 2D em %d quadros, sem o modelo 3D de Ícaro" % Ajustes.TEMPOS_DO_FINAL_DO_MITO.size())
+	_ilustrada(final, "o final do mito")
 	await create_timer(1.0).timeout
 	Input.action_press("ui_accept")   # segurar para pular: vai aos créditos
 	await create_timer(QuadrosNarrados.TEMPO_PARA_PULAR + 0.4).timeout
@@ -915,6 +917,7 @@ func _final_secreto_pelo_f1() -> void:
 	confere(Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("asas_de_ouro"), "o final secreto dá a conquista \"Asas de ouro\"")
 	confere(current_scene.find_children("*", "Node3D", true, false).is_empty() and current_scene.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size(),
 		"o final secreto é uma cutscene 2D em %d quadros (asas de ouro), sem o modelo 3D" % Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size())
+	_ilustrada(current_scene, "o final das asas de ouro")
 	current_scene._mostrar_voltar()   # vai aos créditos
 	await create_timer(2.0).timeout
 	var rolo_do_voo: Control = current_scene.get_node("Tela/Janela/Rolo")
@@ -979,6 +982,23 @@ func _voo_de_ouro_pelo_caminho_real() -> void:
 	current_scene.get_node("MenuDePausa").abrir()
 	current_scene.get_node("MenuDePausa").voltar_ao_menu_inicial()
 	await _esperar_cena("TelaInicial")
+
+
+
+## Decisão 5 de 2026-11-27: cada quadro mostra a ilustração (com a moldura), e ela cabe inteira na
+## tela mesmo no fim da aproximação.
+func _ilustrada(cena: Node, nome: String) -> void:
+	var palco: Node2D = cena.get_node("Palco")
+	var com_imagem := 0
+	var maior := 0.0
+	for quadro in palco.get_children():
+		var ilustracao: Sprite2D = quadro.get_node_or_null("Ilustracao")
+		if ilustracao != null:
+			com_imagem += 1
+			var tamanho: Vector2 = ilustracao.texture.get_size() * ilustracao.scale * Ajustes.APROXIMACAO_DAS_ILUSTRACOES
+			maior = maxf(maior, maxf(tamanho.x / QuadrosNarrados.LARGURA, tamanho.y / QuadrosNarrados.ALTURA))
+	confere(com_imagem == cena.quantos_quadros() and maior > 0.85 and maior <= 1.0,
+		"%s: os %d quadros mostram a ilustração inteira (no máximo %.0f%% da tela)" % [nome, com_imagem, maior * 100.0])
 
 
 ## Todo o texto dos rótulos dentro de `no`, junto.

@@ -313,6 +313,8 @@ const ABERTURA := [
 	"E lá no alto, alguém ouviu.",
 	"Voe, Ícaro.",
 ]
+## As ilustrações das cutscenes (decisão 5 de 2026-11-27), pelo nome do quadro.
+const ILUSTRACAO := "res://assets/interface/cutscenes/%s.jpg"
 const ABERTURA_SEGURE_PARA_PULAR := "Segure para pular"
 const ABERTURA_TITULO := "ICARUS"
 const ABERTURA_PULAR := "Espaço ou clique: pular"
@@ -326,6 +328,7 @@ const FINAL_DO_MITO := [
 	FRASE_FINAL,
 ]
 const FINAL_DAS_ASAS := [
+	"E as asas de ouro o levaram ao coração do Sol.",   # coracao_01 (2026-11-27, PROPOSTA)
 	"As relíquias de Dédalo seguraram a luz do Sol.",
 	"O Sol se apagou devagar, e a cera não derreteu.",
 	FRASE_DO_FINAL_SECRETO,

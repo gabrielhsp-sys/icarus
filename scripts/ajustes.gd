@@ -566,7 +566,13 @@ const MOVIMENTO_NAS_CUTSCENES := true      ## a câmera aproxima e desliza e as 
 const PARTICULAS_NAS_CUTSCENES := true     ## poeira, penas e brasas nos quadros
 const SUAVIZAR_AS_CUTSCENES := true        ## MSAA 2D durante a cena: as silhuetas andam sem degrau de pixel
 const DERIVA_DO_ULTIMO_QUADRO := 90.0     ## nos finais, a câmera segue deslizando no último quadro por isto, sob os créditos
-const TEMPOS_DO_FINAL_DO_MITO := [6.5, 6.5, 6.0, 7.0]       ## segundos de cada quadro do final verdadeiro
-const TEMPOS_DO_FINAL_DAS_ASAS := [6.5, 6.5, 7.0]           ## segundos de cada quadro do final secreto
+const TEMPOS_DO_FINAL_DO_MITO := [6.5, 6.5, 6.0, 7.0, 2.5]       ## segundos de cada quadro do final verdadeiro (o último: creditos_01, até os créditos subirem)
+const TEMPOS_DO_FINAL_DAS_ASAS := [5.0, 6.5, 6.5, 7.0, 2.5]       ## segundos de cada quadro do final secreto (coracao_01, ouro_01 a 03, creditos_01)
 const APROXIMACAO_DA_ABERTURA := 1.09     ## a câmera de cada quadro aproxima até isto
+# Ilustrações das cutscenes (decisão 5 de 2026-11-27; números: PROPOSTA)
+const ILUSTRACOES_NAS_CUTSCENES := true    ## false = os quadros voltam às silhuetas desenhadas
+const ILUSTRACAO_NA_TELA := 0.9            ## a ilustração inteira (com a moldura) ocupa isto da tela no começo do quadro
+const APROXIMACAO_DAS_ILUSTRACOES := 1.07  ## e cresce até isto (0,9 × 1,07 ≈ 96%: nada é cortado)
+const DESLIZE_DAS_ILUSTRACOES := 14.0      ## px que o quadro desliza de lado (menos que a margem que sobra)
+const VARREDURA_DE_LUZ := 0.22             ## força da faixa de luz que atravessa cada ilustração (0 = sem)
 

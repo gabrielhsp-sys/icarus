@@ -10,24 +10,34 @@ extends QuadrosNarrados
 ##                   amolece, ele cai no mar; a frase final de sempre;
 ##   "asas_de_ouro"  final secreto (com as 3 relíquias): a luz se apaga, a cera aguenta, as asas de
 ##                   ouro, Ícaro voa livre.
+## Desde 2026-11-27 (decisão 5) cada quadro mostra uma ilustração ("imagem": mito_01 a mito_04;
+## coracao_01 e ouro_01 a ouro_03) e o último quadro dos dois é creditos_01, sem frase, onde os
+## créditos sobem. As silhuetas ficam como reserva (QuadrosNarrados.ilustracao).
 
 const QUADROS_DO_MITO := [
-	{"ceu": [Paleta.DOURADO_CLARO, Paleta.TERRACOTA_CLARA, 0.0], "luz": [0.66, 0.24, 1.0], "cenario": "ceu", "sol": 150.0,
+	{"imagem": "mito_01", "ceu": [Paleta.DOURADO_CLARO, Paleta.TERRACOTA_CLARA, 0.0], "luz": [0.66, 0.24, 1.0], "cenario": "ceu", "sol": 150.0,
 		"figuras": [["icaro_voando", Vector2(820, 470), 380.0, false]], "particulas": ""},
 	{"ceu": [Paleta.DOURADO, Paleta.BRASA, 0.0], "luz": [0.6, 0.2, 1.0], "cenario": "ceu", "sol": 220.0,
-		"figuras": [["icaro_voando", Vector2(900, 520), 380.0, false]], "particulas": "penas"},
-	{"ceu": [Paleta.TERRACOTA, Paleta.EGEU, 0.0], "luz": [0.5, 0.06, 0.6], "cenario": "mar", "sol": 0.0,
+		"figuras": [["icaro_voando", Vector2(900, 520), 380.0, false]], "particulas": "penas", "imagem": "mito_02"},
+	{"imagem": "mito_03", "ceu": [Paleta.TERRACOTA, Paleta.EGEU, 0.0], "luz": [0.5, 0.06, 0.6], "cenario": "mar", "sol": 0.0,
 		"figuras": [["icaro_caindo", Vector2(960, 470), 420.0, false]], "particulas": "penas"},
 	{"ceu": [Paleta.TERRACOTA_ESCURA, Paleta.EGEU_FUNDO, 0.2], "luz": [0.3, 0.32, 0.45], "cenario": "mar_alto", "sol": 0.0,
-		"figuras": [["dedalo_voando", Vector2(600, 330), 300.0, false]], "particulas": ""},
+		"figuras": [["dedalo_voando", Vector2(600, 330), 300.0, false]], "particulas": "", "imagem": "mito_04"},
+	QUADRO_DOS_CREDITOS,
 ]
+## O quadro onde os créditos sobem (o mar, sem ninguém), nos dois finais.
+const QUADRO_DOS_CREDITOS := {"imagem": "creditos_01", "ceu": [Paleta.TERRACOTA_ESCURA, Paleta.EGEU_FUNDO, 0.2],
+	"luz": [0.5, 0.3, 0.4], "cenario": "mar", "sol": 0.0, "figuras": [], "particulas": "poeira"}
 const QUADROS_DAS_ASAS := [
-	{"ceu": [Paleta.EGEU_FUNDO, Paleta.TERRACOTA_ESCURA, 0.3], "luz": [0.64, 0.3, 0.8], "cenario": "ceu", "sol": 170.0,
+	{"imagem": "coracao_01", "ceu": [Paleta.EGEU_FUNDO, Paleta.TERRACOTA_ESCURA, 0.3], "luz": [0.64, 0.3, 0.8], "cenario": "ceu", "sol": 170.0,
+		"figuras": [["icaro_com_asas", Vector2(720, 560), 400.0, false, true]], "particulas": "brasas"},
+	{"imagem": "ouro_01", "ceu": [Paleta.EGEU_FUNDO, Paleta.TERRACOTA_ESCURA, 0.3], "luz": [0.64, 0.3, 0.8], "cenario": "ceu", "sol": 170.0,
 		"figuras": [["icaro_com_asas", Vector2(720, 560), 400.0, false, true]], "particulas": "brasas"},
 	{"ceu": [Paleta.TERRACOTA_CLARA, Paleta.TERRACOTA, 0.0], "luz": [0.62, 0.3, 0.45], "cenario": "ceu", "sol": 110.0,
-		"figuras": [["icaro_saltando", Vector2(820, 480), 380.0, false, true]], "particulas": "penas_de_ouro"},
+		"figuras": [["icaro_saltando", Vector2(820, 480), 380.0, false, true]], "particulas": "penas_de_ouro", "imagem": "ouro_02"},
 	{"ceu": [Paleta.EGEU_CLARO, Paleta.MARMORE, 0.0], "luz": [0.2, 0.2, 0.5], "cenario": "mar", "sol": 60.0,
-		"figuras": [["icaro_voando", Vector2(560, 420), 300.0, false, true]], "particulas": "penas_de_ouro"},
+		"figuras": [["icaro_voando", Vector2(560, 420), 300.0, false, true]], "particulas": "penas_de_ouro", "imagem": "ouro_03"},
+	QUADRO_DOS_CREDITOS,
 ]
 const LARGURA_DOS_CREDITOS := 760.0
 
@@ -49,7 +59,8 @@ func _ready() -> void:
 	var textos: Array = Textos.FINAL_DAS_ASAS if tipo == "asas_de_ouro" else Textos.FINAL_DO_MITO
 	for i in lista.size():
 		var q: Dictionary = lista[i].duplicate()
-		q["texto"] = textos[i]
+		q["texto"] = textos[i] if i < textos.size() else ""   # o quadro dos créditos não tem frase
+		q["imagem"] = Textos.ILUSTRACAO % q["imagem"]
 		quadros.append(q)
 	pulou.connect(_mostrar_voltar)
 	montar()

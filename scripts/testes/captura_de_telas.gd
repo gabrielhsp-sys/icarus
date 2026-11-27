@@ -22,6 +22,10 @@ extends SceneTree
 ##   fps     (2026-11-26) mede os quadros por segundo de relógio, com vsync desligado, na subida
 ##           (Ícaro indo e vindo) e na arena do chefe (ataques ligados); rode com a resolução que
 ##           quer medir (ex.: --resolution 1920x1080) e sem --write-movie;
+##   cutscene  (2026-11-27) toca uma cutscene inteira, como no jogo: um 3º argumento escolhe
+##           abertura, mito ou ouro (os finais seguem uns segundos com os créditos); grave com
+##           --write-movie (a pasta vem antes: -- cutscene <pasta> <nome>); com "fotos" no fim,
+##           só um print perto do fim de cada quadro;
 ##   pena    (2026-11-27) a pena recuperável: um golpe, a pena no ar ao lado de Ícaro (com uma
 ##           dracma solta perto, para comparar), o pisca do último segundo e Ícaro pegando;
 ##   movimento  (2026-11-27) Ícaro num piso largo: anda, pula, plana e atira segurando o clique;
@@ -93,6 +97,8 @@ func _rodar() -> void:
 			await _fps()
 		"voo":
 			await _voo_de_ouro()
+		"cutscene":
+			await _cutscene(args[2] if args.size() > 2 else "abertura")
 		"pena":
 			await _pena_recuperavel()
 		"movimento":
@@ -961,3 +967,20 @@ func _pena_recuperavel() -> void:
 		icaro.global_position = pena.global_position - Vector3(0.0, 0.8, 0.0)
 	await _sequencia("P04_pegou", 3, 0.1)
 	partida.invencivel = true
+
+
+# --- modo cutscene (2026-11-27) --------------------------------------------------------------
+func _cutscene(nome: String) -> void:
+	partida.nova_partida()
+	var cena: Array = {"abertura": [telas.ABERTURA, "Abertura"], "mito": ["res://scenes/cutscene/cutscene_final.tscn", "CutsceneFinal"],
+		"ouro": ["res://scenes/cutscene/voo_livre.tscn", "VooLivre"]}[nome]
+	var quadros := await _trocar(cena[0], cena[1])
+	var total: float = quadros.duracao() if nome == "abertura" else quadros.duracao_dos_quadros() + 8.0
+	print("[cutscene] %s: %d quadros, %.1f s" % [nome, quadros.quantos_quadros(), total])
+	if "fotos" in OS.get_cmdline_user_args():   # só um print perto do fim de cada quadro
+		for i in quadros.quantos_quadros():
+			quadros.ir_para(quadros.inicio_do_quadro(i) + quadros.tempos[i] * 0.75)
+			await create_timer(0.2).timeout
+			await _foto("K_%s_%d" % [nome, i + 1])
+		return
+	await create_timer(total - (1.0 if nome == "abertura" else 0.0)).timeout

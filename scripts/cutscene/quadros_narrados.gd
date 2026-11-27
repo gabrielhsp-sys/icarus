@@ -16,6 +16,13 @@ extends Control
 ## degrau, medido de novo depois da troca para Node2D); por isso a cena liga o MSAA 2D da janela
 ## enquanto está aberta e devolve o valor de antes ao sair.
 ## Segurar Espaço, Enter, Esc ou o clique por TEMPO_PARA_PULAR segundos pula (`pular`).
+##
+## Ilustrações (decisão 5 de 2026-11-27): o quadro com "imagem" (uma ilustração de
+## assets/interface/cutscenes/) mostra a ilustração INTEIRA, com a moldura que veio nela, sobre o
+## fundo escuro; o quadro inteiro aproxima devagar (cresce de ILUSTRACAO_NA_TELA até × APROXIMACAO_DAS_
+## ILUSTRACOES, sem cortar nada), uma faixa de luz atravessa a ilustração (recortada por ela) e as
+## partículas vêm por cima. Sem a imagem (ou com ILUSTRACOES_NAS_CUTSCENES desligado), o quadro
+## volta ao céu, às silhuetas e às figuras de vaso.
 
 signal pulou
 
@@ -30,7 +37,7 @@ const ACOES_DE_PULAR := ["ui_accept", "ui_cancel", "asas", "atirar"]
 ## Cada quadro (dicionário): "ceu" [alto, baixo, estrelas], "luz" [x, y, força] (0 a 1 na tela),
 ## "cenario" (tipo de SilhuetasDaAbertura, "" sem), "figuras" [[pose, centro, altura, espelhar,
 ## asas_de_ouro], ...], "particulas" ("poeira", "penas", "brasas", "penas_de_ouro" ou ""),
-## "sol" (raio em px de um sol desenhado; 0 sem), "texto".
+## "sol" (raio em px de um sol desenhado; 0 sem), "texto", "imagem" (caminho da ilustração; opcional).
 var quadros: Array = []
 var tempos: Array = []
 ## Os finais mantêm o último quadro na tela (a câmera segue deslizando devagar) e, no fim dos
@@ -57,6 +64,12 @@ func montar() -> void:
 	tree_exiting.connect(func() -> void: get_viewport().msaa_2d = _msaa_antes)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fundo := ColorRect.new()   # o escuro em volta das ilustrações
+	fundo.name = "Fundo"
+	fundo.color = Paleta.FIGURA_NEGRA
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fundo)
 	_palco = Node2D.new()
 	_palco.name = "Palco"
 	add_child(_palco)
@@ -113,6 +126,14 @@ func quantos_quadros() -> int:
 	return quadros.size()
 
 
+## A ilustração do quadro, se ele tem uma e ela existe no projeto (senão, as silhuetas).
+static func ilustracao(q: Dictionary) -> Texture2D:
+	var caminho: String = q.get("imagem", "")
+	if not Ajustes.ILUSTRACOES_NAS_CUTSCENES or caminho == "" or not ResourceLoader.exists(caminho):
+		return null
+	return load(caminho) as Texture2D
+
+
 func duracao() -> float:
 	return _animacao.get_animation("quadros").length
 
@@ -129,6 +150,14 @@ func _montar_quadro(i: int, q: Dictionary) -> Node2D:
 	quadro.name = "Quadro%d" % i
 	quadro.position = CENTRO
 	quadro.modulate.a = 0.0
+	var imagem := ilustracao(q)
+	if imagem != null:
+		quadro.add_child(_montar_ilustracao(imagem))
+		if q["particulas"] != "":
+			var pi := _particulas(q["particulas"])
+			pi.position -= CENTRO
+			quadro.add_child(pi)
+		return quadro
 	var ceu := ColorRect.new()
 	ceu.name = "Ceu"
 	ceu.size = Vector2(LARGURA, ALTURA) * 1.3
@@ -173,6 +202,39 @@ func _montar_quadro(i: int, q: Dictionary) -> Node2D:
 		p.position -= CENTRO
 		quadro.add_child(p)
 	return quadro
+
+
+## A ilustração inteira, centrada, em ILUSTRACAO_NA_TELA da tela (sem distorcer), com a faixa de
+## luz que a atravessa recortada por ela (clip_children). Sprite2D: posição em ponto flutuante.
+func _montar_ilustracao(imagem: Texture2D) -> Sprite2D:
+	var ilustracao_ := Sprite2D.new()
+	ilustracao_.name = "Ilustracao"
+	ilustracao_.texture = imagem
+	ilustracao_.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var tamanho := imagem.get_size()
+	ilustracao_.scale = Vector2.ONE * minf(LARGURA / tamanho.x, ALTURA / tamanho.y) * Ajustes.ILUSTRACAO_NA_TELA
+	ilustracao_.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var degrade := Gradient.new()
+	degrade.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	degrade.colors = PackedColorArray([Color(1, 1, 1, 0), Color(Paleta.CREME, Ajustes.VARREDURA_DE_LUZ), Color(1, 1, 1, 0)])
+	var faixa := GradientTexture2D.new()
+	faixa.gradient = degrade
+	faixa.fill_from = Vector2(0.0, 0.5)
+	faixa.fill_to = Vector2(1.0, 0.5)
+	faixa.width = 256
+	faixa.height = 16
+	var brilho := Sprite2D.new()
+	brilho.name = "Brilho"
+	brilho.texture = faixa
+	brilho.scale = Vector2(tamanho.x * 0.35 / 256.0, tamanho.y * 1.8 / 16.0)
+	brilho.rotation = 0.35
+	brilho.position = Vector2(-tamanho.x, 0.0)
+	var aditivo := CanvasItemMaterial.new()
+	aditivo.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	brilho.material = aditivo
+	brilho.visible = Ajustes.VARREDURA_DE_LUZ > 0.0
+	ilustracao_.add_child(brilho)
+	return ilustracao_
 
 
 ## Um sol desenhado: disco claro com halo macio (um gradiente redondo, sem borda reta).
@@ -274,7 +336,9 @@ func _montar_tela() -> void:
 	_faixa.name = "Faixa"
 	var degrade := Gradient.new()
 	degrade.set_color(0, Color(Paleta.FIGURA_NEGRA, 0.0))
-	degrade.set_color(1, Color(Paleta.FIGURA_NEGRA, 0.78))
+	# 2026-11-27 (auditoria das ilustrações): mais alta e mais escura; sobre um piso claro a frase
+	# ficava no limite
+	degrade.set_color(1, Color(Paleta.FIGURA_NEGRA, 0.88))
 	var textura := GradientTexture2D.new()
 	textura.gradient = degrade
 	textura.fill_from = Vector2(0.5, 0.0)
@@ -282,7 +346,7 @@ func _montar_tela() -> void:
 	_faixa.texture = textura
 	_faixa.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_faixa.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_faixa.offset_top = -300.0
+	_faixa.offset_top = -340.0
 	_faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_faixa.modulate.a = 0.0
 	add_child(_faixa)
@@ -393,6 +457,20 @@ func _montar_animacao(total: float) -> void:
 			_chaves(anim, caminho + ":modulate:a", [[maxf(0.0, de - TRANSICAO * 0.5), 0.0], [de + TRANSICAO * 0.5, 1.0],
 				[ate - TRANSICAO * 0.5, 1.0], [ate + TRANSICAO * 0.5, 0.0]])
 		var movimento := 1.0 if Ajustes.MOVIMENTO_NAS_CUTSCENES else 0.0
+		var imagem := ilustracao(q)
+		if imagem != null:
+			# a ilustração inteira: o quadro cresce devagar (sem cortar), desliza pouco, a luz passa
+			_chaves(anim, caminho + ":scale", [[de, Vector2.ONE], [ate + TRANSICAO * 0.5, Vector2.ONE.lerp(Vector2.ONE * Ajustes.APROXIMACAO_DAS_ILUSTRACOES, movimento)]])
+			_chaves(anim, caminho + ":position", [[de, CENTRO + Vector2(lado * Ajustes.DESLIZE_DAS_ILUSTRACOES, 0.0) * movimento],
+				[ate + TRANSICAO * 0.5, CENTRO + Vector2(-lado * Ajustes.DESLIZE_DAS_ILUSTRACOES, -4.0) * movimento]])
+			var largura := imagem.get_size().x
+			var luz_de := de + minf(1.0, _tempo(i) * 0.15)
+			_chaves(anim, caminho + "/Ilustracao/Brilho:position", [[luz_de, Vector2(-largura, 0.0)], [luz_de + minf(4.5, _tempo(i) * 0.7), Vector2(largura, 0.0)]])
+			if q["particulas"] != "" and Ajustes.PARTICULAS_NAS_CUTSCENES:
+				_chave_discreta(anim, caminho + "/Particulas:emitting", maxf(0.0, de - 0.5), true)
+			_chave_discreta(anim, "Texto:text", de, q.get("texto", ""))
+			_chaves(anim, "Texto:modulate:a", [[de + 0.4, 0.0], [de + 1.2, 1.0], [de + _tempo(i) - 0.6, 1.0], [de + _tempo(i) - 0.1, 0.0]])
+			continue
 		_chaves(anim, caminho + ":scale", [[de, Vector2.ONE], [ate + TRANSICAO * 0.5, Vector2.ONE.lerp(Vector2.ONE * Ajustes.APROXIMACAO_DA_ABERTURA, movimento)]])
 		_chaves(anim, caminho + ":position", [[de, CENTRO + Vector2(lado * 24.0, 0.0) * movimento], [ate + TRANSICAO * 0.5, CENTRO + Vector2(-lado * 24.0, -10.0) * movimento]])
 		_chaves(anim, caminho + "/Cenario:position", [[de, -CENTRO + Vector2(lado * 30.0, 8.0) * movimento], [ate, -CENTRO + Vector2(-lado * 30.0, 0.0) * movimento]])
