@@ -2,8 +2,8 @@ class_name Finais
 extends RefCounted
 ## Os dois finais (docs/REWORK.md, "Chefe Sol"). O que decide é quantas relíquias de Dédalo
 ## estão guardadas quando a supernova do Sol vem: sem as 3, Ícaro cai a um golpe da vitória (o
-## final verdadeiro, o mito); com as 3, ele aguenta, vence e ganha as asas de ouro (o final
-## secreto). NENHUM é a partida que acabou antes (Ícaro caiu ou ficou sem penas).
+## final verdadeiro, o mito); com as 3, elas viram asas de ouro, ele voa até o coração e vence (o
+## final secreto, G-072). NENHUM é a partida que acabou antes (Ícaro caiu ou ficou sem penas).
 
 enum Final { NENHUM, VERDADEIRO, SECRETO }
 
@@ -14,7 +14,7 @@ const CENAS := {
 }
 
 
-## As relíquias protegem as penas na supernova?
+## Com estas relíquias, a supernova vira o voo de ouro (G-072)? Sem, derrete as asas (o mito).
 static func aguenta_a_supernova(reliquias: int) -> bool:
 	return reliquias >= RELIQUIAS_PARA_O_SECRETO
 

@@ -102,11 +102,6 @@ func definir_tinta(cor: Color) -> void:
 	_material.set_shader_parameter("tinta", Vector3(cor.r, cor.g, cor.b))
 
 
-## A luz inteira da parte (o final secreto baixa a do Sol exausto).
-func definir_luz(fator: float) -> void:
-	_material_da_luz.set_shader_parameter("intensidade", Efeitos.forca_do_flash(Ajustes.ENERGIA_DA_LUZ_DO_SOL) * fator)
-
-
 ## Viva, toda parte segura a flecha: com o olho aberto ela fere; fechada ou com a casca, a flecha
 ## bate e solta faísca (bloquear). Caída, a flecha passa.
 func definir_alvo(sim: bool) -> void:

@@ -4,7 +4,8 @@ extends SceneTree
 ##   flatpak run org.godotengine.Godot --headless --path . --script res://scripts/testes/fumaca_fluxo.gd
 ## Sai com código 0 se tudo passar e 1 se alguma etapa falhar ou se acontecer um erro de script no
 ## caminho (G-029), mesmo que as etapas passem: o Godot só imprime o erro e segue. Para testar mais
-## rápido, só as etapas de combate: acrescente "-- combate" ao comando.
+## rápido, só as etapas de combate: acrescente "-- combate" ao comando; só o final pelo caminho real
+## (subida com as 3 relíquias achadas, batalha, vida zero, voo de ouro): "-- final_real".
 ##
 ## Aqui não se usam os tipos Icaro, Inimigo etc.: citá-los compilaria esses scripts antes
 ## de os autoloads existirem.
@@ -66,6 +67,10 @@ func _rodar() -> void:
 	root.get_node("Sons").carregar_candidatos(ARQUIVO_DAS_ESCOLHAS)
 	change_scene_to_file(telas.TELA_INICIAL)
 	confere(await _esperar_cena("TelaInicial"), "o jogo abre na tela inicial")
+	if "final_real" in OS.get_cmdline_user_args():   # só o final pelo caminho real (laço rápido)
+		await _voo_de_ouro_pelo_caminho_real()
+		_terminar()
+		return
 	var versao: Label = current_scene.get_node_or_null("Versao")
 	confere(versao != null and versao.visible and versao.text.begins_with("teste "), "a tela inicial mostra a versão do teste, para o feedback dos amigos")
 	var musica: AudioStreamPlayer = root.get_node("Sons/Musica")
@@ -689,6 +694,7 @@ func _rodar() -> void:
 	confere(await _esperar_cena("Jogo") and current_scene.get_node("Icaro").global_position.y > 2.0 * Ajustes.PEDACOS_POR_FASE * Pedacos.ALTURA - 1.0,
 		"o F1 vai direto para a 3ª fase (y %.0f m)" % current_scene.get_node("Icaro").global_position.y)
 	await _final_secreto_pelo_f1()
+	await _voo_de_ouro_pelo_caminho_real()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_ESCOLHAS))
 	root.get_node("Sons").carregar_candidatos("res://assets/audio/escolha_dos_sons.cfg")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ARQUIVO_DAS_OPCOES))
@@ -902,6 +908,61 @@ func _final_secreto_pelo_f1() -> void:
 	current_scene._mostrar_voltar()
 	current_scene.get_node("Tela/Voltar").pressed.emit()
 	confere(await _esperar_cena("TelaInicial"), "depois do voo livre, \"Voltar ao início\" (não há modo jogável depois)")
+
+
+## Decisão 2 de 2026-11-27: pelo caminho do jogo, sem o F1 e sem relíquias de teste. As 3 relíquias
+## guardadas como o pegar da subida guarda (Partida.achar_reliquia), a subida até o céu, a batalha
+## fase a fase até a vida zero: vem o voo de ouro, e não a cutscene direto.
+func _voo_de_ouro_pelo_caminho_real() -> void:
+	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
+	await _esperar(func() -> bool: return current_scene != null and current_scene.name in ["Jogo", "Abertura"] and not telas.trocando(), 3.0)
+	if current_scene.name == "Abertura":
+		current_scene.pular()
+		await _esperar_cena("Jogo")
+	var jogo := current_scene
+	jogo.reiniciar_ao_cair = false
+	partida.invencivel = true
+	for id: String in Reliquias.TODAS:
+		partida.achar_reliquia(id)
+	confere(partida.reliquias_para_teste == -1 and partida.reliquias_no_chefe() == 3,
+		"caminho real: as 3 relíquias achadas na subida contam (sem relíquias de teste)")
+	var icaro: Node3D = jogo.get_node("Icaro")
+	await create_timer(0.5).timeout
+	icaro.velocity = Vector3.ZERO
+	icaro.position.y = Ajustes.ALTURA_DO_CEU + 5.0
+	confere(await _esperar_cena("BatalhaDoSol"), "caminho real: chegar ao céu leva à batalha")
+	var batalha := current_scene
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true
+	var chefe: RefCounted = batalha.chefe
+	var partes: Dictionary = batalha.get_node("SenhorDoSol").partes
+	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.3).timeout
+	chefe.adiar_ataques(999.0)
+	for mao: String in ["mao_esq", "mao_dir"]:
+		while chefe.viva(mao):
+			chefe.abrir(mao)
+			partes[mao].atingido()
+	while chefe.viva("mascara"):
+		partes["mascara"].atingido()
+	while chefe.fase == ChefeSol.Fase.CORACAO:
+		chefe.abrir("coracao")
+		partes["coracao"].atingido()
+	icaro = batalha.get_node("Icaro")
+	await create_timer(0.5).timeout
+	icaro.velocity = Vector3.ZERO
+	icaro.global_position = Vector3(0.0, batalha.ALTURA_DO_ALTO + 0.4, 0.0)
+	batalha.get_node("Camera").position.y = batalha.ALTURA_DO_ALTO + Ajustes.CAMERA_ACIMA_DE_ICARO
+	await _esperar(func() -> bool: return chefe.fase == ChefeSol.Fase.ALTO, 3.0)
+	while chefe.fase == ChefeSol.Fase.ALTO:
+		partes["coracao"].atingido()
+	confere(chefe.vida == 0 and chefe.fase == ChefeSol.Fase.SUPERNOVA, "caminho real: a vida do Sol chega a zero e vem a supernova")
+	await _esperar(func() -> bool: return chefe.fase != ChefeSol.Fase.SUPERNOVA or current_scene != batalha, Ajustes.TEMPO_DA_SUPERNOVA + 1.5)
+	confere(current_scene == batalha and chefe.fase == ChefeSol.Fase.VOO_DE_OURO,
+		"caminho real, com as 3 relíquias: depois da supernova vem o voo de ouro (cena %s, fase %s)" % [current_scene.name, ChefeSol.Fase.keys()[chefe.fase]])
+	partida.definir_reliquias(false)
+	current_scene.get_node("MenuDePausa").abrir()
+	current_scene.get_node("MenuDePausa").voltar_ao_menu_inicial()
+	await _esperar_cena("TelaInicial")
 
 
 ## Todo o texto dos rótulos dentro de `no`, junto.
