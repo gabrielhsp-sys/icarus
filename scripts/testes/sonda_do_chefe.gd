@@ -11,8 +11,9 @@ extends SceneTree
 ##   godot --headless --path . --script res://scripts/testes/sonda_do_chefe.gd -- atento 1 2 3 4 5
 ## Opcional: "modo=facil|normal|dificil" entre os argumentos (bloco 6). Rode uma instância do Godot de cada vez.
 ## Opcional (2026-11-26, decisão 4): "reliquias=0" ou "reliquias=3". Depois da supernova o robô segue:
-## sem as 3, a supernova derrete as asas (final "mito"); com as 3, voa direto para o coração com as
-## teclas do voo (WASD) e conta o tempo do voo de ouro até encostar nele (final "asas de ouro").
+## sem as 3, a supernova derrete as asas (final "mito"); com as 3, o voo de ouro com a câmera atrás
+## (2026-11-27): Ícaro avança sozinho e o robô desvia com as teclas do voo (WASD) para o vão do
+## próximo anel; conta o tempo do voo até o coração, os empurrões e os golpes (final "asas de ouro").
 ##
 ## Como a fumaça, não cita os tipos do jogo: este script é compilado antes dos autoloads.
 
@@ -74,9 +75,9 @@ func _rodar(sementes: Array) -> void:
 			vitorias += 1
 		else:
 			mortes[r["fase"]] = mortes.get(r["fase"], 0) + 1
-		print("[chefe] semente %d: %s (%s) em %.0f s | golpes %d %s | fase %s | vida %d/%d | final %s | voo %.1f s, golpes no voo %d, morreu no voo %s" % [
+		print("[chefe] semente %d: %s (%s) em %.0f s | golpes %d %s | fase %s | vida %d/%d | final %s | voo %.1f s, golpes no voo %d, empurrões %d, morreu no voo %s" % [
 			semente, "VENCEU" if r["venceu"] else "perdeu", r["fim"], r["tempo"], r["golpes"], r["causas"], r["fase"], r["vida"], r["vida_cheia"],
-			r["final"], r["voo"], r["golpes_no_voo"], r["morreu_no_voo"]])
+			r["final"], r["voo"], r["golpes_no_voo"], r["empurroes"], r["morreu_no_voo"]])
 	print("[chefe] %s: venceu %d de %d | derrotas por fase %s" % [_robo, vitorias, sementes.size(), mortes])
 	for arquivo: String in _arquivos:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(arquivo))
@@ -133,6 +134,7 @@ func _uma_batalha(partida: Node, semente: int) -> Dictionary:
 		"fase": FASES[batalha.chefe.fase], "vida": batalha.chefe.vida, "vida_cheia": batalha.chefe.vida_cheia,
 		"final": {7: "asas de ouro", 8: "mito"}.get(batalha.chefe.fase, "-"), "voo": voo,
 		"golpes_no_voo": (_golpes - golpes_ate_a_supernova) if venceu else 0,
+		"empurroes": batalha.empurroes_no_voo,
 		"morreu_no_voo": voo > 0.0 and batalha.chefe.fase == 6 and batalha._acabou}
 	partida.pena_perdida.disconnect(conta)
 	partida.encerrar()
@@ -373,9 +375,15 @@ func _pular(icaro: Node3D, quer: bool, delta: float) -> void:
 		_pulando = 0.6
 
 
-## No voo de ouro: as teclas do voo na direção do coração (o empurrão das ondas faz o resto).
-func _voar_para_o_coracao(batalha: Node, icaro: Node3D) -> void:
-	var rumo: Vector3 = batalha._coracao() - icaro.centro()
+## No voo de ouro: Ícaro avança sozinho; as teclas do voo levam ao vão do próximo anel.
+func _voar_para_o_coracao(batalha: Node, _icaro: Node3D) -> void:
+	var rumo := Vector2.ZERO
+	if batalha.voo != null:
+		var aqui := Vector2(batalha.voo.posicao.x, batalha.voo.posicao.y)
+		for onda: Dictionary in batalha.voo.ondas:
+			if onda["z"] < batalha.voo.posicao.z:
+				rumo = Vector2.from_angle(onda["vao"]) * 3.0 - aqui
+				break
 	for par in [["voar_direita", rumo.x > 0.3], ["voar_esquerda", rumo.x < -0.3], ["voar_cima", rumo.y > 0.3], ["voar_baixo", rumo.y < -0.3]]:
 		if par[1]:
 			Input.action_press(par[0])

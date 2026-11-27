@@ -25,7 +25,9 @@ func _ready() -> void:
 
 ## Toca o clipe; se ele já está tocando, não faz nada, para não reiniciar a animação a cada quadro.
 ## A troca mistura os dois clipes por um instante: a troca seca pulava a pose no topo do salto.
-func tocar(clipe: String) -> void:
+## `velocidade` toca o clipe mais rápido (o voo de ouro bate as asas com o Subindo; 1 = como veio).
+func tocar(clipe: String, velocidade := 1.0) -> void:
+	_animacoes.speed_scale = velocidade
 	if clipe != _clipe:
 		_clipe = clipe
 		_animacoes.play(clipe, Ajustes.TRANSICAO_ENTRE_CLIPES)

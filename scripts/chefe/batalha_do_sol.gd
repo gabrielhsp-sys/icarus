@@ -23,8 +23,11 @@ var eclipse := 0.0              ## 0 = céu do dia, 1 = noite (a captura confere
 var _acabou := false
 var _chao_da_arena: Array[Plataforma] = []
 var _voo_comecou := false
-var _ondas: Array[Dictionary] = []   ## as ondas da supernova no voo: {"raio", "anel", "empurrou"}
-var _desde_a_onda := 0.0
+## O voo de ouro com a câmera atrás (decisão 3 de 2026-11-27): a regra em VooDeOuro; aqui a cena.
+var voo: VooDeOuro
+var empurroes_no_voo := 0       ## quantas ondas bateram em Ícaro (a fumaça e o robô conferem)
+var _origem_do_voo := Vector3.ZERO
+var _aneis := {}                ## id da onda do VooDeOuro -> o anel desenhado
 var _material_da_onda: StandardMaterial3D
 
 @onready var _icaro: Icaro = $Icaro
@@ -320,6 +323,12 @@ func _comecar_o_voo_de_ouro() -> void:
 	_hud.avisar(Textos.AVISO_DO_VOO_DE_OURO)
 	$Hud/Tutorial.mostrar_na_hora("voar")
 	_icaro.set_physics_process(true)
+	# decisão 3 de 2026-11-27: o coração vai para o fundo da cena e a câmera para trás de Ícaro
+	_origem_do_voo = _icaro.centro()
+	voo = VooDeOuro.new(Ajustes.DISTANCIA_DO_VOO, randi())
+	_senhor.crescer(Ajustes.SOL_NO_VOO, 2.0)
+	_camera.atras_de = _icaro
+	_plataformas.visible = false   # o alto ficaria entre a câmera e Ícaro na volta da câmera
 	_voo_comecou = true
 
 
@@ -336,70 +345,92 @@ func _girar_reliquias(t: float, reliquias: Array[Node3D]) -> void:
 
 
 func _coracao() -> Vector3:
-	return (_senhor.partes["coracao"] as ParteDoSol).centro()
+	return (_senhor.partes["coracao"] as ParteDoSol).global_position
 
 
-## Um quadro do voo: o coração sobe dentro da supernova, a câmera segue Ícaro, as ondas saem do
-## coração e empurram quem passam; encostar no coração vence.
+## Um quadro do voo de ouro: Ícaro avança pelo fundo da cena rumo ao coração (VooDeOuro), a câmera
+## vai para trás dele, os anéis das ondas vêm do coração; o que bate empurra; chegar vence.
 func _passo_do_voo(delta: float) -> void:
-	# a câmera centra Ícaro já no giro das relíquias (pelo piso, Ícaro ficava no pé da tela, sob o
-	# painel do tutorial)
-	_camera.piso = _icaro.global_position.y - CameraDaSubida.meia_altura_na_arena() + Ajustes.MARGEM_DO_CHAO_NA_ARENA
 	if not _voo_comecou:
+		# a câmera centra Ícaro já no giro das relíquias (pelo piso, Ícaro ficava no pé da tela)
+		_camera.piso = _icaro.global_position.y - CameraDaSubida.meia_altura_na_arena() + Ajustes.MARGEM_DO_CHAO_NA_ARENA
 		return
-	_senhor.lugar = _senhor.lugar.lerp(Vector3(0.0, ALTURA_DO_ALTO + Ajustes.DISTANCIA_DO_VOO, 0.0),
-		1.0 - exp(-Ajustes.SUBIDA_DO_CORACAO_NO_VOO * delta))
-	var coracao := _coracao()
-	_desde_a_onda += delta
-	if _desde_a_onda >= Ajustes.INTERVALO_DAS_ONDAS:
-		_desde_a_onda = 0.0
-		_soltar_onda()
-	var distancia := _icaro.centro().distance_to(coracao)
-	for onda: Dictionary in _ondas.duplicate():
-		onda["raio"] += Ajustes.VELOCIDADE_DAS_ONDAS * delta
-		var anel: MeshInstance3D = onda["anel"]
-		anel.global_position = coracao
-		anel.scale = Vector3.ONE * onda["raio"]
-		if not onda["empurrou"] and absf(onda["raio"] - distancia) < Ajustes.LARGURA_DA_ONDA / 2.0:
-			onda["empurrou"] = true
-			_icaro.empurrar((_icaro.centro() - coracao).normalized() * Ajustes.EMPURRAO_DA_ONDA)
-			Efeitos.tremer(0.25)
-		if onda["raio"] > Ajustes.DISTANCIA_DO_VOO * 1.5:
+	var eventos := voo.avancar(delta, _icaro.rumo_do_voo())
+	_icaro.global_position = _origem_do_voo + voo.posicao - Vector3(0.0, _icaro.centro().y - _icaro.global_position.y, 0.0)
+	# o coração fica no fim do eixo do voo (o conjunto do Sol segue o lugar com atraso)
+	_senhor.lugar = _origem_do_voo + Vector3(0.0, 0.0, -voo.distancia) - (_coracao() - _senhor.global_position)
+	for evento in eventos:
+		match evento:
+			"onda":
+				_soltar_onda(voo.ondas.back())
+				Sons.tocar("chefe_fogo")
+			"empurrou":
+				empurroes_no_voo += 1
+				Efeitos.tremer(0.3)
+				Efeitos.estouro(_icaro.centro(), Paleta.DOURADO_CLARO, 10, 4.0)
+	var vivas := {}
+	for onda: Dictionary in voo.ondas:
+		vivas[onda["id"]] = onda
+	for id: int in _aneis.keys():
+		var anel: MeshInstance3D = _aneis[id]
+		if not vivas.has(id):
 			anel.queue_free()
-			_ondas.erase(onda)
-	if distancia < Ajustes.RAIO_DO_TOQUE and chefe.tocou_o_coracao():
+			_aneis.erase(id)
+			continue
+		anel.global_position = _origem_do_voo + Vector3(0.0, 0.0, vivas[id]["z"])
+	if "chegou" in eventos and chefe.tocou_o_coracao():
 		_vencer()
 
 
-func _soltar_onda() -> void:
+## O anel de uma onda: um disco de luz com um vão (o setor aberto) virado para onda["vao"].
+func _soltar_onda(onda: Dictionary) -> void:
 	if _material_da_onda == null:
 		_material_da_onda = StandardMaterial3D.new()
 		_material_da_onda.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_material_da_onda.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_material_da_onda.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		_material_da_onda.albedo_color = Color(Paleta.DOURADO_CLARO, Efeitos.forca_do_flash(0.55))
+		_material_da_onda.vertex_color_use_as_albedo = true
 		_material_da_onda.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_material_da_onda.disable_fog = true   # a névoa da supernova lavava a brasa
 	var anel := MeshInstance3D.new()
-	var toro := TorusMesh.new()
-	toro.inner_radius = 0.93
-	toro.outer_radius = 1.0
-	toro.rings = 48
-	toro.ring_segments = 4
-	anel.mesh = toro
+	anel.mesh = _malha_do_anel()
 	anel.material_override = _material_da_onda
 	anel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	anel.rotation.x = PI / 2.0   # de frente para a câmera
+	anel.rotation.z = onda["vao"]
 	add_child(anel)
-	anel.global_position = _coracao()
-	anel.scale = Vector3.ONE * 0.5
-	_ondas.append({"raio": 0.5, "anel": anel, "empurrou": false})
-	Sons.tocar("chefe_fogo")
+	anel.global_position = _origem_do_voo + Vector3(0.0, 0.0, onda["z"])
+	_aneis[onda["id"]] = anel
+
+
+## O disco com o vão em volta do ângulo 0, no plano xy (de frente para a câmera atrás de Ícaro):
+## fogo (brasa) fraco no meio e forte na borda, que lê sobre o dourado da supernova (dourado aditivo
+## estourava para branco); o miolo fechado (VooDeOuro.onda_acerta) em vermelhão.
+func _malha_do_anel() -> ArrayMesh:
+	var forte := Color(Paleta.BRASA, 0.8)
+	var fraco := Color(Paleta.BRASA, 0.22)
+	var miolo := Color(Paleta.VERMELHAO, 0.7)
+	var malha := SurfaceTool.new()
+	malha.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var meio_vao := deg_to_rad(Ajustes.VAO_DA_ONDA) / 2.0
+	var partes := 40
+	for i in partes:
+		var a := meio_vao + (TAU - 2.0 * meio_vao) * float(i) / partes
+		var b := meio_vao + (TAU - 2.0 * meio_vao) * float(i + 1) / partes
+		for ponto in [[Vector2.ZERO, fraco], [Vector2.from_angle(a) * Ajustes.RAIO_DA_ONDA, forte], [Vector2.from_angle(b) * Ajustes.RAIO_DA_ONDA, forte]]:
+			malha.set_color(ponto[1])
+			malha.add_vertex(Vector3(ponto[0].x, ponto[0].y, 0.0))
+	for i in 12:   # o miolo fechado, também dentro do vão
+		var a := TAU * float(i) / 12.0
+		var b := TAU * float(i + 1) / 12.0
+		for ponto in [Vector2.ZERO, Vector2.from_angle(a) * Ajustes.MIOLO_DA_ONDA, Vector2.from_angle(b) * Ajustes.MIOLO_DA_ONDA]:
+			malha.set_color(miolo)
+			malha.add_vertex(Vector3(ponto.x, ponto.y, 0.01))
+	return malha.commit()
 
 
 func _vencer() -> void:
 	Sons.tocar("sol_vencido")
-	Efeitos.estouro(_senhor.centro(), Paleta.DOURADO_CLARO, 60, 9.0)
-	Efeitos.anel(_senhor.centro(), Paleta.DOURADO, 6.0)
+	Efeitos.estouro(_coracao(), Paleta.DOURADO_CLARO, 60, 9.0)
+	Efeitos.anel(_coracao(), Paleta.DOURADO, 6.0)
 	Efeitos.hit_stop()
 	_terminar(Finais.Final.SECRETO)
 

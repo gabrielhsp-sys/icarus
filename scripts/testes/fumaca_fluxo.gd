@@ -883,19 +883,33 @@ func _final_secreto_pelo_f1() -> void:
 	confere(icaro_de_ouro.tem_asas_de_ouro() and icaro_de_ouro.voando and asa.material_override != null,
 		"as relíquias giram em volta de Ícaro e viram asas de ouro (as asas do modelo, tingidas); ele voa livre")
 	var penas_no_voo: int = partida.penas.atual()
-	icaro_de_ouro.global_position.y -= 40.0   # bem abaixo da tela
-	await create_timer(0.5).timeout
-	confere(not batalha._acabou and batalha.chefe.fase == ChefeSol.Fase.VOO_DE_OURO, "no voo não se morre: sair da tela não acaba a partida")
-	var antes_do_w: float = icaro_de_ouro.global_position.y
+	# decisão 3 de 2026-11-27: a câmera vai para trás de Ícaro, ele de costas, as asas batendo
+	await create_timer(3.0).timeout
+	var camera_do_voo: Camera3D = batalha.get_node("Camera")
+	var visual_de_ouro: Node3D = icaro_de_ouro.get_node("Visual")
+	var atras: Vector3 = camera_do_voo.global_position - icaro_de_ouro.global_position
+	confere(atras.z > 4.0 and absf(atras.x) < 1.5 and absf(angle_difference(visual_de_ouro.rotation.y, PI)) < 0.3,
+		"no voo a câmera fica atrás de Ícaro (%.1f m), e ele de costas para ela" % atras.z)
+	var clipe_do_voo: AnimationPlayer = visual_de_ouro.get_node("Modelo/AnimationPlayer")
+	confere(String(clipe_do_voo.current_animation) == "Subindo" and clipe_do_voo.speed_scale > 1.0,
+		"as asas batem: o clipe Subindo, mais rápido (%s, %.1fx)" % [clipe_do_voo.current_animation, clipe_do_voo.speed_scale])
+	var de_frente := true
+	for parte: Node3D in batalha.get_node("SenhorDoSol").partes.values():
+		var para_a_camera: Vector3 = (camera_do_voo.global_position - parte.global_position).normalized()
+		de_frente = de_frente and parte.global_transform.basis.z.normalized().dot(para_a_camera) > 0.9
+	confere(de_frente and coracao.global_position.z < icaro_de_ouro.global_position.z - 20.0,
+		"o Sol, as mãos e o coração (2D) ficam de frente para a câmera nova, no fundo do voo")
+	var antes_do_w: float = batalha.voo.posicao.y
 	Input.action_press("voar_cima")
 	await create_timer(0.5).timeout
 	Input.action_release("voar_cima")
-	confere(icaro_de_ouro.global_position.y > antes_do_w + 2.0, "W voa para cima (%.1f m)" % (icaro_de_ouro.global_position.y - antes_do_w))
-	await _esperar(func() -> bool: return icaro_de_ouro._empurrao.length() > 1.0, 10.0)
-	confere(icaro_de_ouro._empurrao.length() > 1.0 and partida.penas.atual() == penas_no_voo, "as ondas da supernova empurram Ícaro e não ferem")
-	icaro_de_ouro.global_position = coracao.centro() - Vector3(0.0, 0.8, 0.0)   # encosta no coração
+	confere(batalha.voo.posicao.y > antes_do_w + 2.0, "W voa para cima (%.1f m)" % (batalha.voo.posicao.y - antes_do_w))
+	await _esperar(func() -> bool: return batalha.empurroes_no_voo > 0, 10.0)
+	confere(batalha.empurroes_no_voo > 0 and partida.penas.atual() == penas_no_voo and not batalha._acabou,
+		"o anel da supernova que bate empurra Ícaro e não fere")
+	batalha.voo.posicao.z = -batalha.voo.distancia + Ajustes.RAIO_DO_TOQUE + 0.1   # chega ao coração
 	confere(await _esperar_cena("VooLivre", Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0) and partida.final == Finais.Final.SECRETO,
-		"encostar no coração é o golpe final: cutscene das asas de ouro")
+		"chegar ao coração é o golpe final: cutscene das asas de ouro")
 	confere(Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("asas_de_ouro"), "o final secreto dá a conquista \"Asas de ouro\"")
 	confere(current_scene.find_children("*", "Node3D", true, false).is_empty() and current_scene.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size(),
 		"o final secreto é uma cutscene 2D em %d quadros (asas de ouro), sem o modelo 3D" % Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size())
