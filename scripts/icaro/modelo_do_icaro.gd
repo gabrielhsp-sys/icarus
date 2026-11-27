@@ -97,6 +97,9 @@ func asas_de_ouro() -> void:
 		if asa == null:
 			continue
 		asa.material_override = ouro
+		if not Ajustes.FAISCAS_DAS_ASAS_DE_OURO:
+			_faiscas[asa] = asa   # só para tem_asas_de_ouro(); sem partículas
+			continue
 		var faiscas := CPUParticles3D.new()
 		faiscas.name = "Faiscas"
 		faiscas.amount = 30
@@ -122,6 +125,8 @@ func asas_de_ouro() -> void:
 		faiscas.top_level = true   # segue a asa por _process (a escala do esqueleto encolheria tudo)
 		add_child(faiscas)
 		_faiscas[faiscas] = asa
+	if not Ajustes.FAISCAS_DAS_ASAS_DE_OURO:
+		return
 	var luz := OmniLight3D.new()
 	luz.name = "LuzDasAsas"
 	luz.light_color = Paleta.DOURADO_CLARO
@@ -136,8 +141,10 @@ func tem_asas_de_ouro() -> bool:
 
 
 func _process(_delta: float) -> void:
-	for faiscas: CPUParticles3D in _faiscas:
+	for faiscas: Node3D in _faiscas:
 		var asa: MeshInstance3D = _faiscas[faiscas]
+		if faiscas == asa:
+			continue
 		faiscas.global_position = asa.global_transform * asa.get_aabb().get_center()
 
 

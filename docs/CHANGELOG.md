@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-26 — Ícaro animado, escudo legível e Voo de Ouro (decisões 1–4 de Gabriel)
+
+- **Ícaro animado (G-070):** o modelo do `AnimaçãoFinal.zip` como veio (`icaro_animado.glb`), só a
+  parte com esqueleto; Idle sempre, com o pulo (pernas) e o arco (braços) por cima; mesma altura,
+  colisão e virada; também na tela inicial (G-074)
+- **arco (G-073):** a flecha sai na soltura do clipe, uma por puxada; segurar puxa de novo depois do
+  intervalo; `VELOCIDADE_DO_ARCO` para ajustar o ritmo
+- **guarda com escudo (G-071, G-075):** escudo grande do lado que bloqueia, virado para a câmera, com
+  aro que brilha; a flecha de frente quica com faíscas e o som do bronze, sem dano; escudete sobre a
+  cabeça; dica "Escudo bloqueia de frente: acerte as costas" uma vez por save
+- **Voo de Ouro (G-072, G-076):** com a vida do Sol em zero vem a supernova; sem as 3 relíquias, o
+  mito; com elas, as relíquias giram e viram asas de ouro, Ícaro voa livre (WASD ou setas) pelas
+  ondas da supernova, sem morrer, e vence encostando no coração; sai a frase "As relíquias de
+  Dédalo te protegem. Agora!"
+- **também:** modos `icaro`, `fps` e `voo` na captura; o robô do chefe segue os dois caminhos
+  (`reliquias=0|3`); liga/desliga dos efeitos novos em `ajustes.gd`
+
 ## 2026-11-17 — Visual integrado (o que Gabriel viu jogando, 12 itens)
 
 - **sem linhas de carregamento (item 1, G-063):** os poderes do Senhor do Sol avisam na fonte (a

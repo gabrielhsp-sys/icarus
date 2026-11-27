@@ -760,6 +760,13 @@ func _icaro_e_escudo() -> void:
 	jogo.add_child(guarda)
 	await create_timer(2.5).timeout
 	await _foto("I04_guarda_com_escudo")
+	# a flecha de frente bate no escudo e quica (decisão 3)
+	for i in 2:
+		var flecha: Node3D = (load("res://scenes/flecha/flecha.tscn") as PackedScene).instantiate()
+		jogo.add_child(flecha)
+		flecha.lancar(guarda.global_position + Vector3(-3.0, 0.9, 0.0), Vector3.RIGHT)
+		await _sequencia("I04_quique_%d" % (i + 1), 5, 0.04)
+		await create_timer(0.8).timeout
 	# a arena do chefe
 	partida.nova_partida()
 	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")

@@ -114,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var borda_de_baixo: float = _camera.borda_de_baixo()
 	_fundo.acompanhar(Ajustes.ALTURA_DO_CEU + maxf(0.0, _camera.position.y - Ajustes.CAMERA_ACIMA_DE_ICARO) * 0.3)
-	if chefe.fase == ChefeSol.Fase.VOO_DE_OURO:   # no voo de ouro não se morre: nem penas nem queda contam
+	if not chefe.icaro_pode_morrer():   # no voo de ouro não se morre: nem penas nem queda contam
 		_passo_do_voo(delta)
 		return
 	if chefe.fase >= ChefeSol.Fase.ASCENSAO and _icaro.is_physics_processing() and _icaro.is_on_floor() and not _icaro.sendo_puxado:
@@ -297,11 +297,12 @@ func _comecar_o_voo_de_ouro() -> void:
 		var reliquia: Node3D = Reliquia.MODELOS[id].instantiate()
 		add_child(reliquia)
 		EstiloToon.aplicar(reliquia, Paleta.BRONZE_ESCURO, Ajustes.ESPESSURA_DO_CONTORNO * 1.5)
-		var luz := OmniLight3D.new()
-		luz.light_color = Paleta.DOURADO_CLARO
-		luz.light_energy = 1.5
-		luz.omni_range = 2.5
-		reliquia.add_child(luz)
+		if Ajustes.LUZ_DAS_RELIQUIAS:
+			var luz := OmniLight3D.new()
+			luz.light_color = Paleta.DOURADO_CLARO
+			luz.light_energy = 1.5
+			luz.omni_range = 2.5
+			reliquia.add_child(luz)
 		reliquias.append(reliquia)
 	_girar_reliquias(0.0, reliquias)
 	var giro := create_tween()

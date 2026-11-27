@@ -8,9 +8,9 @@ const COR_DA_BATIDA := Color(Paleta.NUVEM, 0.85)
 
 var _direcao := Vector3.UP
 var _vida := 0.0
-var _atingidos: Array = []
+var _atingidos: Array = []   ## Flecha de Ártemis (G-028): a flecha atravessa, cada inimigo uma vez
 var _velocidade := Ajustes.VELOCIDADE_DA_FLECHA
-var _quicou := false   ## bateu num escudo: volta sem ferir ninguém   ## Flecha de Ártemis (G-028): a flecha atravessa, cada inimigo uma vez
+var _quicou := false   ## bateu num escudo: volta sem ferir ninguém
 
 
 ## O quique no escudo do guarda (2026-11-26): volta para o lado de onde veio, subindo um pouco.

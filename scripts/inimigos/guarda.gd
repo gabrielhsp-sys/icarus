@@ -37,14 +37,14 @@ var _virado := 1.0
 var _piscando := 0.0
 var _ponta_da_mira := PontaDaLinha.new()   ## onde a linha termina, suave (decisão F)
 var _brilho_do_aro := 0.0
+var _escudo: Node3D
+var _aro: StandardMaterial3D
+var _icone: MeshInstance3D
 var _ponto_travado: Variant = null   ## para onde a flecha vai, depois que a mira trava (G-029)
 
 @onready var _visual: Node3D = $Visual
 @onready var _animacao: AnimationPlayer = $Visual/Modelo/AnimationPlayer
 @onready var _mira: AvisoDeAtaque = $Mira
-var _escudo: Node3D
-var _aro: StandardMaterial3D
-var _icone: MeshInstance3D
 @onready var _barra: Node3D = $Barra
 @onready var _cheio: Node3D = $Barra/Cheio
 
@@ -238,7 +238,8 @@ func atingido(direcao := Vector3.ZERO) -> void:
 		VidaDoInimigo.Resultado.BLOQUEADA:
 			Sons.tocar("escudo_bloqueou")
 			Efeitos.anel(_escudo.global_position, COR_DO_BRONZE, 1.0)
-			Efeitos.estouro(_escudo.global_position, Paleta.DOURADO_CLARO, Ajustes.FAISCAS_DO_ESCUDO, 6.0)   # faíscas
+			if Ajustes.FAISCAS_NO_ESCUDO:
+				Efeitos.estouro(_escudo.global_position, Paleta.DOURADO_CLARO, Ajustes.FAISCAS_DO_ESCUDO, 6.0)
 		VidaDoInimigo.Resultado.FERIDO:
 			Sons.tocar("acerto")
 			_piscando = Ajustes.TEMPO_DO_PISCAR_DO_INIMIGO

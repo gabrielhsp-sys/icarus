@@ -64,6 +64,25 @@ Na cena do jogo também ficam `EscolhaDeBencao`
 build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos e o tutorial
 (`scripts/hud/`).
 
+### Sessão de 2026-11-26 (Ícaro animado, escudo, Voo de Ouro): onde fica cada coisa nova
+
+- **Ícaro animado** (G-070, G-073): ver "O modelo de Ícaro" abaixo; `scripts/logica/arco_do_icaro.gd`.
+- **Escudo do guarda** (G-071, G-075): montado em `Guarda._montar_escudo` (disco, umbo e aro com as
+  cores da `Paleta`), posto a cada quadro em `_posicionar_escudo` do lado em que o modelo olha;
+  `VidaDoInimigo.bloqueia` (a mesma regra de G-027) é perguntado pela `Flecha` antes do dano, e a
+  flecha quica (`Flecha.quique`, `_quicar`); ícone `assets/shaders/icone_do_escudo.gdshader`. Teste
+  `teste_escudo_do_guarda.gd`; a fumaça confere o quique e a dica.
+- **Dicas na hora** (G-075, G-076): `TutorialNaTela.DICAS_NA_HORA` ("escudo" quando um guarda com
+  escudo entra na tela; "voar" quando o voo de ouro começa): passam na frente, ficam guardadas ao
+  aparecer, somem em `TEMPO_DA_DICA_NA_HORA`. Desenho "escudo" em `TeclaDeCeramica`.
+- **Voo de Ouro** (G-072, G-076): regra em `ChefeSol` (`Fase.VOO_DE_OURO`, `tocou_o_coracao`,
+  `icaro_pode_morrer`); cena em `BatalhaDoSol._comecar_o_voo_de_ouro`, `_girar_reliquias`,
+  `_passo_do_voo`, `_soltar_onda`; voo em `Icaro.voar_livre`, `_voar`, `empurrar`; asas em
+  `ModeloDoIcaro.asas_de_ouro`. Ações `voar_esquerda/direita/cima/baixo` (WASD e setas) em
+  `project.godot`. Números na seção "Voo de Ouro" de `ajustes.gd`.
+- **Captura e sondas**: `captura_de_telas.gd -- icaro|fps|voo <pasta>`; `sonda_do_chefe.gd -- atento
+  reliquias=3` segue além da supernova e voa até o coração (tempo do voo, golpes no voo).
+
 ### Sessão de 2026-11-17 (visual integrado): onde fica cada coisa nova
 
 - **Senhor do Sol integrado ao céu** (G-064): cada `ParteDoSol` tem duas malhas: a matéria
@@ -305,6 +324,11 @@ muda nenhuma regra do grupo. Cada camada tem um liga/desliga em `scripts/ajustes
 | score em contagem animada | `CONTAGEM_DO_SCORE` | `scripts/hud/hud.gd` |
 | botões que respondem ao mouse | `BOTOES_VIVOS` | `scripts/interface/botao_vivo.gd` |
 | título e Ícaro animados na tela inicial | `TELA_INICIAL_ANIMADA` | `scripts/telas/tela_inicial.gd` |
+| ícone de escudo sobre o guarda com escudo | `ICONE_DO_ESCUDO` | `scripts/inimigos/guarda.gd` |
+| aro do escudo do guarda pulsando | `BRILHO_DO_ESCUDO` | `scripts/inimigos/guarda.gd` |
+| faíscas da flecha no escudo do guarda | `FAISCAS_NO_ESCUDO` | `scripts/inimigos/guarda.gd` |
+| luz e faíscas das asas de ouro | `FAISCAS_DAS_ASAS_DE_OURO` | `scripts/icaro/modelo_do_icaro.gd` |
+| luz das relíquias girando no voo de ouro | `LUZ_DAS_RELIQUIAS` | `scripts/chefe/batalha_do_sol.gd` |
 | música tema | `MUSICA` (volume em `VOLUME_DA_MUSICA`) | `scripts/autoload/sons.gd` |
 | créditos dos finais subindo (velocidade) | `VELOCIDADE_DOS_CREDITOS`; tempos dos quadros em `TEMPOS_DO_FINAL_DO_MITO`, `TEMPOS_DO_FINAL_DAS_ASAS` | `scripts/cutscene/final_em_quadros.gd` |
 
@@ -378,39 +402,30 @@ fotos do jogo sem mão humana e comparar antes e depois:
 
 ### O modelo de Ícaro
 
-Ícaro já usa o modelo feito por Guilherme Falcucci, `assets/models/icaro.glb`, no jogo, na
-cutscene final e na tela inicial. As três usam a mesma cena, `scenes/icaro/modelo_do_icaro.tscn`
-(script `scripts/icaro/modelo_do_icaro.gd`, classe `ModeloDoIcaro`): uma raiz `Node3D` sem escala
-e, dentro dela, o `.glb` com o nome `Modelo`. **A escala e o deslocamento ficam só no `Transform`
-desse `Modelo`**, para o modelo ter a altura da colisão (1,6) com os pés na origem. Se o modelo for
-reexportado com outro tamanho ou outra origem, ajuste esse `Transform` nessa cena, e as três
-acompanham.
+Desde 2026-11-26 (G-070) Ícaro é o **Ícaro animado**, `assets/models/icaro_animado.glb` (do
+`AnimaçãoFinal.zip`), no jogo e na tela inicial; os finais são 2D e não usam modelo. O arquivo entra
+como veio: a importação (`icaro_animado.glb.import`, `import/skip_import` por nó) deixa de fora os 35
+nós soltos fora do `Armature` (a cópia parada e o `Text`). As duas usam a cena
+`scenes/icaro/modelo_do_icaro.tscn` (classe `ModeloDoIcaro`): raiz `Node3D` sem escala e, dentro, o
+`.glb` com o nome `Modelo`. **A escala (0,298) e o deslocamento ficam só no `Transform` desse
+`Modelo`**, para 1,6 m com os pés na origem (no Idle os pés ficam em y≈0 do arquivo e o corpo a ~0,36
+do centro). O script de Ícaro mexe na escala e na rotação de `Visual` (amassa/estica, inclinação e
+virada), nunca nos ossos.
 
-Ele foge do passo a passo acima num ponto: o script de Ícaro mexe na escala e na rotação de
-`Visual` (amassa/estica e inclinação), e a tela inicial balança o modelo. Por isso a raiz da cena
-do modelo fica sem escala: no jogo e na cutscene ela é o nó `Visual`, na tela inicial é o nó
-`Icaro`. Quem usa o modelo chama `tocar(clipe)`, que só troca de clipe quando o nome muda.
+Animação, montada em código em `modelo_do_icaro.gd` (`AnimationTree` → `BlendTree`):
+`Icaro_Idle` em loop → `PuloShot` (OneShot com filtro só nas pernas, `IcaroJump`) → `ArcoShot`
+(filtro só em ombros, braços e mãos, `Icaro_Arco`, numa `TimeScale` de `VELOCIDADE_DO_ARCO`) →
+saída. Os ossos de cada filtro ficam em `AnimacaoDoIcaro` (teste `teste_animacao_do_icaro.gd`: o
+quadril e as asas ficam fora). `pular()` dispara no sinal `Icaro.pulou` (todo pulo); `puxar_o_arco()`
+no clique (`Icaro.pedir_tiro`), e a flecha sai na soltura (`ArcoDoIcaro`, `SOLTURA_DO_ARCO`; teste
+`teste_arco_do_icaro.gd`). Onde não há clipe, toca o Idle. Clipe `mixamo.com` (= Idle) não é usado.
 
-O código depende destes nomes do modelo:
-
-- as animações `Parado`, `Andar`, `Subindo`, `Caindo` e `Planar` (G-027), no `AnimationPlayer` que
-  o Godot cria ao importar. Elas tocam em loop (ligado por código em `modelo_do_icaro.gd`); no jogo,
-  pela regra de `AnimacaoDoIcaro.clipe`, na cutscene `Caindo` e na tela inicial `Subindo`. A troca
-  mistura os clipes por `TRANSICAO_ENTRE_CLIPES` segundos. Os clipes são gerados por script no
-  Blender a partir do `.glb` original, com os pivôs da etapa 0 (roteiro fora do repositório, em
-  `C:\Users\DarkOS\Dev\tests\icaro-clipes\clipes.py`, com `conferir.py` para medir e renderizar);
-- as asas, cujo nome começa com `Asa_` (`Asa_Dir` e `Asa_Esq`): a cutscene final pinta essas malhas
-  de cor de fogo. Com outros nomes, a cutscene roda, mas as asas não ficam cor de fogo.
-
-Desde a etapa 0 do rework, cada peça animada (braços, pernas, cabeça, asas) gira em volta da junta
-de verdade: ombro e quadril na média dos 10% de vértices mais altos do membro pendendo, pescoço nos
-10% mais baixos da cabeça, base da asa nos 10% mais perto do centro do corpo, tudo medido na pose
-em que o modelo foi feito. O lado esquerdo vem espelhado no modelo (escala negativa); a rotação dos
-clipes é composta com esse espelhamento. Ao reexportar o `.glb`: trilhas NLA, sem a otimização que
-apaga canais parados, e os mesmos nomes. Os testes `teste_modelo_do_icaro.gd` (troca de clipe sem
-pulo de pose) e `teste_olhos_do_icaro.gd` (os dois olhos com as faces para fora) conferem o modelo
-e dependem de mais três nomes: o nó `Modelo/AnimationPlayer` da cena do modelo, a peça `Braço_Dir`
-e a malha `Olhos`. Um modelo novo sem esses nomes quebra só esses testes, não o jogo.
+Nomes de que o código depende: `Modelo/AnimationPlayer`, `Modelo/Armature/Skeleton3D`, os clipes
+`Icaro_Idle`, `IcaroJump`, `Icaro_Arco`, os ossos `mixamorig_*` dos filtros e as malhas das asas
+`Asa_Dir_001` e `Asa_Esq_001` (o voo de ouro as tinge de ouro: `asas_de_ouro()`). A pose (1,6 m, pés
+no chão, pulo e arco sem tirar o corpo do lugar) é conferida na fumaça (`_icaro_animado`), porque a
+`AnimationTree` não posa fora da árvore de cenas. O `icaro.glb` antigo continua no repositório (o
+`teste_olhos_do_icaro.gd` ainda o lê).
 
 ### O fundo: um shader só, por altura
 

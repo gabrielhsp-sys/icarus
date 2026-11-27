@@ -1,6 +1,35 @@
 # Estado atual
 
-Atualizado em: 2026-11-17
+Atualizado em: 2026-11-27
+
+## Ícaro animado, escudo legível e Voo de Ouro (decisões 1–4 de Gabriel, 2026-11-26), feito
+
+Branch `rework/teste-amigos`, sem push. Prints, vídeos, logs, plano (`PLANO.md`) e a spec da revisão
+fora do repo em `C:\Users\DarkOS\Dev\tests\icarus-icaro-escudo-voo-2026-11-26\`.
+
+| Bloco | O quê | Situação |
+|---|---|---|
+| 0 | base em `d4bf62e`: `--quit` 0, 281 testes, fumaça 229; FPS 1080p sem vsync: subida 366/371, arena 332/325; modos `icaro` e `fps` na captura (`6c3403e`) | feito |
+| 1 | Ícaro animado (G-070, G-073, G-074): `icaro_animado.glb` como veio, cópia parada e `Text` fora pela importação; Idle + OneShot de pulo (pernas) e de arco (braços); flecha na soltura (0,55 s), uma por puxada; FPS subida 377 (sem queda), arena mediana 298 em 5 rodadas (−9%, uma rodada a 229) (`5a116c9`) | feito |
+| 2 | escudo legível (G-071, G-075): aspis de 0,55 m do lado que bloqueia, virado para a câmera, aro que pulsa; quique com faíscas e o som do bronze, sem dano; escudete sobre a cabeça; dica uma vez por save; auditoria de interface aplicada (`155aba8`) | feito |
+| 3 | Voo de Ouro (G-072, G-076): vida zero → supernova; sem as 3 relíquias, mito; com elas, relíquias → asas de ouro → voo (WASD/setas, ondas empurram, não se morre) → tocar o coração → asas de ouro; frase das relíquias e fase "exausto" saem (`323f4be`) | feito |
+| 4 | verificação, revisão em dois eixos, docs | feito |
+
+Verificação final: `--quit` 0; 288 testes, 0 falhas; fumaça 245 etapas. Sonda do chefe, robô atento,
+com 3 relíquias, 6 sementes: Fácil 6/6, Normal 5/6, Difícil 3/6 (17/11: 6/6, 6/6, 4/6; as derrotas
+são no coração e na ascensão, antes do que mudou; o robô já variava de 3 a 6 de 6 no Normal);
+voo de ouro de 17,1 a 17,2 s nos 3 modos, 0 golpes, nunca morre; sem relíquias, 3/3 chegam à
+supernova e caem (mito). Subida no Normal, uma semente por processo: ingênuo 372/353/401 m e
+atirador 851/898/898 m, iguais à base.
+
+Achados: a fumaça falhou 1 vez em 5 rodadas em "segurar o Espaço pula a abertura" (intermitente,
+antes de qualquer etapa nova; não reproduziu); a captura em 1080p com `--write-movie` parou uma vez no
+giro das relíquias sem erro (não reproduziu em 1080p sem filme nem em 720p com filme). Os robôs das
+sondas criam a flecha sozinhos a cada 0,25 s: não medem o ritmo novo do arco (1,25 flecha/s).
+
+**Próximo passo (Gabriel):** jogar o guarda com escudo (se agora se lê), o arco (o ritmo de 0,8 s
+por flecha, G-073) e o Voo de Ouro (a sensação do voo e das ondas); confirmar ou trocar G-073 a
+G-076; dizer quem fez o Ícaro animado e de onde vieram os clipes (créditos, **needs-verification**).
 
 ## Visual integrado (2026-11-17, o que Gabriel viu jogando), em andamento
 
@@ -178,12 +207,10 @@ Sombra" na subida ou "low poly cartoon (G-021)", vale o que está em `REWORK.md`
   O Ícaro provisório ficou na pasta, sem uso
 - Ícaro: modelo de Guilherme Falcucci, `assets/models/icaro.glb` (Git LFS, 16 nós), no jogo, na
   cutscene final e na tela inicial, pela mesma cena (`scenes/icaro/modelo_do_icaro.tscn`), que
-  guarda a escala, para ele ter a altura da colisão com os pés na origem. Cinco animações em loop
-  (G-027): no chão `Parado` ou `Andar`, no ar `Subindo` ou `Caindo` pela velocidade vertical,
-  planando `Planar` (regra em `scripts/logica/animacao_do_icaro.gd`, com teste), misturadas por
-  `TRANSICAO_ENTRE_CLIPES` na troca; a cutscene toca `Caindo` e as chamas pintam `Asa_Dir` e `Asa_Esq`; a tela inicial toca
-  `Subindo`. Na etapa 0 os pontos de giro foram refeitos pelos vértices, os dois clipes refeitos e
-  um olho com as faces para dentro foi virado. Como trocar e de quais nomes o código depende:
+  guarda a escala, para ele ter a altura da colisão com os pés na origem. **Desde 2026-11-26
+  (G-070) o jogo e a tela inicial usam o Ícaro animado** (`icaro_animado.glb`): Idle em loop com o
+  pulo e o arco por cima (AnimationTree); os finais são 2D. O texto acima sobre `icaro.glb` é
+  histórico. Como trocar e de quais nomes o código depende:
   [`ARQUITETURA.md`](ARQUITETURA.md#o-modelo-de-ícaro)
 - subida: 25 pedaços desenhados à mão (5 por fase, `scripts/logica/pedacos.gd`), sorteados a cada
   partida por `Fases.montar`; desde G-027, 5 pedaços de 30 m por fase, 750 m até o céu (antes 9

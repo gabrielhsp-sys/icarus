@@ -515,6 +515,9 @@ const TEMPO_DA_TELA_PRETA_AO_CAIR := 0.2 ## escurecer e clarear no reinício (a 
 const TUTORIAL := true                   ## false = sem avisos de tutorial
 const ICONE_DO_ESCUDO := true            ## ícone de escudo sobre a cabeça do guarda com escudo (2026-11-26)
 const BRILHO_DO_ESCUDO := true           ## o aro do escudo do guarda pulsa (false = aro parado, dourado)
+const FAISCAS_NO_ESCUDO := true          ## faíscas quando a flecha bate no escudo do guarda
+const FAISCAS_DAS_ASAS_DE_OURO := true   ## luz e faíscas nas asas de ouro (o ouro das asas fica)
+const LUZ_DAS_RELIQUIAS := true          ## luz das relíquias girando no começo do voo de ouro
 const REFAZER_TUTORIAL := false          ## true = esquece o que já foi ensinado e ensina tudo de novo
 const PULOS_ANTES_DAS_LICOES_DE_ASA := 4 ## dash, asas e planar entram na fila do tutorial depois destes pulos
 const TEMPO_DA_LICAO_DO_FIO := 3.5       ## a lição do fio some sozinha depois deste tempo

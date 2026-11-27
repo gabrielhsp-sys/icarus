@@ -362,12 +362,14 @@ Inspirado na luta com a Radiância de Hollow Knight.
   lá no alto;
 - leva dano das flechas;
 - feito quase todo de shader: coroa, distorção, raios de luz;
-- quando está quase morto, solta uma supernova:
-  - **sem as 3 relíquias:** Ícaro cai a um golpe da vitória e entra o **final verdadeiro**: a
-    cutscene da queda que já existe, mais os créditos;
-  - **com as 3 relíquias:** Ícaro aguenta, vence e ganha as asas de ouro, e entra o **final
-    secreto**: uma cutscene nova em que ele voa livre ao fundo enquanto os créditos sobem. Não há
-    modo jogável depois.
+- com a vida em zero, o Sol colapsa e solta uma supernova (desde 2026-11-26, **DECIDIDO
+  (Gabriel)**, G-072; antes, "quando está quase morto"):
+  - **sem as 3 relíquias:** a supernova derrete as asas, Ícaro cai e entra o **final verdadeiro**
+    (o mito): a cutscene da queda, mais os créditos;
+  - **com as 3 relíquias:** o **Voo de Ouro**: as relíquias saem de Ícaro, giram em volta dele e
+    viram asas de ouro; ele voa livre, jogando, uns 15 a 20 s, atravessa a supernova e dá o golpe
+    final no coração; entra o **final secreto**, a cutscene das asas de ouro com os créditos. Não
+    há modo jogável depois. Como é o voo: PROPOSTA G-076.
 
 ## Fora da partida
 

@@ -17,14 +17,12 @@ void vertex() {
 // Distância (negativa dentro) ao escudete: topo reto com cantos, lados que descem e ponta embaixo.
 float escudete(vec2 p) {
 	p.x = abs(p.x);
-	float corpo = max(p.x - 0.62, -p.y - 0.62);                  // a caixa de cima
-	corpo = max(corpo, p.y - 0.15 - (0.62 - p.x) * 0.0);
 	float ponta = dot(p - vec2(0.0, 0.9), normalize(vec2(0.95, 0.75)));   // as duas linhas até a ponta
 	return max(max(p.x - 0.62, -0.62 - p.y), max(ponta, p.y - 0.9));
 }
 
 void fragment() {
-	vec2 p = (UV * 2.0 - 1.0) * vec2(1.0, 1.0);
+	vec2 p = UV * 2.0 - 1.0;
 	float pulso = 0.5 + 0.5 * sin(TIME * 4.0);
 	float d = escudete(p);
 	float fora = 1.0 - smoothstep(0.0, 0.03, d - 0.14);           // com o contorno
