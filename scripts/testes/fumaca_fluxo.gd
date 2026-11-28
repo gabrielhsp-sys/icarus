@@ -30,6 +30,9 @@ var partida: Node
 var telas: Node
 
 
+## Segundos para uma cena carregar numa troca: o carregar depende do disco (o Jogo levou de 0,4 a
+## 2,4 s nas medições de 2026-11-27 e 2026-11-28); o comportamento que se confere tem limite próprio.
+const FOLGA_PARA_CARREGAR_A_CENA := 8.0
 const LIMITE_DE_TEMPO := 300.0
 const ARQUIVO_DE_RECORDE := "user://recorde_fumaca.cfg"
 const ARQUIVO_DO_TUTORIAL := "user://tutorial_fumaca.cfg"
@@ -134,12 +137,20 @@ func _rodar() -> void:
 			and sons_da_abertura.catalogo.arquivo_de("trilha_abertura").begins_with("1_"),
 			"a abertura toca a trilha dela (a candidata 1 das 3 da galeria), não a tema (decisão 5)")
 	await create_timer(1.0).timeout
+	var apertou_em := Time.get_ticks_msec()
 	Input.action_press("asas")
 	await create_timer(0.4).timeout
 	confere(current_scene == abertura and abertura.segurado() > 0.2, "um toque não pula: é preciso segurar (o anel enche)")
-	var pulou := await _esperar_cena("Jogo", 3.0)
+	# 2026-11-28 (intermitência diagnosticada): o limite único de 3 s juntava o pulo (0,9 s segurando)
+	# com o carregar do Jogo, que varia com o disco (0,4 a 2,4 s medidos). Agora o pulo tem o limite
+	# dele e o carregar, uma folga à parte, com o tempo medido na mensagem.
+	await _esperar(func() -> bool: return telas.trocando(), QuadrosNarrados.TEMPO_PARA_PULAR)
+	var comecou_em := Time.get_ticks_msec() - apertou_em
+	confere(telas.trocando() and comecou_em <= int((QuadrosNarrados.TEMPO_PARA_PULAR + 0.3) * 1000.0),
+		"segurar o Espaço pula a abertura (a troca começa %d ms depois do aperto)" % comecou_em)
+	var pulou := await _esperar_cena("Jogo", FOLGA_PARA_CARREGAR_A_CENA)
 	Input.action_release("asas")
-	confere(pulou, "segurar o Espaço pula a abertura e abre o jogo")
+	confere(pulou, "e o jogo abre (%d ms do aperto à tela clara)" % (Time.get_ticks_msec() - apertou_em))
 	confere(not Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("abertura"), "a abertura fica guardada como vista")
 	if Ajustes.MUSICA:
 		confere(musica.playing and root.get_node("Sons").musica_tocando() == "musica_tema",
@@ -398,7 +409,11 @@ func _rodar() -> void:
 	jogo.add_child(blindado)
 	# na tela (a dica só vem com o guarda à vista): aqui Ícaro pode estar bem abaixo da câmera
 	var camera_perto_do_guarda: Camera3D = jogo.get_node("Camera")
-	blindado.global_position = Vector3(icaro.global_position.x + 5.0, camera_perto_do_guarda.global_position.y - Ajustes.CAMERA_ACIMA_DE_ICARO, 0.0)
+	# 2026-11-28 (intermitência diagnosticada): o nível é sorteado e, em ~10% dos lugares, uma plataforma
+	# fica no caminho da flecha até o escudo; a flecha para no sólido (G-029) e a etapa falhava sem ferir
+	# o guarda. O guarda vai para um lugar perto com o caminho livre.
+	blindado.global_position = _com_caminho_livre(jogo, Vector3(icaro.global_position.x + 5.0,
+		camera_perto_do_guarda.global_position.y - Ajustes.CAMERA_ACIMA_DE_ICARO, 0.0), Vector3(-2.5, 0.9, 0.0))
 	await physics_frame
 	await physics_frame
 	confere(blindado.get_node("Barra").visible and blindado.get_node("Escudo").visible, "o guarda com escudo mostra o escudo e a barrinha de vida")
@@ -1431,6 +1446,17 @@ func _guarda_em(jogo: Node, posicao: Vector3, tipo := "guarda") -> Node3D:
 	jogo.add_child(guarda)
 	guarda.global_position = posicao
 	return guarda
+
+
+## Um lugar perto de `base` em que o caminho da flecha (de base + `saida` até o corpo) não passa por
+## nenhum sólido do nível sorteado.
+func _com_caminho_livre(jogo: Node, base: Vector3, saida: Vector3) -> Vector3:
+	for dy in [0.0, 1.5, -1.5, 3.0, -3.0]:
+		for dx in [0.0, 1.0, -1.0, 2.0, -2.0]:
+			var lugar: Vector3 = base + Vector3(dx, dy, 0.0)
+			if Solido.no_caminho(jogo.get_world_3d(), lugar + saida, lugar + Vector3(saida.x * 0.15, saida.y, 0.0)) == null:
+				return lugar
+	return base
 
 
 func _flecha_de_icaro(jogo: Node, saida: Vector3, direcao: Vector3) -> Node3D:
