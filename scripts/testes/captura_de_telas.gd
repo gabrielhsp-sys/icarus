@@ -857,13 +857,11 @@ func _voo_de_ouro() -> void:
 	var tempo := 0.0
 	var foto := 0
 	while batalha.chefe.fase == 6 and tempo < 40.0:
-		var rumo := Vector2.ZERO   # o vão do próximo anel (Ícaro avança sozinho)
-		var aqui := Vector2(batalha.voo.posicao.x, batalha.voo.posicao.y)
-		for onda: Dictionary in batalha.voo.ondas:
-			if onda["z"] < batalha.voo.posicao.z:
-				rumo = Vector2.from_angle(onda["vao"]) * 3.0 - aqui
-				break
-		for par in [["voar_direita", rumo.x > 0.3], ["voar_esquerda", rumo.x < -0.3], ["voar_cima", rumo.y > 0.3], ["voar_baixo", rumo.y < -0.3]]:
+		var lado := 0.0   # o vão da próxima faixa (Ícaro sobe sozinho)
+		var proxima: VooDeOuro.Onda = batalha.voo.proxima_onda()
+		if proxima != null and absf(proxima.vao - batalha.voo.posicao.x) > 0.3:
+			lado = signf(proxima.vao - batalha.voo.posicao.x)
+		for par in [["voar_direita", lado > 0.0], ["voar_esquerda", lado < 0.0]]:
 			if par[1]:
 				Input.action_press(par[0])
 			else:
@@ -873,7 +871,7 @@ func _voo_de_ouro() -> void:
 		if tempo > foto * 1.5:
 			foto += 1
 			await _foto("V05_voo_%02d" % foto)
-	for acao in ["voar_direita", "voar_esquerda", "voar_cima", "voar_baixo"]:
+	for acao in ["voar_direita", "voar_esquerda"]:
 		Input.action_release(acao)
 	print("[voo] voo de ouro durou %.1f s; fase %d; empurrões %d" % [tempo, batalha.chefe.fase, batalha.empurroes_no_voo])
 	await _foto("V06_toque_no_coracao")

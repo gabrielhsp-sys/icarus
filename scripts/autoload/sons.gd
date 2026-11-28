@@ -28,7 +28,9 @@ const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano
 	# bloco 5 (G-051): chefe Sol e conquistas; o 1º candidato reaproveita um som que já está no
 	# repositório, até Gabriel escolher outro na galeria
 	"sol_ferido", "sol_vencido", "supernova", "chefe_fogo", "chefe_lanca_aviso", "chefe_lanca",
-	"chefe_chuva_aviso", "chefe_chuva", "chefe_feixe_aviso", "chefe_feixe", "chefe_orbe", "conquista"]
+	"chefe_chuva_aviso", "chefe_chuva", "chefe_feixe_aviso", "chefe_feixe", "chefe_orbe", "conquista",
+	# 2026-11-27: a faixa da supernova que bate no voo de ouro (empurra e atrasa)
+	"onda_bateu"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 const BARRAMENTO_DA_MUSICA := "Musica"

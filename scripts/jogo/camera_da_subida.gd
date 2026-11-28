@@ -9,14 +9,14 @@ extends Camera3D
 ## sobe, treme por "trauma" (Efeitos.tremer) e abre o campo de visão no impulso.
 ## A antecipação e o tremor mexem só em h_offset/v_offset (deslocam a imagem). A posição da
 ## câmera, usada para decidir a queda e gerar as plataformas, é a mesma com ou sem efeito.
-## No Voo de Ouro (decisão 3 de 2026-11-27), `atras_de` liga o terceiro jeito: a câmera vai, sem
-## corte, de lado para trás de Ícaro (CAMERA_ATRAS_NO_VOO), olhando para o fundo (−z), onde está o
-## coração; o Sol e as partes dele são planos virados para +z e continuam de frente.
+## No Voo de Ouro na vertical (decisão 2 de 2026-11-27), `no_voo` liga o terceiro jeito: de lado,
+## como na escalada, a câmera segue Ícaro para cima e também para baixo (a faixa que bate o empurra),
+## com ele um pouco abaixo do meio, para ver as faixas que descem do alto.
 
 @export var alvo: Node3D
 var na_arena := false
 var piso := 0.0                 ## na arena: a altura que nunca sai da tela (a batalha atualiza)
-var atras_de: Node3D            ## no voo de ouro: a câmera segue atrás deste nó (Ícaro)
+var no_voo: Node3D              ## no voo de ouro: a câmera segue a altura deste nó (Ícaro)
 
 var _trauma := 0.0
 var _fov_extra := 0.0
@@ -37,10 +37,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if alvo == null:
 		return
-	if atras_de != null:
+	if no_voo != null:
 		var suave := 1.0 - exp(-Ajustes.SUAVIDADE_DA_CAMERA_NO_VOO * delta)
-		position = position.lerp(atras_de.global_position + Ajustes.CAMERA_ATRAS_NO_VOO, suave)
-		rotation.x = lerpf(rotation.x, Ajustes.INCLINACAO_DA_CAMERA_NO_VOO, suave)
+		position.y = lerpf(position.y, no_voo.global_position.y + Ajustes.CAMERA_ACIMA_NO_VOO, suave)
+		position.z = Ajustes.DISTANCIA_DA_CAMERA_NA_ARENA
 		_antecipacao = 0.0
 		return
 	if na_arena:

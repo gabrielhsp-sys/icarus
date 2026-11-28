@@ -249,6 +249,7 @@ feitos por script (fora do repositório). Som próprio de Gabriel: `ARQUITETURA.
 | `sol_ferido` | `1_freesound_521552.ogg` (o mesmo de `acerto`, G-051) | [Arrow Impact](https://freesound.org/people/omerbhatti34/sounds/521552/) | omerbhatti34 | CC0 1.0 | -21.1 / -7.1 |
 | `sol_vencido` | `1_freesound_653784.ogg` (o mesmo de `desafio_vencido`, G-051) | [Red Wing String.mp3](https://freesound.org/people/Streetpoptunez/sounds/653784/) | Streetpoptunez | CC0 1.0 | -17.9 / -9.8 |
 | `supernova` | `1_freesound_244926.ogg` (o mesmo de `explosao_do_sol`, G-051) | [fire-whoosh.wav](https://freesound.org/people/hnhnh/sounds/244926/) | hnhnh | CC0 1.0 | -18.0 / -10.6 |
+| `onda_bateu` | `1_freesound_785947.ogg` (o mesmo de `rajada`, 2026-11-27) | [Trailer Vortex Boom](https://freesound.org/people/modusmogulus/sounds/785947/) | modusmogulus | CC0 1.0 | -18.0 / -6.8 |
 | `chefe_fogo` | `1_freesound_683179.ogg` (o mesmo de `espirito_de_fogo_ataque`, G-051) | [Fireball](https://freesound.org/people/NearTheAtmoshphere/sounds/683179/) | NearTheAtmoshphere | CC0 1.0 | -21.0 / -6.1 |
 | `chefe_lanca_aviso` | `1_freesound_649337.ogg` (o mesmo de `guarda_mira`, G-051) | [Bow_draw_fast02.wav](https://freesound.org/people/SonoFxAudio/sounds/649337/) | SonoFxAudio | CC-BY 4.0 | -26.0 / -9.0 |
 | `chefe_lanca` | `1_freesound_802449.ogg` (o mesmo de `flecha_inimiga`, G-051) | [Stick - Reverse Whooshes (flying object)](https://freesound.org/people/Sadiquecat/sounds/802449/) | Sadiquecat | CC0 1.0 | -24.7 / -9.6 |

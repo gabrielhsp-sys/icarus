@@ -885,33 +885,45 @@ func _final_secreto_pelo_f1() -> void:
 	confere(icaro_de_ouro.tem_asas_de_ouro() and icaro_de_ouro.voando and asa.material_override != null,
 		"as relíquias giram em volta de Ícaro e viram asas de ouro (as asas do modelo, tingidas); ele voa livre")
 	var penas_no_voo: int = partida.penas.atual()
-	# decisão 3 de 2026-11-27: a câmera vai para trás de Ícaro, ele de costas, as asas batendo
-	await create_timer(3.0).timeout
+	# decisões 2 e 3 de 2026-11-27: a subida na vertical, a câmera de lado, as asas batendo
 	var camera_do_voo: Camera3D = batalha.get_node("Camera")
 	var visual_de_ouro: Node3D = icaro_de_ouro.get_node("Visual")
-	var atras: Vector3 = camera_do_voo.global_position - icaro_de_ouro.global_position
-	confere(atras.z > 4.0 and absf(atras.x) < 1.5 and absf(angle_difference(visual_de_ouro.rotation.y, PI)) < 0.3,
-		"no voo a câmera fica atrás de Ícaro (%.1f m), e ele de costas para ela" % atras.z)
+	var camera_no_comeco := camera_do_voo.global_position
+	var altura_no_comeco := icaro_de_ouro.global_position.y
+	await create_timer(3.0).timeout
+	confere(icaro_de_ouro.global_position.y > altura_no_comeco + 8.0 and camera_do_voo.global_position.y > camera_no_comeco.y + 6.0
+		and is_equal_approx(camera_do_voo.global_position.z, camera_no_comeco.z) and absf(camera_do_voo.rotation.x) < 0.01,
+		"no voo Ícaro sobe sozinho (%.1f m em 3 s) e a câmera, de lado como na escalada, sobe junto" % (icaro_de_ouro.global_position.y - altura_no_comeco))
+	confere(absf(angle_difference(visual_de_ouro.rotation.y, PI)) < 0.3, "Ícaro de costas para a câmera, as asas à vista")
 	var clipe_do_voo: AnimationPlayer = visual_de_ouro.get_node("Modelo/AnimationPlayer")
 	confere(String(clipe_do_voo.current_animation) == "Subindo" and clipe_do_voo.speed_scale > 1.0,
 		"as asas batem: o clipe Subindo, mais rápido (%s, %.1fx)" % [clipe_do_voo.current_animation, clipe_do_voo.speed_scale])
-	var de_frente := true
+	var de_lado := []
 	for parte: Node3D in batalha.get_node("SenhorDoSol").partes.values():
-		var para_a_camera: Vector3 = (camera_do_voo.global_position - parte.global_position).normalized()
-		de_frente = de_frente and parte.global_transform.basis.z.normalized().dot(para_a_camera) > 0.9
-	confere(de_frente and coracao.global_position.z < icaro_de_ouro.global_position.z - 20.0,
-		"o Sol, as mãos e o coração (2D) ficam de frente para a câmera nova, no fundo do voo")
-	var antes_do_w: float = batalha.voo.posicao.y
-	Input.action_press("voar_cima")
+		if parte.global_transform.basis.z.normalized().dot(Vector3.BACK) < 0.9:
+			de_lado.append(parte.name)
+	confere(de_lado.is_empty(), "o Sol, as mãos e o coração (2D) ficam de frente para a câmera de lado (fora: %s)" % [de_lado])
+	confere(coracao.global_position.y > camera_do_voo.global_position.y,
+		"o coração espera no alto da tela (%.1f m acima do meio)" % (coracao.global_position.y - camera_do_voo.global_position.y))
+	var antes_do_d: float = batalha.voo.posicao.x
+	Input.action_press("voar_direita")
 	await create_timer(0.5).timeout
-	Input.action_release("voar_cima")
-	confere(batalha.voo.posicao.y > antes_do_w + 2.0, "W voa para cima (%.1f m)" % (batalha.voo.posicao.y - antes_do_w))
-	batalha.voo.posicao.x = 0.0   # no miolo (fechado) a próxima onda sempre bate, qualquer que seja o vão sorteado
-	batalha.voo.posicao.y = 0.0
-	await _esperar(func() -> bool: return batalha.empurroes_no_voo > 0, 6.0)
-	confere(batalha.empurroes_no_voo > 0 and partida.penas.atual() == penas_no_voo and not batalha._acabou,
-		"o anel da supernova que bate empurra Ícaro e não fere")
-	batalha.voo.posicao.z = -batalha.voo.distancia + Ajustes.RAIO_DO_TOQUE + 0.1   # chega ao coração
+	Input.action_release("voar_direita")
+	confere(batalha.voo.posicao.x > antes_do_d + 2.0, "D voa para a direita (%.1f m)" % (batalha.voo.posicao.x - antes_do_d))
+	# a colisão forçada: uma faixa logo acima, com o vão do outro lado da arena
+	var vao_longe := -Ajustes.LARGURA_DO_CORREDOR if batalha.voo.posicao.x > 0.0 else Ajustes.LARGURA_DO_CORREDOR
+	batalha.voo.ondas.clear()   # só a faixa forçada no caminho (a próxima natural nasce 14 m acima)
+	var empurroes_antes: int = batalha.empurroes_no_voo
+	var penas_antes: int = partida.penas.atual()
+	var antes_da_faixa: float = icaro_de_ouro.global_position.y
+	batalha.voo.soltar_onda(batalha.voo.posicao.y + 1.0, vao_longe)
+	await _esperar(func() -> bool: return batalha.empurroes_no_voo > empurroes_antes, 1.5)
+	await create_timer(0.3).timeout
+	confere(batalha.empurroes_no_voo == empurroes_antes + 1 and icaro_de_ouro.global_position.y < antes_da_faixa,
+		"a faixa da supernova que bate fora do vão empurra Ícaro para baixo (%.1f m)" % (antes_da_faixa - icaro_de_ouro.global_position.y))
+	confere(partida.penas.atual() == penas_antes and partida.penas.atual() == penas_no_voo and not batalha._acabou,
+		"e não fere nem mata (penas %d, como no começo do voo)" % partida.penas.atual())
+	batalha.voo.posicao.y = batalha.voo.altura - Ajustes.RAIO_DO_TOQUE - 0.05   # chega ao coração
 	confere(await _esperar_cena("VooLivre", Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0) and partida.final == Finais.Final.SECRETO,
 		"chegar ao coração é o golpe final: cutscene das asas de ouro")
 	confere(Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("asas_de_ouro"), "o final secreto dá a conquista \"Asas de ouro\"")

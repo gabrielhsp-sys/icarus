@@ -102,7 +102,7 @@ const LICOES := {
 	"fio": ["fio", "O fio de Ariadne te salvou"],
 	"altar": ["altar", "Toque no altar: bênção"],
 	"escudo": ["escudo", "Escudo bloqueia de frente: acerte as costas"],
-	"voar": ["W A S D", "Voe até o coração do Sol"],
+	"voar": ["A D", "Passe pelo vão das faixas"],
 }
 const LICAO_DA_ENGENHOCA := {
 	Engenhocas.Tipo.GANCHO: "Gancho: puxa para a plataforma",

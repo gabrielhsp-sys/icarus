@@ -11,9 +11,9 @@ extends SceneTree
 ##   godot --headless --path . --script res://scripts/testes/sonda_do_chefe.gd -- atento 1 2 3 4 5
 ## Opcional: "modo=facil|normal|dificil" entre os argumentos (bloco 6). Rode uma instância do Godot de cada vez.
 ## Opcional (2026-11-26, decisão 4): "reliquias=0" ou "reliquias=3". Depois da supernova o robô segue:
-## sem as 3, a supernova derrete as asas (final "mito"); com as 3, o voo de ouro com a câmera atrás
-## (2026-11-27): Ícaro avança sozinho e o robô desvia com as teclas do voo (WASD) para o vão do
-## próximo anel; conta o tempo do voo até o coração, os empurrões e os golpes (final "asas de ouro").
+## sem as 3, a supernova derrete as asas (final "mito"); com as 3, o voo de ouro na vertical
+## (2026-11-27): Ícaro sobe sozinho e o robô vai com A/D para o vão da próxima faixa; conta o
+## tempo do voo até o coração, os empurrões e os golpes (final "asas de ouro").
 ##
 ## Como a fumaça, não cita os tipos do jogo: este script é compilado antes dos autoloads.
 
@@ -375,16 +375,14 @@ func _pular(icaro: Node3D, quer: bool, delta: float) -> void:
 		_pulando = 0.6
 
 
-## No voo de ouro: Ícaro avança sozinho; as teclas do voo levam ao vão do próximo anel.
+## No voo de ouro: Ícaro sobe sozinho; A/D do voo levam ao vão da próxima faixa.
 func _voar_para_o_coracao(batalha: Node, _icaro: Node3D) -> void:
-	var rumo := Vector2.ZERO
+	var lado := 0.0
 	if batalha.voo != null:
-		var aqui := Vector2(batalha.voo.posicao.x, batalha.voo.posicao.y)
-		for onda: Dictionary in batalha.voo.ondas:
-			if onda["z"] < batalha.voo.posicao.z:
-				rumo = Vector2.from_angle(onda["vao"]) * 3.0 - aqui
-				break
-	for par in [["voar_direita", rumo.x > 0.3], ["voar_esquerda", rumo.x < -0.3], ["voar_cima", rumo.y > 0.3], ["voar_baixo", rumo.y < -0.3]]:
+		var proxima: VooDeOuro.Onda = batalha.voo.proxima_onda()
+		if proxima != null and absf(proxima.vao - batalha.voo.posicao.x) > 0.3:
+			lado = signf(proxima.vao - batalha.voo.posicao.x)
+	for par in [["voar_direita", lado > 0.0], ["voar_esquerda", lado < 0.0]]:
 		if par[1]:
 			Input.action_press(par[0])
 		else:

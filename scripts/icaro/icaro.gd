@@ -150,19 +150,20 @@ func tem_asas_de_ouro() -> bool:
 	return _visual.tem_asas_de_ouro()
 
 
-## O eixo das teclas do voo (x para a direita, y para cima): a batalha o passa ao VooDeOuro.
-func rumo_do_voo() -> Vector2:
-	return Input.get_vector("voar_esquerda", "voar_direita", "voar_baixo", "voar_cima")
+## O lado do voo (A/D ou setas; −1 esquerda, 1 direita): a batalha o passa ao VooDeOuro.
+func lado_do_voo() -> float:
+	return Input.get_axis("voar_esquerda", "voar_direita")
 
 
-## O visual do voo de ouro: de costas para a câmera (a virada do corpo inteiro, como a do andar),
-## inclinado para o lado das teclas, as asas batendo com o clipe Subindo (nada além do clipe).
+## O visual do voo de ouro (subindo na vertical, a câmera de lado): de costas para a câmera, as
+## asas abertas à vista (a virada do corpo inteiro, como a do andar), inclinado para o lado das
+## teclas, as asas batendo com o clipe Subindo (nada além do clipe).
 func _voar(delta: float) -> void:
-	var rumo := rumo_do_voo()
+	var lado := lado_do_voo()
 	var suave := 1.0 - exp(-Ajustes.VIRADA_NO_VOO * delta)
 	_visual.rotation.y = lerp_angle(_visual.rotation.y, PI, suave)
-	_visual.rotation.z = lerpf(_visual.rotation.z, rumo.x * Ajustes.INCLINACAO_MAXIMA, suave)
-	_visual.rotation.x = lerpf(_visual.rotation.x, -rumo.y * Ajustes.INCLINACAO_MAXIMA * 0.5, suave)
+	_visual.rotation.z = lerpf(_visual.rotation.z, -lado * Ajustes.INCLINACAO_MAXIMA, suave)
+	_visual.rotation.x = lerpf(_visual.rotation.x, 0.0, suave)
 	_visual.tocar(AnimacaoDoIcaro.SUBINDO, Ajustes.ASAS_BATENDO_NO_VOO)
 
 

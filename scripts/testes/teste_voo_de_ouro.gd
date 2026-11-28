@@ -1,14 +1,15 @@
 extends CasoDeTeste
-## O Voo de Ouro com a câmera atrás (decisão 3 de 2026-11-27): Ícaro avança sozinho rumo ao coração
-## do Sol, as teclas desviam para cima, baixo e os lados, as ondas da supernova vêm como anéis com
-## um vão; bater fora do vão empurra para trás e não mata; chegar ao coração termina o voo.
-## VooDeOuro.new(distancia, semente); avancar(delta, rumo) devolve os eventos do quadro.
+## O Voo de Ouro na vertical (decisões 2 e 3 de Gabriel, 2026-11-27): Ícaro sobe sozinho rumo ao
+## coração do Sol, no alto; A/D (ou setas) movem para os lados; as ondas da supernova descem como
+## faixas horizontais com um vão; bater fora do vão empurra para baixo e atrasa, sem ferir e sem
+## matar; chegar ao coração termina o voo. VooDeOuro.new(altura, semente); avancar(delta, lado)
+## devolve os eventos do quadro.
 
 const QUADRO := 1.0 / 60.0
 
 
-## Roda o voo até chegar (ou até `limite` segundos); `piloto` dá o rumo a cada quadro.
-func _voar(voo: VooDeOuro, piloto: Callable, limite := 60.0) -> Dictionary:
+## Roda o voo até chegar (ou até `limite` segundos); `piloto` dá o lado (−1 a 1) a cada quadro.
+func _voar(voo: VooDeOuro, piloto: Callable, limite := 90.0) -> Dictionary:
 	var tempo := 0.0
 	var empurroes := 0
 	while tempo < limite:
@@ -20,70 +21,89 @@ func _voar(voo: VooDeOuro, piloto: Callable, limite := 60.0) -> Dictionary:
 	return {"chegou": false, "tempo": tempo, "empurroes": empurroes}
 
 
-func teste_sem_tocar_em_nada_icaro_avanca_sozinho_e_chega_ao_coracao() -> void:
-	var voo := VooDeOuro.new(80.0, 1)
-	var fim := _voar(voo, func(_v: VooDeOuro) -> Vector2: return Vector2.ZERO)
-	verdadeiro(fim["chegou"], "chegou ao coração (em %.1f s)" % fim["tempo"])
-	verdadeiro(voo.chegou(), "e o voo diz que chegou")
+func teste_sem_tocar_em_nada_icaro_sobe_sozinho_e_chega_ao_coracao() -> void:
+	var voo := VooDeOuro.new(60.0, 1, false)   # sem ondas: só a subida
+	for i in 60:
+		voo.avancar(QUADRO, 0.0)
+	verdadeiro(voo.posicao.y > 3.0 and absf(voo.posicao.x) < 0.001, "em 1 s subiu sozinho (%.1f m), sem ir para o lado" % voo.posicao.y)
+	var fim := _voar(voo, func(_v: VooDeOuro) -> float: return 0.0)
+	verdadeiro(fim["chegou"] and voo.chegou(), "chegou ao coração, no alto (em mais %.1f s)" % fim["tempo"])
 
 
-func teste_as_teclas_desviam_para_os_lados_e_para_cima_sem_sair_do_corredor() -> void:
-	var voo := VooDeOuro.new(80.0, 1)
+func teste_a_e_d_movem_para_os_lados_sem_sair_do_corredor() -> void:
+	var voo := VooDeOuro.new(60.0, 1, false)
 	for i in 60:   # 1 s para a direita
-		voo.avancar(QUADRO, Vector2.RIGHT)
-	verdadeiro(voo.posicao.x > 2.0, "a direita desvia para a direita (x %.1f m)" % voo.posicao.x)
-	for i in 60:   # 1 s para cima
-		voo.avancar(QUADRO, Vector2(0.0, 1.0))   # o eixo das teclas: y positivo é para cima
-	verdadeiro(voo.posicao.y > 2.0, "W/seta para cima sobe (y %.1f m)" % voo.posicao.y)
-	for i in 600:  # 10 s segurando a direita
-		voo.avancar(QUADRO, Vector2.RIGHT)
-	verdadeiro(Vector2(voo.posicao.x, voo.posicao.y).length() <= Ajustes.RAIO_DO_CORREDOR + 0.001,
-		"não passa da borda do corredor (%.2f m do eixo)" % Vector2(voo.posicao.x, voo.posicao.y).length())
+		voo.avancar(QUADRO, 1.0)
+	verdadeiro(voo.posicao.x > 2.0, "D vai para a direita (x %.1f m)" % voo.posicao.x)
+	for i in 600:  # 10 s segurando a esquerda
+		voo.avancar(QUADRO, -1.0)
+	quase_igual(voo.posicao.x, -Ajustes.LARGURA_DO_CORREDOR, "para na borda esquerda do corredor", 0.001)
 
 
-func teste_a_onda_e_um_anel_com_um_vao_so_passa_quem_vai_pelo_vao() -> void:
-	var vao := 0.0   # o vão aberto à direita do eixo
-	verdadeiro(not VooDeOuro.onda_acerta(Vector2(3.0, 0.0), vao), "no meio do vão, passa")
-	verdadeiro(not VooDeOuro.onda_acerta(Vector2(3.0, 1.0), vao), "na beira de dentro do vão (18°), passa")
-	verdadeiro(VooDeOuro.onda_acerta(Vector2(-3.0, 0.0), vao), "do outro lado, bate")
-	verdadeiro(VooDeOuro.onda_acerta(Vector2(0.0, 3.0), vao), "em cima (90° do vão), bate")
-	verdadeiro(VooDeOuro.onda_acerta(Vector2(0.1, 0.0), vao), "parado no eixo, bate: o miolo é fechado")
-	verdadeiro(not VooDeOuro.onda_acerta(Vector2(0.0, -3.0), -PI / 2.0), "o vão pode estar embaixo")
-
-
-func teste_a_onda_que_bate_empurra_para_tras_e_o_voo_continua() -> void:
-	var voo := VooDeOuro.new(80.0, 1)
-	var antes := 0.0
-	var depois := 0.0
-	var empurrou := false
-	for i in 60 * 8:   # 8 s parado no eixo: o miolo é fechado, a primeira onda bate
-		antes = voo.posicao.z
-		var eventos := voo.avancar(QUADRO, Vector2.ZERO)
+func teste_a_faixa_que_bate_fora_do_vao_empurra_2_m_para_baixo_e_atrasa() -> void:
+	var batido := VooDeOuro.new(60.0, 1, false)
+	var livre := VooDeOuro.new(60.0, 1, false)
+	for i in 60:   # 1 s subindo, no meio da arena
+		batido.avancar(QUADRO, 0.0)
+		livre.avancar(QUADRO, 0.0)
+	# a colisão forçada: a faixa logo acima, com o vão na borda direita (Ícaro está no meio)
+	batido.soltar_onda(batido.posicao.y + 1.0, Ajustes.LARGURA_DO_CORREDOR)
+	var no_golpe := INF
+	var mais_baixo := INF
+	for i in 120:   # 2 s
+		var eventos := batido.avancar(QUADRO, 0.0)
+		livre.avancar(QUADRO, 0.0)
 		if "empurrou" in eventos:
-			empurrou = true
-			for j in 12:
-				voo.avancar(QUADRO, Vector2.ZERO)
-			depois = voo.posicao.z
-			break
-	verdadeiro(empurrou, "uma onda bateu em quem ficou parado no eixo")
-	verdadeiro(depois > antes, "e empurrou para trás (z %.2f → %.2f)" % [antes, depois])
-	var fim := _voar(voo, func(_v: VooDeOuro) -> Vector2: return Vector2.ZERO)
-	verdadeiro(fim["chegou"], "o voo continua e chega ao coração (em mais %.1f s, %d empurrões)" % [fim["tempo"], fim["empurroes"]])
+			no_golpe = batido.posicao.y
+		mais_baixo = minf(mais_baixo, batido.posicao.y)
+	verdadeiro(no_golpe < INF, "a faixa fora do vão bateu")
+	quase_igual(no_golpe - mais_baixo, 2.0, "empurrou uns 2 m para baixo", 0.3)
+	verdadeiro(livre.posicao.y - batido.posicao.y > 2.5,
+		"e atrasou mais que o empurrão (a subida fica lenta um instante): %.1f m atrás" % (livre.posicao.y - batido.posicao.y))
+	var fim := _voar(batido, func(_v: VooDeOuro) -> float: return 0.0)
+	verdadeiro(fim["chegou"], "não fere nem mata: o voo continua e chega ao coração")
 
 
-## O piloto que mira o vão da próxima onda (a que ainda não passou por ele).
-func _pelo_vao(voo: VooDeOuro) -> Vector2:
-	var aqui := Vector2(voo.posicao.x, voo.posicao.y)
-	for onda: Dictionary in voo.ondas:
-		if onda["z"] < voo.posicao.z:
-			var alvo := Vector2.from_angle(onda["vao"]) * 3.0
-			return (alvo - aqui).limit_length(1.0) if aqui.distance_to(alvo) > 0.3 else Vector2.ZERO
-	return Vector2.ZERO
+## Regressão (2026-11-27): no voo antigo, 28% das ondas que cruzavam Ícaro não batiam (a passagem
+## comparava a onda de antes com Ícaro já movido). Com passos de quadro variados, toda faixa
+## que cruza Ícaro fora do vão bate.
+func teste_toda_faixa_que_cruza_icaro_fora_do_vao_bate_qualquer_que_seja_o_quadro() -> void:
+	var bateram := 0
+	for k in 40:
+		var voo := VooDeOuro.new(60.0, k, false)
+		var quadro := QUADRO * (0.6 + 0.03 * k)
+		voo.soltar_onda(1.0 + 0.0137 * k, Ajustes.LARGURA_DO_CORREDOR)
+		for i in 120:
+			if "empurrou" in voo.avancar(quadro, 0.0):
+				bateram += 1
+				break
+	igual(bateram, 40, "as 40 faixas bateram")
 
 
-func teste_quem_passa_pelos_vaos_nao_e_empurrado_e_o_voo_dura_15_a_20_s() -> void:
+## O piloto que vai para o vão da próxima faixa acima dele.
+func _pelo_vao(voo: VooDeOuro) -> float:
+	var proxima := voo.proxima_onda()
+	if proxima == null:
+		return 0.0
+	var falta := proxima.vao - voo.posicao.x
+	return clampf(falta * 2.0, -1.0, 1.0) if absf(falta) > 0.2 else 0.0
+
+
+func teste_as_ondas_descem_e_quem_passa_pelos_vaos_chega_em_15_a_20_s_sem_empurrao() -> void:
 	for semente in [1, 2, 3]:
-		var voo := VooDeOuro.new(Ajustes.DISTANCIA_DO_VOO, semente)
-		var fim := _voar(voo, _pelo_vao)
-		verdadeiro(fim["chegou"] and fim["empurroes"] == 0, "semente %d: chegou sem ser empurrado (%d empurrões)" % [semente, fim["empurroes"]])
-		verdadeiro(fim["tempo"] >= 15.0 and fim["tempo"] <= 20.0, "semente %d: o voo dura de 15 a 20 s (%.1f s)" % [semente, fim["tempo"]])
+		var voo := VooDeOuro.new(Ajustes.ALTURA_DO_VOO, semente)
+		var ondas := {}
+		var tempo := 0.0
+		var empurroes := 0
+		while tempo < 60.0 and not voo.chegou():
+			empurroes += voo.avancar(QUADRO, _pelo_vao(voo)).count("empurrou")
+			tempo += QUADRO
+			for onda in voo.ondas:
+				ondas[onda.id] = true
+		verdadeiro(voo.chegou() and empurroes == 0, "semente %d: chegou sem ser empurrado (%d empurrões)" % [semente, empurroes])
+		verdadeiro(tempo >= 15.0 and tempo <= 20.0, "semente %d: o voo dura de 15 a 20 s (%.1f s)" % [semente, tempo])
+		verdadeiro(ondas.size() >= 6, "semente %d: desceram %d faixas no caminho" % [semente, ondas.size()])
+		var parado := VooDeOuro.new(Ajustes.ALTURA_DO_VOO, semente)
+		var fim := _voar(parado, func(_v: VooDeOuro) -> float: return 0.0)
+		verdadeiro(fim["chegou"] and fim["empurroes"] >= 2 and fim["tempo"] > tempo,
+			"semente %d: quem fica parado leva empurrões (%d) e chega mais tarde (%.1f s)" % [semente, fim["empurroes"], fim["tempo"]])
