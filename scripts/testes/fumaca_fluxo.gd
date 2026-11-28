@@ -1668,11 +1668,13 @@ func _icaro_de_d4bf62e(jogo: Node, icaro: Node3D) -> void:
 		if no.scene_file_path == "res://scenes/flecha/flecha.tscn":
 			flechas[0] += 1
 	node_added.connect(contar)
+	# 2,9 s segurando: flechas em 0, 0,25, ..., 2,75 s = 12 (4,00 por segundo); a próxima viria em 3,0 s.
+	# A folga de 0,15 s nas duas pontas não deixa passar 11 nem 13 (antes, 4 em 0,9 s aceitava de 3,3 a 4,4/s).
 	Input.action_press("atirar")
-	await create_timer(0.9).timeout
+	await create_timer(2.9).timeout
 	Input.action_release("atirar")
 	node_added.disconnect(contar)
-	confere(flechas[0] == 4, "segurando o clique por 0,9 s saem 4 flechas, uma a cada 0,25 s, como em d4bf62e (saíram %d)" % flechas[0])
+	confere(flechas[0] == 12, "segurando o clique saem 4,00 flechas por segundo, uma a cada 0,25 s, como em d4bf62e (12 em 2,9 s; saíram %d)" % flechas[0])
 
 
 func _contar(jogo: Node, caminho_do_script: String) -> int:

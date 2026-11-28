@@ -21,7 +21,7 @@ Cada elemento tem a sua cena, para duas pessoas não editarem a mesma cena ao me
 | `scenes/cutscene/abertura.tscn` | abertura (decisão L; refeita em 2026-11-17, G-069; ilustrada desde 2026-11-27, G-081): 8 quadros narrados (~69 s) sobre `QuadrosNarrados` (cena 2D, AnimationPlayer, camadas em Node2D, chaves com curva suave, MSAA 2D durante a cena); figuras de vaso desenhadas e paradas (`FiguraDeVaso`), cenário em silhueta (`SilhuetasDaAbertura`), texto sobre faixa escura; a máscara do Sol em 2D (`mascara_do_sol_2d.gdshader`); segurar para pular | `scripts/cutscene/abertura.gd` |
 | `scenes/jogo/jogo.tscn` | a partida: junta Ícaro, câmera, plataformas, fundo e HUD, e decide o fim | `scripts/jogo/jogo.gd` |
 | `scenes/icaro/icaro.tscn` | Ícaro: A e D, pulo no Espaço (regras em `ControleDoPulo`), dash, asas, planar, flechas | `scripts/icaro/icaro.gd` |
-| `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro.glb`) no tamanho da colisão, com as animações em loop; usado no jogo e na tela inicial (as cutscenes são 2D desde 2026-11-17) | `scripts/icaro/modelo_do_icaro.gd` |
+| `scenes/icaro/modelo_do_icaro.tscn` | o modelo de Ícaro (`icaro_novo.glb`, G-083) no tamanho da colisão, com as animações em loop; usado no jogo e na tela inicial (as cutscenes são 2D desde 2026-11-17) | `scripts/icaro/modelo_do_icaro.gd` |
 | `scenes/plataformas/plataforma_fixa.tscn` | plataforma fixa | `scripts/plataformas/plataforma.gd` |
 | `scenes/plataformas/plataforma_movel.tscn` | plataforma móvel (vai e volta) | `scripts/plataformas/plataforma_movel.gd` |
 | `scenes/plataformas/plataforma_instavel.tscn` | plataforma instável (quebra depois de pisada) | `scripts/plataformas/plataforma_instavel.gd` |
@@ -70,11 +70,14 @@ build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos
   `icaro_animado.glb` ficam no repositório, fora de uso.
 - **Final pelo caminho real** (G-078): fumaça `_voo_de_ouro_pelo_caminho_real` (modo rápido
   `fumaca_fluxo.gd -- final_real`), sem F1 nem `reliquias_para_teste`.
-- **Voo de Ouro com a câmera atrás** (G-079): regra em `VooDeOuro` (`scripts/logica/voo_de_ouro.gd`:
-  `avancar(delta, rumo)` → eventos `onda`, `empurrou`, `chegou`; `onda_acerta`), teste
-  `teste_voo_de_ouro.gd`; cena em `BatalhaDoSol._passo_do_voo`, `_soltar_onda`, `_malha_do_anel`
-  (`voo`, `empurroes_no_voo`); câmera em `CameraDaSubida.atras_de`; visual em `Icaro._voar` (de costas,
-  `Subindo` mais rápido por `ModeloDoIcaro.tocar(clipe, velocidade)`), teclas em `Icaro.rumo_do_voo`.
+- **Voo de Ouro na vertical** (G-084, G-085; a câmera atrás de G-079 saiu): regra em `VooDeOuro`
+  (`scripts/logica/voo_de_ouro.gd`: `avancar(delta, lado)` → eventos `onda`, `empurrou`, `chegou`;
+  `soltar_onda`, `proxima_onda`, `onda_acerta`; a faixa é `VooDeOuro.Onda`), teste
+  `teste_voo_de_ouro.gd`; cena em `BatalhaDoSol._passo_do_voo`, `_soltar_faixa`, `_malha_da_faixa`
+  (`voo`, `empurroes_no_voo`); câmera em `CameraDaSubida.no_voo`; visual em `Icaro._voar` (de costas,
+  `Subindo` mais rápido por `ModeloDoIcaro.tocar(clipe, velocidade)`), lado em `Icaro.lado_do_voo`.
+- **Clarão sem as relíquias** (G-086): `Telas.trocar_com_clarao` (e `Telas.cortina()`, que a fumaça lê),
+  chamado por `BatalhaDoSol._terminar_com_clarao`; `TEMPO_DO_CLARAO`, `CLARAO_SEGURA`, `CLARAO_SAINDO`.
 - **Pena recuperável** (G-080): relógio `PenaPerdida` (teste `teste_pena_perdida.gd`); cena
   `scenes/itens/pena_recuperavel.tscn` (`PenaRecuperavel`, herda de `PenaSolta`), solta por
   `Icaro._soltar_a_pena` quando uma pena sai de verdade; halo em `PenaSolta._por_o_halo`.
@@ -128,6 +131,13 @@ build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos
 - **Cutscenes 2D** (G-068, G-069): `scripts/cutscene/quadros_narrados.gd` (a base),
   `figura_de_vaso.gd` (as poses), `silhuetas_da_abertura.gd` (os cenários), `final_em_quadros.gd`
   (os dois finais) e `abertura.gd`. O modelo 3D de Ícaro não entra em nenhuma.
+- **Narração** (G-087): `Narracao` (`scripts/logica/narracao.gd`, teste `teste_narracao.gd`) acha
+  `assets/audio/narracao/<quadro>.(wav|ogg|mp3)`; `QuadrosNarrados._preparar_as_falas` alonga o quadro
+  (fala + `FOLGA_DEPOIS_DA_FALA`) e `_falar` toca a voz e abaixa a música (`Sons.abaixar_musica`,
+  `MUSICA_DEBAIXO_DA_VOZ`). Roteiro: `docs/ROTEIRO_NARRACAO.md`.
+- **Fim dos finais** (G-089): `FinalEmQuadros.etapa` vai de `quadros` a `pontuacao` (o cartão) e a
+  `creditos` (`CreditosDoJogo.blocos()`, só o grupo); `TEMPO_DO_CARTAO_DA_PONTUACAO`,
+  `TEMPO_ANTES_DO_VOLTAR`, `TROCA_NOS_CREDITOS`.
 - **Captura**: `captura_de_telas.gd -- visual <pasta> [grupo]` grava os 12 itens em sequências.
 
 ### Sessão de 2026-11-16 (decisões A–L): onde fica cada coisa nova
@@ -274,7 +284,8 @@ Precisa dos templates oficiais da mesma versão do Godot em
 4. monte o `.zip` com o `Icarus.exe` e o `docs/LEIAME-TESTE.txt`, renomeado para `LEIAME.txt`.
 
 O preset (`export_presets.cfg`) faz build de release, um `.exe` só (PCK embutido), sem janela de
-console, e deixa `scripts/testes/` de fora. O menu F1 só existe em build de debug. O `.exe` não tem
+console, e deixa de fora `scripts/testes/`, `assets/models/icaro.glb` (só o oráculo de
+`teste_icaro_novo`) e `assets/models/icaro_animado.glb` (G-090). O menu F1 só existe em build de debug. O `.exe` não tem
 assinatura.
 
 ## Onde mudar os números
@@ -424,8 +435,13 @@ fotos do jogo sem mão humana e comparar antes e depois:
 
 ### O modelo de Ícaro
 
-Desde 2026-11-27 (G-077) Ícaro volta a ser o de `d4bf62e`: `assets/models/icaro.glb` (Guilherme
-Falcucci), 15 malhas em peças sob `Corpo`, com os 5 clipes `Parado`, `Andar`, `Subindo`, `Caindo` e
+Desde 2026-11-28 (G-083) Ícaro é o modelo novo de Gabriel (`Icaro.blend` de 27/11) com os clipes de
+`d4bf62e` convertidos para o repouso dele: `assets/models/icaro_novo.glb`, 31 malhas: 8 peças sob
+`Corpo` (as que os clipes animam) e os acessórios presos nelas. Fonte e o script que gera o `.glb`
+(Blender em background): `assets/models/fontes/` (com `.gdignore`, o Godot não importa o `.blend`). O
+`preparar_icaro_novo.py` é o único `.py` do repositório: ferramenta de asset do Blender, não código do jogo
+(a regra 7 do `CLAUDE.md` fala dos scripts do jogo); deixá-lo ao lado da fonte é **PROPOSTA** para Gabriel.
+Antes (G-077) era o `assets/models/icaro.glb` (Guilherme Falcucci), 15 malhas em peças sob `Corpo`, com os 5 clipes `Parado`, `Andar`, `Subindo`, `Caindo` e
 `Planar` (animação das peças, não de esqueleto), no jogo, na tela inicial (em `Parado`) e no Voo de
 Ouro. A cena `scenes/icaro/modelo_do_icaro.tscn` (classe `ModeloDoIcaro`) tem a raiz `Node3D` sem
 escala e, dentro, o `.glb` com o nome `Modelo`; **a escala (0,298) e o deslocamento ficam só no
@@ -436,8 +452,9 @@ de velocidade. O script de Ícaro mexe na escala e na rotação de `Visual` (ama
 virada), nunca nas peças. O arco: segurar o clique solta uma flecha a cada `INTERVALO_ENTRE_FLECHAS`
 (a Oficina encurta); a fumaça mede 4 flechas em 0,9 s.
 
-O `icaro_animado.glb` (G-070) fica no repositório, fora de uso. Por que as animações antigas não
-servem nele e por que partes dele saíam pretas: G-077 em `DECISIONS.md`.
+O `icaro.glb` fica no repositório como oráculo de `teste_icaro_novo` (os clipes do modelo novo têm de
+ser o mesmo movimento) e o `icaro_animado.glb` (G-070), fora de uso; os dois ficam fora do `.exe`. Como
+os clipes foram convertidos e por que partes saíam pretas: G-083 e G-077 em `DECISIONS.md`.
 
 ### O fundo: um shader só, por altura
 
@@ -460,7 +477,9 @@ A escolha fica num arquivo do projeto, `assets/audio/escolha_dos_sons.cfg` (text
 linha `ação="arquivo"` por ação). Fonte e licença de cada candidato: `assets/audio/sons/fontes.cfg`
 (a galeria mostra autor e licença) e a tabela de [`CREDITOS.md`](CREDITOS.md#efeitos-sonoros). As
 ações estão em `NOMES`, em `scripts/autoload/sons.gd`, e o que cada uma faz tocar aparece na
-galeria (`Textos.QUANDO_TOCA`). A música tema continua em `assets/audio/musica_tema.ogg`.
+galeria (`Textos.QUANDO_TOCA`). A música tema continua em `assets/audio/musica_tema.ogg` e toca no
+menu e no jogo; a abertura e os finais tocam as trilhas `trilha_abertura` e `trilha_finais` (G-088),
+que têm candidatas na galeria como os sons (`Sons.tocar_trilha`).
 
 **Abrir a galeria:** rode o jogo pelo editor (F5) ou por `godot --path .`, comece a partida,
 aperte **F1** e clique em **Galeria de sons**. Cada linha é uma ação: "Ouvir 1", "Ouvir 2"…

@@ -33,7 +33,7 @@ const FRASE_FINAL := "Quem voa perto demais do sol aprende o caminho de volta."
 const NOVO_RECORDE := "Novo recorde!"
 const MARCA_DO_RECORDE := "Recorde"
 const MARCA_DA_ANTERIOR := "Última partida"
-const VERSAO := "teste 2026-11-27"   ## canto da tela inicial; mude a cada .exe novo para os amigos (G-029)
+const VERSAO := "teste 2026-11-28"   ## canto da tela inicial; mude a cada .exe novo para os amigos (G-029)
 const JOGAR := "Jogar"
 const SAIR := "Sair"
 const SAIR_DO_JOGO := "Sair do jogo?"
@@ -260,7 +260,12 @@ const QUANDO_TOCA := {
 	"aviso_do_sol": "aviso do olhar do Sol (crescente)",
 	"explosao_do_sol": "explosão do olhar do Sol",
 	"pula_pula": "quique na plataforma pula-pula",
+	"onda_bateu": "no voo de ouro, uma faixa da supernova bate em Ícaro e o empurra para baixo",
+	"trilha_abertura": "a música da abertura (no lugar da tema)",
+	"trilha_finais": "a música dos dois finais e dos créditos (no lugar da tema)",
 }
+## A última linha dos créditos na tela (decisão 8 de 2026-11-27).
+const CREDITOS_LINHA_FINAL := "Créditos completos de músicas, sons e ilustrações no repositório."
 const MENU_DE_TESTE := "Menu de teste (F1)"
 const MENU_DE_TESTE_BENCAO := "Bênção: %s"
 const MENU_DE_TESTE_ENGENHOCA := "Engenhoca: %s"

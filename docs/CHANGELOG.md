@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-28 — Ícaro novo com as animações antigas, voo vertical, clarão, trilhas e narração, créditos do grupo (decisões 1–9 de Gabriel, 2026-11-27)
+
+- **Ícaro novo (G-083):** o `Icaro.blend` de 27/11 com os 5 clipes antigos convertidos para o repouso
+  novo (o mesmo movimento); peças renomeadas e presas no `Corpo`; normais para fora (acabaram as partes
+  pretas); 4,00 flechas/s; `teste_icaro_novo` compara com o `icaro.glb`
+- **Voo de Ouro na vertical (G-084, G-085):** câmera de lado, Ícaro sobe sozinho, A/D para os lados,
+  faixas de fogo com vão descem do alto; a que bate leva Ícaro 2 m para baixo e atrasa, com tranco,
+  brilho e som, sem dano; o coração espera no alto da tela. A câmera atrás (G-079) saiu. Causa das
+  rodelas inertes: a passagem perdia 28% das ondas
+- **clarão (G-086):** sem as relíquias, a tela clareia até o branco e o mito entra num fade
+- **narração (G-087):** um arquivo por quadro em `assets/audio/narracao/`; o quadro dura a fala + 0,8 s
+  e a música abaixa; roteiro em `docs/ROTEIRO_NARRACAO.md`
+- **trilhas (G-088):** a tema sai da abertura e dos finais; 3 candidatas por momento no F1 (Kevin
+  MacLeod, Matthew Pablo, nene; CC-BY e CC0)
+- **créditos (G-089):** cartão da pontuação e depois só o grupo, pela divisão de áreas; o resto no
+  `docs/CREDITOS.md` e no `LEIAME.txt`
+- **também:** exportação sem `icaro.glb`/`icaro_animado.glb` (G-090); LEIAME com o F1 e o voo; as
+  duas intermitências da fumaça diagnosticadas e corrigidas na própria fumaça (caminho da flecha
+  livre de sólidos; o pulo da abertura com limite separado do carregar); modos `vitrine` e `clarao` e
+  opção `creditos` na captura
+
 ## 2026-11-27 — Ícaro de `d4bf62e`, final pelo caminho real, voo com a câmera atrás, pena recuperável e cutscenes ilustradas (decisões 1–6 de Gabriel)
 
 - **Ícaro (G-077):** volta o Ícaro de `d4bf62e` inteiro (modelo, 5 clipes, pulo, arco e ritmo de 4

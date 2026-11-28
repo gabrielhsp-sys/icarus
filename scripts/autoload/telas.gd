@@ -11,7 +11,7 @@ const OFICINA := "res://scenes/telas/oficina.tscn"
 const CONQUISTAS := "res://scenes/telas/conquistas.tscn"
 const ABERTURA := "res://scenes/cutscene/abertura.tscn"
 
-var _preto := ColorRect.new()
+var _cortina := ColorRect.new()   ## preta nas trocas, branca no clarão
 var _texto := Label.new()
 var _trocando := false
 ## O aviso de conquista no topo (G-053): fica aqui para atravessar as trocas de cena.
@@ -22,11 +22,11 @@ func _ready() -> void:
 	TemaDoJogo.aplicar()
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_preto.color = Color.BLACK
-	_preto.modulate.a = 0.0
-	_preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_preto.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_preto)
+	_cortina.color = Color.BLACK
+	_cortina.modulate.a = 0.0
+	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cortina.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_cortina)
 	_texto.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -44,12 +44,12 @@ func trocar_para(caminho_da_cena: String) -> void:
 		return
 	_trocando = true
 	var escurecer := create_tween()
-	escurecer.tween_property(_preto, "modulate:a", 1.0, Ajustes.TEMPO_DA_TELA_PRETA)
+	escurecer.tween_property(_cortina, "modulate:a", 1.0, Ajustes.TEMPO_DA_TELA_PRETA)
 	await escurecer.finished
 	get_tree().change_scene_to_file(caminho_da_cena)
 	await get_tree().process_frame
 	var clarear := create_tween()
-	clarear.tween_property(_preto, "modulate:a", 0.0, Ajustes.TEMPO_DA_TELA_PRETA)
+	clarear.tween_property(_cortina, "modulate:a", 0.0, Ajustes.TEMPO_DA_TELA_PRETA)
 	await clarear.finished
 	_trocando = false
 
@@ -60,17 +60,17 @@ func trocar_com_clarao(caminho_da_cena: String) -> void:
 	if _trocando:
 		return
 	_trocando = true
-	_preto.color = Color.WHITE
+	_cortina.color = Color.WHITE
 	var clarear := create_tween()
-	clarear.tween_property(_preto, "modulate:a", 1.0, Ajustes.TEMPO_DO_CLARAO).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	clarear.tween_property(_cortina, "modulate:a", 1.0, Ajustes.TEMPO_DO_CLARAO).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	clarear.tween_interval(Ajustes.CLARAO_SEGURA)
 	await clarear.finished
 	get_tree().change_scene_to_file(caminho_da_cena)
 	await get_tree().process_frame
 	var sumir := create_tween()
-	sumir.tween_property(_preto, "modulate:a", 0.0, Ajustes.CLARAO_SAINDO)
+	sumir.tween_property(_cortina, "modulate:a", 0.0, Ajustes.CLARAO_SAINDO)
 	await sumir.finished
-	_preto.color = Color.BLACK
+	_cortina.color = Color.BLACK
 	_trocando = false
 
 
@@ -81,7 +81,7 @@ func reiniciar_partida(texto := "") -> void:
 		return
 	_trocando = true
 	var escurecer := create_tween()
-	escurecer.tween_property(_preto, "modulate:a", 1.0, Ajustes.TEMPO_DA_TELA_PRETA_AO_CAIR)
+	escurecer.tween_property(_cortina, "modulate:a", 1.0, Ajustes.TEMPO_DA_TELA_PRETA_AO_CAIR)
 	await escurecer.finished
 	if texto != "" and Ajustes.TEXTO_NA_TELA_PRETA:
 		_texto.text = texto
@@ -93,7 +93,7 @@ func reiniciar_partida(texto := "") -> void:
 	get_tree().change_scene_to_file(JOGO)
 	await get_tree().process_frame
 	var clarear := create_tween()
-	clarear.tween_property(_preto, "modulate:a", 0.0, Ajustes.TEMPO_DA_TELA_PRETA_AO_CAIR)
+	clarear.tween_property(_cortina, "modulate:a", 0.0, Ajustes.TEMPO_DA_TELA_PRETA_AO_CAIR)
 	await clarear.finished
 	_trocando = false
 
@@ -104,4 +104,4 @@ func trocando() -> bool:
 
 ## A cor da cortina que cobre a tela agora (preta nas trocas, branca no clarão), com a opacidade.
 func cortina() -> Color:
-	return Color(_preto.color, _preto.modulate.a)
+	return Color(_cortina.color, _cortina.modulate.a)

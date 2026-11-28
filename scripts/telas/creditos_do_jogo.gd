@@ -6,7 +6,7 @@ extends RefCounted
 ## autor e licença também estão em assets/audio/sons/fontes.cfg (a galeria do F1 mostra).
 
 const FONTES_DOS_SONS := "res://assets/audio/sons/fontes.cfg"
-const LINHA_FINAL := "Créditos completos de músicas, sons e ilustrações no repositório."
+const LINHA_FINAL := Textos.CREDITOS_LINHA_FINAL
 
 
 ## Os blocos dos créditos, em ordem: [título, texto]. O primeiro é o título do jogo.
@@ -18,20 +18,6 @@ static func blocos() -> Array:
 		["Arte 2D (fundos e telas)", "Diogo Peixoto\nGabriela Caproni"],
 		["Efeitos sonoros e música tema", "Gabriel Henrique Silva Pereira"],
 	]
-
-
-## Os autores dos sons CC0 (Freesound), em ordem, sem repetir.
-static func autores_dos_sons_cc0() -> Array:
-	var arquivo := ConfigFile.new()
-	var autores := []
-	if arquivo.load(FONTES_DOS_SONS) != OK:
-		return autores
-	for secao in arquivo.get_sections():
-		var autor := str(arquivo.get_value(secao, "autor", ""))
-		if str(arquivo.get_value(secao, "licenca", "")).begins_with("CC0") and autor != "" and not autor in autores:
-			autores.append(autor)
-	autores.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
-	return autores
 
 
 ## "Título, de autor (licença)", um por som CC-BY, sem repetir.

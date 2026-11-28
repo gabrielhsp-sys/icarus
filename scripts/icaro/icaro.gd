@@ -125,7 +125,9 @@ func _physics_process(delta: float) -> void:
 	_inclinar(direcao, delta)
 	_mostrar_poder()
 
-	if not caido and Input.is_action_pressed("atirar") and _espera_do_tiro == 0.0:
+	# is_zero_approx: descontando 1/60 de 0,25 sobra um resto de ponto flutuante e o "== 0.0" só
+	# zerava no 16º tick (0,267 s, 3,75 flechas/s); assim são 15 ticks, 4,00/s (2026-11-28)
+	if not caido and Input.is_action_pressed("atirar") and is_zero_approx(_espera_do_tiro):
 		_atirar()
 
 
