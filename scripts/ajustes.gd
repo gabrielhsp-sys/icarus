@@ -314,6 +314,11 @@ const CHUVA_ACIMA_DA_CAMERA := 9.0
 const ORBES_AO_LADO_DO_CORACAO := 2.4
 const TEMPO_DA_SUPERNOVA := 3.0           ## o Sol cresce e explode em luz total
 const TEMPO_DO_RESPIRO_ANTES_DO_FINAL := 1.6
+## Sem as relíquias (decisão 4 de 2026-11-27): o golpe final clareia a tela até o branco total, segura
+## e a cutscene do mito entra num fade do branco (números: PROPOSTA)
+const TEMPO_DO_CLARAO := 1.5
+const CLARAO_SEGURA := 0.5
+const CLARAO_SAINDO := 0.9
 # --- Voo de Ouro (decisão 4 de 2026-11-26; números: PROPOSTA) ---------------------------------
 const TEMPO_DAS_RELIQUIAS := 3.0          ## as relíquias saem de Ícaro, giram em volta e viram asas
 const RAIO_DAS_RELIQUIAS := 1.6           ## o maior raio da volta das relíquias

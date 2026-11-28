@@ -54,6 +54,26 @@ func trocar_para(caminho_da_cena: String) -> void:
 	_trocando = false
 
 
+## O clarão da supernova sem as relíquias (decisão 4 de 2026-11-27): a tela clareia até o branco total
+## (TEMPO_DO_CLARAO), segura (CLARAO_SEGURA) e a cena nova entra num fade do branco (CLARAO_SAINDO).
+func trocar_com_clarao(caminho_da_cena: String) -> void:
+	if _trocando:
+		return
+	_trocando = true
+	_preto.color = Color.WHITE
+	var clarear := create_tween()
+	clarear.tween_property(_preto, "modulate:a", 1.0, Ajustes.TEMPO_DO_CLARAO).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	clarear.tween_interval(Ajustes.CLARAO_SEGURA)
+	await clarear.finished
+	get_tree().change_scene_to_file(caminho_da_cena)
+	await get_tree().process_frame
+	var sumir := create_tween()
+	sumir.tween_property(_preto, "modulate:a", 0.0, Ajustes.CLARAO_SAINDO)
+	await sumir.finished
+	_preto.color = Color.BLACK
+	_trocando = false
+
+
 ## Ícaro caiu durante a subida: tela preta e a partida recomeça (G-020), rápido e sem menu.
 ## `texto` aparece sobre a tela preta (PROVISÓRIO: Ajustes.TEXTO_NA_TELA_PRETA).
 func reiniciar_partida(texto := "") -> void:
@@ -80,3 +100,8 @@ func reiniciar_partida(texto := "") -> void:
 
 func trocando() -> bool:
 	return _trocando
+
+
+## A cor da cortina que cobre a tela agora (preta nas trocas, branca no clarão), com a opacidade.
+func cortina() -> Color:
+	return Color(_preto.color, _preto.modulate.a)

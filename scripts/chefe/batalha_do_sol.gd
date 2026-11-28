@@ -279,7 +279,7 @@ func _supernova() -> void:
 	match chefe.supernova_acabou():
 		ChefeSol.Desfecho.ICARO_CAI:
 			_hud.avisar(Textos.AVISO_ICARO_CAI)
-			_terminar(Finais.Final.VERDADEIRO)
+			_terminar_com_clarao(Finais.Final.VERDADEIRO)
 		ChefeSol.Desfecho.ICARO_AGUENTA:
 			create_tween().tween_method(func(v: float) -> void: _ambiente.brilho_extra = v,
 				Efeitos.brilho_do_ambiente(Ajustes.BLOOM_DA_EXPLOSAO * 1.5), Efeitos.brilho_do_ambiente(Ajustes.BLOOM_DA_EXPLOSAO * 0.4), 1.5)
@@ -447,6 +447,15 @@ func _terminar(final: Finais.Final) -> void:
 	await get_tree().create_timer(Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL).timeout
 	if is_inside_tree():
 		Telas.trocar_para(Finais.cena(final))
+
+
+## Sem as relíquias (decisão 4 de 2026-11-27): o golpe final vira um clarão até o branco total, e a
+## cutscene do mito entra num fade do branco.
+func _terminar_com_clarao(final: Finais.Final) -> void:
+	_acabou = true
+	_ataques.parar()
+	Partida.encerrar(final)
+	Telas.trocar_com_clarao(Finais.cena(final))
 
 
 func _morrer() -> void:

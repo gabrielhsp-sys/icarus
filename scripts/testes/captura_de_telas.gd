@@ -30,6 +30,8 @@ extends SceneTree
 ##           dracma solta perto, para comparar), o pisca do último segundo e Ícaro pegando;
 ##   movimento  (2026-11-27) Ícaro num piso largo: anda, pula, plana e atira segurando o clique;
 ##           imprime as flechas por segundo (rode com --write-movie para ter o vídeo);
+##   clarao  (2026-11-27) sem as relíquias: o golpe final, a supernova, o clarão até o branco e o
+##           começo da cutscene do mito (grave com --write-movie);
 ##   vitrine  (2026-11-27) só o modelo de Ícaro, sem o jogo: cada clipe em 4 ângulos (frente, lado,
 ##           costas, três quartos), com luz neutra, para achar parte preta, solta ou atravessada;
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
@@ -107,6 +109,8 @@ func _rodar() -> void:
 			await _movimento()
 		"vitrine":
 			await _vitrine()
+		"clarao":
+			await _clarao()
 		"medir":
 			_medir_a_pasta()
 		"troca":   # abre o jogo duas vezes seguidas: serve para ver erros do motor na troca de cena
@@ -939,6 +943,23 @@ func _movimento() -> void:
 	await _segurar("mover_esquerda", 1.0)   # atirando andando
 	Input.action_release("atirar")
 	await create_timer(1.0).timeout
+
+
+# --- modo clarao (2026-11-27) -----------------------------------------------------------------
+func _clarao() -> void:
+	partida.nova_partida()
+	partida.reliquias_para_teste = 0
+	var batalha := await _trocar(telas.CHEFE, "BatalhaDoSol")
+	batalha.reiniciar_ao_cair = false
+	partida.invencivel = true
+	await create_timer(Ajustes.TEMPO_DO_ECLIPSE + 0.3).timeout
+	batalha.pular_para_o_fim()
+	await create_timer(1.0).timeout
+	batalha.get_node("SenhorDoSol").partes["coracao"].atingido()
+	await _sequencia("C01_supernova", 3, Ajustes.TEMPO_DA_SUPERNOVA / 3.0)
+	await _sequencia("C02_clarao", 4, (Ajustes.TEMPO_DO_CLARAO + Ajustes.CLARAO_SEGURA) / 4.0)
+	await _sequencia("C03_mito", 4, Ajustes.CLARAO_SAINDO / 2.0)
+	await create_timer(3.0).timeout
 
 
 # --- modo vitrine (2026-11-27) ----------------------------------------------------------------

@@ -831,8 +831,18 @@ func _batalha_ate_o_final_verdadeiro() -> void:
 		partes["coracao"].atingido()
 	confere(chefe.fase == ChefeSol.Fase.SUPERNOVA and chefe.vida == 0, "a vida do Sol chega a zero e solta a supernova (decisão 4)")
 	partida.invencivel = false
-	var chegou := await _esperar_cena("CutsceneFinal", Ajustes.TEMPO_DA_SUPERNOVA + Ajustes.TEMPO_DO_RESPIRO_ANTES_DO_FINAL + 3.0)
+	# decisão 4 de 2026-11-27: sem as relíquias, o golpe final clareia a tela até o branco total
+	await create_timer(Ajustes.TEMPO_DA_SUPERNOVA + 0.1 + Ajustes.TEMPO_DO_CLARAO / 2.0).timeout
+	var no_meio: Color = telas.cortina()
+	confere(no_meio.r > 0.99 and no_meio.g > 0.99 and no_meio.b > 0.99 and no_meio.a > 0.15 and no_meio.a < 0.95,
+		"sem as 3 relíquias, a tela vai clareando até o branco (%.2f no meio do clarão)" % no_meio.a)
+	await create_timer(Ajustes.TEMPO_DO_CLARAO / 2.0 + Ajustes.CLARAO_SEGURA / 2.0).timeout
+	confere(telas.cortina().a > 0.99 and current_scene.name == "BatalhaDoSol", "o branco total segura um instante (%.2f)" % telas.cortina().a)
+	var chegou := await _esperar_cena("CutsceneFinal", 3.0)
 	confere(chegou and partida.final == Finais.Final.VERDADEIRO, "sem as 3 relíquias, Ícaro cai: final verdadeiro, a cutscene da queda")
+	var animacao_do_mito: AnimationPlayer = current_scene.get_node("Animacao")
+	confere(telas.cortina().a < 0.01 and animacao_do_mito.current_animation_position < current_scene.inicio_do_quadro(1),
+		"o branco se desfaz sobre o primeiro quadro do mito (%.1f s)" % animacao_do_mito.current_animation_position)
 	confere(partida.penas_douradas_da_partida > 0 and Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("o_mito"),
 		"o final verdadeiro rende penas douradas (%d) e a conquista \"O mito\"" % partida.penas_douradas_da_partida)
 
