@@ -53,7 +53,7 @@ func _ready() -> void:
 	pulou.connect(_ir_ao_jogo)
 	montar()
 	_por_a_mascara()
-	Sons.tocar_musica()
+	Sons.tocar_trilha("trilha_abertura")   # decisão 5 de 2026-11-27: a tema sai da abertura
 	tocar()
 
 

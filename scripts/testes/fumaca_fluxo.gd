@@ -128,6 +128,11 @@ func _rodar() -> void:
 	confere(abertura.duracao() >= 60.0 and abertura.duracao() <= 90.0 and abertura.quantos_quadros() == 8
 		and abertura.get_node_or_null("Animacao") is AnimationPlayer,
 		"a abertura conta o mito em 8 quadros, %.0f s, num AnimationPlayer (decisão L)" % abertura.duracao())
+	var sons_da_abertura: Node = root.get_node("Sons")
+	if Ajustes.MUSICA:
+		confere(sons_da_abertura.musica_tocando() == "trilha_abertura" and sons_da_abertura.catalogo.candidatos("trilha_abertura").size() == 3
+			and sons_da_abertura.catalogo.arquivo_de("trilha_abertura").begins_with("1_"),
+			"a abertura toca a trilha dela (a candidata 1 das 3 da galeria), não a tema (decisão 5)")
 	await create_timer(1.0).timeout
 	Input.action_press("asas")
 	await create_timer(0.4).timeout
@@ -137,8 +142,8 @@ func _rodar() -> void:
 	confere(pulou, "segurar o Espaço pula a abertura e abre o jogo")
 	confere(not Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("abertura"), "a abertura fica guardada como vista")
 	if Ajustes.MUSICA:
-		confere(musica.playing and musica.get_playback_position() > musica_adiantada,
-			"a música continua no jogo, sem recomeçar")
+		confere(musica.playing and root.get_node("Sons").musica_tocando() == "musica_tema",
+			"no jogo volta a música tema (depois da trilha da abertura)")
 	var jogo := current_scene
 	jogo.reiniciar_ao_cair = false
 	var icaro: Node3D = jogo.get_node("Icaro")
@@ -624,6 +629,9 @@ func _rodar() -> void:
 		and final.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DO_MITO.size() and final.get_node_or_null("Animacao") is AnimationPlayer,
 		"o final verdadeiro é uma cutscene 2D em %d quadros, sem o modelo 3D de Ícaro" % Ajustes.TEMPOS_DO_FINAL_DO_MITO.size())
 	_ilustrada(final, "o final do mito")
+	if Ajustes.MUSICA:
+		confere(root.get_node("Sons").musica_tocando() == "trilha_finais" and root.get_node("Sons").catalogo.candidatos("trilha_finais").size() == 3,
+			"o final toca a trilha de encerramento (uma das 3 da galeria), não a tema (decisão 6)")
 	await create_timer(1.0).timeout
 	Input.action_press("ui_accept")   # segurar para pular: vai aos créditos
 	await create_timer(QuadrosNarrados.TEMPO_PARA_PULAR + 0.4).timeout

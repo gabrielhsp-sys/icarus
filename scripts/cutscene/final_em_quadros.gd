@@ -64,7 +64,7 @@ func _ready() -> void:
 		quadros.append(q)
 	pulou.connect(_mostrar_voltar)
 	montar()
-	Sons.tocar_musica()
+	Sons.tocar_trilha("trilha_finais")   # decisão 6 de 2026-11-27: a tema sai dos finais
 	tocar()
 
 

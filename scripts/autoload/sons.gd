@@ -4,8 +4,10 @@ extends Node
 ## assets/audio/escolha_dos_sons.cfg; até haver escolha, o primeiro em ordem de nome
 ## (CatalogoDeSons). Sem candidato, silêncio, sem erro. Ação nova: ponha o nome em NOMES e crie
 ## a pasta. Som próprio de Gabriel: docs/ARQUITETURA.md, "O silêncio por um som".
-## A música tema (assets/audio/musica_tema.ogg) toca em loop da tela inicial ao fim, sem
-## recomeçar na troca de cena, porque o tocador vive neste autoload; sem o arquivo, silêncio.
+## A música tema (assets/audio/musica_tema.ogg) toca em loop no menu e no jogo, sem recomeçar na
+## troca de cena, porque o tocador vive neste autoload; sem o arquivo, silêncio. A abertura e os
+## finais tocam a trilha deles (decisões 5 a 7 de 2026-11-27): "trilha_abertura" e "trilha_finais",
+## com candidatos na galeria (F1) como os sons; até Gabriel escolher, toca a candidata 1.
 
 const PASTA := "res://assets/audio/"
 const PASTA_DOS_CANDIDATOS := "res://assets/audio/sons/"
@@ -30,7 +32,9 @@ const NOMES := ["pulo", "plataforma_quebrando", "flecha", "asas", "poder", "dano
 	"sol_ferido", "sol_vencido", "supernova", "chefe_fogo", "chefe_lanca_aviso", "chefe_lanca",
 	"chefe_chuva_aviso", "chefe_chuva", "chefe_feixe_aviso", "chefe_feixe", "chefe_orbe", "conquista",
 	# 2026-11-27: a faixa da supernova que bate no voo de ouro (empurra e atrasa)
-	"onda_bateu"]
+	"onda_bateu",
+	# 2026-11-27 (decisões 5 a 7): as trilhas da abertura e dos finais; tocam pelo tocar_trilha
+	"trilha_abertura", "trilha_finais"]
 const MUSICA := "musica_tema"
 const EXTENSOES := ["ogg", "wav", "mp3"]
 const BARRAMENTO_DA_MUSICA := "Musica"
@@ -42,6 +46,7 @@ var _caminho_das_escolhas := ARQUIVO_DAS_ESCOLHAS
 var _galeria := AudioStreamPlayer.new()   ## o candidato que Gabriel está ouvindo na galeria
 var _musica := AudioStreamPlayer.new()
 var _em_loop := {}   ## nome → tocador que repete até parar_loop
+var _tocando := ""   ## a música que está no tocador: MUSICA ou uma trilha
 ## Volumes de quem joga (menu de pausa), guardados entre partidas.
 var opcoes := Opcoes.new()
 var _caminho_das_opcoes := Opcoes.CAMINHO_PADRAO
@@ -155,10 +160,32 @@ func parar_loop(nome: String) -> void:
 		_em_loop.erase(nome)
 
 
-## Começa a música tema em loop (se o arquivo existir). Chamar de novo não reinicia.
+## Começa a música tema em loop (se o arquivo existir). Chamar de novo não reinicia; se uma trilha
+## (abertura, finais) está tocando, volta para a tema.
 func tocar_musica() -> void:
-	var musica: AudioStream = _sons.get(MUSICA)
-	if not Ajustes.MUSICA or musica == null or _musica.playing:
+	_tocar_no_tocador_da_musica(MUSICA)
+
+
+## A trilha de um momento (decisões 5 a 7 de 2026-11-27): "trilha_abertura" ou "trilha_finais", a
+## candidata escolhida na galeria (ou a 1), em loop, no lugar da tema.
+func tocar_trilha(nome: String) -> void:
+	_tocar_no_tocador_da_musica(nome)
+
+
+## A música que está tocando agora (MUSICA, uma trilha ou "" em silêncio).
+func musica_tocando() -> String:
+	return _tocando if _musica.playing else ""
+
+
+## A voz da narração fala: a música abaixa (MUSICA_DEBAIXO_DA_VOZ) e volta quando ela acaba.
+func abaixar_musica(sim: bool) -> void:
+	var alvo := Ajustes.VOLUME_DA_MUSICA + (Ajustes.MUSICA_DEBAIXO_DA_VOZ if sim else 0.0)
+	create_tween().tween_property(_musica, "volume_db", alvo, 0.4)
+
+
+func _tocar_no_tocador_da_musica(nome: String) -> void:
+	var musica: AudioStream = _sons.get(nome)
+	if not Ajustes.MUSICA or musica == null or (_musica.playing and _tocando == nome):
 		return
 	# Loop decidido por Gabriel em 2026-09-28: repete o arquivo inteiro, do fim ao segundo 0.
 	# O silêncio final foi cortado no próprio .ogg, então o fade-out emenda direto no fade-in.
@@ -171,6 +198,7 @@ func tocar_musica() -> void:
 	_musica.stream = musica
 	_musica.volume_db = Ajustes.VOLUME_DA_MUSICA
 	_musica.play()
+	_tocando = nome
 
 
 ## Troca o arquivo das opções (o teste de fumaça usa um arquivo próprio) e aplica os volumes.
