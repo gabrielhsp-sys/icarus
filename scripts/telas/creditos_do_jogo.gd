@@ -1,31 +1,23 @@
 class_name CreditosDoJogo
 extends RefCounted
-## O texto dos créditos dentro do jogo (os dois finais usam), com o que está em
-## docs/CREDITOS.md: quem fez, os assets de terceiros e, por obrigação da licença, cada som
-## CC-BY com título, autor e licença, lidos de assets/audio/sons/fontes.cfg (a mesma fonte da
-## galeria). Ninguém é creditado pelo que não fez.
+## Os créditos na tela (decisão 8 de Gabriel, 2026-11-27): só o grupo e os integrantes, pela divisão de
+## áreas que o grupo combinou em 2026-09-25 (G-013). Músicas, sons, modelos de terceiros, fontes e
+## as ilustrações ficam no docs/CREDITOS.md (a linha final aponta para lá). Os sons e as trilhas com
+## autor e licença também estão em assets/audio/sons/fontes.cfg (a galeria do F1 mostra).
 
 const FONTES_DOS_SONS := "res://assets/audio/sons/fontes.cfg"
+const LINHA_FINAL := "Créditos completos de músicas, sons e ilustrações no repositório."
 
 
-## Os blocos dos créditos, em ordem: [título, texto].
+## Os blocos dos créditos, em ordem: [título, texto]. O primeiro é o título do jogo.
 static func blocos() -> Array:
-	var lista := [
-		["Icarus", "Um jogo de Gabriel Henrique Silva Pereira:\ndesign, programação, modelos, interface e música tema"],
-		["Ícaro", "Modelo de Guilherme Falcucci"],
-		["Ilustrações", "Ilustrações das cutscenes geradas com Gemini (Google) a partir de prompts de Gabriel"],
-		["Começo", "O jogo nasceu como trabalho de grupo da disciplina de Computação Gráfica,\ncom Danilo, Luiz, Diogo, Gabriela, Gabriel e Guilherme Falcucci"],
-		["Modelos e efeitos de terceiros", "Kenney (CC0): Mini Dungeon (guarda e baú),\nParticle Pack (o medalhão das conquistas),\nInput Prompts (as teclas A, D, Q, E e o mouse)"],
-		["Fontes", "Cinzel, de Natanael Gama (SIL OFL 1.1)\nAlegreya Sans, de Juan Pablo del Peral e Huerta Tipográfica (SIL OFL 1.1)"],
+	return [
+		["Icarus — um jogo do grupo", "Computação Gráfica · UNIFAL-MG"],
+		["Programação", "Gabriel Henrique Silva Pereira\nGuilherme Falcucci"],
+		["Modelos 3D", "Danilo Firme\nLuiz Augusto\nÍcaro modelado por Guilherme Falcucci"],
+		["Arte 2D (fundos e telas)", "Diogo Peixoto\nGabriela Caproni"],
+		["Efeitos sonoros e música tema", "Gabriel Henrique Silva Pereira"],
 	]
-	var cc0 := autores_dos_sons_cc0()
-	if not cc0.is_empty():   # todos, como em docs/CREDITOS.md (2026-11-17: "tudo de CREDITOS.md")
-		lista.append(["Sons (Freesound.org, CC0 1.0)", ", ".join(cc0)])
-	var cc_by := sons_com_atribuicao()
-	if not cc_by.is_empty():
-		lista.append(["Sons com atribuição (CC-BY)", "\n".join(cc_by)])
-	lista.append(["Feito com", "Godot 4.7.2 e Blender\nComputação Gráfica, UNIFAL-MG"])
-	return lista
 
 
 ## Os autores dos sons CC0 (Freesound), em ordem, sem repetir.
@@ -59,24 +51,29 @@ static func sons_com_atribuicao() -> Array:
 	return linhas
 
 
-## Monta os créditos dentro de `rolo` (um VBoxContainer), com os tamanhos do tema.
-## Os textos têm contorno de figura negra: rolam sobre o céu, sem painel por trás (2026-11-16).
-static func montar(rolo: Container, cor_do_titulo := Paleta.DOURADO_CLARO) -> void:
-	for bloco: Array in blocos():
+## Monta os créditos dentro de `coluna` (um VBoxContainer): o nome do jogo em TITULO, cada área em
+## DESTAQUE com os nomes em TEXTO, as áreas separadas (auditoria de interface de 2026-11-28: o nome do
+## jogo tinha o peso das áreas, e os blocos ficavam colados).
+static func montar(coluna: VBoxContainer) -> void:
+	coluna.add_theme_constant_override("separation", 28)
+	var blocos_ := blocos()
+	for i in blocos_.size():
+		var bloco: Array = blocos_[i]
+		var grupo := VBoxContainer.new()
+		grupo.add_theme_constant_override("separation", 2)
+		grupo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var titulo := Label.new()
-		titulo.add_theme_color_override("font_outline_color", Paleta.FIGURA_NEGRA)
-		titulo.add_theme_constant_override("outline_size", TemaDoJogo.CONTORNO_DO_TEXTO)
 		titulo.text = bloco[0]
 		titulo.theme_type_variation = &"Titulo"
-		titulo.add_theme_font_size_override("font_size", TemaDoJogo.SUBTITULO)
-		titulo.add_theme_color_override("font_color", cor_do_titulo)
+		titulo.add_theme_font_override("font", TemaDoJogo.FONTE_DE_TITULO)
+		titulo.add_theme_font_size_override("font_size", TemaDoJogo.TITULO if i == 0 else TemaDoJogo.DESTAQUE)
+		titulo.add_theme_color_override("font_color", Paleta.DOURADO_CLARO)
 		titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		titulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # sem quebra, o título alargava o rolo e cortava o texto
-		rolo.add_child(titulo)
+		grupo.add_child(titulo)
 		var texto := Label.new()
-		texto.add_theme_color_override("font_outline_color", Paleta.FIGURA_NEGRA)
-		texto.add_theme_constant_override("outline_size", TemaDoJogo.CONTORNO_DO_TEXTO)
 		texto.text = bloco[1]
+		texto.add_theme_font_size_override("font_size", TemaDoJogo.TEXTO)
+		texto.add_theme_color_override("font_color", Paleta.CREME)
 		texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		rolo.add_child(texto)
+		grupo.add_child(texto)
+		coluna.add_child(grupo)

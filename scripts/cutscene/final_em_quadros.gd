@@ -39,17 +39,17 @@ const QUADROS_DAS_ASAS := [
 		"figuras": [["icaro_voando", Vector2(560, 420), 300.0, false, true]], "particulas": "penas_de_ouro", "imagem": "ouro_03"},
 	QUADRO_DOS_CREDITOS,
 ]
-const LARGURA_DOS_CREDITOS := 760.0
 
 @export var tipo := "mito"
 
+## Depois dos quadros (decisão 8 de 2026-11-27): a ilustração some no escuro, entra o cartão da
+## pontuação e depois os créditos do grupo, parados no meio da tela, sem nada por cima da ilustração.
+var etapa := "quadros"   ## "quadros", "pontuacao" ou "creditos"
 var _tela: Control
-var _janela: Control
-var _rolo: VBoxContainer
+var _cartao: Control
+var _creditos: Control
 var _voltar: Button
 var _score: Label
-var _rolando := false
-var _fundo_dos_creditos: TextureRect
 
 
 func _ready() -> void:
@@ -69,74 +69,44 @@ func _ready() -> void:
 
 
 func _montar_extras() -> void:
-	# a coluna dos créditos à direita, sobre um degradê escuro (só aparece com os créditos)
-	_fundo_dos_creditos = TextureRect.new()
-	_fundo_dos_creditos.name = "DegradeDosCreditos"
-	var degrade := Gradient.new()
-	degrade.set_color(0, Color(Paleta.FIGURA_NEGRA, 0.0))
-	degrade.set_color(1, Color(Paleta.FIGURA_NEGRA, 0.82))
-	var textura := GradientTexture2D.new()
-	textura.gradient = degrade
-	textura.fill_from = Vector2(0.0, 0.5)
-	textura.fill_to = Vector2(0.45, 0.5)
-	_fundo_dos_creditos.texture = textura
-	_fundo_dos_creditos.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_fundo_dos_creditos.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	_fundo_dos_creditos.offset_left = -LARGURA_DOS_CREDITOS - 260.0
-	_fundo_dos_creditos.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fundo_dos_creditos.modulate.a = 0.0
-	add_child(_fundo_dos_creditos)
 	_tela = Control.new()
 	_tela.name = "Tela"
 	_tela.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_tela.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tela)
-	var topo := VBoxContainer.new()
-	topo.name = "Topo"
-	topo.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	topo.offset_left = -LARGURA_DOS_CREDITOS - 60.0
-	topo.offset_right = -60.0
-	topo.offset_top = 110.0
-	topo.modulate.a = 0.0
-	topo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tela.add_child(topo)
+	# o cartão da pontuação, sozinho no meio da tela
+	_cartao = _no_meio("Cartao")
+	var linhas := _cartao.get_child(0)
 	_score = Label.new()
 	_score.name = "Score"
 	_score.text = Textos.SEU_SCORE % Partida.placar.score()
 	_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_score.add_theme_font_override("font", TemaDoJogo.FONTE_DE_TITULO)
-	_score.add_theme_font_size_override("font_size", TemaDoJogo.DESTAQUE)
+	_score.add_theme_font_size_override("font_size", TemaDoJogo.TITULO)
 	_score.add_theme_color_override("font_color", Paleta.DOURADO_CLARO)
-	_score.add_theme_color_override("font_outline_color", Paleta.FIGURA_NEGRA)
-	_score.add_theme_constant_override("outline_size", 10)
-	topo.add_child(_score)
-	if Ajustes.RECORDE:   # como na tela de créditos de antes
+	linhas.add_child(_score)
+	if Ajustes.RECORDE:
 		var recorde := Label.new()
 		recorde.name = "Recorde"
 		recorde.text = Textos.NOVO_RECORDE if Partida.ultima_foi_recorde else Textos.RECORDE_NOS_CREDITOS % Partida.recorde.melhor_score
 		recorde.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		recorde.add_theme_font_size_override("font_size", TemaDoJogo.DESTAQUE)
 		recorde.add_theme_color_override("font_color", Paleta.CREME)
-		recorde.add_theme_color_override("font_outline_color", Paleta.FIGURA_NEGRA)
-		recorde.add_theme_constant_override("outline_size", 6)
-		topo.add_child(recorde)
-	_janela = Control.new()
-	_janela.name = "Janela"
-	_janela.clip_contents = true
-	_janela.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	_janela.offset_left = -LARGURA_DOS_CREDITOS - 60.0
-	_janela.offset_right = -60.0
-	_janela.offset_top = 200.0
-	_janela.offset_bottom = -140.0
-	_janela.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_janela.modulate.a = 0.0   # só entra com os créditos, depois dos quadros
-	_tela.add_child(_janela)
-	_rolo = VBoxContainer.new()
-	_rolo.name = "Rolo"
-	_rolo.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_rolo.add_theme_constant_override("separation", 18)
-	_rolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_janela.add_child(_rolo)
-	CreditosDoJogo.montar(_rolo)
+		linhas.add_child(recorde)
+	# os créditos do grupo, no meio da tela, sobre o fundo escuro
+	_creditos = _no_meio("Creditos")
+	_creditos.offset_bottom = -140.0   # o "Voltar ao início" fica embaixo, longe da última linha
+	_creditos.offset_top = 60.0        # e o título longe do topo
+	var colunas := _creditos.get_child(0) as VBoxContainer
+	colunas.custom_minimum_size.x = 1100.0   # sem largura, "Efeitos sonoros e música tema" quebrava
+	CreditosDoJogo.montar(colunas)
+	var final := Label.new()
+	final.name = "LinhaFinal"
+	final.text = CreditosDoJogo.LINHA_FINAL
+	final.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	final.add_theme_font_size_override("font_size", TemaDoJogo.LEGENDA)
+	final.add_theme_color_override("font_color", Color(Paleta.CREME, 0.75))
+	colunas.add_child(final)
 	_voltar = Button.new()
 	_voltar.name = "Voltar"
 	_voltar.text = Textos.VOLTAR_AO_INICIO
@@ -150,36 +120,63 @@ func _montar_extras() -> void:
 	_tela.add_child(_voltar)
 
 
-## Os quadros acabaram (o último fica, a câmera desliza): os créditos sobem.
+## Um bloco centrado na tela, invisível até a sua vez.
+func _no_meio(nome: String) -> Control:
+	var centro := CenterContainer.new()
+	centro.name = nome
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centro.modulate.a = 0.0
+	var linhas := VBoxContainer.new()
+	linhas.name = "Linhas"
+	linhas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centro.add_child(linhas)
+	_tela.add_child(centro)
+	return centro
+
+
+## Os quadros acabaram: a ilustração some no escuro e entra o cartão da pontuação.
 func _quadros_acabaram() -> void:
-	if _rolando:
+	if etapa != "quadros":
 		return
-	_rolando = true
-	_rolo.position.y = _janela.size.y
-	var entra := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	entra.tween_property(_fundo_dos_creditos, "modulate:a", 1.0, 1.2)
-	entra.tween_property(_tela.get_node("Topo"), "modulate:a", 1.0, 1.2)
-	entra.tween_property(_janela, "modulate:a", 1.0, 1.2)
+	etapa = "pontuacao"
+	var troca := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	troca.tween_property(get_node("Palco"), "modulate:a", 0.0, Ajustes.TROCA_NOS_CREDITOS)
+	for no: String in ["Faixa", "Texto"]:   # a animação dos quadros mexe no modulate destes dois
+		troca.tween_property(get_node(no), "self_modulate:a", 0.0, Ajustes.TROCA_NOS_CREDITOS)
+	troca.tween_property(_cartao, "modulate:a", 1.0, Ajustes.TROCA_NOS_CREDITOS).set_delay(Ajustes.TROCA_NOS_CREDITOS * 0.6)
+	get_tree().create_timer(Ajustes.TEMPO_DO_CARTAO_DA_PONTUACAO).timeout.connect(_mostrar_creditos)
 
 
-func _process(delta: float) -> void:
-	super._process(delta)
-	if not _rolando:
+## O cartão da pontuação sai e entram os créditos do grupo; o "Voltar ao início" vem logo depois.
+func _mostrar_creditos() -> void:
+	if etapa != "pontuacao":
 		return
-	_rolo.position.y -= Ajustes.VELOCIDADE_DOS_CREDITOS * delta
-	if _rolo.position.y < -_rolo.size.y and not _voltar.visible:
-		_mostrar_voltar()
+	etapa = "creditos"
+	for no: String in ["Pular", "FundoDoPular"]:   # nos créditos o "Voltar ao início" vem sozinho; a dica encostava no título
+		get_node(no).visible = false
+	var troca := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	troca.tween_property(_cartao, "modulate:a", 0.0, Ajustes.TROCA_NOS_CREDITOS * 0.6)
+	troca.tween_property(_creditos, "modulate:a", 1.0, Ajustes.TROCA_NOS_CREDITOS).set_delay(Ajustes.TROCA_NOS_CREDITOS * 0.5)
+	get_tree().create_timer(Ajustes.TEMPO_ANTES_DO_VOLTAR).timeout.connect(func() -> void:
+		if is_inside_tree() and not _voltar.visible:
+			_mostrar_voltar())
 
 
-## Segurou para pular: durante os quadros, vai aos créditos; nos créditos, mostra "Voltar ao início".
+## Segurou para pular: dos quadros vai à pontuação, da pontuação aos créditos, e nos créditos mostra
+## o "Voltar ao início".
 func _mostrar_voltar() -> void:
-	if not _rolando:
-		_deixar_pular_de_novo()
-		ir_para(duracao_dos_quadros() - 0.3)
-		_quadros_acabaram()
-		return
-	_voltar.visible = true
-	_voltar.grab_focus()
+	match etapa:
+		"quadros":
+			_deixar_pular_de_novo()
+			ir_para(duracao_dos_quadros() - 0.3)
+			_quadros_acabaram()
+		"pontuacao":
+			_deixar_pular_de_novo()
+			_mostrar_creditos()
+		_:
+			_voltar.visible = true
+			_voltar.grab_focus()
 
 
 func duracao_dos_quadros() -> float:

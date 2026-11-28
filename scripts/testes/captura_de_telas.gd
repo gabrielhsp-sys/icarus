@@ -25,7 +25,8 @@ extends SceneTree
 ##   cutscene  (2026-11-27) toca uma cutscene inteira, como no jogo: um 3º argumento escolhe
 ##           abertura, mito ou ouro (os finais seguem uns segundos com os créditos); grave com
 ##           --write-movie (a pasta vem antes: -- cutscene <pasta> <nome>); com "fotos" no fim,
-##           só um print perto do fim de cada quadro;
+##           só um print perto do fim de cada quadro; com "creditos", os prints do fim (o cartão da
+##           pontuação, os créditos e o "Voltar ao início");
 ##   pena    (2026-11-27) a pena recuperável: um golpe, a pena no ar ao lado de Ícaro (com uma
 ##           dracma solta perto, para comparar), o pisca do último segundo e Ícaro pegando;
 ##   movimento  (2026-11-27) Ícaro num piso largo: anda, pula, plana e atira segurando o clique;
@@ -1031,6 +1032,18 @@ func _cutscene(nome: String) -> void:
 	var quadros := await _trocar(cena[0], cena[1])
 	var total: float = quadros.duracao() if nome == "abertura" else quadros.duracao_dos_quadros() + 8.0
 	print("[cutscene] %s: %d quadros, %.1f s" % [nome, quadros.quantos_quadros(), total])
+	if "creditos" in OS.get_cmdline_user_args() and nome != "abertura":   # o fim: pontuação, créditos, voltar
+		await create_timer(1.0).timeout
+		quadros._mostrar_voltar()
+		await create_timer(Ajustes.TROCA_NOS_CREDITOS * 2.0).timeout
+		await _foto("F_%s_1_pontuacao" % nome)
+		quadros._mostrar_voltar()
+		await create_timer(Ajustes.TROCA_NOS_CREDITOS * 2.0).timeout
+		await _foto("F_%s_2_creditos" % nome)
+		quadros._mostrar_voltar()
+		await create_timer(0.5).timeout
+		await _foto("F_%s_3_voltar" % nome)
+		return
 	if "fotos" in OS.get_cmdline_user_args():   # só um print perto do fim de cada quadro
 		for i in quadros.quantos_quadros():
 			quadros.ir_para(quadros.inicio_do_quadro(i) + quadros.tempos[i] * 0.75)

@@ -3,6 +3,15 @@
 Fonte e licença de tudo o que entra no jogo (`CLAUDE.md`, regra 7; [`REWORK.md`](REWORK.md)). Asset
 novo só entra com uma linha aqui.
 
+**Desde a decisão 8 de Gabriel (2026-11-27), a tela de créditos do jogo mostra só o grupo e os
+integrantes, pela divisão de áreas de 2026-09-25 (G-013).** O resto fica só neste arquivo, e a
+última linha da tela aponta para cá:
+- músicas, sons e modelos de terceiros (Kenney);
+- fontes;
+- as ilustrações geradas com Gemini.
+
+O jogo é feito com Godot 4.7.2 e Blender.
+
 | Asset | Arquivo | Autor | Licença / origem |
 |---|---|---|---|
 | modelo de Ícaro | `assets/models/icaro.glb` | Guilherme Falcucci | feito por ele quando o jogo era trabalho do grupo; a malha é a dele, sem alteração; pontos de giro refeitos na etapa 0 e os 5 clipes (`Parado`, `Andar`, `Subindo`, `Caindo`, `Planar`) em G-027, por script no Blender; em 2026-11-16 os braços dos 3 clipes de voo saíram da horizontal (G-054), malha conferida igual (15 malhas, mesmos vértices) |

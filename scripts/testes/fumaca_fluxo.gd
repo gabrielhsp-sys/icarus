@@ -623,7 +623,8 @@ func _rodar() -> void:
 			% [partida.placar.altura_maxima(), icaro.position.y if is_instance_valid(icaro) else -1.0,
 			partida.em_andamento, current_scene.name])
 	await _batalha_ate_o_final_verdadeiro()
-	# 2026-11-17 (item 11): o final é uma cutscene 2D em quadros, com os créditos rolando no fim
+	# 2026-11-17 (item 11): o final é uma cutscene 2D em quadros; desde 2026-11-27 (decisão 8), depois
+	# dos quadros vêm o cartão da pontuação e os créditos do grupo, no meio da tela
 	var final := current_scene
 	confere(final.name == "CutsceneFinal" and final.find_children("*", "Node3D", true, false).is_empty() \
 		and final.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DO_MITO.size() and final.get_node_or_null("Animacao") is AnimationPlayer,
@@ -636,19 +637,21 @@ func _rodar() -> void:
 	Input.action_press("ui_accept")   # segurar para pular: vai aos créditos
 	await create_timer(QuadrosNarrados.TEMPO_PARA_PULAR + 0.4).timeout
 	Input.action_release("ui_accept")
-	confere(final._rolando and not final.get_node("Tela/Voltar").visible, "segurar durante os quadros do final pula aos créditos")
+	confere(final.etapa == "pontuacao" and not final.get_node("Tela/Voltar").visible, "segurar durante os quadros do final pula ao cartão da pontuação")
 	await create_timer(1.6).timeout
 	confere(Engine.time_scale == 1.0, "nenhuma câmera lenta fica para trás")
 	var score_final: int = partida.placar.score()
-	confere(final.get_node("Tela/Topo/Score").text.ends_with(str(score_final)), "os créditos mostram o score (%d)" % score_final)
+	var cartao: Control = final.get_node("Tela/Cartao")
+	confere(cartao.modulate.a > 0.9 and final.get_node("Palco").modulate.a < 0.05 and cartao.find_child("Score", true, false).text.ends_with(str(score_final)),
+		"o cartão da pontuação vem sozinho, antes dos créditos, com a ilustração já apagada (score %d)" % score_final)
 	confere(ArquivoDeRecorde.ler(ARQUIVO_DE_RECORDE).melhor_score == score_final, "o recorde foi salvo no arquivo")
-	var rolo: Control = final.get_node("Tela/Janela/Rolo")
-	var creditos := _texto_de(rolo)
-	confere("Kenney" in creditos and "CC-BY" in creditos and "Guilherme Falcucci" in creditos,
-		"os créditos citam o Kenney, os sons CC-BY e o modelo de Ícaro")
-	var antes := rolo.position.y
-	await create_timer(0.6).timeout
-	confere(rolo.position.y < antes, "os créditos sobem sobre o último quadro")
+	await create_timer(Ajustes.TEMPO_DO_CARTAO_DA_PONTUACAO).timeout
+	var creditos := _texto_de(final.get_node("Tela/Creditos"))
+	confere(final.etapa == "creditos" and final.get_node("Tela/Creditos").modulate.a > 0.9 and cartao.modulate.a < 0.05,
+		"depois do cartão vêm os créditos, no lugar dele")
+	confere("Danilo Firme" in creditos and "Gabriela Caproni" in creditos and "Ícaro modelado por Guilherme Falcucci" in creditos
+		and CreditosDoJogo.LINHA_FINAL in creditos and not "Kenney" in creditos and not "CC-BY" in creditos,
+		"os créditos mostram só o grupo, pela divisão de áreas, e apontam o repositório (decisão 8)")
 	final._mostrar_voltar()
 	final.get_node("Tela/Voltar").pressed.emit()
 	confere(await _esperar_cena("TelaInicial"), "\"Voltar ao início\" leva à tela inicial")
@@ -948,12 +951,11 @@ func _final_secreto_pelo_f1() -> void:
 	confere(current_scene.find_children("*", "Node3D", true, false).is_empty() and current_scene.quantos_quadros() == Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size(),
 		"o final secreto é uma cutscene 2D em %d quadros (asas de ouro), sem o modelo 3D" % Ajustes.TEMPOS_DO_FINAL_DAS_ASAS.size())
 	_ilustrada(current_scene, "o final das asas de ouro")
-	current_scene._mostrar_voltar()   # vai aos créditos
-	await create_timer(2.0).timeout
-	var rolo_do_voo: Control = current_scene.get_node("Tela/Janela/Rolo")
-	var subiu_de := rolo_do_voo.position.y
-	await create_timer(0.6).timeout
-	confere("Kenney" in _texto_de(rolo_do_voo) and rolo_do_voo.position.y < subiu_de, "os créditos sobem no final secreto")
+	current_scene._mostrar_voltar()   # vai à pontuação
+	current_scene._mostrar_voltar()   # e aos créditos
+	await create_timer(Ajustes.TROCA_NOS_CREDITOS * 1.6).timeout
+	confere(current_scene.etapa == "creditos" and "Guilherme Falcucci" in _texto_de(current_scene.get_node("Tela/Creditos"))
+		and current_scene.get_node("Tela/Creditos").modulate.a > 0.9, "os créditos do grupo também no final secreto")
 	current_scene._mostrar_voltar()
 	current_scene.get_node("Tela/Voltar").pressed.emit()
 	confere(await _esperar_cena("TelaInicial"), "depois do voo livre, \"Voltar ao início\" (não há modo jogável depois)")

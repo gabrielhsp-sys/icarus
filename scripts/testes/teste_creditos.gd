@@ -1,6 +1,10 @@
 extends CasoDeTeste
-## Os créditos dentro do jogo (os dois finais) creditam tudo o que docs/CREDITOS.md credita
-## (polimento de 2026-11-16: os packs novos de arte). A lista abaixo é a de docs/CREDITOS.md.
+## Os créditos na tela (decisão 8 de Gabriel, 2026-11-27): só o grupo e os integrantes, pela divisão
+## de áreas que o grupo combinou em 2026-09-25 (G-013); músicas, sons, modelos de terceiros e as
+## ilustrações saem da tela e ficam no docs/CREDITOS.md, sem perder nada.
+
+const CREDITOS_DO_REPOSITORIO := "res://docs/CREDITOS.md"
+
 
 func _texto() -> String:
 	var partes := []
@@ -10,25 +14,40 @@ func _texto() -> String:
 	return "\n".join(partes)
 
 
-func teste_os_creditos_tem_cada_autor_e_pack_de_terceiros() -> void:
-	var texto := _texto()
+func _bloco(titulo: String) -> String:
+	for bloco: Array in CreditosDoJogo.blocos():
+		if bloco[0] == titulo:
+			return bloco[1]
+	return ""
+
+
+func teste_cada_area_do_grupo_com_quem_fez() -> void:
+	verdadeiro("Gabriel Henrique Silva Pereira" in _bloco("Programação") and "Guilherme Falcucci" in _bloco("Programação"), "Programação")
+	verdadeiro("Danilo Firme" in _bloco("Modelos 3D") and "Luiz Augusto" in _bloco("Modelos 3D")
+		and "Ícaro modelado por Guilherme Falcucci" in _bloco("Modelos 3D"), "Modelos 3D (e o Ícaro do Guilherme)")
+	verdadeiro("Diogo Peixoto" in _bloco("Arte 2D (fundos e telas)") and "Gabriela Caproni" in _bloco("Arte 2D (fundos e telas)"), "Arte 2D")
+	verdadeiro("Gabriel Henrique Silva Pereira" in _bloco("Efeitos sonoros e música tema"), "efeitos sonoros e música tema")
+	var titulo: Array = CreditosDoJogo.blocos()[0]
+	verdadeiro(titulo[0] == "Icarus — um jogo do grupo" and "Computação Gráfica" in titulo[1], "o título e a disciplina")
+	igual(CreditosDoJogo.LINHA_FINAL, "Créditos completos de músicas, sons e ilustrações no repositório.", "a linha final")
+
+
+func teste_na_tela_nada_de_terceiros_nem_papel_fora_da_divisao() -> void:
+	var texto := _texto() + "\n" + CreditosDoJogo.LINHA_FINAL
+	for fora in ["Kenney", "Freesound", "Gemini", "CC-BY", "CC0", "Kevin MacLeod", "Natanael Gama", "design", "interface"]:
+		verdadeiro(not (fora in texto), "a tela não cita %s" % fora)
+	igual(CreditosDoJogo.blocos().size(), 5, "o título e as 4 áreas, nada além")
+
+
+func teste_os_creditos_tecnicos_continuam_no_repositorio() -> void:
+	var arquivo := FileAccess.open(CREDITOS_DO_REPOSITORIO, FileAccess.READ)
+	verdadeiro(arquivo != null, "docs/CREDITOS.md abre")
+	if arquivo == null:
+		return
+	var texto := arquivo.get_as_text()
 	for nome in ["Guilherme Falcucci", "Kenney", "Mini Dungeon", "Particle Pack", "Input Prompts", "Natanael Gama",
-			"Juan Pablo del Peral", "Freesound"]:
-		verdadeiro(nome in texto, "os créditos citam %s" % nome)
-
-
-## Decisão A de 2026-11-16: os modelos voltaram ao de 9ce027d; pack que nada mais usa sai dos créditos.
-func teste_os_creditos_nao_citam_pack_que_saiu_do_jogo() -> void:
-	var texto := _texto()
-	# 2026-11-17: os recortes de vasos do Met saíram da abertura (as figuras agora são silhuetas do projeto)
-	for nome in ["Platformer Kit", "Nature Kit", "Retro Fantasy Kit", "Quaternius", "Animal Pack Vol.2",
-			"Animated Monster Pack", "Metropolitan Museum"]:
-		verdadeiro(not (nome in texto), "os créditos não citam %s" % nome)
-
-
-func teste_os_sons_cc_by_aparecem_com_autor_e_licenca() -> void:
-	var cc_by := CreditosDoJogo.sons_com_atribuicao()
-	verdadeiro(not cc_by.is_empty(), "há sons CC-BY")
-	var texto := _texto()
-	for linha: String in cc_by:
-		verdadeiro(linha in texto and "CC-BY" in linha, "crédito: %s" % linha)
+			"Juan Pablo del Peral", "Freesound", "Gemini", "Kevin MacLeod", "Matthew Pablo", "nene", "Godot 4.7.2"]:
+		verdadeiro(nome in texto, "docs/CREDITOS.md cita %s" % nome)
+	for linha: String in CreditosDoJogo.sons_com_atribuicao():
+		var titulo := linha.get_slice("\"", 1)
+		verdadeiro(titulo in texto, "docs/CREDITOS.md cita o som CC-BY \"%s\"" % titulo)
