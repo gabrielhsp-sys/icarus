@@ -1,6 +1,55 @@
 # Estado atual
 
-Atualizado em: 2026-11-27
+Atualizado em: 2026-11-28
+
+## Ícaro novo com as animações antigas, voo vertical, clarão, trilhas e narração, créditos do grupo e `.exe` (decisões 1–9 de Gabriel, 2026-11-27), feito
+
+Branch `rework/teste-amigos`, sem push. Prints, vídeos, logs, o plano (`PLANO.md`), a spec da revisão,
+a auditoria de interface e o resumo dos termos do Gemini ficam fora do repositório, em
+`C:\Users\DarkOS\Dev\tests\icarus-icaro-novo-voo-vertical-2026-11-27\`.
+
+| Bloco | O quê | Situação |
+|---|---|---|
+| 0 | base em `85fde62`: `--quit` 0, 298 testes, fumaça 257; vídeo de referência do Ícaro (`ref/movimento.mp4`) | feito |
+| 1 | modelo novo preparado (G-083): 8 peças achadas por posição e forma e renomeadas; normais para fora em 11 malhas espelhadas e 7 com faces misturadas; `.glb` válido, 73 mil triângulos (`9cacfe7`) | feito |
+| 2 | clipes antigos convertidos para o repouso novo; troca no jogo e na tela inicial; vitrine e vídeo lado a lado; `teste_icaro_novo` (`fd15114`) | feito |
+| 3 | voo vertical (G-084, G-085): faixas que empurram 2 m e atrasam; causa das rodelas inertes; testes forçando a colisão; robô e fumaça (`656a14e`) | feito |
+| 4 | clarão sem as relíquias (G-086), fumaça primeiro (`1376f5e`) | feito |
+| 5 | trilhas (G-088), 3 candidatas por momento no F1, e narração (G-087) com `ROTEIRO_NARRACAO.md` (`514b22d`) | feito |
+| 6 | créditos só do grupo e cartão da pontuação (G-089); auditoria de interface aplicada (`a494df8`) | feito |
+| 7 | LEIAME, preset sem os `.glb` fora de uso (G-090), as duas intermitências da fumaça, termos do Gemini (`9816e38`) | feito |
+| 8 | revisão em dois eixos aplicada; arco a 4,00/s de verdade (G-092); docs; `.exe` (`3a4bcb2`) | feito |
+
+Verificação final:
+- **base:** `--quit` 0; 303 testes, 0 falhas; fumaça 266 etapas, 0 falhas (~160 s).
+- **robô do chefe atento, com as 3 relíquias, sementes 1 e 2:** 2/2 nos 3 modos (Fácil, Normal e
+  Difícil). O voo leva 18,7 s, sendo 3 s das relíquias e 15,7 s de voo, com 0 empurrões e 0 golpes, e
+  ninguém morre. Sem relíquias, no Normal: chega ao mito.
+- **subida no Normal, uma semente por processo:**
+  - ingênuo: 401 e 401 m (base: 406 e 401 m);
+  - atirador: 885 e 898 m (base: 816 e 898 m).
+- **`.exe` de debug:** `C:\Users\DarkOS\Dev\builds\icarus\2026-11-28-b\Icarus.exe`, versão "teste
+  2026-11-28", 136.180.448 bytes (o de 2026-11-27 tinha 143.857.864).
+  - `Icarus-teste-2026-11-28-b.zip`: 64.725.066 bytes, com o `LEIAME.txt`.
+  - `Icarus.exe --headless --quit-after 600` sai 0.
+
+Achados:
+- **arco:** desde `d4bf62e` dava 3,75 flechas/s, não 4. O motivo era um resto de ponto flutuante no
+  `== 0.0`; a fumaça antiga não via (G-092).
+- **intermitências da fumaça:**
+  - a do escudo era uma plataforma do nível sorteado no caminho da flecha (~10% dos lugares);
+  - a da abertura era o limite único de 3 s somando o pulo ao carregar do `Jogo`.
+  - As duas foram corrigidas na própria fumaça.
+- **aviso de conquista:** fica por cima do branco do clarão.
+- **créditos:** os docs do grupo só têm os primeiros nomes. Os sobrenomes (Firme, Augusto, Peixoto,
+  Caproni) vêm do texto-base de Gabriel (**needs-verification**).
+
+**Próximo passo (Gabriel):**
+- jogar o `.exe`: o Ícaro novo, o voo vertical (se o vão lê a tempo, se o empurrão se sente, se
+  15–16 s é bom), o clarão e os créditos;
+- escolher no F1 a trilha da abertura e a dos finais;
+- gravar a narração (`docs/ROTEIRO_NARRACAO.md`);
+- confirmar ou trocar o "como" de G-083 a G-090.
 
 ## Ícaro de `d4bf62e`, final pelo caminho real, voo com a câmera atrás, pena recuperável, cutscenes ilustradas e `.exe` de teste (decisões 1–7 de Gabriel, 2026-11-27), feito
 

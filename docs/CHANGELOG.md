@@ -16,6 +16,8 @@
   MacLeod, Matthew Pablo, nene; CC-BY e CC0)
 - **créditos (G-089):** cartão da pontuação e depois só o grupo, pela divisão de áreas; o resto no
   `docs/CREDITOS.md` e no `LEIAME.txt`
+- **arco a 4,00 flechas/s (G-092):** dava 3,75/s desde `d4bf62e` (resto de ponto flutuante no `== 0.0`)
+- **`.exe` de teste:** "teste 2026-11-28", debug (F1), `builds/icarus/2026-11-28-b/`, 136 MB
 - **também:** exportação sem `icaro.glb`/`icaro_animado.glb` (G-090); LEIAME com o F1 e o voo; as
   duas intermitências da fumaça diagnosticadas e corrigidas na própria fumaça (caminho da flecha
   livre de sólidos; o pulo da abertura com limite separado do carregar); modos `vitrine` e `clarao` e
