@@ -569,8 +569,6 @@ const MODOS_DE_DIFICULDADE := {
 # --- Abertura (decisão L; PROPOSTA G-062; scripts/cutscene/abertura.gd) ------------------------
 const TEMPOS_DOS_QUADROS_DA_ABERTURA := [8.0, 10.0, 8.0, 6.5, 6.5, 10.0, 8.0, 11.0]   ## segundos de cada quadro (~69 s)
 const TRANSICAO_DA_ABERTURA := 0.9        ## segundos da passagem entre dois quadros
-const FOLGA_DEPOIS_DA_FALA := 0.8        ## s: com a narração gravada, o quadro dura a fala mais isto (PROPOSTA)
-const MUSICA_DEBAIXO_DA_VOZ := -12.0     ## dB que a música abaixa enquanto a voz da narração fala (PROPOSTA)
 const TEMPO_PARA_PULAR_A_ABERTURA := 0.9  ## segurar Espaço, Enter, Esc ou o clique por isto pula
 const MOVIMENTO_NAS_CUTSCENES := true      ## a câmera aproxima e desliza e as camadas fazem parallax (abertura e finais)
 const PARTICULAS_NAS_CUTSCENES := true     ## poeira, penas e brasas nos quadros

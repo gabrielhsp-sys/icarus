@@ -46,8 +46,11 @@ func teste_os_creditos_tecnicos_continuam_no_repositorio() -> void:
 		return
 	var texto := arquivo.get_as_text()
 	for nome in ["Guilherme Falcucci", "Kenney", "Mini Dungeon", "Particle Pack", "Input Prompts", "Natanael Gama",
-			"Juan Pablo del Peral", "Freesound", "Gemini", "Kevin MacLeod", "Matthew Pablo", "nene", "Godot 4.7.2"]:
+			"Juan Pablo del Peral", "Freesound", "Gemini", "Kevin MacLeod", "nene", "Godot 4.7.2"]:
 		verdadeiro(nome in texto, "docs/CREDITOS.md cita %s" % nome)
+	# 2026-12-02 (decisão 1 do fechamento): só a candidata 1 de cada trilha ficou no jogo
+	for saiu in ["Five Armies", "The Fall of Arcana", "Dreams Become Real", "Eternal Hope"]:
+		verdadeiro(not saiu in texto, "docs/CREDITOS.md não cita mais \"%s\", que saiu do jogo" % saiu)
 	for linha: String in CreditosDoJogo.sons_com_atribuicao():
 		var titulo := linha.get_slice("\"", 1)
 		verdadeiro(titulo in texto, "docs/CREDITOS.md cita o som CC-BY \"%s\"" % titulo)

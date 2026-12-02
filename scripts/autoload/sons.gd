@@ -177,12 +177,6 @@ func musica_tocando() -> String:
 	return _tocando if _musica.playing else ""
 
 
-## A voz da narração fala: a música abaixa (MUSICA_DEBAIXO_DA_VOZ) e volta quando ela acaba.
-func abaixar_musica(sim: bool) -> void:
-	var alvo := Ajustes.VOLUME_DA_MUSICA + (Ajustes.MUSICA_DEBAIXO_DA_VOZ if sim else 0.0)
-	create_tween().tween_property(_musica, "volume_db", alvo, 0.4)
-
-
 func _tocar_no_tocador_da_musica(nome: String) -> void:
 	var musica: AudioStream = _sons.get(nome)
 	if not Ajustes.MUSICA or musica == null or (_musica.playing and _tocando == nome):

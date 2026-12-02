@@ -45,11 +45,9 @@ Diga a versão do canto da tela inicial e conte:
 
 Créditos
 O jogo é do grupo de Computação Gráfica (UNIFAL-MG); os nomes estão nos créditos do jogo.
-Músicas com atribuição (CC-BY):
-"Crusade", "Five Armies", "Dreams Become Real" e "Eternal Hope", de Kevin MacLeod
-(incompetech.com), licenciadas sob Creative Commons: By Attribution 4.0 License,
-http://creativecommons.org/licenses/by/4.0/
-"The Fall of Arcana", de Matthew Pablo (CC-BY 3.0, opengameart.org).
+Músicas:
+"Crusade" Kevin MacLeod (incompetech.com), licenciada sob Creative Commons: By Attribution 4.0
+License, http://creativecommons.org/licenses/by/4.0/
 "Ending Scene", de nene (CC0, opengameart.org).
 Efeitos sonoros com atribuição (Freesound.org):
 "Bow_draw_fast02.wav", de SonoFxAudio (CC-BY 4.0)

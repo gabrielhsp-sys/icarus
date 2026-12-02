@@ -23,10 +23,6 @@ extends Control
 ## ILUSTRACOES, sem cortar nada), uma faixa de luz atravessa a ilustração (recortada por ela) e as
 ## partículas vêm por cima. Sem a imagem (ou com ILUSTRACOES_NAS_CUTSCENES desligado), o quadro
 ## volta ao céu, às silhuetas e às figuras de vaso.
-##
-## Narração (decisão 5 de 2026-11-27): o quadro que tem a fala gravada (Narracao, pelo nome da
-## ilustração) dura a fala mais a folga; a voz começa com o quadro e a música abaixa enquanto ela
-## fala. Sem o arquivo, o quadro segue como antes.
 
 signal pulou
 
@@ -58,8 +54,6 @@ var _veu: ColorRect
 var _aviso_de_pular: Label
 var _anel: Control
 var _msaa_antes := Viewport.MSAA_DISABLED
-var _falas := {}   ## índice do quadro -> a fala gravada (AudioStream)
-var _voz: AudioStreamPlayer
 
 
 ## A subclasse preenche `quadros` e `tempos` e chama isto no _ready.
@@ -67,10 +61,7 @@ func montar() -> void:
 	_msaa_antes = get_viewport().msaa_2d
 	if Ajustes.SUAVIZAR_AS_CUTSCENES:
 		get_viewport().msaa_2d = Viewport.MSAA_4X
-	tree_exiting.connect(func() -> void:
-		get_viewport().msaa_2d = _msaa_antes
-		_abaixar_musica(false))
-	_preparar_as_falas()
+	tree_exiting.connect(func() -> void: get_viewport().msaa_2d = _msaa_antes)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fundo := ColorRect.new()   # o escuro em volta das ilustrações
@@ -97,45 +88,6 @@ func _tempo(i: int) -> float:
 	return tempos[i]
 
 
-## As falas gravadas (Narracao): o quadro com fala passa a durar a fala mais a folga.
-func _preparar_as_falas() -> void:
-	tempos = tempos.duplicate()   # os tempos vêm de constantes (somente leitura)
-	_voz = AudioStreamPlayer.new()
-	_voz.name = "Voz"
-	_voz.bus = "Efeitos"   # Sons.BARRAMENTO_DOS_EFEITOS
-	_voz.finished.connect(func() -> void: _abaixar_musica(false))
-	add_child(_voz)
-	for i in quadros.size():
-		var caminho := Narracao.arquivo(Narracao.quadro_da_imagem(quadros[i].get("imagem", "")))
-		if caminho == "":
-			continue
-		var fala := load(caminho) as AudioStream
-		if fala == null:
-			continue
-		_falas[i] = fala
-		tempos[i] = Narracao.duracao_do_quadro(tempos[i], fala.get_length())
-
-
-## A voz do quadro i começa (chamada pela animação no início do quadro) e a música abaixa.
-func _falar(i: int) -> void:
-	if not _falas.has(i):
-		return
-	_voz.stream = _falas[i]
-	_voz.play()
-	_abaixar_musica(true)
-
-
-func tem_fala(i: int) -> bool:
-	return _falas.has(i)
-
-
-## Esta classe é compilada antes dos autoloads (a fumaça a carrega cedo): o Sons vem pelo caminho.
-func _abaixar_musica(sim: bool) -> void:
-	var sons := get_node_or_null("/root/Sons")
-	if sons != null:
-		sons.abaixar_musica(sim)
-
-
 ## O palco é desenhado em 1920 × 1080 e encaixa na janela (sem esticar).
 func _encaixar() -> void:
 	var escala := minf(size.x / LARGURA, size.y / ALTURA)
@@ -158,9 +110,6 @@ func pular() -> void:
 	if _pulou:
 		return
 	_pulou = true
-	if _voz != null:
-		_voz.stop()
-		_abaixar_musica(false)
 	pulou.emit()
 
 
@@ -540,11 +489,6 @@ func _montar_animacao(total: float) -> void:
 	else:
 		_chaves(anim, "Veu:color:a", [[0.0, 1.0], [1.2, 0.0], [total - 0.8, 0.0], [total + 0.6, 1.0]])
 	_chaves_extras(anim, total)
-	if not _falas.is_empty():
-		var falas := anim.add_track(Animation.TYPE_METHOD)
-		anim.track_set_path(falas, NodePath("."))
-		for i: int in _falas:
-			anim.track_insert_key(falas, _inicios[i] + 0.3, {"method": "_falar", "args": [i]})
 	var fim := anim.add_track(Animation.TYPE_METHOD)
 	anim.track_set_path(fim, NodePath("."))
 	anim.track_insert_key(fim, total - 0.2 if manter_o_ultimo else total + 0.7,

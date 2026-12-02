@@ -133,9 +133,9 @@ func _rodar() -> void:
 		"a abertura conta o mito em 8 quadros, %.0f s, num AnimationPlayer (decisão L)" % abertura.duracao())
 	var sons_da_abertura: Node = root.get_node("Sons")
 	if Ajustes.MUSICA:
-		confere(sons_da_abertura.musica_tocando() == "trilha_abertura" and sons_da_abertura.catalogo.candidatos("trilha_abertura").size() == 3
-			and sons_da_abertura.catalogo.arquivo_de("trilha_abertura").begins_with("1_"),
-			"a abertura toca a trilha dela (a candidata 1 das 3 da galeria), não a tema (decisão 5)")
+		confere(sons_da_abertura.musica_tocando() == "trilha_abertura" and sons_da_abertura.catalogo.candidatos("trilha_abertura").size() == 1
+			and sons_da_abertura.catalogo.arquivo_de("trilha_abertura") == "1_incompetech_crusade.ogg",
+			"a abertura toca a trilha dela, \"Crusade\" (a única que ficou, 2026-12-02), não a tema")
 	await create_timer(1.0).timeout
 	var apertou_em := Time.get_ticks_msec()
 	Input.action_press("asas")
@@ -646,8 +646,9 @@ func _rodar() -> void:
 		"o final verdadeiro é uma cutscene 2D em %d quadros, sem o modelo 3D de Ícaro" % Ajustes.TEMPOS_DO_FINAL_DO_MITO.size())
 	_ilustrada(final, "o final do mito")
 	if Ajustes.MUSICA:
-		confere(root.get_node("Sons").musica_tocando() == "trilha_finais" and root.get_node("Sons").catalogo.candidatos("trilha_finais").size() == 3,
-			"o final toca a trilha de encerramento (uma das 3 da galeria), não a tema (decisão 6)")
+		confere(root.get_node("Sons").musica_tocando() == "trilha_finais" and root.get_node("Sons").catalogo.candidatos("trilha_finais").size() == 1
+			and root.get_node("Sons").catalogo.arquivo_de("trilha_finais") == "1_opengameart_ending_scene_orquestral.ogg",
+			"o final toca a trilha de encerramento, \"Ending Scene\" (a única que ficou, 2026-12-02), não a tema")
 	await create_timer(1.0).timeout
 	Input.action_press("ui_accept")   # segurar para pular: vai aos créditos
 	await create_timer(QuadrosNarrados.TEMPO_PARA_PULAR + 0.4).timeout

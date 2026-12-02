@@ -131,10 +131,8 @@ build de debug). O HUD ganhou as penas, o carretel, as engenhocas, as bênçãos
 - **Cutscenes 2D** (G-068, G-069): `scripts/cutscene/quadros_narrados.gd` (a base),
   `figura_de_vaso.gd` (as poses), `silhuetas_da_abertura.gd` (os cenários), `final_em_quadros.gd`
   (os dois finais) e `abertura.gd`. O modelo 3D de Ícaro não entra em nenhuma.
-- **Narração** (G-087): `Narracao` (`scripts/logica/narracao.gd`, teste `teste_narracao.gd`) acha
-  `assets/audio/narracao/<quadro>.(wav|ogg|mp3)`; `QuadrosNarrados._preparar_as_falas` alonga o quadro
-  (fala + `FOLGA_DEPOIS_DA_FALA`) e `_falar` toca a voz e abaixa a música (`Sons.abaixar_musica`,
-  `MUSICA_DEBAIXO_DA_VOZ`). Roteiro: `docs/ROTEIRO_NARRACAO.md`.
+- **Narração** (G-087): descartada por Gabriel em 2026-12-02; o módulo saiu e as cutscenes ficam só
+  com texto e música (trilha da abertura "Crusade", dos finais "Ending Scene").
 - **Fim dos finais** (G-089): `FinalEmQuadros.etapa` vai de `quadros` a `pontuacao` (o cartão) e a
   `creditos` (`CreditosDoJogo.blocos()`, só o grupo); `TEMPO_DO_CARTAO_DA_PONTUACAO`,
   `TEMPO_ANTES_DO_VOLTAR`, `TROCA_NOS_CREDITOS`.

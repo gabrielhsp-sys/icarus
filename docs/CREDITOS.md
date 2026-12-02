@@ -19,7 +19,7 @@ O jogo é feito com Godot 4.7.2 e Blender.
 | Ícaro animado (de 2026-11-26 a 2026-11-27, G-070; fora de uso desde G-077) | `assets/models/icaro_animado.glb` | `AnimaçãoFinal.zip` que Gabriel enviou em 2026-11-20 (`Icaro_Godot.glb`, 65.867.624 bytes); autoria do modelo e das animações: **needs-verification** (perguntar a Gabriel quem fez e de onde vieram os clipes) | usado como veio, sem edição no arquivo; a cópia parada e o objeto `Text` ficam fora pela importação. O esqueleto é o do Mixamo (ossos `mixamorig:*`, clipe `mixamo.com`): se os clipes vieram do Mixamo (Adobe), valem os termos de uso do Mixamo (uso em jogo permitido; sem licença CC): **needs-verification**. O `.blend` e o `.blend1` não entraram no repositório |
 | ilustrações das cutscenes (desde 2026-11-27, G-081) | `assets/interface/cutscenes/abertura_01.jpg` a `abertura_08.jpg`, `coracao_01.jpg`, `ouro_01.jpg` a `ouro_03.jpg`, `mito_01.jpg` a `mito_04.jpg`, `creditos_01.jpg` (17 arquivos, 2752 × 1536, com a moldura que veio em cada uma) | geradas com Gemini (Google) a partir de prompts de Gabriel; enviadas por ele em 2026-11-27 | **exceção decidida por Gabriel (2026-11-27, decisão 5):** imagem gerada por IA é permitida **só** nas ilustrações das cutscenes, com crédito: "Ilustrações das cutscenes geradas com Gemini (Google) a partir de prompts de Gabriel". Desde a decisão 8 (2026-11-27) a linha não está mais na tela de créditos: fica aqui e no `LEIAME.txt` do zip. Para o resto do jogo continua valendo: só packs gratuitos, nada pago, nada gerado por IA. Os termos de uso do Gemini para imagens geradas: **needs-verification** |
 | música tema | `assets/audio/musica_tema.ogg` | Gabriel (FL Studio) | autoral |
-| trilhas da abertura e dos finais (decisões 5 a 7 de 2026-11-27; 3 candidatas por momento na galeria do F1, tabela abaixo) | `assets/audio/sons/trilha_abertura/*.ogg`, `assets/audio/sons/trilha_finais/*.ogg` | Kevin MacLeod, Matthew Pablo e nene | CC-BY 4.0, CC-BY 3.0 e CC0 1.0, conferidas na página de origem em 2026-11-28 |
+| trilhas da abertura e dos finais (decisões 5 a 7 de 2026-11-27; desde 2026-12-02 só a escolhida de cada momento, tabela abaixo) | `assets/audio/sons/trilha_abertura/1_incompetech_crusade.ogg`, `assets/audio/sons/trilha_finais/1_opengameart_ending_scene_orquestral.ogg` | Kevin MacLeod e nene | CC-BY 4.0 e CC0 1.0, conferidas na página de origem em 2026-11-28 |
 | fonte Cinzel (títulos e botões) | `assets/fonts/Cinzel.ttf` (variável) | Natanael Gama (The Cinzel Project Authors) | SIL Open Font License 1.1 (`assets/fonts/Cinzel-OFL.txt`); baixada de `google/fonts`, pasta `ofl/cinzel`, commit `3dd7884`, em 2026-11-13, sem alteração |
 | fonte Alegreya Sans (texto) | `assets/fonts/AlegreyaSans-Medium.ttf`, `AlegreyaSans-Bold.ttf` | Juan Pablo del Peral, Huerta Tipográfica (The Alegreya Sans Project Authors) | SIL Open Font License 1.1 (`assets/fonts/AlegreyaSans-OFL.txt`); `google/fonts`, pasta `ofl/alegreyasans`, mesmo commit, sem alteração |
 | guarda de Minos | `assets/models/creta/guarda.glb` (+ `guarda_colormap.png`, extraída pelo Godot) | Kenney, [Mini Dungeon](https://kenney.nl/assets/mini-dungeon), `character-human.glb` | CC0 1.0, conferida no `License.txt` do pacote; escala no nó raiz para 1,75 m de altura, origem no centro da base, nó raiz `guarda`, as 32 animações mantidas. Desde G-031 usa por cima o elmo de `assets/models/grecia/elmo.glb` (do projeto) |
@@ -59,16 +59,16 @@ estava na tabela de baixo e entra aqui pelo mesmo motivo.
 
 ## Trilhas da abertura e dos finais
 
-Decisões 5 a 7 de Gabriel (2026-11-27): a tema sai da abertura e dos finais. Cada momento tem 3
-candidatas gratuitas na galeria do F1 (o mesmo esquema dos sons); a candidata 1 toca até Gabriel
-escolher. Nada pago e nada gerado por IA:
-- as do Incompetech foram publicadas entre 2007 e 2015;
-- Kevin MacLeod declara que não publica no Incompetech música feita com o Suno;
-- as do OpenGameArt são de 2012 e 2016.
+Decisões 5 a 7 de Gabriel (2026-11-27): a tema sai da abertura e dos finais. Em 2026-12-02 (decisão 1
+do fechamento) Gabriel fixou a candidata 1 de cada momento; as outras 4 candidatas saíram do jogo.
+Nada pago e nada gerado por IA:
+- "Crusade" foi publicada no Incompetech em 2011, e Kevin MacLeod declara que não publica no
+  Incompetech música feita com o Suno;
+- "Ending Scene" é de 2016, no OpenGameArt.
 
 Licença, autor e data conferidos na página de origem em 2026-11-28:
 - Incompetech: o catálogo `pieces.json` da própria página, com a licença "Creative Commons: By Attribution 4.0 License";
-- OpenGameArt: o campo "License(s)" de cada página.
+- OpenGameArt: o campo "License(s)" da página.
 
 **Mudanças (pedidas pela CC-BY):** só os primeiros 2:30 de cada faixa, com um fade de 6 s no fim;
 loudness nivelada perto da música tema (−16 LUFS); convertidas para Ogg Vorbis.
@@ -76,19 +76,14 @@ loudness nivelada perto da música tema (−16 LUFS); convertidas para Ogg Vorbi
 | Momento | Arquivo | Título | Autor | Licença | Publicada | Página |
 |---|---|---|---|---|---|---|
 | abertura | `1_incompetech_crusade.ogg` | Crusade | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2011-12-07 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100884 |
-| abertura | `2_incompetech_five_armies.ogg` | Five Armies | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2011-11-06 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 |
-| abertura | `3_opengameart_the_fall_of_arcana.ogg` | The Fall of Arcana (Epic Game Theme Music) | Matthew Pablo | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 2012-10-15 | https://opengameart.org/content/the-fall-of-arcana-epic-game-theme-music |
 | finais | `1_opengameart_ending_scene_orquestral.ogg` | Ending Scene (versão orquestral) | nene | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2016-10-02 | https://opengameart.org/content/ending-scene |
-| finais | `2_incompetech_dreams_become_real.ogg` | Dreams Become Real | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2015-04-21 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500027 |
-| finais | `3_incompetech_eternal_hope.ogg` | Eternal Hope | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2007-01-01 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100238 |
 
-Crédito pedido pelo Incompetech, para cada faixa usada:
+Crédito pedido pelo Incompetech:
 
-> "<Título>" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
+> "Crusade" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
 > License, http://creativecommons.org/licenses/by/4.0/
 
-A narração (decisão 5) será gravada por Gabriel, voz autoral. O roteiro está em
-[`ROTEIRO_NARRACAO.md`](ROTEIRO_NARRACAO.md).
+As cutscenes ficam só com texto e música: a narração (G-087) foi descartada por Gabriel em 2026-12-02.
 
 ## Efeitos sonoros
 
