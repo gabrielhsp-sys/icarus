@@ -63,7 +63,7 @@ func teste_os_cinco_clipes_existem_repetem_e_trocam_sem_pulo_de_pose() -> void:
 ## levantavam. A velocidade passa por zero e o clipe vai de Andar a Parado e volta a Andar, com a
 ## mistura de TRANSICAO_ENTRE_CLIPES. As peças espelhadas do modelo novo (G-083) giram perto de 180°,
 ## e a mistura do Godot soma os giros a partir do RESET (sem ele, da identidade): no meio da mistura o
-## braço dava a volta pelo outro lado, até 172° fora do caminho. Em toda troca, a cada quadro da
+## braço dava a volta pelo outro lado, até 177° fora do caminho. Em toda troca, a cada quadro da
 ## mistura, cada peça fica perto da pose entre a de onde sai e a para onde vai.
 const FORA_DO_CAMINHO_MAXIMO := 10.0   ## graus
 
@@ -102,6 +102,20 @@ func teste_na_mistura_entre_clipes_nenhuma_peca_sai_do_caminho_entre_as_poses() 
 						pior = fora
 						onde = "%s com peso %.2f" % [nome, peso]
 			verdadeiro(pior < FORA_DO_CAMINHO_MAXIMO, "%s → %s: %.1f graus fora do caminho (%s)" % [de, para, pior, onde])
+	modelo.free()
+
+
+## O RESET salvo (assets/models/icaro_novo_reset.tres) é o primeiro quadro do Parado do .glb: se o
+## .glb mudar, rode de novo scripts/testes/gerar_reset_do_icaro.gd.
+func teste_o_reset_da_mistura_e_o_primeiro_quadro_do_parado() -> void:
+	var reset: Animation = load("res://assets/models/icaro_novo_reset.tres")
+	var modelo := (load("res://assets/models/icaro_novo.glb") as PackedScene).instantiate()
+	var parado := (modelo.get_node("AnimationPlayer") as AnimationPlayer).get_animation("Parado")
+	igual(reset.get_track_count(), parado.get_track_count(), "uma trilha do RESET por trilha do Parado")
+	for t in parado.get_track_count():
+		var u := reset.find_track(parado.track_get_path(t), parado.track_get_type(t))
+		verdadeiro(u >= 0 and reset.track_get_key_value(u, 0) == parado.track_get_key_value(t, 0),
+			"%s: a chave do RESET é o primeiro quadro do Parado" % parado.track_get_path(t))
 	modelo.free()
 
 

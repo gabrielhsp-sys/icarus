@@ -15,9 +15,31 @@ em `C:\Users\DarkOS\Dev\tests\icarus-fechamento-2026-12-02\`.
 | 3 | trilhas fixadas (G-094) e narração removida (G-095) (`7f1e1f6`) | feito |
 | 4 | ícone (G-098) e queda para OpenGL (G-099) (`e766a54`) | feito |
 | 5 | aviso de conquista no clarão (G-100); robô do chefe nos 3 modos (`22263eb`) | feito |
-| 6 | README, LEIAME, créditos, decisões G-093 a G-101, `VERSAO` "1.0", varredura de segredos | feito |
-| 7 | `.exe` de release e `Icarus-1.0.zip` | a seguir |
-| 8 | verificação final, revisão em dois eixos, push, PR e Release | a seguir |
+| 6 | README, LEIAME, créditos, decisões G-093 a G-101, `VERSAO` "1.0", varredura de segredos (`a92024d`) | feito |
+| 7 | `.exe` de release e `Icarus-1.0.zip` em `C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final\` | feito |
+| 8 | verificação final; revisão em dois eixos aplicada (`RESET` salvo como `.tres`, a etapa da versão na fumaça); push, Pull Request "Icarus 1.0" (sem merge) e Release `v1.0` | feito |
+
+Verificação final:
+- **base:** `--quit` 0; 302 testes, 0 falhas; fumaça 269 etapas, 0 falhas.
+- **robô do chefe atento, com as 3 relíquias, uma semente por processo:** Fácil 2/2 e Normal 2/2.
+  No Difícil, a semente 1 venceu e a semente 2 perdeu no coração. Rodada sozinha, a semente 2 venceu
+  uma vez (105 s) e perdeu outra, com o mesmo código de jogo: é variação do robô. O voo leva 18,7 s,
+  com 0 golpes e 0 empurrões.
+- **`.exe` 1.0** (`C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final\`):
+  - `Icarus.exe`: 133.897.504 bytes, release (sem o F1), subsistema de janela (sem console);
+  - `Icarus-1.0.zip`: 60.392.657 bytes, com o `LEIAME.txt`;
+  - o ícone aparece no arquivo e na janela (extraído pelo Windows);
+  - copiado sozinho para uma pasta nova, com `APPDATA` vazio, `--headless --quit-after 600` sai 0;
+  - com janela e gravando, abre a abertura no primeiro "Jogar", pula com o Espaço segurado e entra
+    na subida;
+  - com `--rendering-driver opengl3`, roda em OpenGL 3.3.
+
+**Próximo passo (Gabriel):**
+- dar acesso ao professor: o repositório é privado (colaborador ou visibilidade, decisão dele);
+- revisar e fazer o merge do Pull Request "Icarus 1.0" (G-012);
+- se quiser outro ícone, os candidatos (a) e (b) estão na pasta de testes;
+- confirmar duas coisas: a abertura só no primeiro "Jogar" (G-097) e o `RESET` salvo como exceção à
+  regra "sem animação por script" (G-096).
 
 Achados:
 - **repositório privado:** o professor só abre a Release com acesso ao repositório (mudar a

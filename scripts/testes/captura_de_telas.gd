@@ -916,7 +916,7 @@ func _piso_largo(jogo: Node) -> void:
 	for x in [-7.5, -5.0, -2.5, 2.5, 5.0, 7.5]:
 		var piso: Node3D = (load(inicio.scene_file_path) as PackedScene).instantiate()
 		piso.position = Vector3(inicio.position.x + x, inicio.position.y, inicio.position.z)
-		print("[movimento] piso em %s (começo em %s)" % [piso.position, inicio.position])
+		print("[piso] em %s (começo em %s)" % [piso.position, inicio.position])
 		jogo.get_node("Plataformas").add_child(piso)
 
 

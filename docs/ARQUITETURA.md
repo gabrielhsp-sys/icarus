@@ -451,7 +451,10 @@ Ouro. A cena `scenes/icaro/modelo_do_icaro.tscn` (classe `ModeloDoIcaro`) tem a 
 escala e, dentro, o `.glb` com o nome `Modelo`; **a escala (0,298) e o deslocamento ficam só no
 `Transform` desse `Modelo`**, para 1,6 m com os pés na origem. O clipe vem de `AnimacaoDoIcaro.clipe`
 (no chão, Parado ou Andar; no ar, Subindo ou Caindo; planando, Planar), por `ModeloDoIcaro.tocar`,
-que mistura os clipes por `TRANSICAO_ENTRE_CLIPES`; no voo de ouro, `Subindo` em `ASAS_BATENDO_NO_VOO`
+que mistura os clipes por `TRANSICAO_ENTRE_CLIPES` (a mistura parte do `RESET` da biblioteca,
+`assets/models/icaro_novo_reset.tres`, o primeiro quadro do `Parado`: sem ele o braço e a perna
+esquerdos davam a volta na troca de direção, G-096; se o `.glb` mudar, rode
+`scripts/testes/gerar_reset_do_icaro.gd`); no voo de ouro, `Subindo` em `ASAS_BATENDO_NO_VOO`
 de velocidade. O script de Ícaro mexe na escala e na rotação de `Visual` (amassa/estica, inclinação e
 virada), nunca nas peças. O arco: segurar o clique solta uma flecha a cada `INTERVALO_ENTRE_FLECHAS`
 (a Oficina encurta); a fumaça mede 4 flechas em 0,9 s.

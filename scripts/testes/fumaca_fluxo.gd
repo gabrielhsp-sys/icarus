@@ -75,7 +75,7 @@ func _rodar() -> void:
 		_terminar()
 		return
 	var versao: Label = current_scene.get_node_or_null("Versao")
-	confere(versao != null and versao.visible and versao.text.begins_with("teste "), "a tela inicial mostra a versão do teste, para o feedback dos amigos")
+	confere(versao != null and versao.visible and versao.text == "1.0", "a tela inicial mostra a versão no canto (1.0, a entregue em 2026-12-02)")
 	var musica: AudioStreamPlayer = root.get_node("Sons/Musica")
 	var musica_adiantada := 60.0
 	if Ajustes.MUSICA:

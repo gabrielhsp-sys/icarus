@@ -3,8 +3,8 @@
 ## 2026-12-02 — Icarus 1.0: abertura, A/D, ícone, `.exe` de release e repositório (decisões 1–7 de Gabriel, 2026-12-02)
 
 - **A/D (G-096):** braço e perna esquerdos levantavam na troca de direção; a mistura entre clipes
-  ganha um `RESET` (o primeiro quadro do `Parado`) como referência; `teste_modelo_do_icaro` mede as
-  20 trocas
+  ganha um `RESET` salvo (`assets/models/icaro_novo_reset.tres`, o primeiro quadro do `Parado`) como
+  referência; `teste_modelo_do_icaro` mede as 20 trocas
 - **abertura (G-097):** "não tocou" porque o save do computador de Gabriel já a marcava como vista (o
   editor e o `.exe` dividem o `tutorial.cfg`); sem save, ela abre; a fumaça cobre os dois caminhos
 - **músicas (G-094):** ficam "Crusade" e "Ending Scene"; as outras 4 candidatas saem
@@ -16,6 +16,9 @@
 - **vitrine (G-093, G-101):** README novo, com prints, controles, o grupo e o link da Release;
   `docs/LEIAME.txt` do zip; crédito das ilustrações "geradas com o Gemini e editadas pelo grupo";
   `VERSAO` "1.0"; G-083 a G-090 confirmadas (menos G-087)
+- **`.exe` 1.0:** release, um arquivo só, ícone próprio, sem console e sem F1, em
+  `C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final\` (`Icarus.exe` e `Icarus-1.0.zip`); Release
+  `v1.0` no GitHub
 
 ## 2026-11-28 — Ícaro novo com as animações antigas, voo vertical, clarão, trilhas e narração, créditos do grupo (decisões 1–9 de Gabriel, 2026-11-27)
 
