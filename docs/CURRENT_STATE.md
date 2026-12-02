@@ -1,6 +1,35 @@
 # Estado atual
 
-Atualizado em: 2026-11-28
+Atualizado em: 2026-12-02
+
+## Icarus 1.0: abertura, bug do A/D, ícone, `.exe` de release e repositório organizado (decisões 1–7 de Gabriel, 2026-12-02)
+
+Branch `rework/teste-amigos`. Prints, vídeos, logs e o plano (`PLANO.md`) ficam fora do repositório,
+em `C:\Users\DarkOS\Dev\tests\icarus-fechamento-2026-12-02\`.
+
+| Bloco | O quê | Situação |
+|---|---|---|
+| 0 | base em `92f245b`: `--quit` 0, 303 testes, fumaça 266; a branch não existia no `origin` (140 commits à frente de `origin/main`) | feito |
+| 1 | abertura (G-097): o save do computador de Gabriel já a marcava como vista; sem save, o `.pck` exportado abre a abertura com as 8 ilustrações e a trilha; etapa nova na fumaça (`a4a5f1c`) | feito |
+| 2 | A/D (G-096): `RESET` como referência da mistura; regressão nas 20 trocas; vídeo antes e depois (`10087b8`) | feito |
+| 3 | trilhas fixadas (G-094) e narração removida (G-095) (`7f1e1f6`) | feito |
+| 4 | ícone (G-098) e queda para OpenGL (G-099) (`e766a54`) | feito |
+| 5 | aviso de conquista no clarão (G-100); robô do chefe nos 3 modos (`22263eb`) | feito |
+| 6 | README, LEIAME, créditos, decisões G-093 a G-101, `VERSAO` "1.0", varredura de segredos | feito |
+| 7 | `.exe` de release e `Icarus-1.0.zip` | a seguir |
+| 8 | verificação final, revisão em dois eixos, push, PR e Release | a seguir |
+
+Achados:
+- **repositório privado:** o professor só abre a Release com acesso ao repositório (mudar a
+  visibilidade ou chamar colaborador é com Gabriel);
+- **saída do jogo:** o Godot acusa "resources still in use" quando o jogo fecha com a música tocando
+  (a `musica_tema.ogg` e a reprodução dela); não aparece para quem joga; parar a música no
+  `_exit_tree` do `Sons` não resolveu e saiu;
+- **robô do chefe:** a semente 2 do Difícil perde quando roda depois da semente 1 no mesmo processo
+  e vence sozinha (variação conhecida, uma semente por processo);
+- **Compatibility (OpenGL):** a arena do chefe fica sem o brilho e com o céu branco;
+- **caminhos com o usuário do Windows** (`C:\Users\DarkOS\...`) aparecem em docs (pastas de teste e
+  de build); não há log versionado nem segredo.
 
 ## Ícaro novo com as animações antigas, voo vertical, clarão, trilhas e narração, créditos do grupo e `.exe` (decisões 1–9 de Gabriel, 2026-11-27), feito
 

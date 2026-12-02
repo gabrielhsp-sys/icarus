@@ -279,12 +279,18 @@ Precisa dos templates oficiais da mesma versão do Godot em
    ```bash
    godot --headless --path . --export-release "Windows Desktop" C:/Users/DarkOS/Dev/builds/icarus/Icarus.exe
    ```
-4. monte o `.zip` com o `Icarus.exe` e o `docs/LEIAME-TESTE.txt`, renomeado para `LEIAME.txt`.
+4. monte o `.zip` com o `Icarus.exe` e o `docs/LEIAME.txt`.
 
 O preset (`export_presets.cfg`) faz build de release, um `.exe` só (PCK embutido), sem janela de
-console, e deixa de fora `scripts/testes/`, `assets/models/icaro.glb` (só o oráculo de
-`teste_icaro_novo`) e `assets/models/icaro_animado.glb` (G-090). O menu F1 só existe em build de debug. O `.exe` não tem
-assinatura.
+console, com o ícone `assets/interface/icone/icarus.ico` (`modify_resources`: o Godot 4.7.2 grava o
+ícone sem `rcedit`), e deixa de fora `scripts/testes/`, `assets/models/icaro.glb` (só o oráculo de
+`teste_icaro_novo`) e `assets/models/icaro_animado.glb` (G-090). O menu F1 só existe em build de
+debug. O `.exe` não tem assinatura. A janela e a barra de tarefas usam `config/icon` e
+`config/windows_native_icon` do `project.godot`.
+
+Vídeo: Forward+ (Vulkan no Windows). Sem Vulkan nem Direct3D 12, o Godot cai para o OpenGL 3.3
+(`rendering_device/fallback_to_opengl3`, ligado). Teste: `Icarus.exe --rendering-driver opengl3`.
+No OpenGL (Compatibility) o jogo roda; a arena do chefe perde o brilho e o céu escuro (fica branco).
 
 ## Onde mudar os números
 

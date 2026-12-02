@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-02 — Icarus 1.0: abertura, A/D, ícone, `.exe` de release e repositório (decisões 1–7 de Gabriel, 2026-12-02)
+
+- **A/D (G-096):** braço e perna esquerdos levantavam na troca de direção; a mistura entre clipes
+  ganha um `RESET` (o primeiro quadro do `Parado`) como referência; `teste_modelo_do_icaro` mede as
+  20 trocas
+- **abertura (G-097):** "não tocou" porque o save do computador de Gabriel já a marcava como vista (o
+  editor e o `.exe` dividem o `tutorial.cfg`); sem save, ela abre; a fumaça cobre os dois caminhos
+- **músicas (G-094):** ficam "Crusade" e "Ending Scene"; as outras 4 candidatas saem
+- **narração (G-095):** descartada; o módulo saiu (G-087 vira histórico)
+- **ícone (G-098):** Ícaro em figura negra sobre o sol, no `.exe`, na janela e na barra de tarefas;
+  os outros 2 candidatos ficam fora do repositório
+- **vídeo (G-099):** Forward+ com queda para OpenGL 3.3 escrita no `project.godot`
+- **aviso de conquista (G-100):** espera o clarão da supernova acabar
+- **vitrine (G-093, G-101):** README novo, com prints, controles, o grupo e o link da Release;
+  `docs/LEIAME.txt` do zip; crédito das ilustrações "geradas com o Gemini e editadas pelo grupo";
+  `VERSAO` "1.0"; G-083 a G-090 confirmadas (menos G-087)
+
 ## 2026-11-28 — Ícaro novo com as animações antigas, voo vertical, clarão, trilhas e narração, créditos do grupo (decisões 1–9 de Gabriel, 2026-11-27)
 
 - **Ícaro novo (G-083):** o `Icaro.blend` de 27/11 com os 5 clipes antigos convertidos para o repouso
