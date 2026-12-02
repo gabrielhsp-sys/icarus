@@ -59,6 +59,58 @@ func teste_os_cinco_clipes_existem_repetem_e_trocam_sem_pulo_de_pose() -> void:
 	modelo.free()
 
 
+## 2026-12-02 (bloco 2 do fechamento): ao trocar de direção (A para D), o braço e a perna esquerdos
+## levantavam. A velocidade passa por zero e o clipe vai de Andar a Parado e volta a Andar, com a
+## mistura de TRANSICAO_ENTRE_CLIPES. As peças espelhadas do modelo novo (G-083) giram perto de 180°,
+## e a mistura do Godot soma os giros a partir do RESET (sem ele, da identidade): no meio da mistura o
+## braço dava a volta pelo outro lado, até 172° fora do caminho. Em toda troca, a cada quadro da
+## mistura, cada peça fica perto da pose entre a de onde sai e a para onde vai.
+const FORA_DO_CAMINHO_MAXIMO := 10.0   ## graus
+
+
+func teste_na_mistura_entre_clipes_nenhuma_peca_sai_do_caminho_entre_as_poses() -> void:
+	var modelo: ModeloDoIcaro = CENA.instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(modelo)
+	if not modelo.is_node_ready():
+		for no in modelo.find_children("*", "", true, false):
+			no.notification(Node.NOTIFICATION_READY)
+		modelo.notification(Node.NOTIFICATION_READY)
+	var animacoes: AnimationPlayer = modelo.get_node("Modelo/AnimationPlayer")
+	var pecas := ["Corpo", "Cabeça", "Asa_Dir", "Asa_Esq", "Braço_Dir", "Braço_Esq", "Perna_Dir", "Perna_Esq"]
+	for de in AnimacaoDoIcaro.TODOS:
+		for para in AnimacaoDoIcaro.TODOS:
+			if de == para:
+				continue
+			modelo.tocar(de)
+			for i in 24:
+				animacoes.advance(QUADRO)
+			var tempo_de := animacoes.current_animation_position
+			modelo.tocar(para)
+			var tempo_para := 0.0
+			var pior := 0.0
+			var onde := ""
+			for i in int(ceil(Ajustes.TRANSICAO_ENTRE_CLIPES / QUADRO)):
+				animacoes.advance(QUADRO)
+				tempo_de += QUADRO
+				tempo_para += QUADRO
+				var peso := clampf(tempo_para / Ajustes.TRANSICAO_ENTRE_CLIPES, 0.0, 1.0)
+				for nome: String in pecas:
+					var esperado := _pose(animacoes.get_animation(de), nome, tempo_de).slerp(
+						_pose(animacoes.get_animation(para), nome, tempo_para), peso)
+					var fora := _giro(esperado, (modelo.find_child(nome, true, false) as Node3D).quaternion)
+					if fora > pior:
+						pior = fora
+						onde = "%s com peso %.2f" % [nome, peso]
+			verdadeiro(pior < FORA_DO_CAMINHO_MAXIMO, "%s → %s: %.1f graus fora do caminho (%s)" % [de, para, pior, onde])
+	modelo.free()
+
+
+## A rotação da peça no clipe, no instante (os clipes repetem).
+func _pose(clipe: Animation, peca: String, tempo: float) -> Quaternion:
+	var caminho := NodePath("Corpo" if peca == "Corpo" else "Corpo/" + peca)
+	var trilha := clipe.find_track(caminho, Animation.TYPE_ROTATION_3D)
+	return clipe.rotation_track_interpolate(trilha, fmod(tempo, clipe.length))
+
 ## Menor ângulo entre duas rotações, em graus: q e -q são a mesma rotação.
 func _giro(a: Quaternion, b: Quaternion) -> float:
 	return rad_to_deg(2.0 * acos(clampf(absf(a.normalized().dot(b.normalized())), 0.0, 1.0)))

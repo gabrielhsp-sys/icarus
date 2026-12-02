@@ -22,6 +22,26 @@ var _faiscas := {}   ## partículas -> a asa que elas seguem
 func _ready() -> void:
 	for nome in AnimacaoDoIcaro.TODOS:
 		_animacoes.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
+	_por_a_referencia_da_mistura()
+
+
+## 2026-12-02 (bug do A/D): a mistura entre clipes do Godot soma o giro de cada clipe a partir do
+## RESET da biblioteca e, sem ele, a partir do giro zero. As peças espelhadas do modelo novo
+## (Braço_Esq, Perna_Esq, G-083) ficam perto de 180°, onde o caminho curto vira de lado: no meio da
+## troca de direção (Andar -> Parado -> Andar) o braço e a perna davam a volta e levantavam, até 172°
+## fora do caminho entre as duas poses. Este RESET só dá a pose de referência da mistura, com o primeiro
+## quadro do Parado (uma chave por trilha); nunca toca, e os clipes não mudam.
+func _por_a_referencia_da_mistura() -> void:
+	var biblioteca := _animacoes.get_animation_library("")
+	if biblioteca.has_animation("RESET"):
+		return
+	var parado := _animacoes.get_animation(AnimacaoDoIcaro.PARADO)
+	var reset := Animation.new()
+	for t in parado.get_track_count():
+		var trilha := reset.add_track(parado.track_get_type(t))
+		reset.track_set_path(trilha, parado.track_get_path(t))
+		reset.track_insert_key(trilha, 0.0, parado.track_get_key_value(t, 0))
+	biblioteca.add_animation("RESET", reset)
 
 
 ## Toca o clipe; se ele já está tocando, não faz nada, para não reiniciar a animação a cada quadro.

@@ -33,6 +33,9 @@ extends SceneTree
 ##           imprime as flechas por segundo (rode com --write-movie para ter o vídeo);
 ##   clarao  (2026-11-27) sem as relíquias: o golpe final, a supernova, o clarão até o branco e o
 ##           começo da cutscene do mito (grave com --write-movie);
+##   virar   (2026-12-02) Ícaro num piso largo trocando de direção várias vezes, parado (toques em A
+##           e D) e andando (D e A segurados em seguida), com uma câmera de perto presa nele, para ver
+##           os braços e as pernas na troca (grave com --write-movie);
 ##   vitrine  (2026-11-27) só o modelo de Ícaro, sem o jogo: cada clipe em 4 ângulos (frente, lado,
 ##           costas, três quartos), com luz neutra, para achar parte preta, solta ou atravessada;
 ##   medir   não abre o jogo: lê os PNGs da pasta e imprime o brilho médio e a fração de pixels
@@ -108,6 +111,8 @@ func _rodar() -> void:
 			await _pena_recuperavel()
 		"movimento":
 			await _movimento()
+		"virar":
+			await _virar()
 		"vitrine":
 			await _vitrine()
 		"clarao":
@@ -902,18 +907,48 @@ func _segurar(acao: String, segundos: float) -> void:
 	Input.action_release(acao)
 
 
-func _movimento() -> void:
-	var jogo := await _abrir_o_jogo()
-	await _limpar(jogo)
+## Um piso largo, na altura da plataforma do começo (movimento, virar).
+func _piso_largo(jogo: Node) -> void:
 	var inicio: Node3D = null
 	for plataforma in jogo.get_node("Plataformas").get_children():
 		if plataforma is Node3D:
 			inicio = plataforma
-	for x in [-7.5, -5.0, -2.5, 2.5, 5.0, 7.5]:   # um piso largo, na altura da plataforma do começo
+	for x in [-7.5, -5.0, -2.5, 2.5, 5.0, 7.5]:
 		var piso: Node3D = (load(inicio.scene_file_path) as PackedScene).instantiate()
 		piso.position = Vector3(inicio.position.x + x, inicio.position.y, inicio.position.z)
 		print("[movimento] piso em %s (começo em %s)" % [piso.position, inicio.position])
 		jogo.get_node("Plataformas").add_child(piso)
+
+
+## Ícaro trocando de direção, parado e andando, com uma câmera de perto (bug do A/D, 2026-12-02).
+func _virar() -> void:
+	var jogo := await _abrir_o_jogo()
+	await _limpar(jogo)
+	_piso_largo(jogo)
+	var icaro: Node3D = jogo.get_node("Icaro")
+	_parar_icaro(icaro)
+	var perto := Camera3D.new()
+	perto.fov = 38.0
+	icaro.add_child(perto)
+	perto.position = Vector3(0.0, 1.2, 5.0)
+	perto.look_at(icaro.global_position + Vector3(0.0, 0.85, 0.0))
+	perto.make_current()
+	await create_timer(1.0).timeout
+	for i in 4:   # parado: toques curtos em D e em A
+		await _segurar("mover_direita", 0.12)
+		await create_timer(0.5).timeout
+		await _segurar("mover_esquerda", 0.12)
+		await create_timer(0.5).timeout
+	for i in 3:   # andando: D segurado e logo A segurado
+		await _segurar("mover_direita", 0.7)
+		await _segurar("mover_esquerda", 0.7)
+	await create_timer(0.8).timeout
+
+
+func _movimento() -> void:
+	var jogo := await _abrir_o_jogo()
+	await _limpar(jogo)
+	_piso_largo(jogo)
 	var icaro: Node3D = jogo.get_node("Icaro")
 	_parar_icaro(icaro)
 	await create_timer(1.0).timeout
