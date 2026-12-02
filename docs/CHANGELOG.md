@@ -16,7 +16,11 @@
 - **vitrine (G-093, G-101):** README novo, com prints, controles, o grupo e o link da Release;
   `docs/LEIAME.txt` do zip; crédito das ilustrações "geradas com o Gemini e editadas pelo grupo";
   `VERSAO` "1.0"; G-083 a G-090 confirmadas (menos G-087)
-- **`.exe` 1.0:** release, um arquivo só, ícone próprio, sem console e sem F1, em
+- **`.exe` 1.0 final com o F1 (G-102):** o `.exe` da Release passa a ser o export de debug do mesmo
+  código, para mostrar fases, chefe, finais e cutscenes pelo F1; um arquivo só, ícone próprio, sem
+  console, em `C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final-f1\`; LEIAME com a seção do F1;
+  zip e `SHA256SUMS.txt` novos
+- **`.exe` 1.0 de release (substituído na Release por G-102):** um arquivo só, ícone próprio, sem console e sem F1, em
   `C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final\` (`Icarus.exe` e `Icarus-1.0.zip`); Release
   `v1.0` no GitHub
 

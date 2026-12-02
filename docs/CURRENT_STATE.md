@@ -2,7 +2,7 @@
 
 Atualizado em: 2026-12-02
 
-## Icarus 1.0: abertura, bug do A/D, ícone, `.exe` de release e repositório organizado (decisões 1–7 de Gabriel, 2026-12-02)
+## Icarus 1.0: abertura, bug do A/D, ícone, `.exe` final com o F1 e repositório organizado (decisões 1–7 de Gabriel e G-102, 2026-12-02)
 
 Branch `rework/teste-amigos`. Prints, vídeos, logs e o plano (`PLANO.md`) ficam fora do repositório,
 em `C:\Users\DarkOS\Dev\tests\icarus-fechamento-2026-12-02\`.
@@ -18,6 +18,7 @@ em `C:\Users\DarkOS\Dev\tests\icarus-fechamento-2026-12-02\`.
 | 6 | README, LEIAME, créditos, decisões G-093 a G-101, `VERSAO` "1.0", varredura de segredos (`a92024d`) | feito |
 | 7 | `.exe` de release e `Icarus-1.0.zip` em `C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final\` | feito |
 | 8 | verificação final; revisão em dois eixos aplicada (`RESET` salvo como `.tres`, a etapa da versão na fumaça); push, Pull Request "Icarus 1.0" (sem merge) e Release `v1.0` | feito |
+| 9 | `.exe` final com o F1 (G-102): `--export-debug` do mesmo código em `C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final-f1\`, LEIAME com a seção do F1, zip e `SHA256SUMS.txt` novos; os 3 anexos da Release `v1.0` trocados | feito |
 
 Verificação final:
 - **base:** `--quit` 0; 302 testes, 0 falhas; fumaça 269 etapas, 0 falhas.
@@ -25,7 +26,14 @@ Verificação final:
   No Difícil, a semente 1 venceu e a semente 2 perdeu no coração. Rodada sozinha, a semente 2 venceu
   uma vez (105 s) e perdeu outra, com o mesmo código de jogo: é variação do robô. O voo leva 18,7 s,
   com 0 golpes e 0 empurrões.
-- **`.exe` 1.0** (`C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final\`):
+- **`.exe` 1.0 final, com o F1 (G-102)** (`C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final-f1\`, é o que está na Release):
+  - `Icarus.exe`: 127.808.672 bytes, `--export-debug` de `63a0778` (o código de jogo é o de `d0c2d13`), um arquivo só, ícone próprio, sem console (nenhum `Icarus.console.exe`);
+  - `Icarus-1.0.zip`: 56.754.461 bytes, com o `LEIAME.txt` (seção do F1, aviso do SmartScreen); `SHA256SUMS.txt` ao lado;
+  - copiado sozinho para uma pasta nova, com `APPDATA` vazio: `--headless --quit-after 600` sai 0; com janela e gravando: tela inicial com "1.0", "Jogar", abertura pulada, subida e o F1 aberto (`f1-limpo\exe_f1.mp4` na pasta de testes);
+  - o ícone aparece no Explorer (`f1-icone\explorer_icone.png`);
+  - `--quit` 0; 302 testes, 0 falhas; fumaça 269 etapas, 0 falhas (com "o menu de teste existe na build de debug");
+  - o debug imprime ao fechar "2 resources still in use" (o achado da música, abaixo); não aparece para quem joga.
+- **`.exe` 1.0 de release, sem o F1** (`C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final\`, fica guardado, fora da Release desde G-102):
   - `Icarus.exe`: 133.900.448 bytes (exportado de `d0c2d13`), release (sem o F1), subsistema de janela (sem console);
   - `Icarus-1.0.zip`: 60.393.414 bytes, com o `LEIAME.txt`;
   - o ícone aparece no arquivo e na janela (extraído pelo Windows);

@@ -17,6 +17,9 @@ Q e E: usar as engenhocas de Dédalo
 Esc: pausar (volume, menos clarões, menos tremor de tela, refazer o tutorial)
 Segure o Espaço numa cutscene para pulá-la.
 
+F1 (dentro do jogo): menu de demonstração para mostrar fases, chefe, finais e cutscenes.
+Aperte F1 de novo para fechar. Ele não abre na tela inicial: clique em "Jogar" antes.
+
 Voo de ouro (o final com as 3 relíquias de Dédalo)
 Ícaro sobe sozinho até o coração do Sol, que espera no alto da tela.
 A e D (ou as setas): ir para os lados.

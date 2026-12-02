@@ -30,6 +30,7 @@ Vulkan nem Direct3D 12, passa sozinho para o OpenGL.
 | Q e E | usar as engenhocas de Dédalo |
 | Esc | pausar (volume, menos clarões, menos tremor, refazer o tutorial) |
 | Espaço segurado | pular a cutscene |
+| F1 (dentro do jogo) | menu de demonstração: ir a qualquer fase, ao chefe, aos finais e às cutscenes; F1 de novo fecha |
 
 No voo de ouro (o final com as 3 relíquias), Ícaro sobe sozinho: A e D (ou as setas) o levam para
 os lados, para passar pelo vão das faixas de fogo.
@@ -60,8 +61,9 @@ Use o **Godot 4.7.2** (outra versão pode regravar os arquivos do projeto) e o
 
 1. `git lfs install` e `git clone https://github.com/gabrielhsp-sys/icarus.git`.
 2. No Godot 4.7.2, **Importar** e escolha o `project.godot` da pasta `icarus`.
-3. **F5** roda o jogo. Rodando pelo editor existe o menu de teste (**F1**): ir a qualquer fase, ao
-   chefe, ficar invencível e outros atalhos. Ele não existe no `.exe`.
+3. **F5** roda o jogo. O menu de teste (**F1**, dentro do jogo) leva a qualquer fase, ao chefe,
+   aos finais, deixa invencível e tem outros atalhos. Ele existe no editor e no `.exe` 1.0, que é um
+   export de debug (G-102); um export de release não o tem.
 
 Pelo terminal (no Windows, troque `godot` pelo caminho do executável do Godot):
 
