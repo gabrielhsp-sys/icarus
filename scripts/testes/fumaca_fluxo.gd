@@ -700,6 +700,16 @@ func _rodar() -> void:
 	confere(current_scene.get_node_or_null("MarcaDeAltura") != null, "a partida nova mostra a marca do recorde")
 	await create_timer(0.5).timeout
 	confere(Tutorial.ler(ARQUIVO_DO_TUTORIAL).precisa_ensinar("dash") == false, "o que o tutorial ensinou ficou no arquivo")
+	# 2026-12-02 (bloco 1 do fechamento): o relato "a abertura não abriu" no .exe de 28/11 era este
+	# caminho. A abertura já vista fica no tutorial.cfg, que o editor, o --path e o .exe dividem
+	# (%APPDATA%\Godot\app_userdata\Icarus); "Jogar" vai direto ao jogo até "Refazer o tutorial".
+	current_scene.get_node("MenuDePausa").abrir()
+	current_scene.get_node("MenuDePausa").voltar_ao_menu_inicial()
+	await _esperar_cena("TelaInicial")
+	current_scene.get_node("Centro/Linhas/Jogar").pressed.emit()
+	confere(await _esperar_cena("Jogo", FOLGA_PARA_CARREGAR_A_CENA),
+		"com a abertura já vista, \"Jogar\" vai direto ao jogo (o relato de 28/11)")
+	await create_timer(0.5).timeout
 	current_scene.get_node("MenuDePausa").abrir()
 	current_scene.get_node("MenuDePausa").refazer_tutorial()
 	await process_frame
