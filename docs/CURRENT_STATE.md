@@ -26,8 +26,8 @@ Verificação final:
   uma vez (105 s) e perdeu outra, com o mesmo código de jogo: é variação do robô. O voo leva 18,7 s,
   com 0 golpes e 0 empurrões.
 - **`.exe` 1.0** (`C:\Users\DarkOS\Dev\builds\icarus\2026-12-02-final\`):
-  - `Icarus.exe`: 133.897.504 bytes, release (sem o F1), subsistema de janela (sem console);
-  - `Icarus-1.0.zip`: 60.392.657 bytes, com o `LEIAME.txt`;
+  - `Icarus.exe`: 133.900.448 bytes (exportado de `d0c2d13`), release (sem o F1), subsistema de janela (sem console);
+  - `Icarus-1.0.zip`: 60.393.414 bytes, com o `LEIAME.txt`;
   - o ícone aparece no arquivo e na janela (extraído pelo Windows);
   - copiado sozinho para uma pasta nova, com `APPDATA` vazio, `--headless --quit-after 600` sai 0;
   - com janela e gravando, abre a abertura no primeiro "Jogar", pula com o Espaço segurado e entra
