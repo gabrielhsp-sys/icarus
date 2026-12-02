@@ -102,6 +102,11 @@ func trocando() -> bool:
 	return _trocando
 
 
+## O clarão da supernova está na tela (a cortina branca, de qualquer opacidade).
+func no_clarao() -> bool:
+	return _cortina.color == Color.WHITE and _cortina.modulate.a > 0.0
+
+
 ## A cor da cortina que cobre a tela agora (preta nas trocas, branca no clarão), com a opacidade.
 func cortina() -> Color:
 	return Color(_cortina.color, _cortina.modulate.a)

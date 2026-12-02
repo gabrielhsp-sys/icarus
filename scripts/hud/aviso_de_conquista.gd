@@ -99,8 +99,21 @@ func mostrar(id: String) -> void:
 	fila.entrar(id)
 
 
+## O cartão está na tela agora (a fumaça confere).
+func na_tela() -> bool:
+	return _cartao.visible
+
+
+## 2026-12-02: no clarão da supernova o aviso para e some até o branco acabar (ficava por cima dele).
+func _no_clarao() -> bool:
+	var telas := get_parent()
+	return telas != null and telas.has_method("no_clarao") and telas.no_clarao()
+
+
 func _process(delta: float) -> void:
-	fila.avancar(delta, _titulo_da_fase_na_tela())
+	var no_clarao := _no_clarao()
+	if not no_clarao:
+		fila.avancar(delta, _titulo_da_fase_na_tela())
 	var id := fila.mostrando()
 	if id != _mostrando:
 		_mostrando = id
@@ -110,7 +123,7 @@ func _process(delta: float) -> void:
 			_nome.text = conquista.get("nome", id)
 			_premio.text = Textos.AVISO_DE_CONQUISTA_PREMIO % conquista.get("penas", 0)
 			Sons.tocar("conquista")
-	_cartao.visible = id != ""
+	_cartao.visible = id != "" and not no_clarao
 	var largura_da_tela := get_viewport_rect().size.x
 	var descida := fila.descida()
 	var suave := 1.0 - pow(1.0 - descida, 3.0)

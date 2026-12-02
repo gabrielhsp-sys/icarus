@@ -873,8 +873,13 @@ func _batalha_ate_o_final_verdadeiro() -> void:
 	var no_meio: Color = telas.cortina()
 	confere(no_meio.r > 0.99 and no_meio.g > 0.99 and no_meio.b > 0.99 and no_meio.a > 0.15 and no_meio.a < 0.95,
 		"sem as 3 relíquias, a tela vai clareando até o branco (%.2f no meio do clarão)" % no_meio.a)
+	# 2026-12-02 (pendência de 28/11): o aviso de "O mito" ficava por cima do branco; agora espera
+	var aviso_no_clarao: Node = telas.aviso_de_conquista
+	var aviso_no_meio: bool = aviso_no_clarao.na_tela()
 	await create_timer(Ajustes.TEMPO_DO_CLARAO / 2.0 + Ajustes.CLARAO_SEGURA / 2.0).timeout
 	confere(telas.cortina().a > 0.99 and current_scene.name == "BatalhaDoSol", "o branco total segura um instante (%.2f)" % telas.cortina().a)
+	confere(not aviso_no_meio and not aviso_no_clarao.na_tela(),
+		"o aviso de conquista espera o branco acabar (no meio do clarão: %s; no branco total: %s)" % [aviso_no_meio, aviso_no_clarao.na_tela()])
 	var chegou := await _esperar_cena("CutsceneFinal", 3.0)
 	confere(chegou and partida.final == Finais.Final.VERDADEIRO, "sem as 3 relíquias, Ícaro cai: final verdadeiro, a cutscene da queda")
 	var animacao_do_mito: AnimationPlayer = current_scene.get_node("Animacao")
@@ -882,6 +887,8 @@ func _batalha_ate_o_final_verdadeiro() -> void:
 		"o branco se desfaz sobre o primeiro quadro do mito (%.1f s)" % animacao_do_mito.current_animation_position)
 	confere(partida.penas_douradas_da_partida > 0 and Conquistas.ler(ARQUIVO_DAS_CONQUISTAS).tem("o_mito"),
 		"o final verdadeiro rende penas douradas (%d) e a conquista \"O mito\"" % partida.penas_douradas_da_partida)
+	await _esperar(func() -> bool: return "o_mito" in aviso_no_clarao.mostradas and aviso_no_clarao.na_tela(), 3.0)
+	confere("o_mito" in aviso_no_clarao.mostradas and aviso_no_clarao.na_tela(), "depois do branco, o aviso de \"O mito\" aparece")
 
 
 ## Da tela inicial: a Oficina compra uma melhoria e guarda; as Conquistas mostram as ganhas.
