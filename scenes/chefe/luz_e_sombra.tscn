@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/chefe/luz_e_sombra.gd" id="1_luz"]
+[ext_resource type="Shader" path="res://assets/shaders/luz_e_sombra.gdshader" id="2_fundo"]
+[ext_resource type="Shader" path="res://assets/shaders/aviso_do_sol.gdshader" id="3_aviso"]
+
+[sub_resource type="ShaderMaterial" id="material_do_fundo_de_sombra"]
+render_priority = -10
+shader = ExtResource("2_fundo")
+
+[sub_resource type="QuadMesh" id="malha_do_fundo_de_sombra"]
+size = Vector2(48, 30)
+
+[sub_resource type="ShaderMaterial" id="material_do_aviso"]
+shader = ExtResource("3_aviso")
+
+[node name="LuzESombra" type="Node3D"]
+script = ExtResource("1_luz")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+light_specular = 0.0
+light_cull_mask = 1024
+shadow_enabled = true
+shadow_bias = 0.02
+shadow_normal_bias = 0.0
+shadow_blur = 0.3
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="FundoDeSombra" type="MeshInstance3D" parent="."]
+layers = 1024
+material_override = SubResource("material_do_fundo_de_sombra")
+cast_shadow = 0
+mesh = SubResource("malha_do_fundo_de_sombra")
+
+[node name="Aviso" type="CanvasLayer" parent="."]
+
+[node name="Tela" type="ColorRect" parent="Aviso"]
+material = SubResource("material_do_aviso")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

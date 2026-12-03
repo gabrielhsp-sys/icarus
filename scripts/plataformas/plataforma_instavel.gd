@@ -3,7 +3,7 @@ extends Plataforma
 ## Plataforma instável: treme e quebra logo depois de ser pisada.
 ## A quebra em pedaços é provisória; a animação de verdade é da equipe de Modelos 3D (G-023).
 
-const COR_DOS_PEDACOS := Color(0.95, 0.6, 0.2)
+const COR_DOS_PEDACOS := Paleta.BRASA
 
 var _pisada := false
 var _tremendo := false
@@ -18,6 +18,10 @@ func _quando_pisada() -> void:
 	_quebrar()
 
 
+func segura() -> bool:
+	return false
+
+
 func _process(_delta: float) -> void:
 	if _tremendo:
 		$Visual.position.x = randf_range(-Ajustes.TREMIDA_DA_INSTAVEL, Ajustes.TREMIDA_DA_INSTAVEL)
@@ -27,6 +31,7 @@ func _quebrar() -> void:
 	_tremendo = false
 	Sons.tocar("plataforma_quebrando")
 	$Colisao.set_deferred("disabled", true)
+	$Cobertura.desligar()
 	if Ajustes.INSTAVEL_TREME_E_QUEBRA:
 		Efeitos.estilhacos(global_position + Vector3(0.0, -0.2, 0.0), COR_DOS_PEDACOS)
 		Efeitos.tremer(Ajustes.TRAUMA_NA_QUEBRA)

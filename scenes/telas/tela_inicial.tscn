@@ -2,17 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/telas/tela_inicial.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/interface/botao_vivo.gd" id="2_botao"]
-[ext_resource type="PackedScene" path="res://assets/models/_provisorio/icaro_provisorio.glb" id="3_icaro"]
-
-[sub_resource type="Gradient" id="cores_do_fundo"]
-colors = PackedColorArray(0.3, 0.6, 1, 1, 1, 0.8, 0.45, 1)
-
-[sub_resource type="GradientTexture2D" id="fundo"]
-gradient = SubResource("cores_do_fundo")
-width = 16
-height = 256
-fill_from = Vector2(0.5, 0)
-fill_to = Vector2(0.5, 1)
+[ext_resource type="PackedScene" path="res://scenes/icaro/modelo_do_icaro.tscn" id="3_icaro"]
+[ext_resource type="PackedScene" path="res://scenes/fundo/fundo.tscn" id="4_fundo"]
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -33,15 +24,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Fundo" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = SubResource("fundo")
-expand_mode = 1
+[node name="Fundo" parent="." instance=ExtResource("4_fundo")]
+altura_fixa = 40.0
 
 [node name="Vista" type="SubViewportContainer" parent="."]
 layout_mode = 1
@@ -83,31 +67,38 @@ theme_override_constants/separation = 30
 
 [node name="Titulo" type="Label" parent="Centro/Linhas"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.15, 1)
-theme_override_constants/outline_size = 28
-theme_override_font_sizes/font_size = 200
+theme_type_variation = &"Titulo"
+theme_override_constants/outline_size = 18
+theme_override_font_sizes/font_size = 128
 text = "Icarus"
 horizontal_alignment = 1
 
 [node name="Frase" type="Label" parent="Centro/Linhas"]
 custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 text = "Frase"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Jogar" type="Button" parent="Centro/Linhas"]
-custom_minimum_size = Vector2(380, 110)
+custom_minimum_size = Vector2(420, 96)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 56
 text = "Jogar"
+script = ExtResource("2_botao")
+
+[node name="Sair" type="Button" parent="Centro/Linhas"]
+custom_minimum_size = Vector2(380, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 42
+text = "Sair"
 script = ExtResource("2_botao")
 
 [node name="Recorde" type="Label" parent="Centro/Linhas"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 text = "Recorde"
 horizontal_alignment = 1

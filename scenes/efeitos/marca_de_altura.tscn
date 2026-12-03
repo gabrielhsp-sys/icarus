@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/efeitos/marca_de_altura.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/LilitaOne-Regular.ttf" id="2_fonte"]
+[ext_resource type="FontFile" path="res://assets/fonts/AlegreyaSans-Bold.ttf" id="2_fonte"]
 
 [sub_resource type="StandardMaterial3D" id="cor"]
 shading_mode = 0
@@ -27,6 +27,6 @@ modulate = Color(1, 0.85, 0.2, 1)
 outline_modulate = Color(0.13, 0.05, 0.16, 1)
 text = "Recorde"
 font = ExtResource("2_fonte")
-font_size = 80
+font_size = 76
 outline_size = 16
 horizontal_alignment = 0

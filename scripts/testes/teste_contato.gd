@@ -49,3 +49,23 @@ func teste_escudo_nao_tira_o_quique() -> void:
 	poderes.ativar(Poderes.Tipo.ESCUDO)
 	contato.inimigo_encostou(poderes)
 	verdadeiro(contato.pode_quicar(), "o escudo absorveu: não há empurrão")
+
+
+func teste_o_golpe_de_luz_nao_e_absorvido_pelo_escudo_mas_respeita_a_invulnerabilidade() -> void:
+	# O poder escudo (G-017) protege de inimigos; contra o raio de Zeus e a luz do chefe Sol, não.
+	var contato := Contato.new(1.5)
+	var poderes := Poderes.new(DURACOES)
+	poderes.ativar(Poderes.Tipo.ESCUDO)
+	igual(contato.golpe_sem_escudo(), Contato.Resultado.DANO, "luz com escudo")
+	igual(poderes.ativo(), Poderes.Tipo.ESCUDO, "o escudo continua")
+	igual(contato.golpe_sem_escudo(), Contato.Resultado.IGNORADO_INVULNERAVEL, "piscando")
+
+
+func teste_o_golpe_de_luz_nao_empurra_nem_tira_o_quique() -> void:
+	# Só o inimigo empurra Ícaro para baixo das plataformas (G-018); o raio e a luz só arrancam a pena.
+	var contato := Contato.new(1.5, 0.3)
+	contato.golpe_sem_escudo()
+	verdadeiro(contato.pode_quicar(), "depois da luz, continua quicando")
+	contato.avancar(2.0)
+	contato.inimigo_encostou(Poderes.new(DURACOES))
+	verdadeiro(not contato.pode_quicar(), "depois do inimigo, atravessa")

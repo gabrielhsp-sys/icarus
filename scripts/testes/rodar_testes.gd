@@ -1,7 +1,8 @@
 extends SceneTree
 ## Roda todos os testes da lógica pura sem abrir janela:
 ##   flatpak run org.godotengine.Godot --headless --path . --script res://scripts/testes/rodar_testes.gd
-## Sai com código 0 se tudo passar e 1 se algum teste falhar.
+## Sai com código 0 se tudo passar e 1 se algum teste falhar. Para rodar só alguns arquivos (no laço
+## vermelho → verde), passe o começo do nome depois de "--": ... rodar_testes.gd -- teste_chefe teste_opcoes
 
 const PASTA := "res://scripts/testes/"
 
@@ -36,9 +37,11 @@ func _initialize() -> void:
 
 
 func _arquivos_de_teste() -> PackedStringArray:
+	var filtros := Array(OS.get_cmdline_user_args())
 	var lista := PackedStringArray()
 	for arquivo in DirAccess.get_files_at(PASTA):
 		if arquivo.begins_with("teste_") and arquivo.ends_with(".gd"):
-			lista.append(arquivo)
+			if filtros.is_empty() or filtros.any(func(f: String) -> bool: return arquivo.begins_with(f)):
+				lista.append(arquivo)
 	lista.sort()
 	return lista

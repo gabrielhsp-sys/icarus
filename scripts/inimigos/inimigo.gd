@@ -4,7 +4,8 @@ extends Area3D
 ## Tipo, quantidade e movimento dos inimigos ainda vão ser decididos pela equipe de
 ## Modelos 3D (pendência do grupo). Para trocar o movimento, mude só _mover().
 
-const COR_DO_ESTOURO := Color(0.95, 0.2, 0.35)
+const COR_DO_ESTOURO := Paleta.VERMELHAO
+const GRUPO := "inimigos"   ## tudo o que a flecha de Ícaro atinge (tem atingido())
 
 var velocidade := Ajustes.VELOCIDADE_DO_INIMIGO_NO_COMECO
 var _sentido := 1.0
@@ -15,9 +16,10 @@ var _tempo := 0.0
 
 
 func _ready() -> void:
+	add_to_group(GRUPO)
 	_sentido = 1.0 if randf() < 0.5 else -1.0
 	_tempo = randf() * TAU
-	EstiloToon.aplicar(_visual)
+	EstiloToon.personagem(_visual)
 
 
 func _physics_process(delta: float) -> void:
@@ -37,9 +39,10 @@ func _physics_process(delta: float) -> void:
 	_encostado = icaro != null
 
 
-## Atingido por uma flecha: morre (G-008).
-func atingido() -> void:
+## Atingido por uma flecha (na direção `_direcao`): morre (G-008).
+func atingido(_direcao := Vector3.ZERO) -> void:
 	Sons.tocar("acerto")
+	Partida.inimigo_derrubado()
 	if Ajustes.ESTOURO_DO_INIMIGO:
 		Efeitos.estouro(global_position, COR_DO_ESTOURO, 30, 6.0)
 		Efeitos.anel(global_position, Color(1.0, 1.0, 1.0, 0.9), 2.0)

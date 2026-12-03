@@ -1,14 +1,16 @@
 class_name ItemDePoder
 extends Area3D
-## Item de poder (G-017). O item é 2D: um quadro plano que sempre fica de frente para a
-## câmera. A cor e a letra são provisórias; a arte vem da equipe de Visual 2D.
+## Item de poder (G-017). O item é 2D: um medalhão plano, de frente para a câmera, no estilo de
+## cerâmica (G-031): aro na cor do poder e uma figura negra que diz qual é (asa = velocidade,
+## setas para cima = pulo alto, escudo = escudo). Desenhado por shader, sem textura.
 
+const SHADER := preload("res://assets/shaders/medalhao.gdshader")
 const CORES := {
-	Poderes.Tipo.VELOCIDADE: Color(0.1, 0.8, 1.0),
-	Poderes.Tipo.PULO_ALTO: Color(0.3, 1.0, 0.3),
-	Poderes.Tipo.ESCUDO: Color(1.0, 0.85, 0.1),
+	Poderes.Tipo.VELOCIDADE: Paleta.EGEU_CLARO,
+	Poderes.Tipo.PULO_ALTO: Paleta.OLIVA,
+	Poderes.Tipo.ESCUDO: Paleta.DOURADO,
 }
-const LETRAS := {Poderes.Tipo.VELOCIDADE: "V", Poderes.Tipo.PULO_ALTO: "P", Poderes.Tipo.ESCUDO: "E"}
+const SIMBOLOS := {Poderes.Tipo.VELOCIDADE: 0, Poderes.Tipo.PULO_ALTO: 1, Poderes.Tipo.ESCUDO: 2}
 
 @export var tipo := Poderes.Tipo.VELOCIDADE
 
@@ -23,12 +25,13 @@ func _ready() -> void:
 	body_entered.connect(_ao_encostar)
 	var forma := _visual as MeshInstance3D
 	if forma != null:
-		var material := forma.get_active_material(0).duplicate() as StandardMaterial3D
-		material.albedo_color = CORES.get(tipo, Color.WHITE)
+		var material := ShaderMaterial.new()
+		material.shader = SHADER
+		material.set_shader_parameter("simbolo", SIMBOLOS.get(tipo, 0))
+		material.set_shader_parameter("fundo", Paleta.TERRACOTA_CLARA)
+		material.set_shader_parameter("aro", CORES.get(tipo, Paleta.DOURADO))
+		material.set_shader_parameter("tinta", Paleta.FIGURA_NEGRA)
 		forma.material_override = material
-	var letra := _visual.get_node_or_null("Letra") as Label3D
-	if letra != null:
-		letra.text = LETRAS.get(tipo, "?")
 
 
 func _process(delta: float) -> void:

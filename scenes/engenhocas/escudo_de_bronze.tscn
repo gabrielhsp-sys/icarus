@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/engenhocas/escudo_de_bronze.gd" id="1_script"]
+
+[sub_resource type="StandardMaterial3D" id="bronze"]
+resource_name = "bronze"
+albedo_color = Color(0.82, 0.55, 0.22, 1)
+
+[sub_resource type="CylinderMesh" id="disco"]
+material = SubResource("bronze")
+top_radius = 0.9
+bottom_radius = 0.9
+height = 0.12
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="umbo"]
+material = SubResource("bronze")
+top_radius = 0.18
+bottom_radius = 0.28
+height = 0.14
+radial_segments = 10
+rings = 1
+
+[node name="EscudoDeBronze" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Disco" type="MeshInstance3D" parent="Visual"]
+cast_shadow = 0
+mesh = SubResource("disco")
+
+[node name="Umbo" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+cast_shadow = 0
+mesh = SubResource("umbo")

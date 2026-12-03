@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/inimigos/guarda.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/creta/guarda.glb" id="2_modelo"]
+[ext_resource type="Script" path="res://scripts/efeitos/aviso_de_ataque.gd" id="9_aviso"]
+
+[sub_resource type="CapsuleShape3D" id="forma"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="madeira"]
+resource_name = "terracota_escura"
+albedo_color = Color(0.45, 0.28, 0.14, 1)
+
+[sub_resource type="TorusMesh" id="arco"]
+material = SubResource("madeira")
+inner_radius = 0.42
+outer_radius = 0.48
+rings = 12
+ring_segments = 4
+
+[sub_resource type="StandardMaterial3D" id="cor_do_fundo_da_barra"]
+resource_name = "figura_negra"
+shading_mode = 0
+albedo_color = Color(0.09, 0.05, 0.04, 1)
+
+[sub_resource type="QuadMesh" id="malha_do_fundo_da_barra"]
+material = SubResource("cor_do_fundo_da_barra")
+size = Vector2(0.9, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="cor_da_barra"]
+resource_name = "vermelhao"
+shading_mode = 0
+albedo_color = Color(0.85, 0.2, 0.12, 1)
+
+[sub_resource type="QuadMesh" id="malha_da_barra"]
+material = SubResource("cor_da_barra")
+size = Vector2(0.8, 0.09)
+
+[node name="Guarda" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_script")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("forma")
+
+[node name="Visual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+
+[node name="Modelo" parent="Visual" instance=ExtResource("2_modelo")]
+
+[node name="Arco" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.55, 0.95, 0.45)
+cast_shadow = 0
+mesh = SubResource("arco")
+
+[node name="Mira" type="Node3D" parent="."]
+script = ExtResource("9_aviso")
+
+[node name="Barra" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0.3)
+visible = false
+
+[node name="Fundo" type="MeshInstance3D" parent="Barra"]
+cast_shadow = 0
+mesh = SubResource("malha_do_fundo_da_barra")
+
+[node name="Cheio" type="MeshInstance3D" parent="Barra"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+cast_shadow = 0
+mesh = SubResource("malha_da_barra")

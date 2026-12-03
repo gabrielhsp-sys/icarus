@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/itens/dracma_solta.gd" id="1_script"]
+
+[sub_resource type="SphereShape3D" id="forma"]
+radius = 0.6
+
+[sub_resource type="StandardMaterial3D" id="ouro"]
+resource_name = "dourado"
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.25, 1)
+
+[sub_resource type="CylinderMesh" id="moeda"]
+material = SubResource("ouro")
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.08
+radial_segments = 16
+rings = 1
+
+[node name="DracmaSolta" type="Area3D"]
+collision_layer = 16
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="Colisao" type="CollisionShape3D" parent="."]
+shape = SubResource("forma")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Moeda" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("moeda")
+cast_shadow = 0

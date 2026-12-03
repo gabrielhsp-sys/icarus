@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/flecha/flecha.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/models/_provisorio/flecha_provisoria.glb" id="2_modelo"]
+[ext_resource type="PackedScene" path="res://assets/models/grecia/flecha.glb" id="2_modelo"]
 
 [sub_resource type="BoxShape3D" id="forma"]
 size = Vector3(0.8, 0.15, 0.15)

@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/icaro/icaro.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://assets/models/_provisorio/icaro_provisorio.glb" id="2_modelo"]
+[ext_resource type="PackedScene" path="res://scenes/icaro/modelo_do_icaro.tscn" id="2_modelo"]
+[ext_resource type="Shader" path="res://assets/shaders/icone_do_sol.gdshader" id="3_icone"]
 
 [sub_resource type="CapsuleShape3D" id="forma"]
 radius = 0.35
@@ -33,6 +34,13 @@ radius = 1.05
 height = 2.1
 radial_segments = 12
 rings = 6
+
+[sub_resource type="ShaderMaterial" id="material_do_icone"]
+render_priority = 10
+shader = ExtResource("3_icone")
+
+[sub_resource type="QuadMesh" id="malha_do_icone"]
+size = Vector2(0.9, 0.9)
 
 [node name="Icaro" type="CharacterBody3D" groups=["icaro"]]
 collision_mask = 2
@@ -67,3 +75,10 @@ visible = false
 material_override = SubResource("cor_da_aura")
 cast_shadow = 0
 mesh = SubResource("malha_da_aura")
+
+[node name="Exposto" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+visible = false
+material_override = SubResource("material_do_icone")
+cast_shadow = 0
+mesh = SubResource("malha_do_icone")

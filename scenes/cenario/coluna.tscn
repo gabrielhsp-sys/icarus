@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cenario/coluna.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/grecia/coluna.glb" id="2_modelo"]
+
+[node name="Coluna" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Visual" parent="." instance=ExtResource("2_modelo")]

@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hud/hud.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/hud/penas_no_hud.gd" id="2_penas"]
+[ext_resource type="Script" path="res://scripts/hud/carretel_no_hud.gd" id="3_carretel"]
+[ext_resource type="Script" path="res://scripts/hud/engenhocas_no_hud.gd" id="4_engenhocas"]
+[ext_resource type="Script" path="res://scripts/hud/tutorial_na_tela.gd" id="5_tutorial"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 2
@@ -9,27 +13,46 @@ script = ExtResource("1_script")
 [node name="Margem" type="MarginContainer" parent="."]
 offset_right = 640.0
 offset_bottom = 300.0
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 30
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 34
 
 [node name="Linhas" type="VBoxContainer" parent="Margem"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="Score" type="Label" parent="Margem/Linhas"]
+[node name="Vida" type="HBoxContainer" parent="Margem/Linhas"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
-text = "Score: 0"
+theme_override_constants/separation = 24
+
+[node name="Penas" type="Control" parent="Margem/Linhas/Vida"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_penas")
+
+[node name="Carretel" type="Control" parent="Margem/Linhas/Vida"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_carretel")
+
+[node name="Altura" type="Label" parent="Margem/Linhas"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "0 m"
 
 [node name="Recorde" type="Label" parent="Margem/Linhas"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 28
 text = "Recorde: 0"
+
+[node name="Bencaos" type="Label" parent="Margem/Linhas"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+autowrap_mode = 3
 
 [node name="Poder" type="Label" parent="Margem/Linhas"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 34
 
 [node name="BarraDoPoder" type="ProgressBar" parent="Margem/Linhas"]
 visible = false
@@ -40,13 +63,34 @@ max_value = 10.0
 value = 5.0
 show_percentage = false
 
+[node name="Engenhocas" type="Control" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = -170.0
+offset_right = 280.0
+offset_bottom = -40.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("4_engenhocas")
+
+[node name="Tutorial" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_tutorial")
+
 [node name="Faixa" type="MarginContainer" parent="."]
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 260.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/margin_top = 60
+theme_override_constants/margin_top = 44
 
 [node name="Linhas" type="VBoxContainer" parent="Faixa"]
 layout_mode = 2
@@ -54,30 +98,25 @@ mouse_filter = 2
 
 [node name="Nome" type="Label" parent="Faixa/Linhas"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
-theme_override_constants/outline_size = 18
-theme_override_font_sizes/font_size = 96
+theme_type_variation = &"Titulo"
 text = "Terra (Creta)"
 horizontal_alignment = 1
 
 [node name="Frase" type="Label" parent="Faixa/Linhas"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 text = "Frase"
 horizontal_alignment = 1
 
 [node name="Aviso" type="Label" parent="."]
-anchors_preset = 14
-anchor_top = 0.5
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_top = -60.0
-offset_bottom = 60.0
+offset_top = 226.0
+offset_bottom = 306.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_constants/outline_size = 20
-theme_override_font_sizes/font_size = 88
+mouse_filter = 2
+theme_type_variation = &"Titulo"
+theme_override_font_sizes/font_size = 56
 text = "Novo recorde!"
 horizontal_alignment = 1
 vertical_alignment = 1

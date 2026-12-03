@@ -14,6 +14,7 @@ func configurar(texto: String, cor: Color) -> void:
 	_linha.material_override = _material
 	_texto.text = texto
 	_texto.modulate = cor
+	_texto.outline_modulate = Paleta.FIGURA_NEGRA
 
 
 func brilhar() -> void:
