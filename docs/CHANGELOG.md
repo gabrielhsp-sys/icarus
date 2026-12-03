@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Entrega
+
+- Icarus 1.0 entregue e apresentado; a `main` recebe o rework (PRs #8 e #9) e o repositório fica
+  público; selo "entregue" no README
+
 ## 2026-12-03 — README de vitrine para a entrega
 
 - README refeito para a página do GitHub: banner com o título, botão de download da Release,
