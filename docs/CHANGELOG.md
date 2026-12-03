@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03 — README de vitrine para a entrega
+
+- README refeito para a página do GitHub: banner com o título, botão de download da Release,
+  selos, menu de navegação, GIF da abertura com as frases do jogo, os dois finais (em spoiler),
+  fluxo da partida em Mermaid, mecânicas, controles com teclas, tabela de técnicas de Computação
+  Gráfica com link para cada shader e script, grupo e documentação; o guia de desenvolvimento
+  ficou em seções recolhíveis
+- imagens novas em `docs/imagens/readme/` em `.webp` e `.gif`, formatos que o `.gitattributes` não manda para o LFS
+
 ## 2026-12-02 — Icarus 1.0: abertura, A/D, ícone, `.exe` de release e repositório (decisões 1–7 de Gabriel, 2026-12-02)
 
 - **A/D (G-096):** braço e perna esquerdos levantavam na troca de direção; a mistura entre clipes
