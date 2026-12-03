@@ -43,7 +43,7 @@ mito termina como todo mundo conhece.
 Feito em **Godot 4.7.2** para a disciplina de **Computação Gráfica da UNIFAL-MG**: personagens,
 plataformas e inimigos em 3D, com modelos do Blender, sobre cenários 2D desenhados em shader.
 
-## 🎮 Baixar e jogar
+## 📥 Baixar e jogar
 
 <table>
 <tr>
@@ -88,7 +88,7 @@ Windows de 64 bits. Sem Vulkan nem Direct3D 12, o jogo passa sozinho para o Open
 
 </details>
 
-## 🗺️ Como é uma partida
+## 🧭 Como é uma partida
 
 ```mermaid
 flowchart LR
@@ -109,7 +109,7 @@ Cada partida monta as fases com pedaços desenhados à mão e sorteados, no esti
 faz parte: o que você ganhou vira melhoria permanente na Oficina, e as relíquias achadas ficam
 guardadas para as próximas partidas.
 
-## ⚔️ O jogo
+## 🏹 O jogo
 
 <div align="center">
 <img src="docs/imagens/chefe.png" alt="A batalha contra o Senhor do Sol" width="80%">
@@ -145,7 +145,7 @@ borda dourada.
 
 </details>
 
-## ⌨️ Controles
+## 🎮 Controles
 
 | Tecla | O que faz |
 |:---:|---|
