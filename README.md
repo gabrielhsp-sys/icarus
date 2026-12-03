@@ -9,6 +9,7 @@
 </p>
 
 <p>
+  <img src="https://img.shields.io/badge/status-entregue%20%C2%B7%20v1.0-2EA043?style=flat-square" alt="Status: entregue, versão 1.0">
   <img src="https://img.shields.io/badge/Godot-4.7.2-478CBF?style=flat-square&logo=godotengine&logoColor=white" alt="Godot 4.7.2">
   <img src="https://img.shields.io/badge/GDScript-355570?style=flat-square&logo=godotengine&logoColor=white" alt="GDScript">
   <img src="https://img.shields.io/badge/Blender-modelos%203D-F5792A?style=flat-square&logo=blender&logoColor=white" alt="Blender">

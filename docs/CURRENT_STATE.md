@@ -1,6 +1,18 @@
 # Estado atual
 
-Atualizado em: 2026-12-02
+Atualizado em: 2026-12-03
+
+## Projeto entregue (2026-12-03)
+
+**Icarus 1.0 é a versão final entregue** para a disciplina de Computação Gráfica (UNIFAL-MG),
+apresentada em 2026-12-03.
+
+- código na `main` (PRs #8 e #9); repositório público desde 2026-12-03;
+- `.exe` na [Release v1.0](https://github.com/gabrielhsp-sys/icarus/releases/tag/v1.0) (export de
+  debug com o F1, G-102), um arquivo só, sem instalação;
+- README de vitrine com a história, os finais, o fluxo da partida, os controles e as técnicas de CG.
+
+Mudanças depois da entrega entram numa branch nova e num Pull Request para a `main`.
 
 ## Icarus 1.0: abertura, bug do A/D, ícone, `.exe` final com o F1 e repositório organizado (decisões 1–7 de Gabriel e G-102, 2026-12-02)
 
